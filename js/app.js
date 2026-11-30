@@ -14,7 +14,7 @@ import * as cad from './views/cad.js';
 import * as versionsView from './views/versions.js';
 import { cadTabs } from './data/cad.js';
 
-export const APP_VERSION = '1.8.0';
+export const APP_VERSION = '1.8.1';
 
 // ---------- theme ----------
 const applyTheme = (th) => {
@@ -235,7 +235,15 @@ bind();
 render();
 
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
-  navigator.serviceWorker.register('./sw.js').catch(() => {});
+  // When a new version of the app takes over, reload once so the new pages show straight away.
+  const hadController = !!navigator.serviceWorker.controller;
+  let reloaded = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!hadController || reloaded) return;
+    reloaded = true;
+    location.reload();
+  });
+  navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((r) => r.update()).catch(() => {});
 }
 
 export { opById };

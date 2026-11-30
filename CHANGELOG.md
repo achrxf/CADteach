@@ -2,6 +2,10 @@
 
 Versions follow `MAJOR.MINOR.PATCH`: a new product area or app platform is a major version, new toolpaths or tools are minor, fixes and content corrections are patches.
 
+## 1.8.1 — 2026-11-30
+
+- Updates show straight away: the offline cache now loads pages and code fresh from the network when online (it used to serve the saved copy first, so a new version, like the 1.8.0 toolpaths, only appeared after reloading twice). When a new version takes over, the app reloads itself once. Offline use is unchanged
+
 ## 1.8.0 — 2026-11-24
 
 3D shapes from the 2D tab: the toolpaths under Toolpaths → 2D that cut in 3D.
