@@ -120,7 +120,7 @@ export function render(r) {
               <div><dt>Toolpaths</dt><dd>${steps.length}</dd></div>
             </dl>
             <p class="muted sp-zero">Work zero: top of the finished part, front-left corner (X0 Y0 Z0 on the triad). Stock: 2 mm round the sides, 1 mm on top.</p>
-            <div class="row-btns"><a class="btn" href="parts/user/${part.id}.step" download="${part.file}">Download STEP</a></div>
+            <div class="row-btns" data-stepdl hidden><a class="btn" href="parts/user/${part.id}.step" download="${part.file}">Download STEP</a></div>
           </div>
           <div class="sp-view">
             <div class="part-stage sp-stage" id="sp-stage" role="img" aria-label="3D model of ${part.name}. Drag to turn, tap a feature."><p class="sp-loading">Loading the 3D model…</p></div>
@@ -172,6 +172,8 @@ export function render(r) {
       </nav>`,
     mount(root) {
       const stage = root.querySelector('#sp-stage');
+      // the STEP file is only there when the site is served from the repo
+      fetch(`parts/user/${part.id}.step`, { method: 'HEAD' }).then((r) => { if (r.ok) root.querySelector('[data-stepdl]').hidden = false; }).catch(() => {});
       let viewer = null, cancelled = false, cur = [];
       const featBtns = [...root.querySelectorAll('[data-feat]')];
       const select = (ids, scroll) => {

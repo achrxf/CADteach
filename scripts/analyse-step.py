@@ -1,5 +1,5 @@
 # Usage: python3 scripts/analyse-step.py <folder with Part*.step> <out dir>; then python3 scripts/gen-step-parts.py meta <out dir>/parts.json
-# Copy <out dir>/*.bin to parts/user/ and the STEP files there as partN.step.
+# Then base64 each <out dir>/partN.bin into parts/user/partN.mesh.txt (base64 -w0) and copy the STEP files there as partN.step.
 # Reads the user's STEP parts, recognises machinable features and writes a mesh (.bin) per part
 # plus one JSON with the faces grouped into features. Run: python3 analyze.py <stepdir> <outdir>
 import sys, glob, math, json, struct, os, collections

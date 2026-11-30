@@ -1,4 +1,4 @@
-// 3D viewer for the user's own STEP parts. The mesh comes pre-tessellated (parts/user/<id>.bin:
+// 3D viewer for the user's own STEP parts. The mesh comes pre-tessellated (parts/user/<id>.mesh.txt, base64 of:
 // Float32 positions, then Uint16/Uint32 indices), with triangles ordered face by face so a
 // feature can be lit up by switching the material of its faces.
 //
@@ -11,7 +11,11 @@ const cache = new Map();
 
 async function loadMesh(part) {
   if (cache.has(part.id)) return cache.get(part.id);
-  const p = fetch(`parts/user/${part.id}.bin`).then((r) => { if (!r.ok) throw new Error('mesh ' + r.status); return r.arrayBuffer(); }).then((buf) => {
+  // base64 text, so every static host (and the published artifact) serves it
+  const p = fetch(`parts/user/${part.id}.mesh.txt`).then((r) => { if (!r.ok) throw new Error('mesh ' + r.status); return r.text(); }).then((b64) => {
+    const bin = atob(b64.trim()), u8 = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+    const buf = u8.buffer;
     const pos = new Float32Array(buf, 0, part.nv * 3);
     const idx = part.idx32 ? new Uint32Array(buf, part.nv * 12, part.nt * 3) : new Uint16Array(buf, part.nv * 12, part.nt * 3);
     return { pos, idx };
