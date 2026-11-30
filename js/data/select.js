@@ -1,0 +1,347 @@
+// How you select the geometry for each toolpath. Every guide has a drawing (scene) you click on in
+// the right order, the dialog it happens in, the real clicks in Mastercam 2025, and the traps.
+// Dialog and button names come from shop use; the uncertain ones say "(name to check)".
+
+// ---------------------------------------------------------------- geometry helpers (screen units, y down)
+const rr = (x0, y0, x1, y1, r, n = 6) => {
+  // rounded rectangle, clockwise on screen, starting at the middle of the top edge
+  const p = [], arc = (cx, cy, a0) => { for (let i = 0; i <= n; i++) { const a = a0 + (i / n) * (Math.PI / 2); p.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]); } };
+  for (let x = (x0 + x1) / 2; x < x1 - r; x += 12) p.push([x, y0]);
+  arc(x1 - r, y0 + r, -Math.PI / 2);
+  for (let y = y0 + r + 12; y < y1 - r; y += 12) p.push([x1, y]);
+  arc(x1 - r, y1 - r, 0);
+  for (let x = x1 - r - 12; x > x0 + r; x -= 12) p.push([x, y1]);
+  arc(x0 + r, y1 - r, Math.PI / 2);
+  for (let y = y1 - r - 12; y > y0 + r; y -= 12) p.push([x0, y]);
+  arc(x0 + r, y0 + r, Math.PI);
+  for (let x = x0 + r + 12; x < (x0 + x1) / 2; x += 12) p.push([x, y0]);
+  return p;
+};
+const circ = (cx, cy, r, n = 32, ccw = false) => { const p = []; for (let i = 0; i < n; i++) { const a = (ccw ? -1 : 1) * (i / n) * Math.PI * 2 - Math.PI / 2; p.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]); } return p; };
+const ccwr = (pts) => [pts[0], ...pts.slice(1).reverse()];
+const line = (a, b, n = 8) => Array.from({ length: n + 1 }, (_, i) => [a[0] + ((b[0] - a[0]) * i) / n, a[1] + ((b[1] - a[1]) * i) / n]);
+const curve = (f, n = 30) => Array.from({ length: n + 1 }, (_, i) => f(i / n));
+const obround = (x0, x1, y, r) => {
+  const p = [];
+  for (let x = x0; x <= x1; x += 10) p.push([x, y - r]);
+  for (let i = 0; i <= 8; i++) { const a = -Math.PI / 2 + (i / 8) * Math.PI; p.push([x1 + r * Math.cos(a), y + r * Math.sin(a)]); }
+  for (let x = x1; x >= x0; x -= 10) p.push([x, y + r]);
+  for (let i = 0; i <= 8; i++) { const a = Math.PI / 2 + (i / 8) * Math.PI; p.push([x0 + r * Math.cos(a), y + r * Math.sin(a)]); }
+  return p;
+};
+
+// ---------------------------------------------------------------- scenes
+const plateDecor = `<rect x="14" y="14" width="392" height="232" rx="16" class="ss-part"/>`;
+const plate = {
+  decor: plateDecor,
+  ents: {
+    outer: { pts: ccwr(rr(20, 20, 400, 240, 14)), closed: true, label: [26, 254, 'outside outline'], why: 'That is the outside outline.' },
+    pocket: { pts: rr(50, 50, 210, 200, 10), closed: true, label: [56, 44, 'pocket wall'], why: 'That is the pocket wall.' },
+    island: { pts: circ(130, 125, 26), closed: true, label: [110, 165, 'island'], why: 'That is the island inside the pocket.' },
+    slot: { pts: obround(256, 364, 62, 12), closed: true, label: [262, 40, 'slot'], why: 'That is the slot.' },
+    bore: { pts: circ(310, 165, 22), closed: true, center: [310, 165], label: [286, 198, 'Ø44 bore'], why: 'That is the big bore.' },
+    h1: { pts: circ(250, 110, 6, 16), closed: true, center: [250, 110], noArrow: true, why: 'A small hole.' },
+    h2: { pts: circ(370, 110, 6, 16), closed: true, center: [370, 110], noArrow: true, why: 'A small hole.' },
+    h3: { pts: circ(250, 220, 6, 16), closed: true, center: [250, 220], noArrow: true, why: 'A small hole.' },
+    h4: { pts: circ(370, 220, 6, 16), closed: true, center: [370, 220], noArrow: true, why: 'A small hole.' },
+  },
+};
+const holes = ['h1', 'h2', 'h3', 'h4'];
+
+const peel = {
+  decor: `<rect x="20" y="40" width="380" height="180" class="ss-part"/><path d="M30,96 C120,76 220,130 390,104 L390,156 C220,182 120,128 30,148Z" class="ss-cut"/>`,
+  ents: {
+    wallA: { pts: curve((t) => [30 + t * 360, 96 - 20 * Math.sin(t * Math.PI) + 8 * t]), label: [34, 88, 'wall 1'] },
+    wallB: { pts: curve((t) => [30 + t * 360, 148 - 20 * Math.sin(t * Math.PI) + 8 * t]), label: [34, 168, 'wall 2'] },
+    edge: { pts: line([20, 220], [400, 220]), why: 'That is the stock edge, not a wall of the channel.' },
+  },
+};
+
+const sweep2d = {
+  decor: `<text x="20" y="22" class="ss-lab">Front view (section)</text><text x="160" y="22" class="ss-lab">Top view</text><path d="M20,40V200M20,200H130" class="ss-faint-line"/>`,
+  ents: {
+    across: { pts: curve((t) => { const a = t * Math.PI / 2; return [40 + 50 * (1 - Math.cos(a)), 60 + 50 * Math.sin(a)]; }), label: [26, 128, 'profile (across)'] },
+    along: { pts: rr(170, 50, 400, 230, 28), closed: true, label: [176, 246, 'outline (along)'] },
+  },
+};
+const sweep3d = {
+  decor: '',
+  ents: {
+    along: { pts: curve((t) => [60 + t * 330, 170 - 60 * Math.sin(t * Math.PI * 1.2)]), label: [300, 200, 'path (along)'] },
+    across: { pts: curve((t) => [60 + 22 * Math.cos(Math.PI * t), 170 + 22 * Math.sin(Math.PI * t) * 0.6]), label: [20, 214, 'profile (across)'] },
+  },
+};
+const revolve = {
+  decor: '',
+  ents: {
+    profile: { pts: curve((t) => [60 + t * 300, 140 - 70 * Math.sqrt(Math.max(0, 1 - (2 * t - 1) ** 2)) * 0.8 - 20]), label: [150, 40, 'profile'] },
+    axis: { pts: line([40, 140], [380, 140]), label: [384, 144, 'axis'], noArrow: true },
+  },
+};
+const loft = {
+  decor: '',
+  ents: Object.fromEntries([1, 2, 3].map((i) => [`s${i}`, {
+    pts: curve((t) => [60 + (i - 1) * 120 + t * 90 * 0.6, 200 - (40 + i * 18) * Math.sin(t * Math.PI) - t * 50]),
+    label: [56 + (i - 1) * 120, 222, `section ${i}`],
+  }])),
+};
+const ruled = {
+  decor: '',
+  ents: {
+    c1: { pts: curve((t) => [40 + t * 340, 200 + 10 * Math.sin(t * Math.PI * 2)]), label: [40, 224, 'chain 1'] },
+    c2: { pts: curve((t) => [80 + t * 260, 70 + 30 * Math.sin(t * Math.PI)]), label: [80, 50, 'chain 2'] },
+  },
+};
+const coons = {
+  decor: '',
+  ents: {
+    a1: { pts: curve((t) => [60 + t * 300, 60 + 20 * Math.sin(t * Math.PI)]), label: [180, 50, 'along 1'] },
+    a2: { pts: curve((t) => [50 + t * 320, 210 - 15 * Math.sin(t * Math.PI)]), label: [180, 230, 'along 2'] },
+    c1: { pts: curve((t) => [60 - 10 * t + 8 * Math.sin(t * Math.PI), 60 + t * 150]), label: [14, 140, 'across 1'] },
+    c2: { pts: curve((t) => [360 + 10 * t - 10 * Math.sin(t * Math.PI), 60 + t * 150]), label: [372, 140, 'across 2'] },
+  },
+};
+const chamfer = {
+  decor: `<rect x="20" y="20" width="380" height="220" rx="4" class="ss-part"/><rect x="60" y="60" width="160" height="140" rx="10" class="ss-cut"/><rect x="250" y="60" width="120" height="100" rx="6" class="ss-boss"/>`,
+  ents: {
+    outerEdge: { pts: rr(20, 20, 400, 240, 4), closed: true, label: [24, 254, 'outside top edge'], why: 'That is the outside top edge.' },
+    pocketEdge: { pts: rr(60, 60, 220, 200, 10), closed: true, label: [64, 54, 'pocket top edge'], why: 'That is the top edge of the pocket.' },
+    pocketFloor: { pts: rr(70, 70, 210, 190, 4), closed: true, faint: true, label: [92, 140, 'pocket floor edge'], why: 'That edge is at the bottom of the pocket: a chamfer mill there would cut into the floor.' },
+    bossEdge: { pts: rr(250, 60, 370, 160, 6), closed: true, label: [254, 176, 'boss top edge'], why: 'That is the top edge of the boss.' },
+  },
+};
+
+export const scenes = { plate, peel, sweep2d, sweep3d, revolve, loft, ruled, coons, chamfer };
+
+// ---------------------------------------------------------------- guides
+const CH = 'Chaining (Wireframe)';
+const chainWhere = 'Opens by itself when you pick the toolpath from the gallery';
+const real = (...s) => s;
+
+export const selectGuides = {
+  facing: {
+    scene: 'plate', dialog: CH, where: chainWhere,
+    roles: { a: 'Facing boundary' },
+    steps: [
+      { say: 'Click the outside outline of the part. Facing covers everything inside it, plus the overlap you set.', short: 'Pick the outside outline', pick: ['outer'], wrong: { pocket: 'Facing a pocket outline faces only inside the pocket. Pick the outside outline.' } },
+      { say: 'Press OK. The Facing parameters open.', short: 'OK', btn: 'OK' },
+    ],
+    finish: 'Done: one closed chain. Facing runs past it by the Across / Along overlap.',
+    real: real('Toolpaths tab → 2D gallery → Facing.', 'The Chaining dialog opens with Wireframe and Chain mode on.', 'Click the outside outline once: the whole loop highlights.', 'Click OK (green tick).'),
+    tips: ['No outline drawn? Chain the stock outline, or draw a rectangle round the part on its own level.', 'Several faces at the same height can be one Facing: chain each outline before OK.'],
+  },
+  contour: {
+    scene: 'plate', dialog: CH, where: chainWhere,
+    roles: { a: 'Contour chain' },
+    steps: [
+      { say: 'Click the outside outline. The chain starts at the point nearest your click: click where you want the tool to come in.', short: 'Pick the outline where you want the start', pick: ['outer'] },
+      { say: 'Look at the arrow: it runs counter-clockwise. For an outside wall with Compensation Left (climb milling) it must run clockwise. Press Reverse.', short: 'Reverse to make it clockwise', btn: 'Reverse' },
+      { say: 'Arrow clockwise: tool on the outside, climb milling. Press OK.', short: 'OK', btn: 'OK' },
+    ],
+    finish: 'Done: outside wall, clockwise, Compensation Left = climb. An inside wall would go counter-clockwise.',
+    real: real('Toolpaths → 2D → Contour.', 'In Chaining, click the outline near where you want the tool to enter.', 'Check the arrow. Reverse flips it; Start/End lets you drag the start point (names to check).', 'OK.'),
+    tips: ['Outside wall: clockwise. Inside wall: counter-clockwise. Both with Compensation Left give climb milling.', 'Open chain (a wall that does not close)? Click near the end you want to start from: the arrow points away from it.', 'Partial mode picks only part of a closed loop: click the first entity, then the last.'],
+  },
+  pocket: {
+    scene: 'plate', dialog: CH, where: chainWhere,
+    roles: { a: 'Pocket boundary', b: 'Island' },
+    steps: [
+      { say: 'Click the pocket wall.', short: 'Pick the pocket wall', pick: ['pocket'], wrong: { outer: 'That is the outside of the part. A Pocket chain is the wall of the hollow.' } },
+      { say: 'Now click the island inside it, in the same chaining. Mastercam works out that a chain inside another is an island.', short: 'Pick the island in the same go', pick: ['island'], role: 'b' },
+      { say: 'Press OK.', short: 'OK', btn: 'OK' },
+    ],
+    finish: 'Done: pocket and island in one toolpath. The tool stays out of the island; island facing can top it if you want.',
+    real: real('Toolpaths → 2D → Pocket.', 'Click the pocket wall, then each island inside it, without pressing OK in between.', 'OK.'),
+    tips: ['Chain direction does not matter for Pocket: Mastercam sets climb or conventional from the Machining direction field.', 'An open pocket (one side open to air) needs Pocket type Open, or use Dynamic Mill.', 'Several separate pockets can go in one toolpath: chain them all.'],
+  },
+  'slot-mill': {
+    scene: 'plate', dialog: CH, where: chainWhere,
+    roles: { a: 'Slot' },
+    steps: [
+      { say: 'Click the slot outline (two lines and two arcs).', short: 'Pick the slot outline', pick: ['slot'] },
+      { say: 'Press OK.', short: 'OK', btn: 'OK' },
+    ],
+    finish: 'Done. Slot Mill finds the centre line and the ends from the outline.',
+    real: real('Toolpaths → 2D → Slot Mill.', 'Click each slot outline.', 'OK.'),
+    tips: ['Slot Mill only takes closed slots made of two parallel lines and two arcs. A curved slot: Contour or Dynamic Mill.'],
+  },
+  'dynamic-mill': {
+    scene: 'plate', dialog: 'Chain Options (name to check)', where: 'Opens when you pick Dynamic Mill; each region type has its own select arrow',
+    roles: { a: 'Machining region', b: 'Avoidance region' },
+    steps: [
+      { say: 'Under Machining regions, press the select arrow, then click the pocket wall: where the tool may cut.', short: 'Machining region: the pocket wall', pick: ['pocket'] },
+      { say: 'Under Avoidance regions, press its select arrow and click the island: where the tool must not go.', short: 'Avoidance region: the island', pick: ['island'], role: 'b' },
+      { say: 'Region strategy for a closed pocket: Stay inside. Press OK.', short: 'Stay inside, OK', btn: 'OK' },
+    ],
+    finish: 'Done: blue = where to cut, amber = where to stay out. For an open step use From outside.',
+    real: real('Toolpaths → 2D → Dynamic Mill.', 'The Chain Options dialog opens.', 'Machining regions: click the select arrow, chain the pocket wall, OK back to Chain Options.', 'Avoidance regions: select arrow, chain the island, OK.', 'Choose Stay inside (closed pocket) or From outside (open step), then OK.'),
+    tips: ['Air regions are areas already cut: the tool can rapid through them.', 'Containment region limits how far outside the machining region the tool may go (useful near clamps).', 'Since 2022 the regions can also come from the solid automatically.'],
+  },
+  'dynamic-contour': {
+    scene: 'plate', dialog: 'Chain Options (name to check)', where: 'Opens when you pick Dynamic Contour',
+    roles: { a: 'Wall to cut' },
+    steps: [
+      { say: 'Under Machining regions, click the outside outline: the wall to finish.', short: 'Machining region: the wall', pick: ['outer'] },
+      { say: 'Check the arrow: clockwise round the outside, same rule as Contour. It already is. Press OK.', short: 'OK', btn: 'OK' },
+    ],
+    finish: 'Done: Dynamic Contour steps in on that wall with small engagement.',
+    real: real('Toolpaths → 2D → Dynamic Contour.', 'Chain Options: select the wall under Machining regions.', 'Add Avoidance regions for clamps if needed. OK.'),
+    tips: ['An open chain works: the wall from one end to the other.'],
+  },
+  'area-mill': {
+    scene: 'plate', dialog: 'Chain Options (name to check)', where: 'Opens when you pick Area Mill',
+    roles: { a: 'Machining region', b: 'Avoidance region' },
+    steps: [
+      { say: 'Machining regions: click the pocket wall.', short: 'Machining region: the pocket', pick: ['pocket'] },
+      { say: 'Avoidance regions: click the island.', short: 'Avoidance region: the island', pick: ['island'], role: 'b' },
+      { say: 'Press OK.', short: 'OK', btn: 'OK' },
+    ],
+    finish: 'Done. Same selection as Dynamic Mill.',
+    real: real('Toolpaths → 2D → Area Mill.', 'Chain Options: machining region, then avoidance regions. OK.'),
+    tips: ['Area Mill takes the same regions as Dynamic Mill, so you can switch between them without re-chaining much.'],
+  },
+  'peel-mill': {
+    scene: 'peel', dialog: CH, where: chainWhere,
+    roles: { a: 'Wall 1', b: 'Wall 2' },
+    steps: [
+      { say: 'Click the first wall of the channel.', short: 'Pick wall 1', pick: ['wallA'] },
+      { say: 'Click the second wall. Both arrows must run the same way, or the tool zig-zags across.', short: 'Pick wall 2, same direction', sameDir: true, pick: ['wallB'], role: 'b' },
+      { say: 'Press OK.', short: 'OK', btn: 'OK' },
+    ],
+    finish: 'Done: Peel Mill cuts the channel between the two walls with trochoidal moves.',
+    real: real('Toolpaths → 2D → Peel Mill.', 'Chain the first wall, then the second, same direction.', 'OK.'),
+    tips: ['One chain only? Peel Mill then cuts a slot of the width you set, centred on that chain (check the field on the Cut page).'],
+  },
+  drill: {
+    scene: 'plate', dialog: 'Toolpath Hole Definition', where: 'A panel on the left when you pick Drill',
+    roles: { a: 'Hole' }, numbers: true,
+    steps: [
+      { say: 'Click the four small holes (their arcs). The number shows the order they will be drilled in.', short: 'Click the 4 holes', pick: holes, all: true, btn: 'Window', wrong: { bore: 'That Ø44 bore is too big to drill: Helix Bore or Circle Mill.' } },
+      { say: 'Press OK (green tick) on the panel.', short: 'OK', btn: 'OK' },
+    ],
+    finish: 'Done: 4 holes. Sort them in the panel if the order zig-zags.',
+    real: real('Toolpaths → 2D → Drill.', 'Toolpath Hole Definition panel: click arcs, points or solid holes. A window grabs many at once.', 'Sort the list if you need a different order.', 'OK.'),
+    tips: ['Arcs give the hole position; their size is not used (the tool is).', 'A solid model: click the hole face: Mastercam reads position and depth.', 'Before 2019 the same job was Drill Point Selection.'],
+  },
+  'circle-mill': {
+    scene: 'plate', dialog: 'Toolpath Hole Definition', where: 'Same hole panel as Drill',
+    roles: { a: 'Circle' },
+    steps: [
+      { say: 'Click the Ø44 bore.', short: 'Pick the bore', pick: ['bore'], wrong: Object.fromEntries(holes.map((h) => [h, 'Those small holes are for Drill.'])) },
+      { say: 'Press OK.', short: 'OK', btn: 'OK' },
+    ],
+    finish: 'Done. The arc gives position and diameter (unless you override the diameter).',
+    real: real('Toolpaths → 2D → Circle Mill.', 'Pick the arcs (or points, then type the diameter).', 'OK.'),
+    tips: ['Picked a point? Type the circle diameter on the Cut Parameters page.'],
+  },
+  'helix-bore': {
+    scene: 'plate', dialog: 'Toolpath Hole Definition', where: 'Same hole panel as Drill',
+    roles: { a: 'Bore' },
+    steps: [
+      { say: 'Click the Ø44 bore.', short: 'Pick the bore', pick: ['bore'] },
+      { say: 'Press OK.', short: 'OK', btn: 'OK' },
+    ],
+    finish: 'Done.',
+    real: real('Toolpaths → 2D → Helix Bore.', 'Pick the arcs or points.', 'OK.'),
+    tips: ['Same picking as Circle Mill.'],
+  },
+  'thread-mill': {
+    scene: 'plate', dialog: 'Toolpath Hole Definition', where: 'Same hole panel as Drill',
+    roles: { a: 'Thread' },
+    steps: [
+      { say: 'Click the bore that gets the thread.', short: 'Pick the bore', pick: ['bore'] },
+      { say: 'Press OK.', short: 'OK', btn: 'OK' },
+    ],
+    finish: 'Done. Internal or external is set on the Cut Parameters page, not by the pick.',
+    real: real('Toolpaths → 2D → Thread Mill.', 'Pick the arcs or points.', 'OK.'),
+    tips: ['Draw the arc at the major (internal) or minor (external) diameter, or use Override geometry diameter.'],
+  },
+  'model-chamfer': {
+    scene: 'chamfer', dialog: 'Solid selection (name to check)', where: 'Pick edges on the solid when you start Model Chamfer',
+    roles: { a: 'Edge to chamfer' },
+    steps: [
+      { say: 'Click the top edge of the pocket.', short: 'Pick the pocket top edge', pick: ['pocketEdge'] },
+      { say: 'Click the top edge of the boss too.', short: 'Pick the boss top edge', pick: ['bossEdge'] },
+      { say: 'And the outside top edge.', short: 'Pick the outside top edge', pick: ['outerEdge'] },
+      { say: 'Press OK.', short: 'OK', btn: 'OK' },
+    ],
+    finish: 'Done: three loops of edges, all at the top. Never the floor edge of the pocket.',
+    real: real('Toolpaths → 2D → Model Chamfer.', 'Click edges on the solid (or a face to take all its edges).', 'OK.'),
+    tips: ['Picking a face takes all of its edges: quick for the outside top.'],
+  },
+  'swept-2d': {
+    scene: 'sweep2d', dialog: CH, where: chainWhere,
+    roles: { a: 'Across (profile)', b: 'Along (outline)' },
+    steps: [
+      { say: 'First the across contour: click the profile arc in the front view.', short: 'Across: the profile', pick: ['across'], wrong: { along: 'Across first: the profile, then the outline.' } },
+      { say: 'Then the along contour: click the outline in the top view.', short: 'Along: the outline', pick: ['along'], role: 'b' },
+      { say: 'Press OK.', short: 'OK', btn: 'OK' },
+    ],
+    finish: 'Done: the profile is swept round the outline.',
+    real: real('Toolpaths → 2D → Wireframe → Swept 2D.', 'Chain the across contour (profile), then the along contour (outline).', 'OK.'),
+    tips: ['The order matters: across, then along.', 'No splines in either chain.'],
+  },
+  'swept-3d': {
+    scene: 'sweep3d', dialog: CH, where: chainWhere,
+    roles: { a: 'Along', b: 'Across' },
+    steps: [
+      { say: 'Click the along path first.', short: 'Along: the path', pick: ['along'] },
+      { say: 'Then the across profile.', short: 'Across: the profile', pick: ['across'], role: 'b' },
+      { say: 'Press OK.', short: 'OK', btn: 'OK' },
+    ],
+    finish: 'Done.',
+    real: real('Toolpaths → 2D → Wireframe → Swept 3D.', 'Chain the along contour(s), then the across contour.', 'OK.'),
+    tips: ['Two along chains: pick both, same direction, before the across one.'],
+  },
+  revolved: {
+    scene: 'revolve', dialog: CH, where: chainWhere,
+    roles: { a: 'Profile', b: 'Axis' },
+    steps: [
+      { say: 'Click the profile.', short: 'The profile', pick: ['profile'] },
+      { say: 'Then click the axis line.', short: 'The axis line', pick: ['axis'], role: 'b' },
+      { say: 'Press OK.', short: 'OK', btn: 'OK' },
+    ],
+    finish: 'Done: the profile spun round the axis, cut from above.',
+    real: real('Toolpaths → 2D → Wireframe → Revolved.', 'Chain the profile, then pick the axis (names to check).', 'OK.'),
+    tips: ['Draw the axis at the real Z of the centre.'],
+  },
+  lofted: {
+    scene: 'loft', dialog: CH, where: chainWhere,
+    roles: { a: 'Section' }, numbers: true,
+    steps: [
+      { say: 'Click section 1, near its left end.', short: 'Section 1', pick: ['s1'], wrong: { s2: 'Sections in order: 1 first.', s3: 'Sections in order: 1 first.' } },
+      { say: 'Click section 2, near its left end.', short: 'Section 2', sameDir: true, pick: ['s2'], wrong: { s3: 'Section 2 next.' } },
+      { say: 'Click section 3, near its left end.', short: 'Section 3', sameDir: true, pick: ['s3'] },
+      { say: 'All arrows the same way? Press OK.', short: 'OK', btn: 'OK' },
+    ],
+    finish: 'Done: three sections in order, same direction.',
+    real: real('Toolpaths → 2D → Wireframe → Lofted.', 'Chain each section in order, all from the same side.', 'OK.'),
+    tips: ['Click each section at the same end, so the arrows agree.'],
+  },
+  ruled: {
+    scene: 'ruled', dialog: CH, where: chainWhere,
+    roles: { a: 'Chain 1', b: 'Chain 2' },
+    steps: [
+      { say: 'Click chain 1 near its left end.', short: 'Chain 1', pick: ['c1'] },
+      { say: 'Click chain 2 near its left end, so both run the same way.', short: 'Chain 2, same direction', sameDir: true, pick: ['c2'], role: 'b' },
+      { say: 'Press OK.', short: 'OK', btn: 'OK' },
+    ],
+    finish: 'Done: straight lines join matching points of both chains.',
+    real: real('Toolpaths → 2D → Wireframe → Ruled.', 'Chain the first, then the second, same direction and matching start points.', 'OK.'),
+    tips: ['Closed chains: break them at the same corner first.'],
+  },
+  coons: {
+    scene: 'coons', dialog: CH, where: chainWhere,
+    roles: { a: 'Along', b: 'Across' },
+    steps: [
+      { say: 'Mastercam asks for the number of patches along and across first: 1 and 1 here. Then click along curve 1.', short: 'Along 1', pick: ['a1'] },
+      { say: 'Along curve 2.', short: 'Along 2', pick: ['a2'] },
+      { say: 'Now the across curves: across 1.', short: 'Across 1', pick: ['c1'], role: 'b' },
+      { say: 'Across 2.', short: 'Across 2', pick: ['c2'], role: 'b' },
+      { say: 'Press OK.', short: 'OK', btn: 'OK' },
+    ],
+    finish: 'Done: one patch inside four curves.',
+    real: real('Toolpaths → 2D → Wireframe → Coons.', 'Enter patches along / across (names to check).', 'Chain the along curves, then the across curves, in order.', 'OK.'),
+    tips: ['Every corner must be a shared endpoint.'],
+  },
+};

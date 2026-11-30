@@ -2,6 +2,14 @@
 
 Versions follow `MAJOR.MINOR.PATCH`: a new product area or app platform is a major version, new toolpaths or tools are minor, fixes and content corrections are patches.
 
+## 1.9.0 — 2026-11-30
+
+How to select, and your own parts.
+
+- "How to select" tab on all 19 toolpaths: a drawing you click on in the order Mastercam wants. Pick the chain, see the start point and the direction arrow, press Reverse, add islands, machining and avoidance regions, holes, solid edges, wireframe profiles in order. A wrong pick says why (the pocket floor edge for Model Chamfer, the bore for Drill, a chain picked the other way for Ruled and Lofted). Each one lists the real clicks in Mastercam 2025 and the traps
+- "Your STEP parts": the 15 parts from the 2D PRACTICE folder in a 3D viewer (turn it, Iso/Top/Front/Right, a section slider that cuts the part at any Z, the stock box and work zero). Features are found on the solid: holes with their sizes and depths (tap drills and counterbores spotted), pockets, open steps, slots, the smallest inside corner and the biggest tool it allows, chamfers, spherical dishes and domes, engraving. Tap a feature to light it up and jump to its toolpath and how to select it. A suggested program in machining order, with tools, comes with every part, and the STEP file downloads
+- Scripts to redo the analysis for new STEP files: scripts/analyse-step.py and scripts/gen-step-parts.py
+
 ## 1.8.1 — 2026-11-30
 
 - Updates show straight away: the offline cache now loads pages and code fresh from the network when online (it used to serve the saved copy first, so a new version, like the 1.8.0 toolpaths, only appeared after reloading twice). When a new version takes over, the app reloads itself once. Offline use is unchanged

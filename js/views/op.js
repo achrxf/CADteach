@@ -7,6 +7,7 @@ import { droHtml, droTicker } from './machine.js';
 import { markVisited, opProgress, bestScore } from './progress.js';
 import { statusIn, opDiff, BASE_VERSION } from '../data/versions.js';
 import { vnotes, vhistory } from './vnotes.js';
+import { selectGuides } from '../data/select.js';
 
 
 
@@ -16,7 +17,9 @@ export function render(r) {
   const [, opId, pageId] = r.parts;
   const op = opById[opId];
   if (!op) return { title: 'Not found', html: html`<p class="empty">No operation called “${opId}”. <a href="#/">Back to all operations</a></p>` };
-  const page = op.pages.find((p) => p.id === pageId) || op.pages[defaultPageIndex(op)];
+  const guide = selectGuides[op.id];
+  const isSel = pageId === 'select' && !!guide;
+  const page = isSel ? { id: 'select', name: 'How to select', params: [] } : op.pages.find((p) => p.id === pageId) || op.pages[defaultPageIndex(op)];
   const group = groups.find((g) => g.id === op.group);
   const bookmarks = store.get('bookmarks', {});
   const notes = store.get('notes', {});
@@ -130,17 +133,18 @@ export function render(r) {
             <div class="use"><h3>${t('useFor')}</h3><ul>${op.useFor.map((u) => html`<li>${u}</li>`)}</ul></div>
             <div class="avoid"><h3>${t('avoid')}</h3><ul>${op.avoid.map((u) => html`<li>${u}</li>`)}</ul></div>
           </div>
-          <p class="chain-note"><strong>${t('chaining')}:</strong> ${op.chaining}</p>
+          <p class="chain-note"><strong>${t('chaining')}:</strong> ${op.chaining} ${guide ? html`<a href="#/op/${op.id}/select">Try it: how to select</a>` : ''}</p>
           ${versionBox(op, V)}
         </div>
       </div>
 
       <nav class="page-tabs" aria-label="Parameter pages">
         <span class="tabs-op">${nm(op)}</span>
+        ${guide ? html`<a href="#/op/${op.id}/select" class="tab-select" ${isSel ? raw('aria-current="page"') : ''}>How to select</a>` : ''}
         ${op.pages.map((p) => { const ps = statusIn({ op: op.id, page: p.id }, V); return html`<a href="#/op/${op.id}/${p.id}" class="${ps.missing ? 'v-missing' : ''}" ${p.id === page.id ? raw('aria-current="page"') : ''} ${ps.missing ? raw(`title="Not in Mastercam ${V}: added in ${ps.missing.v}"`) : ''}>${nm(p)}${ps.missing ? html`<span class="v-tag">${ps.missing.v}+</span>` : p.isNew ? ' ●' : ''}</a>`; })}
       </nav>
 
-      <div class="page-body">
+      ${isSel ? selectBody(op, guide) : html`<div class="page-body">
         <div class="page-intro ${page.shot ? 'with-shot' : ''}">
           <div>
             <h2>${nm(page)} ${page.isNew ? html`<span class="pill new">${t('newIn')} ${page.isNew}</span>` : ''}</h2>
@@ -157,7 +161,7 @@ export function render(r) {
             : html`<span>Does this page match your Mastercam? Mark it so you know which pages you have checked yourself.</span><button class="btn ghost" type="button" data-verify="${pageKey}">${raw(ui.check)} ${t('markVerified')}</button>`}
         </div>
         ${pagerLinks(op, page)}
-      </div>
+      </div>`}
       <dialog class="lightbox" aria-label="Screenshot"><form method="dialog" class="lightbox-bar"><span>Mastercam 2025 dialog · scroll to see all of it</span><button class="icon-btn lightbox-close">Close</button></form><div class="lightbox-scroll"><img alt=""></div></dialog>
     `,
     mount(root) {
@@ -167,6 +171,8 @@ export function render(r) {
         for (const e of entries) if (e.isIntersecting) { io.unobserve(e.target); vizStops.push(mountViz(e.target.dataset.viz, e.target)); }
       }, { rootMargin: '300px' });
       root.querySelectorAll('.param-viz').forEach((el) => io.observe(el));
+      const simEl = root.querySelector('[data-select-sim]');
+      if (simEl) import('../viz/select-sim.js').then(async (m) => { const { scenes } = await import('../data/select.js'); if (root.contains(simEl)) cleanups.push(m.mountSelect(simEl, guide, scenes[guide.scene])); });
       cleanups.push(() => { io.disconnect(); vizStops.forEach((f) => f()); });
       const lightbox = root.querySelector('.lightbox');
 
@@ -255,6 +261,27 @@ export function render(r) {
       return () => cleanups.forEach((f) => f());
     },
   };
+}
+
+function selectBody(op, g) {
+  const first = op.pages[defaultPageIndex(op)];
+  return html`<div class="page-body sel-page">
+    <div class="page-intro"><div>
+      <h2>How to select the geometry</h2>
+      <p>Do it here first: click on the drawing in the order Mastercam wants. The drawing answers like Mastercam does, and tells you when a pick is wrong.</p>
+    </div></div>
+    <div class="sel-grid">
+      <div class="sel-sim" data-select-sim></div>
+      <div class="sel-side">
+        <h3>In Mastercam 2025</h3>
+        <ol class="sel-real">${g.real.map((s) => html`<li>${s}</li>`)}</ol>
+        ${g.shot ? html`<figure class="page-shot"><button type="button" class="shot" data-zoom="${g.shot}" aria-label="Enlarge screenshot"><img src="${g.shot}" alt="${g.dialog} in Mastercam 2025" loading="lazy"></button><figcaption>${g.dialog} in Mastercam 2025 · tap to enlarge</figcaption></figure>` : ''}
+        <h3>Good to know</h3>
+        <ul class="sel-tips">${g.tips.map((s) => html`<li>${s}</li>`)}</ul>
+        <p><a class="btn ghost" href="#/op/${op.id}/${first.id}">Next: ${nm(first)} ›</a></p>
+      </div>
+    </div>
+  </div>`;
 }
 
 function versionBox(op, V) {

@@ -12,9 +12,10 @@ import * as quiz from './views/quiz.js';
 import * as practice from './views/practice.js';
 import * as cad from './views/cad.js';
 import * as versionsView from './views/versions.js';
+import * as stepParts from './views/stepparts.js';
 import { cadTabs } from './data/cad.js';
 
-export const APP_VERSION = '1.8.1';
+export const APP_VERSION = '1.9.0';
 
 // ---------- theme ----------
 const applyTheme = (th) => {
@@ -35,7 +36,7 @@ function parse() {
 }
 
 const routes = {
-  '': home, learn: home, op: opView, fix, tools, glossary: misc, saved: misc, about: misc, quiz, practice, cad, versions: versionsView,
+  '': home, learn: home, op: opView, fix, tools, glossary: misc, saved: misc, about: misc, quiz, practice, cad, versions: versionsView, myparts: stepParts,
 };
 
 let cleanup = () => {};
@@ -161,6 +162,7 @@ function renderNav(r) {
       <a href="#/tools/feeds" ${cur(top === 'tools' && opId === 'feeds')}>${raw(ui.calc)}${t('feeds')}</a>
       <a href="#/tools/gcode" ${cur(top === 'tools' && opId === 'gcode')}>${raw(ui.gcode)}${t('gcode')}</a>
       <a href="#/practice" ${cur(top === 'practice')}>${raw(ui.part)}Practice parts</a>
+      <a href="#/myparts" ${cur(top === 'myparts')}>${raw(ui.part)}Your STEP parts</a>
       <a href="#/cad" ${cur(top === 'cad')}>${raw(ui.book)}Design (CAD)</a>
       <a href="#/versions" ${cur(top === 'versions')}>${raw(ui.versions)}Versions 2018–2026</a>
       <a href="#/quiz" ${cur(top === 'quiz')}>${raw(ui.check)}Test yourself</a>
@@ -187,7 +189,7 @@ function renderNav(r) {
   }
   document.querySelectorAll('.tabbar [data-tab]').forEach((a) => {
     const tab = a.dataset.tab;
-    const on = tab === 'learn' ? !top || top === 'learn' || top === 'op' || top === 'glossary' || top === 'quiz' || top === 'cad' : tab === 'tools' ? top === 'tools' || top === 'saved' : top === tab;
+    const on = tab === 'practice' ? top === 'practice' || top === 'myparts' : tab === 'learn' ? !top || top === 'learn' || top === 'op' || top === 'glossary' || top === 'quiz' || top === 'cad' : tab === 'tools' ? top === 'tools' || top === 'saved' : top === tab;
     if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   });
 }
