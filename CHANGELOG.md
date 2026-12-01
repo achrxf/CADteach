@@ -2,6 +2,12 @@
 
 Versions follow `MAJOR.MINOR.PATCH`: a new product area or app platform is a major version, new toolpaths or tools are minor, fixes and content corrections are patches.
 
+## 1.10.1 — 2026-12-01
+
+- How to select: you can now select in 3D. Hover an edge and it lights up with its name; click it to pick it. Picked chains show thick in their colour with the green start point and the direction arrow; a wrong pick lights the right edge in green. Hidden edges behind the part cannot be picked, as in Mastercam
+- Iso / Top / Front buttons in 3D, a closer starting view, and the app remembers whether you prefer 2D or 3D
+- Wrong picks now also say what to pick instead
+
 ## 1.10.0 — 2026-12-01
 
 - How to select now works like Mastercam: a function panel (Chaining with its modes and methods, Chain Options with region counts, Toolpath Hole Definition with the hole list, solid edge selection) beside a graphics window with the Mastercam background, gnomon and status bar. OK, Cancel and Reverse are on the panel; pressing OK too early tells you what is still missing

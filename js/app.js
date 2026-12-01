@@ -15,7 +15,7 @@ import * as versionsView from './views/versions.js';
 import * as stepParts from './views/stepparts.js';
 import { cadTabs } from './data/cad.js';
 
-export const APP_VERSION = '1.10.0';
+export const APP_VERSION = '1.10.1';
 
 // ---------- theme ----------
 const applyTheme = (th) => {

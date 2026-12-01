@@ -6,7 +6,7 @@
 //
 //   mountSelect(el, guide, scene, { opId, sceneId }) -> stop()
 
-import { buildResult, solidFor } from './select-result.js';
+import { buildResult, solidFor, ents3d } from './select-result.js';
 
 const f2 = (n) => +n.toFixed(1);
 const ptsD = (pts, closed) => 'M' + pts.map((p) => p.map(f2).join(',')).join('L') + (closed ? 'Z' : '');
@@ -45,8 +45,10 @@ export function mountSelect(el, guide, scene, opts = {}) {
         <g class="ss-scene"></g><g class="ss-res"></g><g class="ss-gnomon"></g>
       </svg>
       <div class="mc-3d" hidden></div>
+      <div class="mc-hint3d" hidden>Click an edge on the part to select it · drag to turn · scroll to zoom</div>
       <div class="mc-tools">
         <span class="mc-seg" role="group" aria-label="View"><button type="button" data-v="2d" aria-pressed="true">2D</button><button type="button" data-v="3d" aria-pressed="false">3D</button></span>
+        <span class="mc-seg mc-views" role="group" aria-label="3D view" hidden><button type="button" data-view="iso">Iso</button><button type="button" data-view="top">Top</button><button type="button" data-view="front">Front</button></span>
         <button type="button" class="mc-play" data-play hidden>▶ Play</button>
         <span class="mc-key" hidden><i class="f"></i>feed <i class="r"></i>rapid</span>
       </div>
@@ -139,17 +141,32 @@ export function mountSelect(el, guide, scene, opts = {}) {
   const setPlay = () => { const b = $('[data-play]'); b.hidden = !result; b.textContent = playing ? '❚❚ Pause' : prog >= 1 ? '↺ Replay' : '▶ Play'; $('.mc-key').hidden = !result; };
 
   // ---------------------------------------------------------------- 3D
-  const chains3 = () => [...picked.entries()].filter(([id]) => ent(id).pts && (opts.sceneId === 'plate' || opts.sceneId === 'chamfer' || opts.sceneId === 'peel'))
-    .map(([id, p]) => ({ color: ROLE_COL[p.role], p3: ent(id).pts.concat(ent(id).closed ? [ent(id).pts[0]] : []).map(([x, y]) => [x, -y, id === 'bossEdge' ? 10.2 : 0.2]) }));
   async function show3d(on) {
     mode3d = on;
+    try { localStorage.setItem('cadteach:sel3d', on ? '1' : ''); } catch {}
     el.querySelectorAll('[data-v]').forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.v === '3d') === on)));
     svg.style.visibility = on ? 'hidden' : ''; box3.hidden = !on;
+    $('.mc-views').hidden = !on; $('.mc-hint3d').hidden = !on || done;
     if (on && !v3 && !v3loading) {
       v3loading = true;
       try {
         const { mount3d } = await import('./select3d.js');
-        v3 = await mount3d(box3, { solid: result ? result.solid : solidFor(opts.opId, S, opts.sceneId), moves: result ? result.moves : [], tool: result?.tool, chains: chains3(), view: result?.view || (opts.sceneId === 'loft' ? 'oblique' : '') });
+        const hex = (c) => parseInt(c.slice(1), 16);
+        v3 = await mount3d(box3, {
+          solid: result ? result.solid : solidFor(opts.opId, S, opts.sceneId), moves: result ? result.moves : [], tool: result?.tool,
+          view: result?.view || (opts.sceneId === 'loft' ? 'oblique' : ''),
+          ents3: ents3d(opts.sceneId, S), roleCols: Object.fromEntries(Object.entries(ROLE_COL).map(([r, c]) => [r, hex(c)])),
+          closed: Object.fromEntries(Object.entries(S.ents).map(([id, e]) => [id, !!e.closed])),
+          noArrow: Object.fromEntries(Object.entries(S.ents).map(([id, e]) => [id, !!e.noArrow])),
+          onHover: (id) => { const t = $('.mc-hint3d'); if (done) return; t.textContent = id ? `${(S.ents[id].label || [0, 0, id])[2]}: click to select` : 'Click an edge on the part to select it · drag to turn · scroll to zoom'; },
+          onPick: (h) => {
+            if (done) return;
+            if (!h) { const cur = step(); if (cur && cur.pick) { msg = 'Nothing there: click right on an edge or a line. ' + cur.say; draw(); } return; }
+            const p2 = S.ents[h.id].pts[h.idx] || S.ents[h.id].pts[0];
+            click(h.id, p2[0], p2[1]);
+          },
+        });
+        sync3d();
         v3.setProgress(prog);
       } catch { box3.innerHTML = '<p class="mc-no3d">3D needs WebGL.</p>'; }
       v3loading = false;
@@ -193,21 +210,24 @@ export function mountSelect(el, guide, scene, opts = {}) {
     list.innerHTML = guide.steps.map((s, i) => `<li class="${i < k || done ? 'done' : i === k ? 'cur' : ''}">${esc(s.short || s.say)}</li>`).join('');
   }
 
-  const draw = () => { drawScene(); drawPanel(); };
+  const hintSet = () => { const cur = step(); return new Set(msg && cur && cur.pick ? cur.pick.filter((id) => !picked.has(id)) : []); };
+  const sync3d = () => v3?.setState({ picked: new Map(picked), hint: hintSet(), done });
+  const draw = () => { drawScene(); drawPanel(); sync3d(); };
   function finish() {
     done = true; msg = '';
     try { result = buildResult(opts.opId, S, Object.fromEntries(picked)); } catch (e) { result = null; }
     if (result) { prepResult(); reset3d(); }
     draw(); setPlay(); play(true);
+    $('.mc-hint3d').hidden = true;
   }
-  const next = () => { k++; msg = ''; if (k >= guide.steps.length) finish(); else { draw(); v3?.setChains(chains3()); } };
+  const next = () => { k++; msg = ''; if (k >= guide.steps.length) finish(); else { draw(); } };
 
   function click(id, x, y) {
     const cur = step();
     if (done || !cur) return;
     if (!cur.pick) { msg = cur.btn === 'OK' ? 'All picked: press OK.' : cur.btn ? `Press ${cur.btn} first.` : ''; draw(); return; }
     if (picked.has(id)) { msg = 'Already selected. ' + cur.say; draw(); return; }
-    if (!cur.pick.includes(id)) { const e = ent(id); msg = (cur.wrong && cur.wrong[id]) || (e && e.why) || `Not this one. ${cur.say}`; draw(); return; }
+    if (!cur.pick.includes(id)) { const e = ent(id); msg = (cur.wrong && cur.wrong[id]) || (e && e.why ? `${e.why} ${cur.short || cur.say}.`.replace('..', '.') : `Not this one. ${cur.say}`); draw(); return; }
     const e = ent(id);
     let start = 0;
     if (e.closed && e.pts) { let best = 1e9; e.pts.forEach((p, i) => { const d = Math.hypot(p[0] - x, p[1] - y); if (d < best) { best = d; start = i; } }); }
@@ -219,7 +239,7 @@ export function mountSelect(el, guide, scene, opts = {}) {
     }
     picked.set(id, { role: cur.role || 'a', order: ++order, start, rev });
     msg = '';
-    if (cur.all && cur.pick.some((i) => !picked.has(i))) { draw(); v3?.setChains(chains3()); return; }
+    if (cur.all && cur.pick.some((i) => !picked.has(i))) { draw(); return; }
     next();
   }
 
@@ -231,6 +251,8 @@ export function mountSelect(el, guide, scene, opts = {}) {
     click(g.dataset.id, p.x, p.y);
   };
   const onBtn = (ev) => {
+    const vw = ev.target.closest('[data-view]');
+    if (vw) { v3?.view(vw.dataset.view); return; }
     const v = ev.target.closest('[data-v]');
     if (v) { show3d(v.dataset.v === '3d'); return; }
     if (ev.target.closest('[data-play]')) { if (playing) { playing = false; cancelAnimationFrame(raf); setPlay(); } else play(prog >= 1); return; }
@@ -243,7 +265,7 @@ export function mountSelect(el, guide, scene, opts = {}) {
       const last = [...picked.values()].pop();
       if (last) last.rev = !last.rev;
       if (cur.btn === 'Reverse') { next(); return; }
-      msg = cur.btn === 'OK' && cur.say.includes('clockwise') ? '' : ''; draw(); v3?.setChains(chains3()); return;
+      draw(); return;
     }
     if (a === 'Window' && cur.btn === 'Window') { cur.pick.forEach((id) => { if (!picked.has(id)) picked.set(id, { role: cur.role || 'a', order: ++order, start: 0 }); }); next(); return; }
     if (a === 'OK') {
@@ -255,5 +277,6 @@ export function mountSelect(el, guide, scene, opts = {}) {
   svg.addEventListener('click', onSvg);
   el.addEventListener('click', onBtn);
   draw(); setPlay();
+  try { if (localStorage.getItem('cadteach:sel3d') === '1') show3d(true); } catch {}
   return () => { cancelAnimationFrame(raf); v3?.dispose(); svg.removeEventListener('click', onSvg); el.removeEventListener('click', onBtn); el.innerHTML = ''; el.classList.remove('mc'); };
 }

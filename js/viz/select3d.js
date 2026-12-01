@@ -53,7 +53,7 @@ export async function mount3d(el, data) {
   const renderer = new T.WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   el.append(renderer.domElement);
-  renderer.domElement.style.cssText = 'display:block;width:100%;height:100%;touch-action:none';
+  renderer.domElement.style.cssText = 'display:block;width:100%;height:100%;touch-action:none;user-select:none';
   const scene = new T.Scene();
   scene.add(new T.HemisphereLight(0xffffff, 0x6b7785, 1.6));
   const sun = new T.DirectionalLight(0xffffff, 1.4); sun.position.set(-200, -300, 500); scene.add(sun);
@@ -64,18 +64,77 @@ export async function mount3d(el, data) {
   const camera = new T.PerspectiveCamera(32, 1, 1, 20000); camera.up.set(0, 0, 1);
   const controls = new Orbit(camera, renderer.domElement); controls.enableDamping = true;
   const dir = new T.Vector3(...(data.view === 'oblique' ? [0.35, -1, 0.75] : [-0.55, -0.95, 0.9])).normalize();
-  camera.position.copy(c).add(dir.multiplyScalar(size * 1.75)); controls.target.copy(c); controls.update();
+  camera.position.copy(c).add(dir.multiplyScalar(size * 1.35)); controls.target.copy(c); controls.update();
 
-  // chains picked so far
-  const chainGroup = new T.Group(); scene.add(chainGroup);
-  const setChains = (list) => {
-    chainGroup.clear();
-    for (const ch of list) {
-      const geo = new T.BufferGeometry().setFromPoints(ch.p3.map((p) => new T.Vector3(...p)));
-      chainGroup.add(new T.Line(geo, new T.LineBasicMaterial({ color: ch.color, depthTest: false, transparent: true })));
+  // Pickable geometry: every entity of the drawing at its real 3D position. Hover lights it up,
+  // a click picks it (onPick), picked chains are drawn thick in their role colour with the start
+  // point and the direction arrow, as in the 2D drawing.
+  const ents = data.ents3 || {}, objs = {};
+  const entGroup = new T.Group(), deco = new T.Group(); scene.add(entGroup, deco);
+  for (const [id, pts] of Object.entries(ents)) {
+    const v = pts.map((p) => new T.Vector3(...p)); if (data.closed?.[id]) v.push(v[0].clone());
+    const line = new T.Line(new T.BufferGeometry().setFromPoints(v), new T.LineBasicMaterial({ color: 0x19222c, transparent: true, depthTest: false }));
+    line.renderOrder = 3; line.userData.id = id; entGroup.add(line);
+    objs[id] = { line, v };
+  }
+  const tubeR = size * 0.004;
+  let state = { picked: new Map(), hint: new Set(), done: false, hover: null };
+  const Y = new T.Vector3(0, 1, 0);
+  const basic = (col, op = 1) => new T.MeshBasicMaterial({ color: col, transparent: true, opacity: op, depthTest: false });
+  function redraw() {
+    deco.traverse((o) => { o.geometry?.dispose(); o.material?.dispose?.(); }); deco.clear();
+    for (const [id, o] of Object.entries(objs)) {
+      const p = state.picked.get(id);
+      const col = state.done ? 0x5b6570 : p ? data.roleCols[p.role] : state.hint.has(id) ? 0x1e9e5a : id === state.hover ? 0xf2a300 : 0x19222c;
+      o.line.material.color.set(col); o.line.material.opacity = state.done ? 0.45 : 1;
+      if (state.done || !(p || id === state.hover || state.hint.has(id))) continue;
+      const path = new T.CurvePath();
+      for (let i = 1; i < o.v.length; i++) if (o.v[i].distanceTo(o.v[i - 1]) > 1e-6) path.add(new T.LineCurve3(o.v[i - 1], o.v[i]));
+      if (!path.curves.length) continue;
+      const tube = new T.Mesh(new T.TubeGeometry(path, Math.min(400, o.v.length * 3), p ? tubeR : tubeR * 0.75, 6, false), basic(col, p ? 1 : 0.8));
+      tube.renderOrder = 4; deco.add(tube);
+      if (p && !data.noArrow?.[id]) {
+        let pts = ents[id].map((q) => new T.Vector3(...q));
+        if (data.closed?.[id]) pts = [...pts.slice(p.start), ...pts.slice(0, p.start + 1)];
+        if (p.rev) pts.reverse();
+        const a = pts[0], d = pts[Math.min(3, pts.length - 1)].clone().sub(a).normalize(), h = tubeR * 16;
+        const dot = new T.Mesh(new T.SphereGeometry(tubeR * 3.4, 16, 8), basic(0x1e9e5a)); dot.position.copy(a); dot.renderOrder = 5; deco.add(dot);
+        const cone = new T.Mesh(new T.ConeGeometry(tubeR * 4.2, h, 16), basic(data.roleCols[p.role]));
+        cone.quaternion.setFromUnitVectors(Y, d); cone.position.copy(a).addScaledVector(d, h * 1.1); cone.renderOrder = 5; deco.add(cone);
+      }
     }
+  }
+  redraw();
+
+  // picking: lines are picked if they are not hidden behind the part
+  const ray = new T.Raycaster(); ray.params.Line.threshold = size * 0.011;
+  const ndc = new T.Vector2();
+  const pickAt = (e) => {
+    const r = renderer.domElement.getBoundingClientRect();
+    ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+    ray.setFromCamera(ndc, camera);
+    const wall = ray.intersectObject(solid, true).find((h) => h.object.isMesh);
+    const lim = wall ? wall.distance + size * 0.03 : Infinity;
+    const h = ray.intersectObjects(entGroup.children, false).find((x) => x.distance <= lim);
+    if (!h) return null;
+    const id = h.object.userData.id, n = ents[id].length;
+    return { id, idx: Math.min(n - 1, h.index ?? 0) };
   };
-  setChains(data.chains || []);
+  // where a 3D point is on screen (used by the tests)
+  el.__proj = (x, y, z) => { const v = new T.Vector3(x, y, z).project(camera), r = renderer.domElement.getBoundingClientRect(); return [r.left + ((v.x + 1) / 2) * r.width, r.top + ((1 - v.y) / 2) * r.height]; };
+  let down = null;
+  const el2 = renderer.domElement;
+  el2.addEventListener('pointerdown', (e) => { down = [e.clientX, e.clientY]; });
+  el2.addEventListener('pointerup', (e) => {
+    if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5 || state.done) { down = null; return; }
+    down = null; data.onPick?.(pickAt(e));
+  });
+  el2.addEventListener('pointermove', (e) => {
+    if (e.buttons || state.done) return;
+    const h = pickAt(e), id = h ? h.id : null;
+    el2.style.cursor = id ? 'pointer' : '';
+    if (id !== state.hover) { state.hover = id; redraw(); data.onHover?.(id); }
+  });
 
   // toolpath: one line-segment list, coloured per move, revealed with drawRange
   const segs = [], cols = [], cum = [0];
@@ -118,7 +177,13 @@ export async function mount3d(el, data) {
   const loop = () => { if (!alive) return; controls.update(); renderer.render(scene, camera); raf = requestAnimationFrame(loop); };
   loop();
   return {
-    setProgress, setChains,
+    setProgress,
+    setState(st) { state = { ...state, ...st }; redraw(); },
+    view(v) {
+      const dirs = { iso: data.view === 'oblique' ? [0.35, -1, 0.75] : [-0.55, -0.95, 0.9], top: [0, -0.001, 1], front: [0, -1, 0.001] };
+      const d = new T.Vector3(...dirs[v]).normalize();
+      camera.position.copy(c).add(d.multiplyScalar(size * 1.35)); controls.target.copy(c); controls.update();
+    },
     dispose() { alive = false; cancelAnimationFrame(raf); ro.disconnect(); controls.dispose(); scene.traverse((o) => { o.geometry?.dispose(); [].concat(o.material || []).forEach((m) => m.dispose()); }); renderer.dispose(); renderer.domElement.remove(); },
   };
 }

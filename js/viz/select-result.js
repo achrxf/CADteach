@@ -4,7 +4,7 @@
 //   tool: { r, type: 'flat'|'ball'|'chamfer'|'drill'|'face' }, note, solid: description of the part for 3D
 // Drawing units are treated as mm. The drawings are top views (Y down on screen), except Lofted
 // (oblique) and Revolved (side view), which give their own 2D projection.
-import { rr, circ, obround, loftProj, loftH } from '../data/select.js';
+import { rr, circ, obround, loftProj, loftH, loftSec } from '../data/select.js';
 
 const TAU = Math.PI * 2;
 const top = (pts, z) => pts.map(([x, y, zz]) => [x, y, zz ?? z]);
@@ -363,4 +363,38 @@ export function solidFor(opId, scene, sceneId) {
   if (sceneId === 'plate') return PLATE;
   if (sceneId === 'chamfer') return CHAMFER;
   try { return G[opId](scene, {}).solid; } catch { return PLATE; }
+}
+
+// Where each pickable entity of a drawing sits in 3D (same points, same order as in 2D), so the
+// geometry can be picked in the 3D view too. Top views: [x, -y, z]; Revolved and Lofted have
+// their own mapping.
+export function ents3d(sceneId, scene) {
+  const out = {}, E = scene.ents;
+  const flat = (id, z) => { out[id] = E[id].pts.map(([x, y]) => [x, -y, z]); };
+  if (sceneId === 'plate') Object.keys(E).forEach((id) => flat(id, 0.05));
+  else if (sceneId === 'chamfer') { flat('outerEdge', 0.05); flat('pocketEdge', 0.05); flat('bossEdge', 10.05); flat('pocketFloor', -14.95); }
+  else if (sceneId === 'peel') Object.keys(E).forEach((id) => flat(id, 0.05));
+  else if (sceneId === 'sweep2d') {
+    const r = 22, n = E.across.pts.length - 1;
+    out.along = E.along.pts.map(([x, y]) => [x, -y, -r]);
+    out.across = E.across.pts.map((_, i) => { const a = (i / n) * (Math.PI / 2); return [285, -(50 + r * (1 - Math.sin(a))), -r * (1 - Math.cos(a))]; });
+  } else if (sceneId === 'sweep3d') {
+    const A = E.along.pts, rg = 18, zb = (t) => -rg - 6 + 10 * t;
+    out.along = A.map(([x, y], i) => [x, -y, zb(i / (A.length - 1))]);
+    const [p0, p1] = A, l = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]), nx = -(p1[1] - p0[1]) / l, ny = (p1[0] - p0[0]) / l, n = E.across.pts.length - 1;
+    out.across = E.across.pts.map((_, i) => { const ph = -Math.PI / 2 + (i / n) * Math.PI; return [p0[0] + nx * rg * Math.sin(ph), -(p0[1] + ny * rg * Math.sin(ph)), zb(0) + rg * (1 - Math.cos(ph))]; });
+  } else if (sceneId === 'revolve') {
+    out.profile = E.profile.pts.map(([x, y]) => [x, 0, 140 - y]);
+    out.axis = E.axis.pts.map(([x]) => [x, 0, 0]);
+  } else if (sceneId === 'loft') {
+    [1, 2, 3].forEach((i) => { const n = E[`s${i}`].pts.length - 1; out[`s${i}`] = E[`s${i}`].pts.map((_, k) => loftSec(i, k / n)); });
+  } else if (sceneId === 'ruled') { flat('c1', 0); flat('c2', 40); }
+  else if (sceneId === 'coons') {
+    const n = (id) => E[id].pts.length - 1;
+    out.a1 = E.a1.pts.map(([x, y], i) => [x, -y, 30 + 10 * Math.sin((i / n('a1')) * Math.PI)]);
+    out.a2 = E.a2.pts.map(([x, y], i) => [x, -y, 5 * Math.sin((i / n('a2')) * Math.PI)]);
+    out.c1 = E.c1.pts.map(([x, y], i) => { const v = i / n('c1'); return [x, -y, lerp(30, 0, v) + 8 * Math.sin(v * Math.PI)]; });
+    out.c2 = E.c2.pts.map(([x, y], i) => { const v = i / n('c2'); return [x, -y, lerp(30, 0, v) - 6 * Math.sin(v * Math.PI)]; });
+  }
+  return out;
 }
