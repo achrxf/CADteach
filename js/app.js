@@ -15,7 +15,7 @@ import * as versionsView from './views/versions.js';
 import * as stepParts from './views/stepparts.js';
 import { cadTabs } from './data/cad.js';
 
-export const APP_VERSION = '1.9.0';
+export const APP_VERSION = '1.10.0';
 
 // ---------- theme ----------
 const applyTheme = (th) => {
@@ -162,7 +162,7 @@ function renderNav(r) {
       <a href="#/tools/feeds" ${cur(top === 'tools' && opId === 'feeds')}>${raw(ui.calc)}${t('feeds')}</a>
       <a href="#/tools/gcode" ${cur(top === 'tools' && opId === 'gcode')}>${raw(ui.gcode)}${t('gcode')}</a>
       <a href="#/practice" ${cur(top === 'practice')}>${raw(ui.part)}Practice parts</a>
-      <a href="#/myparts" ${cur(top === 'myparts')}>${raw(ui.part)}Your STEP parts</a>
+      <a href="#/myparts" ${cur(top === 'myparts')}>${raw(ui.part)}Your practice parts</a>
       <a href="#/cad" ${cur(top === 'cad')}>${raw(ui.book)}Design (CAD)</a>
       <a href="#/versions" ${cur(top === 'versions')}>${raw(ui.versions)}Versions 2018–2026</a>
       <a href="#/quiz" ${cur(top === 'quiz')}>${raw(ui.check)}Test yourself</a>

@@ -2,6 +2,13 @@
 
 Versions follow `MAJOR.MINOR.PATCH`: a new product area or app platform is a major version, new toolpaths or tools are minor, fixes and content corrections are patches.
 
+## 1.10.0 — 2026-12-01
+
+- How to select now works like Mastercam: a function panel (Chaining with its modes and methods, Chain Options with region counts, Toolpath Hole Definition with the hole list, solid edge selection) beside a graphics window with the Mastercam background, gnomon and status bar. OK, Cancel and Reverse are on the panel; pressing OK too early tells you what is still missing
+- After OK, the toolpath a correct selection gives is played on the part: feed in blue, rapids in yellow, the tool moving, built from your picks (start point and direction for Contour, the order you clicked the holes for Drill, the edges you picked for Model Chamfer). Play, pause, replay
+- 2D / 3D switch: the part in 3D at any step, and the toolpath drawing itself in with the real tool shape (flat, ball, chamfer, drill, face mill), for all 19 toolpaths
+- Your practice parts: the 3D viewer from the practice-parts chat, the same page: materials, lettered features, toolpath notes, X Y Z readout, section with the cut face, stock, wire, edges, labels and Edit model. Each feature now links to its toolpath and to How to select. The feature finder and suggested program are one click away
+
 ## 1.9.0 — 2026-11-30
 
 How to select, and your own parts.

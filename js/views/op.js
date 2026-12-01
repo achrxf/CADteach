@@ -172,7 +172,7 @@ export function render(r) {
       }, { rootMargin: '300px' });
       root.querySelectorAll('.param-viz').forEach((el) => io.observe(el));
       const simEl = root.querySelector('[data-select-sim]');
-      if (simEl) import('../viz/select-sim.js').then(async (m) => { const { scenes } = await import('../data/select.js'); if (root.contains(simEl)) cleanups.push(m.mountSelect(simEl, guide, scenes[guide.scene])); });
+      if (simEl) import('../viz/select-sim.js').then(async (m) => { const { scenes } = await import('../data/select.js'); if (root.contains(simEl)) cleanups.push(m.mountSelect(simEl, guide, scenes[guide.scene], { opId: op.id, sceneId: guide.scene })); });
       cleanups.push(() => { io.disconnect(); vizStops.forEach((f) => f()); });
       const lightbox = root.querySelector('.lightbox');
 
@@ -268,7 +268,7 @@ function selectBody(op, g) {
   return html`<div class="page-body sel-page">
     <div class="page-intro"><div>
       <h2>How to select the geometry</h2>
-      <p>Do it here first: click on the drawing in the order Mastercam wants. The drawing answers like Mastercam does, and tells you when a pick is wrong.</p>
+      <p>Do it here first, like in Mastercam: click the geometry in the graphics window in the order the panel asks, check the arrow, press OK. A wrong pick tells you why. After OK you see the toolpath that a correct pick gives, in 2D or 3D.</p>
     </div></div>
     <div class="sel-grid">
       <div class="sel-sim" data-select-sim></div>

@@ -3,7 +3,7 @@
 // Dialog and button names come from shop use; the uncertain ones say "(name to check)".
 
 // ---------------------------------------------------------------- geometry helpers (screen units, y down)
-const rr = (x0, y0, x1, y1, r, n = 6) => {
+export const rr = (x0, y0, x1, y1, r, n = 6) => {
   // rounded rectangle, clockwise on screen, starting at the middle of the top edge
   const p = [], arc = (cx, cy, a0) => { for (let i = 0; i <= n; i++) { const a = a0 + (i / n) * (Math.PI / 2); p.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]); } };
   for (let x = (x0 + x1) / 2; x < x1 - r; x += 12) p.push([x, y0]);
@@ -17,11 +17,11 @@ const rr = (x0, y0, x1, y1, r, n = 6) => {
   for (let x = x0 + r + 12; x < (x0 + x1) / 2; x += 12) p.push([x, y0]);
   return p;
 };
-const circ = (cx, cy, r, n = 32, ccw = false) => { const p = []; for (let i = 0; i < n; i++) { const a = (ccw ? -1 : 1) * (i / n) * Math.PI * 2 - Math.PI / 2; p.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]); } return p; };
+export const circ = (cx, cy, r, n = 32, ccw = false) => { const p = []; for (let i = 0; i < n; i++) { const a = (ccw ? -1 : 1) * (i / n) * Math.PI * 2 - Math.PI / 2; p.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]); } return p; };
 const ccwr = (pts) => [pts[0], ...pts.slice(1).reverse()];
 const line = (a, b, n = 8) => Array.from({ length: n + 1 }, (_, i) => [a[0] + ((b[0] - a[0]) * i) / n, a[1] + ((b[1] - a[1]) * i) / n]);
-const curve = (f, n = 30) => Array.from({ length: n + 1 }, (_, i) => f(i / n));
-const obround = (x0, x1, y, r) => {
+export const curve = (f, n = 30) => Array.from({ length: n + 1 }, (_, i) => f(i / n));
+export const obround = (x0, x1, y, r) => {
   const p = [];
   for (let x = x0; x <= x1; x += 10) p.push([x, y - r]);
   for (let i = 0; i <= 8; i++) { const a = -Math.PI / 2 + (i / 8) * Math.PI; p.push([x1 + r * Math.cos(a), y + r * Math.sin(a)]); }
@@ -78,10 +78,14 @@ const revolve = {
     axis: { pts: line([40, 140], [380, 140]), label: [384, 144, 'axis'], noArrow: true },
   },
 };
+// Lofted sections are drawn in an oblique view: section i lies in a vertical plane at X = (i-1)*120.
+export const loftProj = (X, Y, Z) => [60 + X + Y * 0.77, 200 - Y * 0.714 - Z];
+export const loftH = [58, 76, 94];
+export const loftSec = (i, t) => [(i - 1) * 120, 70 * t, loftH[i - 1] * Math.sin(t * Math.PI)];
 const loft = {
   decor: '',
   ents: Object.fromEntries([1, 2, 3].map((i) => [`s${i}`, {
-    pts: curve((t) => [60 + (i - 1) * 120 + t * 90 * 0.6, 200 - (40 + i * 18) * Math.sin(t * Math.PI) - t * 50]),
+    pts: curve((t) => loftProj(...loftSec(i, t))),
     label: [56 + (i - 1) * 120, 222, `section ${i}`],
   }])),
 };

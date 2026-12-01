@@ -1,0 +1,366 @@
+// The toolpath each "How to select" guide produces once the geometry is picked correctly.
+// buildResult(opId, picks) returns:
+//   moves: [{ p2: [[sx,sy]...] (drawing), p3: [[X,Y,Z]...] (3D, Z up), rapid }]
+//   tool: { r, type: 'flat'|'ball'|'chamfer'|'drill'|'face' }, note, solid: description of the part for 3D
+// Drawing units are treated as mm. The drawings are top views (Y down on screen), except Lofted
+// (oblique) and Revolved (side view), which give their own 2D projection.
+import { rr, circ, obround, loftProj, loftH } from '../data/select.js';
+
+const TAU = Math.PI * 2;
+const top = (pts, z) => pts.map(([x, y, zz]) => [x, y, zz ?? z]);
+// one move from top-view points (x, y, z)
+const mv = (pts, rapid = false) => ({ p2: pts.map(([x, y]) => [x, y]), p3: pts.map(([x, y, z]) => [x, -y, z]), rapid });
+const lerp = (a, b, t) => a + (b - a) * t;
+const closeLoop = (pts) => [...pts, pts[0]];
+
+function centroid(pts) { let x = 0, y = 0; for (const p of pts) { x += p[0]; y += p[1]; } return [x / pts.length, y / pts.length]; }
+// offset a closed, roughly convex loop; d > 0 = away from its centre
+function offsetLoop(pts, d) {
+  const c = centroid(pts), n = pts.length;
+  return pts.map((p, i) => {
+    const a = pts[(i - 1 + n) % n], b = pts[(i + 1) % n];
+    let tx = b[0] - a[0], ty = b[1] - a[1]; const l = Math.hypot(tx, ty) || 1; tx /= l; ty /= l;
+    let nx = ty, ny = -tx;
+    if (nx * (p[0] - c[0]) + ny * (p[1] - c[1]) < 0) { nx = -nx; ny = -ny; }
+    return [p[0] + nx * d, p[1] + ny * d];
+  });
+}
+// keep only the parts of a polyline where keep(p) is true
+function clip(pts, keep) {
+  const out = []; let cur = [];
+  for (const p of pts) { if (keep(p)) cur.push(p); else if (cur.length) { if (cur.length > 1) out.push(cur); cur = []; } }
+  if (cur.length > 1) out.push(cur);
+  return out;
+}
+function resample(pts, step) {
+  const out = [pts[0]];
+  for (let i = 1; i < pts.length; i++) {
+    const a = pts[i - 1], b = pts[i], l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.ceil(l / step));
+    for (let k = 1; k <= n; k++) out.push([lerp(a[0], b[0], k / n), lerp(a[1], b[1], k / n)]);
+  }
+  return out;
+}
+// trochoidal (dynamic) motion along a polyline: small loops of radius rho, advancing `pitch` per loop
+function troch(pts, rho, pitch) {
+  const P = resample(pts, 1), out = [];
+  let s = 0;
+  for (let i = 1; i < P.length; i++) {
+    const a = P[i - 1], b = P[i], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, tx = (b[0] - a[0]) / l, ty = (b[1] - a[1]) / l;
+    s += l;
+    const th = (s / pitch) * TAU;
+    out.push([b[0] + rho * (Math.cos(th) * tx - Math.sin(th) * ty), b[1] + rho * (Math.cos(th) * ty + Math.sin(th) * tx)]);
+  }
+  return out;
+}
+// a closed loop resampled to exactly n points by arc length, starting at its first point
+function resampleN(pts, n) {
+  const P = closeLoop(pts), L = [0];
+  for (let i = 1; i < P.length; i++) L.push(L[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]));
+  const tot = L.at(-1), out = []; let j = 1;
+  for (let k = 0; k <= n; k++) {
+    const s = (k / n) * tot;
+    while (j < L.length - 1 && L[j] < s) j++;
+    const u = (s - L[j - 1]) / (L[j] - L[j - 1] || 1);
+    out.push([lerp(P[j - 1][0], P[j][0], u), lerp(P[j - 1][1], P[j][1], u)]);
+  }
+  return out;
+}
+const orient = (ent, pick) => {
+  let pts = ent.pts.slice();
+  if (ent.closed) pts = [...pts.slice(pick.start), ...pts.slice(0, pick.start + 1)];
+  if (pick.rev) pts.reverse();
+  return pts;
+};
+const helix = (cx, cy, r, z0, z1, pitch, a0 = -Math.PI / 2) => {
+  const turns = Math.abs(z1 - z0) / pitch, n = Math.max(24, Math.ceil(turns * 48)), out = [];
+  for (let i = 0; i <= n; i++) { const t = i / n, a = a0 + t * turns * TAU; out.push([cx + r * Math.cos(a), cy + r * Math.sin(a), lerp(z0, z1, t)]); }
+  return out;
+};
+const ring = (cx, cy, r, z, n = 64, a0 = -Math.PI / 2) => Array.from({ length: n + 1 }, (_, i) => [cx + r * Math.cos(a0 + (i / n) * TAU), cy + r * Math.sin(a0 + (i / n) * TAU), z]);
+
+// ---------------------------------------------------------------- part solids (for 3D)
+const PLATE = {
+  kind: 'layers',
+  layers: [
+    { z0: -30, z1: -10, outer: rr(20, 20, 400, 240, 14), holes: [circ(250, 110, 6, 24), circ(370, 110, 6, 24), circ(250, 220, 6, 24), circ(370, 220, 6, 24), circ(310, 165, 22, 48)] },
+    { z0: -10, z1: 0, outer: rr(20, 20, 400, 240, 14), holes: [rr(50, 50, 210, 200, 10), obround(256, 364, 62, 12), circ(250, 110, 6, 24), circ(370, 110, 6, 24), circ(250, 220, 6, 24), circ(370, 220, 6, 24), circ(310, 165, 22, 48)] },
+    { z0: -10, z1: 0, outer: circ(130, 125, 26, 48), holes: [] },
+  ],
+};
+const CHAMFER = {
+  kind: 'layers',
+  layers: [
+    { z0: -30, z1: -15, outer: rr(20, 20, 400, 240, 4), holes: [] },
+    { z0: -15, z1: 0, outer: rr(20, 20, 400, 240, 4), holes: [rr(60, 60, 220, 200, 10)] },
+    { z0: 0, z1: 10, outer: rr(250, 60, 370, 160, 6), holes: [] },
+  ],
+};
+
+// ---------------------------------------------------------------- generators
+const G = {};
+const plate = (ops) => ({ solid: PLATE, ...ops });
+
+G.facing = () => {
+  const R = 25, moves = [], ys = [];
+  for (let y = 20 + R * 0.6; y <= 240 - R * 0.6 + 0.1; y += (220 - R * 1.2) / Math.ceil((220 - R * 1.2) / (R * 1.5))) ys.push(y);
+  const x0 = 20 - R - 6, x1 = 400 + R + 6;
+  moves.push(mv([[x0 - 20, ys[0], 25], [x0 - 20, ys[0], 2]], true));
+  const path = [[x0 - 20, ys[0], 0]];
+  ys.forEach((y, i) => { const a = i % 2 ? x1 : x0, b = i % 2 ? x0 : x1; path.push([a, y, 0], [b, y, 0]); });
+  moves.push(mv(path));
+  const e = path[path.length - 1]; moves.push(mv([e, [e[0], e[1], 25]], true));
+  return plate({ moves, tool: { r: R, type: 'face' }, note: 'Ø50 face mill, zigzag, running past the outline on both sides.' });
+};
+
+G.contour = (sc, picks) => {
+  const R = 6, base = orient(sc.ents.outer, picks.outer), loop = offsetLoop(base, R);
+  const c = centroid(base), s = loop[0], n = [s[0] - c[0], s[1] - c[1]], l = Math.hypot(...n);
+  const lead = [s[0] + (n[0] / l) * 14, s[1] + (n[1] / l) * 14];
+  const moves = [];
+  for (const z of [-10, -20]) {
+    moves.push(mv([[lead[0], lead[1], 25], [lead[0], lead[1], 2]], true));
+    moves.push(mv([[lead[0], lead[1], z], [s[0], s[1], z], ...top(closeLoop(loop).slice(1), z), [lead[0], lead[1], z]]));
+    moves.push(mv([[lead[0], lead[1], z], [lead[0], lead[1], 25]], true));
+  }
+  return plate({ moves, tool: { r: R, type: 'flat' }, note: 'Ø12 end mill, outside the outline, clockwise (climb), from the start point you picked. Two depth cuts.' });
+};
+
+function pocketRings(R, stepover, smooth = 10) {
+  const rings = [], isl = [130, 125, 26];
+  const inIsl = (p, d) => Math.hypot(p[0] - isl[0], p[1] - isl[1]) < isl[2] + d;
+  for (let d = R; d < 75; d += stepover) {
+    const lp = rr(50 + d, 50 + d, 210 - d, 200 - d, Math.max(2, smooth - d * 0.4), 8);
+    for (const seg of clip(resample(closeLoop(lp), 3), (p) => !inIsl(p, R))) rings.push(seg);
+  }
+  for (let r = 26 + R; r < 80; r += stepover) {
+    const lp = ring(130, 125, r, 0, 72).map(([x, y]) => [x, y]);
+    for (const seg of clip(lp, (p) => p[0] > 50 + R && p[0] < 210 - R && p[1] > 50 + R && p[1] < 200 - R)) rings.push(seg);
+  }
+  return rings;
+}
+G.pocket = () => {
+  const R = 6, rings = pocketRings(R, 7.5), moves = [];
+  const s = rings[rings.length - 1][0];
+  moves.push(mv([[s[0], s[1], 25], [s[0], s[1], 2]], true));
+  moves.push(mv(helix(s[0], s[1], 4, 0, -10, 2)));
+  rings.slice().reverse().forEach((seg, i) => {
+    if (i) { const a = moves[moves.length - 1].p3.at(-1); moves.push(mv([[a[0], -a[1], 2], [seg[0][0], seg[0][1], 2]], true)); }
+    moves.push(mv(top(seg, -10)));
+  });
+  return plate({ moves, tool: { r: R, type: 'flat' }, note: 'Ø12 end mill: helix in, offsets round the island and out to the wall at Z−10.' });
+};
+
+G['slot-mill'] = () => {
+  const R = 8, moves = [], z = [-2, -4, -6];
+  moves.push(mv([[256, 62, 25], [256, 62, 2]], true));
+  const path = [[256, 62, 0]];
+  z.forEach((zz, i) => { path.push([i % 2 ? 256 : 364, 62, zz]); path.push([i % 2 ? 364 : 256, 62, zz]); });
+  path.push(...top(closeLoop(offsetLoop(obround(256, 364, 62, 12), -(12 - R) + 0.01)).map(([x, y]) => [x, y]), -6));
+  moves.push(mv(path));
+  const e = path.at(-1); moves.push(mv([e, [e[0], e[1], 25]], true));
+  return plate({ moves, tool: { r: R, type: 'flat' }, note: 'Ø16 end mill: ramps down along the centre line, then one finish pass round the slot.' });
+};
+
+G['dynamic-mill'] = () => {
+  const R = 5, rings = pocketRings(R, 11, 18), moves = [];
+  const s = rings[rings.length - 1][0];
+  moves.push(mv([[s[0], s[1], 25], [s[0], s[1], 2]], true));
+  moves.push(mv(helix(s[0], s[1], 5, 0, -10, 1.5)));
+  rings.slice().reverse().forEach((seg, i) => {
+    const t = troch(seg, 4, 6);
+    if (t.length < 2) return;
+    if (i) { const a = moves[moves.length - 1].p3.at(-1); moves.push(mv([[a[0], -a[1], -9.5], [t[0][0], t[0][1], -9.5]], true)); }
+    moves.push(mv(top(t, -10)));
+  });
+  return plate({ moves, tool: { r: R, type: 'flat' }, note: 'Ø10 end mill at full depth: small loops keep the engagement constant. The island (avoidance region) is never touched.' });
+};
+
+G['area-mill'] = () => {
+  const R = 5, rings = pocketRings(R, 8, 22), moves = [];
+  const s = rings[rings.length - 1][0];
+  moves.push(mv([[s[0], s[1], 25], [s[0], s[1], 2]], true));
+  moves.push(mv(helix(s[0], s[1], 5, 0, -10, 1.5)));
+  rings.slice().reverse().forEach((seg, i) => {
+    if (i) { const a = moves[moves.length - 1].p3.at(-1); moves.push(mv([[a[0], -a[1], -9.5], [seg[0][0], seg[0][1], -9.5]], true)); }
+    moves.push(mv(top(seg, -10)));
+  });
+  return plate({ moves, tool: { r: R, type: 'flat' }, note: 'Ø10 end mill: smooth offsets with rounded corners, full depth, round the island.' });
+};
+
+G['dynamic-contour'] = (sc, picks) => {
+  const R = 5, base = orient(sc.ents.outer, picks.outer), moves = [];
+  [18, 11, R].forEach((d, i) => {
+    const t = troch(closeLoop(offsetLoop(base, d)), d === R ? 0.01 : 3.5, 6);
+    moves.push(mv([[t[0][0], t[0][1], 25], [t[0][0], t[0][1], 2]], true));
+    moves.push(mv(top(t, -20)));
+    const e = t.at(-1); moves.push(mv([[e[0], e[1], -20], [e[0], e[1], 25]], true));
+  });
+  return plate({ moves, tool: { r: R, type: 'flat' }, note: 'Ø10 end mill at full depth, stepping in on the wall with small loops; the last pass finishes it.' });
+};
+
+G.drill = (sc, picks) => {
+  const ids = Object.entries(picks).sort((a, b) => a[1].order - b[1].order).map(([id]) => id);
+  const moves = []; let prev = null;
+  for (const id of ids) {
+    const [x, y] = sc.ents[id].center;
+    moves.push(mv(prev ? [[prev[0], prev[1], 3], [x, y, 3]] : [[x, y, 25], [x, y, 3]], true));
+    moves.push(mv([[x, y, 3], [x, y, -8]]));
+    moves.push(mv([[x, y, -8], [x, y, 1]], true));
+    moves.push(mv([[x, y, 1], [x, y, -16]]));
+    moves.push(mv([[x, y, -16], [x, y, 1]], true));
+    moves.push(mv([[x, y, 1], [x, y, -32]]));
+    moves.push(mv([[x, y, -32], [x, y, 3]], true));
+    prev = [x, y];
+  }
+  moves.push(mv([[prev[0], prev[1], 3], [prev[0], prev[1], 25]], true));
+  return plate({ moves, tool: { r: 4.25, type: 'drill' }, note: 'Ø8.5 drill, peck cycle, in the order you clicked the holes.' });
+};
+
+const bore = (kind) => () => {
+  const cx = 310, cy = 165, R = kind === 'thread-mill' ? 7 : 8, rr0 = 22 - R, moves = [];
+  moves.push(mv([[cx, cy, 25], [cx, cy, 2]], true));
+  if (kind === 'circle-mill') {
+    for (const z of [-5, -10, -15]) {
+      moves.push(mv([[cx, cy, z + 5], [cx, cy, z], ...ring(cx, cy, rr0 * 0.5, z, 24, Math.PI).slice(0, 13), ...ring(cx, cy, rr0, z, 64), [cx, cy, z]]));
+    }
+  } else if (kind === 'helix-bore') {
+    moves.push(mv([[cx, cy, 2], [cx, cy - rr0, 2], ...helix(cx, cy, rr0, 0, -15, 2.5), ...ring(cx, cy, rr0, -15, 64), [cx, cy, -15]]));
+  } else {
+    moves.push(mv([[cx, cy, 2], [cx, cy, -15]], true));
+    moves.push(mv([[cx, cy, -15], ...ring(cx, cy, rr0 / 2, -15, 24, Math.PI).slice(0, 13), ...helix(cx, cy, rr0, -15, -1, 2, -Math.PI / 2), [cx, cy, -1]]));
+  }
+  moves.push(mv([[cx, cy, moves.at(-1).p3.at(-1)[2]], [cx, cy, 25]], true));
+  const note = { 'circle-mill': 'Ø16 end mill: arc in from the centre, full circle, three depths.', 'helix-bore': 'Ø16 end mill: helix down the bore, one clean-up circle at the bottom.', 'thread-mill': 'Ø14 thread mill: down to the bottom, arc in, one helix up per thread pitch (climb).' }[kind];
+  return plate({ moves, tool: { r: R, type: 'flat' }, note });
+};
+G['circle-mill'] = bore('circle-mill');
+G['helix-bore'] = bore('helix-bore');
+G['thread-mill'] = bore('thread-mill');
+
+G['model-chamfer'] = (sc, picks) => {
+  const moves = [];
+  const ids = Object.entries(picks).sort((a, b) => a[1].order - b[1].order).map(([id]) => id);
+  for (const id of ids) {
+    const e = sc.ents[id];
+    const inward = id === 'pocketEdge';
+    const loop = closeLoop(offsetLoop(orient(e, picks[id]), inward ? -1.5 : 1.5));
+    const z = id === 'bossEdge' ? 8.5 : -1.5;
+    moves.push(mv([[loop[0][0], loop[0][1], 25], [loop[0][0], loop[0][1], z + 3]], true));
+    moves.push(mv(top(loop, z)));
+    moves.push(mv([[loop.at(-1)[0], loop.at(-1)[1], z], [loop.at(-1)[0], loop.at(-1)[1], 25]], true));
+  }
+  return { solid: CHAMFER, moves, tool: { r: 3, type: 'chamfer' }, note: 'Ø6 90° chamfer mill along each edge you picked, tip 1.5 below the edge.' };
+};
+
+G['peel-mill'] = (sc) => {
+  const A = sc.ents.wallA.pts, B = sc.ents.wallB.pts;
+  const mid = A.map((p, i) => [(p[0] + B[i][0]) / 2, (p[1] + B[i][1]) / 2]);
+  const t = troch(mid, 12, 8), moves = [];
+  moves.push(mv([[t[0][0] - 20, t[0][1], 25], [t[0][0] - 20, t[0][1], -12]], true));
+  moves.push(mv(top([[t[0][0] - 20, t[0][1]], ...t], -12)));
+  const e = t.at(-1); moves.push(mv([[e[0], e[1], -12], [e[0], e[1], 25]], true));
+  const chan = [...A, ...B.slice().reverse()];
+  return { solid: { kind: 'layers', layers: [{ z0: -30, z1: -12, outer: [[20, 40], [400, 40], [400, 220], [20, 220]], holes: [] }, { z0: -12, z1: 0, outer: [[20, 40], [400, 40], [400, 220], [20, 220]], holes: [chan] }] }, moves, tool: { r: 8, type: 'flat' }, note: 'Ø16 end mill: trochoidal peel between the two walls, coming in from the open end.' };
+};
+
+// ---------------------------------------------------------------- wireframe toolpaths: rows of a surface
+const rowsMoves = (rows, zigzag = true, proj = null) => {
+  const moves = [];
+  rows.forEach((row, i) => {
+    const r = zigzag && i % 2 ? row.slice().reverse() : row;
+    const m = { p3: r.map(([x, y, z]) => [x, y, z]), p2: r.map((p) => (proj ? proj(...p) : [p[0], -p[1]])), rapid: false };
+    if (i) { const a = moves.at(-1).p3.at(-1), b = m.p3[0]; moves.push({ p3: [a, b], p2: [moves.at(-1).p2.at(-1), m.p2[0]], rapid: false }); }
+    moves.push(m);
+  });
+  return moves;
+};
+const surf = (rows) => ({ kind: 'rows', rows });
+
+G['swept-2d'] = () => {
+  const r = 22, n = 12, rows = [];
+  for (let i = 0; i <= n; i++) {
+    const a = (i / n) * (Math.PI / 2), inset = r * (1 - Math.sin(a)), z = -r * (1 - Math.cos(a));
+    rows.push(resampleN(rr(170 + inset, 50 + inset, 400 - inset, 230 - inset, Math.max(1, 28 - inset), 8), 160).map(([x, y]) => [x, -y, z]));
+  }
+  const moves = rowsMoves(rows, false);
+  const wall = [rows.at(-1), rows.at(-1).map(([x, y]) => [x, y, -40])];
+  return { solid: { kind: 'rows', rows: [...rows, ...wall.slice(1)], cap: rows[0] }, moves, tool: { r: 4, type: 'ball' }, note: 'Ø8 ball: one flat loop round the outline for each step down the profile.' };
+};
+
+G['swept-3d'] = (sc) => {
+  const A = sc.ents.along.pts, rg = 18, rows = [];
+  const zb = (t) => -rg - 6 + 10 * t;
+  for (let k = -6; k <= 6; k++) {
+    const ph = (k / 6) * (Math.PI * 0.42), row = [];
+    A.forEach((p, i) => {
+      const q = A[Math.min(i + 1, A.length - 1)], o = A[Math.max(i - 1, 0)], tx = q[0] - o[0], ty = q[1] - o[1], l = Math.hypot(tx, ty) || 1;
+      const nx = -ty / l, ny = tx / l, t = i / (A.length - 1);
+      row.push([p[0] + nx * rg * Math.sin(ph), -(p[1] + ny * rg * Math.sin(ph)), zb(t) + rg * (1 - Math.cos(ph))]);
+    });
+    rows.push(row);
+  }
+  return { solid: surf(rows), moves: rowsMoves(rows), tool: { r: 5, type: 'ball' }, note: 'Ø10 ball: passes along the path, stepping across the groove profile; the groove climbs 10 mm.' };
+};
+
+G.revolved = (sc) => {
+  const P = sc.ents.profile.pts, rows = [];
+  const side = (x, y, z) => [x, 140 - z];             // side view: X along, height on screen
+  for (let k = 0; k <= 12; k++) {
+    const ph = Math.PI * (0.08 + 0.84 * (k / 12)), row = [];
+    for (const [x, y] of P) { const r = 140 - y; row.push([x, r * Math.cos(ph), r * Math.sin(ph)]); }
+    rows.push(row);
+  }
+  // cut around the axis: one arc per X station
+  const across = P.filter((_, i) => i % 2 === 0).map(([x, y]) => { const r = 140 - y, arc = []; for (let k = 0; k <= 24; k++) { const ph = Math.PI * (0.08 + 0.84 * (k / 24)); arc.push([x, r * Math.cos(ph), r * Math.sin(ph)]); } return arc; });
+  const moves = rowsMoves(across, true, side);
+  return { solid: surf(rows), moves, tool: { r: 5, type: 'ball' }, note: 'Ø10 ball: arcs over the top round the axis, stepping along it. Seen from the side each arc is a vertical line.' };
+};
+
+G.lofted = () => {
+  const rows = [];
+  // height through the three sections (Lagrange through X = 0, 120, 240)
+  const h = (X) => { const u = X / 120; return loftH[0] * ((u - 1) * (u - 2)) / 2 - loftH[1] * u * (u - 2) + loftH[2] * (u * (u - 1)) / 2; };
+  for (let j = 0; j <= 14; j++) {
+    const t = j / 14, row = [];
+    for (let i = 0; i <= 40; i++) { const X = (i / 40) * 240; row.push([X, 70 * t, h(X) * Math.sin(t * Math.PI)]); }
+    rows.push(row);
+  }
+  const moves = rowsMoves(rows, true, (X, Y, Z) => loftProj(X, Y, Z));
+  return { solid: surf(rows), moves, tool: { r: 4, type: 'ball' }, note: 'Ø8 ball: passes from section 1 to section 3, the shape blending smoothly between them.', view: 'oblique' };
+};
+
+G.ruled = (sc) => {
+  const A = sc.ents.c1.pts, B = sc.ents.c2.pts, rows = [];
+  for (let i = 0; i < A.length; i++) {
+    const row = []; for (let k = 0; k <= 12; k++) { const t = k / 12; row.push([lerp(A[i][0], B[i][0], t), -lerp(A[i][1], B[i][1], t), lerp(0, 40, t)]); }
+    rows.push(row);
+  }
+  return { solid: surf(rows), moves: rowsMoves(rows), tool: { r: 4, type: 'ball' }, note: 'Ø8 ball: straight passes from chain 1 (Z0) up to chain 2 (Z40), matching point to point.' };
+};
+
+G.coons = (sc) => {
+  const a1 = sc.ents.a1.pts, a2 = sc.ents.a2.pts, c1 = sc.ents.c1.pts, c2 = sc.ents.c2.pts;
+  const at = (pts, t) => { const f = t * (pts.length - 1), i = Math.min(pts.length - 2, Math.floor(f)), u = f - i; return [lerp(pts[i][0], pts[i + 1][0], u), lerp(pts[i][1], pts[i + 1][1], u)]; };
+  const zA1 = (u) => 30 + 10 * Math.sin(u * Math.PI), zA2 = (u) => 5 * Math.sin(u * Math.PI), zC1 = (v) => lerp(30, 0, v) + 8 * Math.sin(v * Math.PI), zC2 = (v) => lerp(30, 0, v) - 6 * Math.sin(v * Math.PI);
+  const P = (u, v) => {
+    const A1 = at(a1, u), A2 = at(a2, u), C1 = at(c1, v), C2 = at(c2, v);
+    const p00 = a1[0], p10 = a1.at(-1), p01 = a2[0], p11 = a2.at(-1);
+    const xy = [0, 1].map((k) => (1 - v) * A1[k] + v * A2[k] + (1 - u) * C1[k] + u * C2[k] - ((1 - u) * (1 - v) * p00[k] + u * (1 - v) * p10[k] + (1 - u) * v * p01[k] + u * v * p11[k]));
+    const z = (1 - v) * zA1(u) + v * zA2(u) + (1 - u) * zC1(v) + u * zC2(v) - ((1 - u) * (1 - v) * 30 + u * (1 - v) * 30 + 0 + 0);
+    return [xy[0], -xy[1], z];
+  };
+  const rows = []; for (let j = 0; j <= 14; j++) { const row = []; for (let i = 0; i <= 30; i++) row.push(P(i / 30, j / 14)); rows.push(row); }
+  return { solid: surf(rows), moves: rowsMoves(rows), tool: { r: 4, type: 'ball' }, note: 'Ø8 ball: passes along the patch, stepping across, the shape blended from the four edges.' };
+};
+
+export function buildResult(opId, scene, picks) {
+  const g = G[opId];
+  return g ? g(scene, picks) : null;
+}
+
+// The part alone, before anything is picked (3D view from the first step).
+export function solidFor(opId, scene, sceneId) {
+  if (sceneId === 'plate') return PLATE;
+  if (sceneId === 'chamfer') return CHAMFER;
+  try { return G[opId](scene, {}).solid; } catch { return PLATE; }
+}

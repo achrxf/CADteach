@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mastercam 2025 Practice Parts — 3D Viewer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#eef1f4; --panel:#ffffff; --ink:#1c232b; --muted:#5f6b78; --line:#d8dee5;
+    --accent:#c2410c; --accent-soft:#fdeee6; --sel:#0f4c81;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,sans-serif;font-size:14px}
+  .app{display:grid;grid-template-columns:320px 1fr;height:100vh}
+  aside{background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+  .brand{padding:16px 18px 10px}
+  .back{display:inline-block;margin-bottom:6px;font-size:12px;color:var(--sel);text-decoration:none}.back:hover{text-decoration:underline}
+  .tplinks{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:6px}.tplinks a{font-size:12px;color:var(--sel);text-decoration:none}.tplinks a:hover{text-decoration:underline}
+  body.embedded .back{display:none}
+  .brand h1{font-size:15px;margin:0;font-weight:600;letter-spacing:.01em}
+  .brand p{margin:4px 0 0;color:var(--muted);font-size:12px}
+  .parts{display:flex;gap:6px;padding:4px 18px 12px;flex-wrap:wrap}
+  .parts button{flex:1 0 auto;border:1px solid var(--line);background:#f7f9fa;color:var(--ink);padding:7px 10px;border-radius:7px;font:500 13px "IBM Plex Sans",system-ui,sans-serif;cursor:pointer}
+  .parts button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .meta{padding:12px 18px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .meta h2{font-size:14px;margin:0 0 6px;font-weight:600}
+  .meta dl{display:grid;grid-template-columns:78px 1fr;gap:3px 8px;margin:0;font-size:12.5px}
+  .meta dt{color:var(--muted)} .meta dd{margin:0}
+  .feats{overflow:auto;flex:1;padding:8px 10px 16px}
+  .feat{display:grid;grid-template-columns:26px 1fr;gap:8px;padding:8px;border-radius:8px;cursor:pointer;align-items:start}
+  .feat:hover{background:#f4f6f8}
+  .feat.on{background:var(--accent-soft)}
+  .badge{width:24px;height:24px;border-radius:50%;background:var(--accent);color:#fff;font:600 12px "IBM Plex Sans",system-ui,sans-serif;display:grid;place-items:center}
+  .feat b{display:block;font-weight:500;font-size:13px}
+  .feat span{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+  main{position:relative;min-width:0;min-height:0}
+  #view{position:absolute;inset:0}
+  #labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+  .lbl{position:absolute;transform:translate(-50%,-50%);width:22px;height:22px;border-radius:50%;background:var(--accent);color:#fff;font:600 11px "IBM Plex Sans",system-ui,sans-serif;display:grid;place-items:center;box-shadow:0 1px 4px rgba(0,0,0,.35);pointer-events:auto;cursor:pointer;border:2px solid #fff;transition:transform .12s}
+  .lbl.on{transform:translate(-50%,-50%) scale(1.3);background:var(--sel)}
+  .lbl.hid{opacity:.35}
+  .toolbar{position:absolute;left:12px;right:12px;bottom:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;pointer-events:none}
+  .group{background:rgba(255,255,255,.94);border:1px solid var(--line);border-radius:9px;padding:4px;display:flex;gap:2px;align-items:center;pointer-events:auto;box-shadow:0 2px 10px rgba(20,30,40,.08)}
+  .group button{border:0;background:transparent;padding:6px 10px;border-radius:6px;font:500 12.5px "IBM Plex Sans",system-ui,sans-serif;color:var(--ink);cursor:pointer}
+  .group button:hover{background:#eef1f4}
+  .group button.on{background:var(--ink);color:#fff}
+  .group label{font-size:12.5px;padding:0 6px;color:var(--muted)}
+  .group input[type=range]{width:160px;accent-color:var(--accent)}
+  .zval{font:500 12px "IBM Plex Mono",ui-monospace,monospace;min-width:62px;text-align:right;padding-right:6px}
+  .readout{position:absolute;top:12px;right:12px;background:rgba(28,35,43,.9);color:#fff;border-radius:9px;padding:9px 12px;font:12px "IBM Plex Mono",ui-monospace,monospace;line-height:1.5;pointer-events:none;min-width:170px}
+  .readout .h{font-family:"IBM Plex Sans",system-ui,sans-serif;font-size:11px;opacity:.7;margin-bottom:2px}
+  .card{position:absolute;top:12px;left:12px;max-width:340px;background:rgba(255,255,255,.96);border:1px solid var(--line);border-radius:10px;padding:12px 14px;box-shadow:0 4px 16px rgba(20,30,40,.12);display:none}
+  .card.show{display:block}
+  .card h3{margin:0 0 4px;font-size:14px;font-weight:600;display:flex;gap:8px;align-items:center}
+  .card p{margin:4px 0 0;font-size:12.5px;color:var(--muted)}
+  .card .tp{color:var(--ink);font-weight:500}
+  .card .xyz{font:12px "IBM Plex Mono",ui-monospace,monospace;color:var(--muted);margin-top:6px}
+  .loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-size:13px;pointer-events:none}
+  .hint{position:absolute;bottom:62px;left:12px;color:var(--muted);font-size:11.5px;pointer-events:none}
+  .editp{position:absolute;top:12px;right:12px;bottom:64px;width:310px;background:rgba(255,255,255,.97);border:1px solid var(--line);border-radius:10px;box-shadow:0 6px 22px rgba(20,30,40,.14);display:none;flex-direction:column;overflow:hidden;z-index:5}
+  .editp.show{display:flex}
+  .editp header{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-bottom:1px solid var(--line)}
+  .editp header b{font-size:13.5px}
+  .editp header button{border:0;background:#eef1f4;border-radius:6px;padding:4px 9px;cursor:pointer;font:500 12px "IBM Plex Sans",system-ui,sans-serif}
+  .editp .body{overflow:auto;padding:8px 12px 12px}
+  .editp h4{margin:10px 0 6px;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
+  .frow{display:flex;align-items:center;gap:8px;padding:5px 4px;border-radius:6px;font-size:12.5px}
+  .frow:hover{background:#f4f6f8}
+  .frow input{accent-color:var(--accent)}
+  .frow.off span{text-decoration:line-through;color:var(--muted)}
+  .frow .tag{font:600 10px "IBM Plex Sans",system-ui,sans-serif;color:#fff;background:#64748b;border-radius:4px;padding:1px 5px}
+  .frow .tag.add{background:var(--accent)}
+  .frow .x{margin-left:auto;border:0;background:transparent;color:#b91c1c;cursor:pointer;font-size:15px;line-height:1}
+  .form{display:grid;grid-template-columns:1fr 1fr;gap:6px 8px;font-size:12px}
+  .form label{display:flex;flex-direction:column;gap:2px;color:var(--muted)}
+  .form input,.form select{font:12.5px "IBM Plex Mono",ui-monospace,monospace;padding:5px 6px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink);width:100%}
+  .form .full{grid-column:1/-1}
+  .btn{border:1px solid var(--line);background:#f7f9fa;border-radius:7px;padding:7px 10px;cursor:pointer;font:500 12.5px "IBM Plex Sans",system-ui,sans-serif}
+  .btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+  .btn.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .btns{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+  .status{font-size:12px;color:var(--muted);padding:6px 12px;border-top:1px solid var(--line);min-height:30px}
+  .status.busy{color:var(--accent)}
+  .note{font-size:11.5px;color:var(--muted);margin:4px 0 0}
+  @media (max-width:800px){
+    .app{display:flex;flex-direction:column;height:auto;min-height:100vh}
+    aside{display:contents}
+    .brand{order:1;background:var(--panel)} .parts{order:2;background:var(--panel);margin:0}
+    main{order:3;height:58vh}
+    .meta{order:4;background:var(--panel)} .feats{order:5;background:var(--panel);overflow:visible}
+    .readout{display:none} .group input[type=range]{width:110px}
+    .editp{left:8px;right:8px;width:auto;top:8px;bottom:60px}
+    .hint{display:none}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="brand">
+      <a class="back" href="../index.html#/" target="_top">‹ CADteach</a><h1>Mastercam 2025 — 2D practice parts</h1>
+      <p>Drag to rotate · right-drag to pan · scroll to zoom · click the part for X Y Z</p>
+    </div>
+    <div class="parts" id="parts"></div>
+    <div class="meta" id="meta"></div>
+    <div class="feats" id="feats"></div>
+  </aside>
+  <main>
+    <div id="view"></div>
+    <div id="labels"></div>
+    <div class="loading" id="loading">Loading model…</div>
+    <div class="card" id="card"></div>
+    <div class="readout" id="readout"><div class="h">Point under cursor (WCS)</div><div id="xyz">X — &nbsp;Y — &nbsp;Z —</div></div>
+    <div class="hint">Section slider cuts the part at a Z height (cut face shown in orange) so you can see pocket and hole depths.</div>
+    <div class="editp" id="editp">
+      <header><b>Edit model</b><button id="editClose">Close</button></header>
+      <div class="body">
+        <h4>Features in this part</h4>
+        <div id="flist"></div>
+        <p class="note">Untick a feature to delete it from the model. Tick it again to bring it back.</p>
+        <h4>Add a feature</h4>
+        <div class="form">
+          <label class="full">Type<select id="aType">
+            <option value="hole">Hole / round pocket (cut)</option>
+            <option value="rect">Rectangular pocket (cut)</option>
+            <option value="slot">Slot (cut)</option>
+            <option value="rboss">Round boss (add)</option>
+            <option value="bboss">Rectangular boss (add)</option>
+          </select></label>
+          <label id="fD">Diameter<input id="aD" type="number" step="0.1" value="10"></label>
+          <label id="fL">Length<input id="aL" type="number" step="0.1" value="30"></label>
+          <label id="fW">Width<input id="aW" type="number" step="0.1" value="16"></label>
+          <label id="fR">Corner R<input id="aR" type="number" step="0.1" value="4"></label>
+          <label id="fH">Depth<input id="aH" type="number" step="0.1" value="8"></label>
+          <label id="fA">Angle °<input id="aA" type="number" step="1" value="0"></label>
+          <label>X<input id="aX" type="number" step="0.1" value="0"></label>
+          <label>Y<input id="aY" type="number" step="0.1" value="0"></label>
+          <label class="full">Start Z (top of the cut / base of the boss)<input id="aZ" type="number" step="0.1" value="0"></label>
+        </div>
+        <div class="btns"><button class="btn" id="aPick">Pick location on part</button><button class="btn pri" id="aAdd">Add feature</button></div>
+        <p class="note">Pick a point on any face: X, Y and Z fill in from it. The orange ghost shows what will be cut or added.</p>
+        <div class="btns"><button class="btn" id="aReset">Reset part to original</button></div>
+      </div>
+      <div class="status" id="estatus">Original model.</div>
+    </div>
+    <div class="toolbar">
+      <div class="group" id="views">
+        <button data-v="iso" class="on">Iso</button><button data-v="top">Top</button><button data-v="front">Front</button><button data-v="right">Right</button>
+      </div>
+      <div class="group">
+        <button id="tEdges" class="on">Edges</button><button id="tLabels" class="on">Labels</button><button id="tStock">Stock</button><button id="tWire">Wire</button></div><div class="group"><button id="tEdit">Edit model</button>
+      </div>
+      <div class="group">
+        <label for="sec">Section Z</label><input type="range" id="sec" min="0" max="1000" value="1000"><span class="zval" id="zval">off</span>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script type="importmap">
+{ "imports": {
+  "three": "./vendor/three/three.module.min.js",
+  "three/addons/controls/OrbitControls.js": "./vendor/three/addons/OrbitControls.js",
+  "three/addons/loaders/STLLoader.js": "./vendor/three/addons/STLLoader.js",
+  "three/addons/utils/BufferGeometryUtils.js": "./vendor/three/addons/BufferGeometryUtils.js",
+  "three-mesh-bvh": "./vendor/csg/three-mesh-bvh.js",
+  "three-bvh-csg": "./vendor/csg/three-bvh-csg.js"
+}}
+</script>
+<script type="module">
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { STLLoader } from "three/addons/loaders/STLLoader.js";
+import { mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
+import { Brush, Evaluator, SUBTRACTION, ADDITION } from "three-bvh-csg";
+
+const PARTS = [
+ { id:1, file:"models/part1.json", name:"Part 1 — Aluminium block", mat:"Al 6061-T6", size:"150 × 100 × 40", stock:[155,105,42,2], ops:23,
+   feats:[
+    ["A",-42,20,-10,"Pocket 56×40 R8 × 10, Ø10 island","Dynamic Mill + Pocket (finish)"],
+    ["B",-57,-27,-6,"Crescent channel, depth 6","Blend Mill — Along"],
+    ["C",47,41,-8,"Open step 55×18, depth 8","Area Mill + 2025 Finish passes"],
+    ["D",50,-30,-10,"Diagonal channel 14.1 wide × 10","Peel Mill — Dynamic peel"],
+    ["E",8,15,-15,"Bore Ø30 × 15","Helix Bore"],
+    ["F",40,10,0,"M16×2 × 16 (Ø14 drill × 22)","Drill chip-break + Thread Mill internal"],
+    ["G",10,-20,-6,"Slot 10 × 40, depth 6","Slot Mill"],
+    ["H",-25,-15,-10.5,"Ø18 × 10.5 c'bore + Ø11 thru","Peck drill + Circle Mill"],
+    ["J",15,-40,0,"2× M8×1.25 × 15","Chip-break drill + Tap G84"],
+    ["K",-2,42,0,"2× Ø6 H7 × 12","Drill + Ream (Bore #1 G85)"],
+    ["L",75,0,-16,"Outer profile 150×100 R10, 1×45° top edge","Dynamic Contour + Contour + 2D chamfer"],
+    ["M",-14,32,0,"Edge breaks 0.5×45°","Model Chamfer"],
+    ["N",-42,5.5,-10,"Text “2D OPS” 0.2 deep","Engrave"]]},
+ { id:2, file:"models/part2.json", name:"Part 2 — Steel flange", mat:"C45 / AISI 1045", size:"120 × 120 × 30", stock:[125,125,33,3], ops:17,
+   feats:[
+    ["A",-45,-12,-8,"Floor Z-8 around Ø64 boss","Dynamic Mill — From outside"],
+    ["B",60,0,-16,"Outer 120×120 R15 to Z-24","Contour Ramp + Contour finish"],
+    ["C",-32,0,-4,"Boss Ø64 wall + 1×45° top edge","Contour Multi passes + 2D chamfer"],
+    ["D",-15,-9,-12,"Pocket Ø40 × 12, island top Z-4","Pocket — Island facing"],
+    ["E",0,0,-4,"Island = M16×2 external × 6","Thread Mill — External"],
+    ["F",45,-45,-17,"4× Ø9 thru + Ø15 × 9 c'bore","Peck + G82 counterbore + Transform Rotate"],
+    ["G",0,26,0,"6× M6 × 10 on PCD 52","Chip-break + Tap + Transform Rotate"],
+    ["I",0,-46,-8,"Text “P2 C45” 0.3 deep","Engrave with roughing"]]},
+ { id:3, file:"models/part3.json", name:"Part 3 — Titanium bracket", mat:"Ti-6Al-4V", size:"140 × 80 × 25", stock:[145,85,28,2], ops:17,
+   feats:[
+    ["A",-35,10,-10,"Pocket 50×36 R4 × 10","Dynamic Mill + Dynamic Mill rest"],
+    ["B",15,15,-8,"Pocket 28×28 R2.5 × 8","Start Hole + Pocket + Pocket Remachining"],
+    ["C",50,30,-12,"Open pocket 24 wide × 12","Pocket — Open"],
+    ["D",40,-20,-10,"Notch inside corner R3","Contour Remachining + Contour Oscillate"],
+    ["E",-35,-25,-12,"Ø20 H7 thru","Helix Bore + Fine bore G76"],
+    ["F",0,-20,0,"M10×1.5 LH × 15","Drill + Thread Mill left-hand"],
+    ["G",25,-15,-5,"Slot 8×25 at 30°, depth 5","Slot Mill"],
+    ["H",-60,-30,0,"Top face","Face — Dynamic"]]},
+ { id:4, file:"models/part4.json", name:"Part 4 — Cover plate", mat:"Al 7075-T6", size:"160 × 100 × 12", stock:[180,120,13,1], ops:15,
+   feats:[
+    ["A",-60,-15,-3,"Lowered area Z-3 around pad","Pocket — Facing"],
+    ["H",-55,10,0,"Pad top 140×40","Face — Single pass centre"],
+    ["B",20,0,-6,"Pocket 100×24 R5 × 6","Pocket — Morph spiral"],
+    ["C",-40,-35,-6,"Window 36×16 R4 thru","Contour + Break through"],
+    ["D",-20,38,-5,"S-groove, 2 deep","Blend Mill — Across"],
+    ["E",65,35,-6,"4× Ø12 H8 thru","Drill Ø10 + Circle Mill multi-pass"],
+    ["F",-68,35,-6,"2× Ø8 H7 thru","Drill + Bore #2 G86 ream"],
+    ["G",60,0,0,"2× M5 × 10","Chip-break + Tap"],
+    ["L",80,-30,-6,"Outer 160×100 R10 thru","Contour with Tabs"]]},
+ { id:5, file:"models/part5.json", name:"Part 5 — Mould insert", mat:"Al 6082-T6", size:"140 × 100 × 40", stock:[145,105,43,3], ops:16,
+   feats:[
+    ["A",-32,-22.5,-20,"Recess Ø64 × 20","Dynamic Mill with avoidance"],
+    ["B",-32,30.2,-18.3,"R6 floor fillet","Swept 2D (Ø8 ball)"],
+    ["C",-32,0,-1,"Dome R19","Contour wedding cake + Revolved (Ø10 ball)"],
+    ["D",32,0,-12,"Tapered pocket 40×44 → 30×34 × 12","Pocket taper walls + Ruled"],
+    ["E",45,-36,-4,"Lofted groove","Lofted (Ø6 ball)"],
+    ["M",45,36,-4,"Mirrored groove","Transform — Mirror"],
+    ["F",-60,-42,-6.5,"4× M6 c'bore","Hole Making + FBM Drill"]]},
+ { id:6, file:"models/part6.json", name:"Part 6 — Revolved, Lofted, Ruled", mat:"Al 6061-T6", size:"120 × 80 × 30", stock:[125,85,33,3], ops:10,
+   feats:[
+    ["A",-30,12,-10,"Concave bowl SR25, Ø40 × 10","Pocket wedding cake + Revolved (Ø10 ball)"],
+    ["B",-45,-27,-5,"Channel through 4 sections","Lofted (Ø6 ball)"],
+    ["C",35,0,0,"Tapered boss 30×24 → 36×30, 12 high","Dynamic Mill + Ruled (Ø6 ball)"],
+    ["D",55,25,-12,"Floor Z-12, open right side","Dynamic Mill + Contour"],
+    ["F",-52,32,0,"Top face","Face — Zigzag"]]},
+ { id:7, file:"models/part7.json", name:"Part 7 — Pump cover", mat:"Al 6061-T6", size:"160 × 110 × 35", stock:[165,115,38,3], ops:19,
+   feats:[
+    ["A",-50,30,-15,"Pocket 120×84 R14, 10° draft, R1 floor","Pocket taper walls + Ruled (bull R1)"],
+    ["B",-22,-21,-10,"Boss Ø42, R8 round, R5 base fillet","Contour + Revolved (Ø8 ball)"],
+    ["C",-22,0,0,"M12×1.75 × 18","Drill + Thread Mill"],
+    ["D",68,0,-6,"Inlet channel, 3 sections","Lofted (Ø8 ball)"],
+    ["E",68,35,0,"4× M8 × 16","Chip-break + Tap"],
+    ["F",-70,15,0,"2× Ø8 H7","Drill + Ream"]]},
+ { id:8, file:"models/part8.json", name:"Part 8 — Mould cavity plate", mat:"P20 steel ~30 HRC", size:"150 × 130 × 40", stock:[150,130,40.3,0.3], ops:24,
+   feats:[
+    ["A",-30,-5,-12,"Funnel Ø60 → Ø28, R2 rim, R6 floor","Wedding cake + Revolved (Ø10 ball)"],
+    ["B",28,-18,-14,"Square 36×36 R6 → Ø24, R3 floor","Slice pockets + Ruled (Ø6 ball)"],
+    ["C",60,-11,-3,"Runner to right edge","Lofted (Ø6 ball)"],
+    ["D",-24,52,-3,"Runner to back edge","Lofted (Ø6 ball)"],
+    ["E",-62,-52,0,"4× Ø16 H7 guide bores","Peck + Helix Bore + Fine bore"],
+    ["F",66,20,0,"4× M10 × 18","Chip-break + Tap"],
+    ["G",-30,12,-22,"Sprue Ø8 + ejector Ø6 H7","Peck + Ream"]]},
+ { id:9, file:"models/part9.json", name:"Part 9 — Aero fitting", mat:"Al 7075-T6", size:"150 × 90 × 45 (5° draft)", stock:[160,100,48,3], ops:23,
+   feats:[
+    ["A",-62,25,-20,"Pocket 80×80 R12, R1 floor","Dynamic Mill + Contour (bull R1)"],
+    ["B",-30,0,-4,"Dome SR20, R5 base fillet","Wedding cake + Revolved (Ø8 ball)"],
+    ["C",-30,-31,-24,"O-ring groove R4","Contour + Revolved (Ø6 ball)"],
+    ["D",45,0,-12,"Chute into pocket","Slice pockets + Lofted (Ø10 ball)"],
+    ["E",55,30,-8,"2× slot 10×26","Slot Mill"],
+    ["F",25,33,0,"2× M6 × 12","Drill + Tap"],
+    ["G",0,-46.3,-15,"Outer 5° draft walls","Dynamic Contour + Ruled (bull R1)"]]},
+ { id:10, file:"models/part10.json", name:"Part 10 — Gearbox cover (test)", mat:"Al 6082-T6", size:"180 × 120 × 40", stock:[185,125,43,3], ops:"you decide", test:true,
+   feats:[
+    ["A",-80,-50,0,"Top + outer 180×120 R12, 1×45° edge","Test: pick the toolpaths"],
+    ["B",-45,40,-15,"Pocket 70×50 R8 × 15, island 24×16 R5 top Z-6","Test: pick the toolpaths"],
+    ["K",-45,20,-6,"“P10” 0.2 deep on island top","Test: pick the toolpaths"],
+    ["D",-50,-35,-22,"Bore Ø32 × 22","Test: pick the toolpaths"],
+    ["F",0,-12,-4,"Spotface Ø40 × 4","Test: pick the toolpaths"],
+    ["E",0,-32,-24,"M30×2 × 16 in Ø27.9 × 20","Test: pick the toolpaths"],
+    ["G",50,45,-18,"Counterbore Ø60 × 18","Test: pick the toolpaths"],
+    ["C",50,22,-3,"Hub: R4 round, 15° flank, R4 fillet","Test: pick the toolpaths"],
+    ["H",86,22,-5,"Channel, 3 sections","Test: pick the toolpaths"],
+    ["J",65,-40,-8,"Open diagonal channel 12 × 8","Test: pick the toolpaths"]]},
+ { id:11, file:"models/part11.json", name:"Part 11 — Cam plate (test)", mat:"C45 / 1045 steel", size:"160 × 160 × 35", stock:[165,165,38,3], ops:"you decide", test:true,
+   feats:[
+    ["A",-65,40,-15,"Flange floor Z-15","Test: pick the toolpaths"],
+    ["B",-30,0,-8,"Boss 60×60 R10, 8° draft","Test: pick the toolpaths"],
+    ["C",20,0,-5,"Saddle groove, 3 sections","Test: pick the toolpaths"],
+    ["D",0,10,-12,"Ø24.835 to Z-18, M27×2","Test: pick the toolpaths"],
+    ["E",-39,-39,-23,"4× arc slot 12 wide, R55","Test: pick the toolpaths"],
+    ["F",60,0,-9,"4× dome SR10, R4 fillet","Test: pick the toolpaths"],
+    ["G",-42,-70,-15,"“P11 C45” engraving","Test: pick the toolpaths"],
+    ["H",80,-60,-20,"Outer 160×160 R10","Test: pick the toolpaths"]]},
+ { id:12, file:"models/part12.json", name:"Part 12 — Titanium bracket (test)", mat:"Ti-6Al-4V", size:"170 × 90 × 30", stock:[175,95,33,3], ops:"you decide", test:true,
+   feats:[
+    ["B",55,-25,-15,"Notch 30×20, inside R4","Test: pick the toolpaths"],
+    ["C",-75,30,-10,"Open step 10 deep","Test: pick the toolpaths"],
+    ["D",-35,30,-16,"Ø50 × 16 counterbore","Test: pick the toolpaths"],
+    ["K",-35,10,0,"Post M20×1.5 external","Test: pick the toolpaths"],
+    ["E",20,24,-8,"Pocket 36×26 R3 × 8","Test: pick the toolpaths"],
+    ["F",60,30,-10,"Open pocket 20 wide","Test: pick the toolpaths"],
+    ["G",35,-25,-5,"2× slot 8×24 × 5","Test: pick the toolpaths"],
+    ["H",-45,-33,-6,"Curved open channel","Test: pick the toolpaths"],
+    ["I",22,40,-3,"Channel between 2 arcs","Test: pick the toolpaths"]]},
+ { id:13, file:"models/part13.json", name:"Part 13 — Turbine disc (test)", mat:"Al 7075-T6", size:"Ø200 × 40", stock:[205,205,43,3], ops:"you decide", test:true,
+   feats:[
+    ["G",0,-97,-15,"24-tooth rim Ø200, R3","Test: pick the toolpaths"],
+    ["A",0,-55,-12,"Web floor Z-12","Test: pick the toolpaths"],
+    ["H",-25,-21,-6,"Hub 10° draft, R4 round","Test: pick the toolpaths"],
+    ["R",-72,0,-2,"Rim inner wall, R4 round","Test: pick the toolpaths"],
+    ["B",50,30,-2,"7 curved vanes, top Z-2","Test: pick the toolpaths"],
+    ["C",0,14,-4,"Bowl SR29, Ø40 × 8","Test: pick the toolpaths"],
+    ["D",0,0,-20,"Bore Ø16 thru","Test: pick the toolpaths"],
+    ["E",69,40,-10,"12 kidneys 8 wide × 10","Test: pick the toolpaths"]]},
+ { id:14, file:"models/part14.json", name:"Part 14 — Isogrid wing rib (test)", mat:"Ti-6Al-4V", size:"380 × 110 × 25", stock:[385,120,28,3], ops:"you decide", test:true,
+   feats:[
+    ["I",0,0,-20,"27 isogrid pockets, 4 mm ribs, 20 deep","Test: pick the toolpaths"],
+    ["L",-135,0,-12,"Lug bore Ø40, R3 round","Test: pick the toolpaths"],
+    ["M",135,0,-5,"Lug bore Ø28 + Ø48 × 5","Test: pick the toolpaths"],
+    ["K",-135,37,-15,"10 lug kidneys","Test: pick the toolpaths"],
+    ["D",-60,-46,-10,"Outer wall 5° draft","Test: pick the toolpaths"]]},
+ { id:15, file:"models/part15.json", name:"Part 15 — Spiral maze disc (test)", mat:"C45 / 1045 steel", size:"Ø200 × 30", stock:[205,205,33,3], ops:"you decide", test:true,
+   feats:[
+    ["A",-27,-14,-12,"Centre pocket Ø60 × 12","Test: pick the toolpaths"],
+    ["B",0,22,0,"6-point star, 7° draft","Test: pick the toolpaths"],
+    ["C",-50,0,-8,"Spiral 10 wide × 8","Test: pick the toolpaths"],
+    ["D",88,36,-3,"6 rim scoops","Test: pick the toolpaths"],
+    ["E",0,-90,0,"“P15 C45” engraving","Test: pick the toolpaths"],
+    ["G",100,0,-15,"Ø200 outer","Test: pick the toolpaths"]]}
+];
+
+
+// Toolpath names in the feature notes -> the CADteach page that explains them.
+const OPS = [
+  [/dynamic contour/i, "dynamic-contour", "Dynamic Contour"], [/dynamic mill|dynamic peel|slice pockets/i, "dynamic-mill", "Dynamic Mill"],
+  [/area mill/i, "area-mill", "Area Mill"], [/peel mill/i, "peel-mill", "Peel Mill"], [/slot mill/i, "slot-mill", "Slot Mill"],
+  [/helix bore/i, "helix-bore", "Helix Bore"], [/thread mill/i, "thread-mill", "Thread Mill"], [/circle mill/i, "circle-mill", "Circle Mill"],
+  [/model chamfer/i, "model-chamfer", "Model Chamfer"], [/swept 2d/i, "swept-2d", "Swept 2D"], [/revolved/i, "revolved", "Revolved"],
+  [/lofted/i, "lofted", "Lofted"], [/ruled/i, "ruled", "Ruled"], [/\bpocket\b/i, "pocket", "Pocket"], [/\bcontour\b/i, "contour", "Contour"],
+  [/\bface\b|facing/i, "facing", "Facing"], [/drill|peck|tap\b|ream|g8[2-6]|chip-break|hole making/i, "drill", "Drill"],
+];
+function opLinks(text){
+  const seen = new Set(), out = [];
+  for (const [re, id, name] of OPS) if (re.test(text) && !seen.has(id)) { seen.add(id); out.push(`<a href="../index.html#/op/${id}" target="_top">${name}</a><a href="../index.html#/op/${id}/select" target="_top">how to select</a>`); }
+  return out.length ? `<div class="tplinks">${out.join("")}</div>` : "";
+}
+const view = document.getElementById("view"), labelsEl = document.getElementById("labels");
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.localClippingEnabled = true;
+view.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xeef1f4);
+const camera = new THREE.PerspectiveCamera(35,1,1,5000);
+camera.up.set(0,0,1);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.dampingFactor = .12;
+
+scene.add(new THREE.HemisphereLight(0xffffff,0x7d8894,1.15));
+const d1 = new THREE.DirectionalLight(0xffffff,1.6); d1.position.set(150,-200,300); scene.add(d1);
+const d2 = new THREE.DirectionalLight(0xffffff,.6); d2.position.set(-200,150,120); scene.add(d2);
+
+const grid = new THREE.GridHelper(400,40,0xc3ccd6,0xd9dfe6); grid.rotation.x = Math.PI/2; scene.add(grid);
+const axes = new THREE.Group(); scene.add(axes);
+function arrow(dir,col){ const a=new THREE.ArrowHelper(new THREE.Vector3(...dir),new THREE.Vector3(0,0,0.05),22,col,5,3); a.renderOrder=10; a.traverse(o=>{if(o.material){o.material.depthTest=false;o.material.transparent=true}}); axes.add(a); }
+arrow([1,0,0],0xd62828); arrow([0,1,0],0x2a9d47); arrow([0,0,1],0x1d4ed8);
+
+const clip = new THREE.Plane(new THREE.Vector3(0,0,-1), 1000);
+const matSolid = new THREE.MeshStandardMaterial({color:0xaeb8c3,metalness:.15,roughness:.5,side:THREE.FrontSide,clippingPlanes:[clip],polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1});
+const matCap = new THREE.MeshBasicMaterial({color:0xe9a27a,side:THREE.BackSide,clippingPlanes:[clip]});
+const matEdge = new THREE.LineBasicMaterial({color:0x26303a,clippingPlanes:[clip]});
+const matStock = new THREE.MeshBasicMaterial({color:0x3b82f6,transparent:true,opacity:.08,depthWrite:false});
+const matStockEdge = new THREE.LineBasicMaterial({color:0x3b82f6,transparent:true,opacity:.55});
+
+let mesh=null, capMesh=null, edges=null, stock=null, cur=null, bbox=null, selected=null;
+const loader = new STLLoader(), cache = {};
+let showEdges=true, showLabels=true, showStock=false;
+
+function size(){ const r=view.getBoundingClientRect(); renderer.setSize(r.width,r.height); camera.aspect=r.width/r.height; camera.updateProjectionMatrix(); }
+addEventListener("resize",size);
+
+function setView(v, animate=true){
+  if(!bbox) return;
+  const c = bbox.getCenter(new THREE.Vector3()), s = bbox.getSize(new THREE.Vector3()).length();
+  const dirs = {iso:[0.75,-1.1,0.95], top:[0,-0.0001,1], front:[0,-1,0.0001], right:[1,0,0.0001]};
+  const d = new THREE.Vector3(...dirs[v]).normalize().multiplyScalar(s*1.55*Math.max(1,1.25/camera.aspect));
+  camera.position.copy(c).add(d); controls.target.copy(c); controls.update();
+  document.querySelectorAll("#views button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
+}
+document.querySelectorAll("#views button").forEach(b=>b.onclick=()=>setView(b.dataset.v));
+
+function buildStock(p){
+  if(stock){ scene.remove(stock); stock=null; }
+  const [L,W,H,top] = p.stock;
+  const g = new THREE.BoxGeometry(L,W,H); g.translate(0,0,top-H/2);
+  stock = new THREE.Group();
+  stock.add(new THREE.Mesh(g,matStock));
+  stock.add(new THREE.LineSegments(new THREE.EdgesGeometry(g),matStockEdge));
+  stock.visible = showStock; scene.add(stock);
+}
+
+async function loadPart(id){
+  const p = PARTS.find(x=>x.id===id) || PARTS[0]; cur=p; selected=null;
+  document.querySelectorAll("#parts button").forEach(b=>b.classList.toggle("on",+b.dataset.id===p.id));
+  document.getElementById("meta").innerHTML = `<h2>${p.name}</h2><dl><dt>Material</dt><dd>${p.mat}</dd><dt>Finished</dt><dd>${p.size} mm</dd><dt>Stock</dt><dd>${p.stock[0]} × ${p.stock[1]} × ${p.stock[2]} mm</dd><dt>Operations</dt><dd>${p.ops}</dd><dt>WCS</dt><dd>Part centre, Z0 = top</dd></dl>`;
+  const fe = document.getElementById("feats");
+  fe.innerHTML = p.feats.map((f,i)=>`<div class="feat" data-i="${i}"><div class="badge">${f[0]}</div><div><b>${f[4]}</b><span>${f[5]}</span></div></div>`).join("");
+  fe.querySelectorAll(".feat").forEach(el=>el.onclick=()=>select(+el.dataset.i,true));
+  document.getElementById("card").classList.remove("show");
+  labelsEl.innerHTML="";
+  rebuildToken++; clearGhost(); E("flist").innerHTML = `<p class="note">Loading features…</p>`; status("Loading…", true);
+  document.getElementById("loading").style.display="grid";
+  let geo = cache[p.id];
+  if(!geo){
+    try{ const j = await (await fetch(p.file)).json(); const bin = atob(j.b64); const u8 = new Uint8Array(bin.length); for(let k=0;k<bin.length;k++) u8[k]=bin.charCodeAt(k); const buf = u8.buffer; geo = loader.parse(buf); geo.computeVertexNormals(); cache[p.id]=geo; }
+    catch(e){ document.getElementById("loading").textContent="Could not load the model."; return; }
+  }
+  if(cur!==p) return;
+  document.getElementById("loading").style.display="none";
+  origGeo = geo;
+  setDisplay(geo);
+  buildStock(p);
+  const sec=document.getElementById("sec"); sec.value=1000; applySection();
+  buildLabels(p); setView("iso");
+  await openPartEdits(p);
+}
+
+let origGeo=null;
+function setDisplay(geo){
+  if(mesh){ scene.remove(mesh); scene.remove(capMesh); scene.remove(edges); }
+  mesh = new THREE.Mesh(geo, matSolid); scene.add(mesh);
+  capMesh = new THREE.Mesh(geo, matCap); capMesh.visible = false; scene.add(capMesh);
+  if(!geo.userData.edges) geo.userData.edges = geo.userData.csg ? featureEdges(geo, 28) : new THREE.EdgesGeometry(geo, 28);
+  edges = new THREE.LineSegments(geo.userData.edges, matEdge); edges.visible=showEdges; scene.add(edges);
+  geo.computeBoundingBox(); bbox = geo.boundingBox.clone(); grid.position.z = bbox.min.z - 0.2;
+}
+
+/* ---------------- model editing (CSG) ---------------- */
+const evaluator = new Evaluator(); evaluator.attributes = ["position","normal"]; evaluator.useGroups = false;
+const featData = {};           // part id -> {baseBrush, feats:[{name,op,geos}], cache:Map}
+const editState = {};          // part id -> {off:Set, added:[]}
+let uidSeq = 1, rebuildToken = 0, editOpen = false, picking = false, ghost = null;
+const matGhost = new THREE.MeshBasicMaterial({color:0xf97316, transparent:true, opacity:.45, depthWrite:false});
+const E = id => document.getElementById(id);
+
+function b64ToGeo(b64){ const bin=atob(b64), u8=new Uint8Array(bin.length); for(let k=0;k<bin.length;k++) u8[k]=bin.charCodeAt(k); return loader.parse(u8.buffer); }
+function prep(g, op){
+  g = g.clone(); for(const k of Object.keys(g.attributes)) if(k!=="position") g.deleteAttribute(k); g.setIndex(null);
+  if(op){ // move the open face off the part surface so the boolean has no coplanar faces
+    const pos=g.attributes.position; let mn=Infinity, mx=-Infinity;
+    for(let i=0;i<pos.count;i++){ const z=pos.getZ(i); if(z<mn) mn=z; if(z>mx) mx=z; }
+    for(let i=0;i<pos.count;i++){ const z=pos.getZ(i);
+      if(op==="cut" && z>mx-1e-3) pos.setZ(i, z+0.5);
+      if(op==="union" && z<mn+1e-3) pos.setZ(i, z-0.5); }
+  }
+  g = mergeVertices(g, 1e-4); g.computeVertexNormals(); return g;
+}
+function featureEdges(g, deg){ // edges between two triangles that meet at > deg; T-junction edges are skipped
+  const p=g.attributes.position, cos=Math.cos(THREE.MathUtils.degToRad(deg)), map=new Map(), out=[];
+  const key=(i)=>`${Math.round(p.getX(i)*1e3)},${Math.round(p.getY(i)*1e3)},${Math.round(p.getZ(i)*1e3)}`;
+  const a=new THREE.Vector3(), b=new THREE.Vector3(), c=new THREE.Vector3(), n=new THREE.Vector3();
+  for(let t=0;t<p.count;t+=3){
+    a.fromBufferAttribute(p,t); b.fromBufferAttribute(p,t+1); c.fromBufferAttribute(p,t+2);
+    n.copy(b).sub(a).cross(c.clone().sub(a)).normalize();
+    const ks=[key(t),key(t+1),key(t+2)];
+    for(let e=0;e<3;e++){ const i=t+e, j=t+(e+1)%3, k1=ks[e], k2=ks[(e+1)%3];
+      const k = k1<k2 ? k1+"|"+k2 : k2+"|"+k1; const m=map.get(k);
+      if(m){ if(m.n.dot(n) < cos) out.push(p.getX(i),p.getY(i),p.getZ(i),p.getX(j),p.getY(j),p.getZ(j)); map.delete(k); }
+      else map.set(k,{n:n.clone()}); } }
+  const r=new THREE.BufferGeometry(); r.setAttribute("position", new THREE.Float32BufferAttribute(out,3)); return r;
+}
+function clean(g){ // drop sliver triangles left by the boolean, flat normals
+  g = g.index ? g.toNonIndexed() : g;
+  const p=g.attributes.position, out=[], a=new THREE.Vector3(), b=new THREE.Vector3(), c=new THREE.Vector3();
+  for(let i=0;i<p.count;i+=3){ a.fromBufferAttribute(p,i); b.fromBufferAttribute(p,i+1); c.fromBufferAttribute(p,i+2);
+    const area = b.clone().sub(a).cross(c.clone().sub(a)).length()/2; if(area<1e-4) continue;
+    out.push(a.x,a.y,a.z,b.x,b.y,b.z,c.x,c.y,c.z); }
+  const r=new THREE.BufferGeometry(); r.setAttribute("position", new THREE.Float32BufferAttribute(out,3)); r.computeVertexNormals(); return r;
+}
+function brushOf(g){ const b = new Brush(g); b.updateMatrixWorld(); return b; }
+
+async function loadFeat(p){
+  if(featData[p.id]) return featData[p.id];
+  const j = await (await fetch(`models/part${p.id}_feat.json`)).json();
+  const fd = { baseBrush: brushOf(prep(b64ToGeo(j.base))), feats: j.feats.map(f=>({name:f.name, op:f.op, geos:f.parts.map(b=>prep(b64ToGeo(b), f.op))})), cache:new Map() };
+  featData[p.id] = fd; return fd;
+}
+function getState(id){
+  if(!editState[id]){
+    let saved=null; try{ saved = JSON.parse(localStorage.getItem("mc-edit-"+id)||"null"); }catch(e){}
+    editState[id] = { off:new Set(saved?.off||[]), added:(saved?.added||[]).map(a=>({...a, uid:uidSeq++})) };
+  }
+  return editState[id];
+}
+function saveState(id){ const st=editState[id]; try{ localStorage.setItem("mc-edit-"+id, JSON.stringify({off:[...st.off], added:st.added.map(({uid,...a})=>a)})); }catch(e){} }
+function isEdited(st){ return st.off.size>0 || st.added.length>0; }
+
+function shapeFor(a){
+  const S = new THREE.Shape();
+  const rr = (L,W,R)=>{ const x=L/2, y=W/2; R=Math.max(0,Math.min(R,x-0.01,y-0.01));
+    if(R<0.05){ S.moveTo(-x,-y); S.lineTo(x,-y); S.lineTo(x,y); S.lineTo(-x,y); S.lineTo(-x,-y); return; }
+    S.moveTo(-x+R,-y); S.lineTo(x-R,-y); S.absarc(x-R,-y+R,R,-Math.PI/2,0,false); S.lineTo(x,y-R); S.absarc(x-R,y-R,R,0,Math.PI/2,false);
+    S.lineTo(-x+R,y); S.absarc(-x+R,y-R,R,Math.PI/2,Math.PI,false); S.lineTo(-x,-y+R); S.absarc(-x+R,-y+R,R,Math.PI,1.5*Math.PI,false); };
+  if(a.type==="hole"||a.type==="rboss") S.absarc(0,0,a.d/2,0,Math.PI*2,false);
+  else if(a.type==="slot") rr(Math.max(a.L,a.W+0.1),a.W,a.W/2);
+  else rr(a.L,a.W,a.R);
+  return S;
+}
+function featGeo(a){
+  const up = a.type==="rboss"||a.type==="bboss";
+  const h = up ? a.h+0.3 : a.h+0.6;
+  const g = new THREE.ExtrudeGeometry(shapeFor(a), {depth:h, bevelEnabled:false, curveSegments:40});
+  g.rotateZ(THREE.MathUtils.degToRad(a.ang||0));
+  g.translate(a.x, a.y, up ? a.z-0.3 : a.z-a.h);
+  return g;
+}
+function describe(a){
+  const n={hole:`Ø${a.d} × ${a.h} deep`, rect:`Pocket ${a.L}×${a.W} R${a.R} × ${a.h}`, slot:`Slot ${a.L}×${a.W} × ${a.h}`, rboss:`Boss Ø${a.d} × ${a.h} high`, bboss:`Boss ${a.L}×${a.W} R${a.R} × ${a.h} high`}[a.type];
+  return `${n} at X${a.x} Y${a.y} Z${a.z}`;
+}
+
+function status(t,busy){ const el=E("estatus"); el.textContent=t; el.classList.toggle("busy",!!busy); }
+
+async function rebuild(){
+  const p = cur, st = getState(p.id), token = ++rebuildToken;
+  saveState(p.id); renderFlist();
+  if(!isEdited(st)){ setDisplay(origGeo); applySection(); status("Original model."); return; }
+  status("Loading features…", true);
+  const fd = await loadFeat(p); if(token!==rebuildToken) return;
+  const steps=[];
+  fd.feats.forEach((f,i)=>{ if(!st.off.has(i)) f.geos.forEach((g,j)=>steps.push({op:f.op, geo:g, key:`f${i}.${j}`})); });
+  st.added.forEach(a=>{ if(!a._geo) a._geo = prep(featGeo(a), null); steps.push({op:(a.type==="rboss"||a.type==="bboss")?"union":"cut", geo:a._geo, key:`a${a.uid}`}); });
+  let brush = fd.baseBrush, key="base";
+  const t0 = performance.now();
+  for(let i=0;i<steps.length;i++){
+    const s=steps[i]; key += "|"+s.key;
+    let res = fd.cache.get(key);
+    if(!res){
+      status(`Rebuilding… ${i+1}/${steps.length}`, true);
+      await new Promise(r=>setTimeout(r,0)); if(token!==rebuildToken) return;
+      try{ res = evaluator.evaluate(brush, brushOf(s.geo), s.op==="cut"?SUBTRACTION:ADDITION); }
+      catch(e){ console.error(e); status("A boolean failed on this feature. Try different values.", false); return; }
+      if(fd.cache.size>160) fd.cache.clear();
+      fd.cache.set(key,res);
+    }
+    brush = res;
+  }
+  if(token!==rebuildToken) return;
+  const g = clean(brush.geometry); g.userData.csg = true;
+  setDisplay(g); applySection();
+  const removed=st.off.size, added=st.added.length;
+  status(`Edited: ${removed} removed, ${added} added · ${Math.round(performance.now()-t0)} ms`);
+}
+
+async function openPartEdits(p){
+  const st=getState(p.id); clearGhost(); picking=false; E("aPick").classList.remove("on");
+  if(editOpen){ status("Loading features…",true); await loadFeat(p); }
+  renderFlist();
+  if(isEdited(st)) await rebuild(); else status("Original model.");
+}
+
+function renderFlist(){
+  const p=cur, st=getState(p.id), fd=featData[p.id], el=E("flist");
+  if(!fd){ el.innerHTML = `<p class="note">Open Edit model to load the feature list.</p>`; return; }
+  el.innerHTML = `<div class="frow"><span class="tag">BASE</span><span>Stock block + profile</span></div>` +
+    fd.feats.map((f,i)=>`<label class="frow ${st.off.has(i)?"off":""}"><input type="checkbox" data-i="${i}" ${st.off.has(i)?"":"checked"}><span>${f.name}</span><span class="tag" style="margin-left:auto">${f.op==="cut"?"CUT":"ADD"}</span></label>`).join("") +
+    st.added.map(a=>`<div class="frow"><span class="tag add">NEW</span><span>${describe(a)}</span><button class="x" data-u="${a.uid}" title="Delete">×</button></div>`).join("");
+  el.querySelectorAll("input[type=checkbox]").forEach(cb=>cb.onchange=()=>{ const i=+cb.dataset.i; cb.checked?st.off.delete(i):st.off.add(i); rebuild(); });
+  el.querySelectorAll("button.x").forEach(b=>b.onclick=()=>{ st.added = st.added.filter(a=>a.uid!==+b.dataset.u); rebuild(); });
+}
+
+function formVals(){
+  const n=id=>parseFloat(E(id).value);
+  return { type:E("aType").value, d:n("aD"), L:n("aL"), W:n("aW"), R:n("aR"), h:n("aH"), ang:n("aA")||0, x:n("aX"), y:n("aY"), z:n("aZ") };
+}
+function syncForm(){
+  const t=E("aType").value, show=(id,on)=>E(id).style.display=on?"":"none";
+  show("fD", t==="hole"||t==="rboss"); show("fL", t==="rect"||t==="slot"||t==="bboss"); show("fW", t==="rect"||t==="slot"||t==="bboss");
+  show("fR", t==="rect"||t==="bboss"); show("fA", t==="rect"||t==="slot"||t==="bboss");
+  E("fH").firstChild.textContent = (t==="rboss"||t==="bboss") ? "Height" : "Depth";
+  updateGhost();
+}
+function clearGhost(){ if(ghost){ scene.remove(ghost); ghost.geometry.dispose(); ghost=null; } }
+function updateGhost(){
+  clearGhost(); if(!editOpen) return;
+  const a=formVals(); if([a.x,a.y,a.z,a.h].some(Number.isNaN)) return;
+  if((a.type==="hole"||a.type==="rboss") && !(a.d>0)) return;
+  if(a.type!=="hole"&&a.type!=="rboss" && !(a.L>0&&a.W>0)) return;
+  ghost = new THREE.Mesh(featGeo(a), matGhost); ghost.renderOrder=5; scene.add(ghost);
+}
+function valid(a){
+  if([a.x,a.y,a.z,a.h].some(Number.isNaN) || a.h<=0) return "Enter a depth/height above 0.";
+  if((a.type==="hole"||a.type==="rboss") && !(a.d>0)) return "Enter a diameter above 0.";
+  if(a.type!=="hole"&&a.type!=="rboss" && !(a.L>0&&a.W>0)) return "Enter a length and width above 0.";
+  return null;
+}
+["aType"].forEach(id=>E(id).onchange=syncForm);
+["aD","aL","aW","aR","aH","aA","aX","aY","aZ"].forEach(id=>E(id).oninput=updateGhost);
+E("aPick").onclick=()=>{ picking=!picking; E("aPick").classList.toggle("on",picking); status(picking?"Click a point on the part…":"", picking); };
+E("aAdd").onclick=()=>{ const a=formVals(), err=valid(a); if(err){ status(err); return; } a.uid=uidSeq++; getState(cur.id).added.push(a); clearGhost(); rebuild(); };
+E("aReset").onclick=()=>{ const st=getState(cur.id); st.off.clear(); st.added=[]; rebuild(); };
+E("editClose").onclick=()=>toggleEdit(false);
+E("tEdit").onclick=()=>toggleEdit(!editOpen);
+async function toggleEdit(on){
+  editOpen=on; E("editp").classList.toggle("show",on); E("tEdit").classList.toggle("on",on);
+  E("readout").style.display = on ? "none" : "";
+  if(!on){ clearGhost(); picking=false; E("aPick").classList.remove("on"); return; }
+  syncForm(); status("Loading features…",true); await loadFeat(cur); renderFlist();
+  status(isEdited(getState(cur.id)) ? E("estatus").textContent : "Original model.");
+  if(isEdited(getState(cur.id))) rebuild();
+}
+
+function buildLabels(p){
+  labelsEl.innerHTML = p.feats.map((f,i)=>`<div class="lbl" data-i="${i}" title="${f[4]}">${f[0]}</div>`).join("");
+  labelsEl.querySelectorAll(".lbl").forEach(el=>el.onclick=()=>select(+el.dataset.i,false));
+  labelsEl.style.display = showLabels?"block":"none";
+}
+
+function select(i, fly){
+  const f = cur.feats[i]; selected=i;
+  document.querySelectorAll(".feat").forEach(el=>el.classList.toggle("on",+el.dataset.i===i));
+  document.querySelectorAll(".lbl").forEach(el=>el.classList.toggle("on",+el.dataset.i===i));
+  const card = document.getElementById("card");
+  card.innerHTML = `<h3><span class="badge">${f[0]}</span>${f[4]}</h3><p class="tp">${f[5]}</p><div class="xyz">X ${f[1]} · Y ${f[2]} · Z ${f[3]}</div>${cur.test ? "" : opLinks(f[5])}<p>${cur.test ? "Test part: choose the toolpaths yourself." : "Tap a toolpath to learn it, or see how to select it."}</p>`;
+  card.classList.add("show");
+  if(fly){
+    const t = new THREE.Vector3(f[1],f[2],f[3]);
+    const off = camera.position.clone().sub(controls.target);
+    const len = Math.max(110, Math.min(off.length(), 220));
+    controls.target.copy(t); camera.position.copy(t).add(off.setLength(len)); controls.update();
+  }
+  document.querySelector(`.feat[data-i="${i}"]`)?.scrollIntoView({block:"nearest"});
+}
+
+function applySection(){
+  const v = +document.getElementById("sec").value;
+  if(!bbox){return}
+  const zTop = bbox.max.z + 0.01, zBot = bbox.min.z;
+  if(capMesh) capMesh.visible = v<1000 && !matSolid.wireframe;
+  if(v>=1000){ clip.constant = 1e4; document.getElementById("zval").textContent="off"; return; }
+  const z = zBot + (zTop-zBot)*v/1000;
+  clip.constant = z; // keeps z <= constant
+  document.getElementById("zval").textContent = "Z " + z.toFixed(1);
+}
+document.getElementById("sec").oninput = applySection;
+
+function toggle(id, fn){ const b=document.getElementById(id); b.onclick=()=>{ const on=!b.classList.contains("on"); b.classList.toggle("on",on); fn(on); }; }
+toggle("tEdges", on=>{ showEdges=on; if(edges) edges.visible=on; });
+toggle("tLabels", on=>{ showLabels=on; labelsEl.style.display=on?"block":"none"; });
+toggle("tStock", on=>{ showStock=on; if(stock) stock.visible=on; });
+toggle("tWire", on=>{ matSolid.wireframe=on; applySection(); });
+
+// readout + click
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+function pick(ev){
+  const r = renderer.domElement.getBoundingClientRect();
+  ndc.set(((ev.clientX-r.left)/r.width)*2-1, -((ev.clientY-r.top)/r.height)*2+1);
+  ray.setFromCamera(ndc,camera);
+  if(!mesh) return null;
+  const hits = ray.intersectObject(mesh,false).filter(h=>h.point.z <= clip.constant+1e-6);
+  return hits[0]||null;
+}
+renderer.domElement.addEventListener("pointermove", ev=>{
+  const h = pick(ev); const el=document.getElementById("xyz");
+  el.innerHTML = h ? `X ${h.point.x.toFixed(2)}<br>Y ${h.point.y.toFixed(2)}<br>Z ${h.point.z.toFixed(2)}` : "X — &nbsp;Y — &nbsp;Z —";
+});
+let down=null;
+renderer.domElement.addEventListener("pointerdown", ev=>down=[ev.clientX,ev.clientY]);
+renderer.domElement.addEventListener("pointerup", ev=>{
+  if(!down || Math.hypot(ev.clientX-down[0],ev.clientY-down[1])>4) return;
+  const h = pick(ev); const card=document.getElementById("card");
+  if(picking && h){
+    const r=v=>Math.round(v*100)/100;
+    E("aX").value=r(h.point.x); E("aY").value=r(h.point.y); E("aZ").value=r(h.point.z);
+    picking=false; E("aPick").classList.remove("on"); status("Location set. Adjust the size, then Add feature."); updateGhost(); return;
+  }
+  if(!h){ card.classList.remove("show"); return; }
+  document.querySelectorAll(".feat,.lbl").forEach(el=>el.classList.remove("on"));
+  card.innerHTML = `<h3>Picked point</h3><div class="xyz">X ${h.point.x.toFixed(2)} · Y ${h.point.y.toFixed(2)} · Z ${h.point.z.toFixed(2)}</div><p>Z is the depth from the top face (Z0).</p>`;
+  card.classList.add("show");
+});
+
+// parts buttons + hash routing
+const pb = document.getElementById("parts");
+pb.innerHTML = PARTS.map(p=>`<button data-id="${p.id}">Part ${p.id}</button>`).join("");
+pb.querySelectorAll("button").forEach(b=>b.onclick=()=>{ location.hash = "part-"+b.dataset.id; });
+function route(){ const m = /^#part-(\d+)$/.exec(location.hash); const n = m?+m[1]:1; loadPart(n); try{ parent!==window && parent.postMessage({cadteachPart:n}, "*"); }catch(e){} }
+if (parent !== window) document.body.classList.add("embedded");
+addEventListener("hashchange", route);
+
+const v3 = new THREE.Vector3();
+function tick(){
+  requestAnimationFrame(tick);
+  controls.update();
+  renderer.render(scene,camera);
+  if(cur && showLabels){
+    const r = renderer.domElement.getBoundingClientRect();
+    labelsEl.querySelectorAll(".lbl").forEach(el=>{
+      const f = cur.feats[+el.dataset.i]; if(!f) return; v3.set(f[1],f[2],f[3]).project(camera);
+      el.style.left = ((v3.x+1)/2*r.width)+"px"; el.style.top = ((1-v3.y)/2*r.height)+"px";
+      el.style.display = (v3.z>1)?"none":"grid";
+      el.classList.toggle("hid", f[3] > clip.constant + 0.01);
+    });
+  }
+}
+size(); route(); tick();
+</script>
+</body>
+</html>

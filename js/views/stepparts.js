@@ -71,7 +71,7 @@ function plan(part) {
   return steps;
 }
 
-function list() {
+export function list() {
   return {
     title: 'Your STEP parts',
     html: html`
@@ -94,9 +94,36 @@ function list() {
   };
 }
 
+// The 3D viewer from the practice-parts chat, kept as its own page (viewer/index.html) and shown here.
+function viewer(n) {
+  return {
+    title: 'Your practice parts',
+    html: html`
+      <div class="sp-framebar">
+        <h1 class="page-title">Your practice parts</h1>
+        <span class="sp-framelinks">
+          <a href="#/myparts/part${n}/plan" data-planlink>Feature finder and suggested program for P${n}</a>
+          <a href="viewer/index.html#part-${n}" target="_blank" rel="noopener" data-fulllink>Open full screen</a>
+        </span>
+      </div>
+      <iframe class="sp-frame" src="viewer/index.html#part-${n}" title="3D viewer of the practice parts" allow="fullscreen"></iframe>`,
+    mount(root) {
+      const onMsg = (e) => {
+        const k = e.data && e.data.cadteachPart;
+        if (!k || e.source !== root.querySelector('.sp-frame')?.contentWindow) return;
+        history.replaceState(null, '', `#/myparts/part${k}`);
+        const a = root.querySelector('[data-planlink]'); a.href = `#/myparts/part${k}/plan`; a.textContent = `Feature finder and suggested program for P${k}`;
+        root.querySelector('[data-fulllink]').href = `viewer/index.html#part-${k}`;
+      };
+      addEventListener('message', onMsg);
+      return () => removeEventListener('message', onMsg);
+    },
+  };
+}
+
 export function render(r) {
   const id = r.parts[1];
-  if (!id) return list();
+  if (!id || r.parts[2] !== 'plan') return viewer(+(id || 'part1').replace('part', '') || 1);
   const part = byId[id];
   if (!part) return { title: 'Not found', html: html`<p class="empty">No part called “${id}”. <a href="#/myparts">All your parts</a></p>` };
   const steps = plan(part);
@@ -107,7 +134,7 @@ export function render(r) {
   return {
     title: `${part.name} — your parts`,
     html: html`
-      <div class="crumbs"><a href="#/myparts">Your STEP parts</a> › P${part.n}</div>
+      <div class="crumbs"><a href="#/myparts/${part.id}">Your practice parts</a> › P${part.n} › Feature finder</div>
       <section class="machine part-head sp-head" data-group="standard">
         <div class="machine-bar"><span class="lamp" aria-hidden="true"></span><span>${part.file}</span><span class="machine-bar-r">P${part.n} of ${stepParts.length}</span></div>
         <div class="machine-body sp-body">
@@ -167,8 +194,8 @@ export function render(r) {
         </section>
       </div>
       <nav class="pager">
-        ${prev ? html`<a href="#/myparts/${prev.id}">‹ P${prev.n} ${prev.name}</a>` : html`<span></span>`}
-        ${next ? html`<a href="#/myparts/${next.id}">P${next.n} ${next.name} ›</a>` : ''}
+        ${prev ? html`<a href="#/myparts/${prev.id}/plan">‹ P${prev.n} ${prev.name}</a>` : html`<span></span>`}
+        ${next ? html`<a href="#/myparts/${next.id}/plan">P${next.n} ${next.name} ›</a>` : ''}
       </nav>`,
     mount(root) {
       const stage = root.querySelector('#sp-stage');
