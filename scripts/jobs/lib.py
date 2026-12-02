@@ -102,3 +102,9 @@ class Part:
             return s.clean()
         except Exception:
             return s
+
+
+def cut_rounded(pts, r, z_face, depth):
+    """Pocket tool from a polyline whose corners are rounded to r by offsetting in then out (what the tool can reach)."""
+    w = W('XY').workplane(offset=z_face - depth).polyline(list(pts)).close().offset2D(-r, 'intersection').offset2D(r, 'arc')
+    return w.extrude(depth + UP).val()

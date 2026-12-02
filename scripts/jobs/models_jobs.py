@@ -51,8 +51,8 @@ p.cut('“OPEN ME” 0.3 deep', 'Engrave (60° engraver)', text_cut('OPEN ME', 9
 p = job(17, 'Combination spanner 13', 'beginner', 'C45 steel', 'A 13 mm spanner blank: open jaw at one end, a hex ring at the other and a lightening slot in the handle.')
 sk = safe(lambda: cq.Sketch().push([(-58, 0)]).circle(17).push([(58, 0)]).circle(16).push([(0, 0)]).rect(110, 16), 4)
 outside(p, sk, 6, 'Contour — Ø10 end mill, 2 depth cuts', (0, -8, -3))
-p.cut('Open jaw 13 A/F at 15°', 'Contour (Ø6 end mill) — open chain', cut_from(sk_rrect(30, 13, 0, -70, 4, 15), 0, 7))
-p.cut('Hex ring 13 A/F, through', 'Pocket (Ø6) + Contour finish — corners R3 max', cut_from(sk_poly(hexagon(13, 58, 0), 0.5), 0, 7))
+p.cut('Open jaw 13 A/F at 15°, R2 in the corners', 'Contour (Ø6 end mill) — open chain', cut_from(sk_rrect(30, 13, 2, -70, 4, 15), 0, 7))
+p.cut('Hex ring 13 A/F, R1.5 corners, through', 'Pocket (Ø6) + Contour Remachining (Ø3) for the corners', cut_from(sk_poly(hexagon(13, 58, 0), 1.5), 0, 7))
 p.cut('Lightening slot 56 × 6, 2 deep', 'Slot Mill', cut_from(sk_slot(-26, 0, 26, 0, 6), 0, 2))
 p.cut('“13” on the handle', 'Engrave', text_cut('13', 6, 36, 0), at=(36, 0, 0))
 
@@ -68,7 +68,7 @@ p = job(19, 'Pulley disc', 'beginner', 'Al 6082-T6', 'A round Ø80 disc: bore an
 p.round = True
 outside(p, sk_circle(80), 20, 'Contour — Ø12 end mill, 3 depth cuts', (40, 0, -10))
 p.cut('Bore Ø20 H7, through', 'Helix Bore + Contour finish (or bore bar)', holes([(0, 0)], 20, 21), kind='hole')
-p.cut('Keyway 6 wide to 22.8, through', 'Contour (Ø4 end mill) — open chain', cut_from(sk_rrect(6, 6, 0, 0, 10.4), 0, 21), at=(0, 12, 0))
+p.cut('Keyway 6 wide to 22.8, full-radius end, through', 'Contour (Ø5 end mill) — open chain; the key gets a matching radius', cut_from(sk_slot(0, 8, 0, 9.8, 6), 0, 21), at=(0, 12, 0))
 p.cut('6 × Ø14 on PCD 52, through', 'Circle Mill (Ø10 end mill)', holes(bolt_circle(6, 26, 30), 14, 21), kind='hole')
 p.cut('Hub spot face Ø36, 1 deep', 'Pocket — island (the bore) left alone', cut_from(sk_circle(36), 0, 1), at=(0, -14, -1))
 
@@ -81,13 +81,13 @@ p.cut('“M16” on a flat corner', 'Engrave', text_cut('M16', 4, 0, -14), at=(0
 p = job(21, 'Compass rose coaster', 'beginner', 'POM (acetal)', 'A Ø100 disc with an 8-point star pocket, a ring groove round it and four drain holes.')
 p.round = True
 outside(p, sk_circle(100), 8, 'Contour — Ø10 end mill, sharp tool for POM', (50, 0, -4))
-p.cut('8-point star, 1.5 deep', 'Pocket — Ø3 end mill for the points', cut_from(sk_poly(star(8, 34, 14), 0.8), 0, 1.5), at=(0, 20, -1.5))
+p.cut('8-point star, 1.5 deep', 'Pocket — Ø2 end mill for the points (R1)', cut_from(sk_poly(star(8, 34, 14), 1.0), 0, 1.5), at=(0, 20, -1.5))
 p.cut('Ring groove Ø80, 2 wide × 1', 'Contour — Ø2 end mill, comp Off', cut_from(cq.Sketch().circle(41).circle(39, mode='s'), 0, 1), at=(40, 0, -1))
 p.cut('4 × Ø4 drain holes', 'Drill', holes(bolt_circle(4, 44, 45), 4, 9), kind='hole')
 
 p = job(22, 'Cable comb', 'beginner', 'Al 6061-T6', 'A 10 mm bar with eight open slots that hold cables, two counterbored mounting holes and chamfered ends.')
 outside(p, sk_rrect(120, 30, 5), 10, 'Contour — Ø10 end mill', (0, -15, -5))
-p.cut('8 × open slots 6 wide, 14 deep in Y', 'Slot Mill (open slots) — or Contour, open chain', [cut_from(sk_rrect(6.4, 20, 0, x, 8), 0, 11) for x in range(-42, 43, 12)], at=(0, 4, -5))
+p.cut('8 × open slots 6.4 wide, round bottom', 'Slot Mill (Ø6) — or Contour, open chain', [cut_from(sk_slot(x, 1.2, x, 20, 6.4), 0, 11) for x in range(-42, 43, 12)], at=(0, 4, -5))
 p.cut('2 × Ø5.5 through, c’bore Ø10 × 5.5', 'Drill + Circle Mill', holes([(-56, -8), (56, -8)], 5.5, 11) + [cut_from(sk_circle(10, x, -8), 0, 5.5) for x in (-56, 56)], kind='hole')
 
 p = job(23, 'Dog tag', 'beginner', 'Al 6061-T6', 'A 4 mm tag with a notch, a chain hole and a name engraved in a shallow recessed panel.')
@@ -100,7 +100,7 @@ p.cut('“ACHRAF” in the panel', 'Engrave (V tool) — from the panel floor', 
 # ------------------------------------------------------------------ intermediate
 p = job(24, 'Bicycle chainring 34T', 'intermediate', 'Al 7075-T6', 'A 34-tooth chainring: the toothed outside, a five-arm spider with curved windows, five bolt holes and a stepped centre.')
 p.round = True; p.noclean = True
-outside(p, sk_poly(teeth(34, 74, 68.5)), 6, 'Contour — Ø4 end mill for the tooth roots, 2 depth cuts', (74, 0, -3))
+outside(p, sk_poly(teeth(34, 74, 68.5), 1.2), 6, 'Contour — Ø4 end mill for the tooth roots, 2 depth cuts', (74, 0, -3))
 win = [(24 * math.cos(math.radians(a)), 24 * math.sin(math.radians(a))) for a in (-20, 20)] + [(48 * math.cos(math.radians(a)), 48 * math.sin(math.radians(a))) for a in (24, 0, -24)]
 p.cut('5 × spider windows, through', 'Dynamic Mill (Ø6) + Contour finish', [cut_from(sk_poly([(x * math.cos(math.radians(72 * k + 36)) - y * math.sin(math.radians(72 * k + 36)), x * math.sin(math.radians(72 * k + 36)) + y * math.cos(math.radians(72 * k + 36))) for x, y in [win[0], win[4], win[3], win[2], win[1]]], 5), 0, 7) for k in range(5)], at=(32, 23, -3))
 p.cut('5 × Ø10.5 bolt holes on PCD 110', 'Drill + Circle Mill (chamfer both sides)', holes(bolt_circle(5, 55, 0), 10.5, 7), kind='hole')
@@ -108,7 +108,7 @@ p.cut('Centre Ø40, through', 'Helix Bore + Contour', holes([(0, 0)], 40, 7), ki
 p.cut('Step for the crank, Ø64 × 2', 'Pocket — island = the arms', cut_from(cq.Sketch().circle(32).circle(20, mode='s'), 0, 2), at=(0, -26, -2))
 
 p = job(25, 'Drone motor arm', 'intermediate', 'Al 7075-T6', 'A tapered arm: motor pad with its hole pattern at one end, frame holes at the other, triangular lightening windows in between.')
-pts = [(-70, -9), (40, -12), (54, -17), (54, 17), (40, 12), (-70, 9)]
+pts = [(-70, -9), (54, -17), (54, 17), (-70, 9)]
 sk = safe(lambda: cq.Sketch().polygon(pts + [pts[0]]).push([(54, 0)]).circle(17), 3)
 outside(p, sk, 8, 'Contour — Ø6 end mill + tabs', (-70, 0, -4), tabs=True)
 p.cut('Motor pad 30 × 30, 1 deep', 'Facing (Ø16) or Pocket', cut_from(sk_circle(30, 54, 0), 0, 1), at=(54, -11, -1))
@@ -117,9 +117,9 @@ tri = lambda x, s: [(x, -s * 5), (x + 26, -s * 6), (x + 13, s * 5)] if s > 0 els
 p.cut('4 × triangular windows, through', 'Pocket (Ø4 end mill) — or Dynamic Mill', [cut_from(sk_poly(t, 1.5), 0, 9) for t in ([(-58, -5), (-34, -5), (-46, 5)], [(-42, 5.5), (-18, 5.5), (-30, -5.5)], [(-26, -6), (-2, -6), (-14, 6)], [(-10, 6.5), (14, 6.5), (2, -6.5)])], at=(-30, 0, -4))
 p.cut('2 × M3 frame holes + slot 3.2 × 12', 'Drill + Slot Mill', holes([(-64, 0)], 2.5, 9) + [cut_from(sk_slot(-56, 0, -44, 0, 3.2), 0, 9)], kind='hole')
 
-p = job(26, 'CPU heat sink', 'intermediate', 'Al 6063-T5', 'A finned block: thirteen 3 mm slots leave twelve fins, a pocket under the fan, and four counterbored screw holes in the base.')
+p = job(26, 'CPU heat sink', 'intermediate', 'Al 6063-T5', 'A finned block: eleven 4 mm slots leave 3 mm fins, a pocket under the fan, and four counterbored screw holes in the base.')
 outside(p, sk_rrect(80, 80, 3), 30, 'Contour — Ø12 end mill', (40, 0, -15))
-p.cut('13 × fin slots 3.2 wide × 24 deep', 'Slot Mill (or Dynamic Mill, Ø3 long reach) — depth cuts', [cut_from(sk_rrect(3.2, 84, 0, -36 + 6 * k, 0), 0, 24) for k in range(13)], at=(0, 0, -24))
+p.cut('11 × fin slots 4 wide × 20 deep (fins 3 thick)', 'Slot Mill (Ø4, 5×D reach) — depth cuts, climb', [cut_from(sk_rrect(4, 84, 0, -35 + 7 * k, 0), 0, 20) for k in range(11)], at=(0, 0, -20))
 p.cut('Fan seat Ø60, 4 deep across the fins', 'Pocket (Ø10) — interrupted cut', cut_from(sk_circle(60), 0, 4), at=(0, -24, -4))
 p.cut('4 × M3 c’bore from the base side', 'Drill + Circle Mill (flip the part)', holes([(-35, -35), (35, -35), (-35, 35), (35, 35)], 3.4, 31), kind='hole')
 
@@ -136,21 +136,21 @@ def spiral(r0, r1, a0, a1, n=48, cx=0, cy=0):
     return [(cx + (r0 + (r1 - r0) * k / n) * math.cos(a0 + (a1 - a0) * k / n), cy + (r0 + (r1 - r0) * k / n) * math.sin(a0 + (a1 - a0) * k / n)) for k in range(n + 1)]
 
 
-p = job(28, 'Spur gear 24T m4', 'advanced', 'C45 steel', 'A 24-tooth spur gear: the teeth, a bore with keyway, a recessed web and four lightening holes.')
+p = job(28, 'Spur gear 24T m4', 'advanced', 'C45 steel', 'A 24-tooth spur gear, 12 wide: the teeth (a milled practice profile, not a true involute), a bore with keyway, a recessed web and four lightening holes.')
 p.round = True
-outside(p, sk_poly(teeth(24, 52, 43, 0.44), 0.6), 20, 'Contour — Ø5 end mill in the roots, depth cuts + finish pass', (52, 0, -10))
+outside(p, sk_poly(teeth(24, 52, 43, 0.44), 1.6), 12, 'Contour — Ø3 end mill in the roots (R1.6), depth cuts + finish pass', (52, 0, -6))
 p.cut('Web recess Ø78 / Ø42, 6 deep', 'Pocket (island = the hub) or Dynamic Mill', cut_from(cq.Sketch().circle(39).circle(21, mode='s'), 0, 6), at=(0, 30, -6))
-p.cut('4 × lightening holes Ø16, through the web', 'Circle Mill', [cut_from(sk_circle(16, x, y), -6, 15) for x, y in bolt_circle(4, 30, 45)], kind='hole', at=(21.2, 21.2, -6))
-p.cut('Bore Ø25 H7, through', 'Helix Bore + finish (Contour or bore bar)', holes([(0, 0)], 25, 21), kind='hole')
-p.cut('Keyway 8 × 28.3, through', 'Contour (Ø5) — open chain into the bore', cut_from(sk_rrect(8, 8, 0, 0, 12.8), 0, 21), at=(0, 15, 0))
+p.cut('4 × lightening holes Ø16, through the web', 'Circle Mill', [cut_from(sk_circle(16, x, y), -6, 7) for x, y in bolt_circle(4, 30, 45)], kind='hole', at=(21.2, 21.2, -6))
+p.cut('Bore Ø25 H7, through', 'Helix Bore + finish (Contour or bore bar)', holes([(0, 0)], 25, 13), kind='hole')
+p.cut('Keyway 8 × 28.3, full-radius end, through', 'Contour (Ø6) — open chain into the bore', cut_from(sk_slot(0, 10, 0, 11.8, 8), 0, 13), at=(0, 15, 0))
 
-p = job(29, 'Fir-tree test coupon', 'advanced', 'Ti-6Al-4V', 'The root slot of a turbine blade on a test coupon: a three-lobe fir-tree cut through, dowel holes and a relief pocket.')
-outside(p, sk_rrect(70, 50, 2), 20, 'Contour — Ø10 end mill, Ti speeds', (0, -25, -10))
+p = job(29, 'Fir-tree test coupon', 'advanced', 'Ti-6Al-4V', 'The root slot of a turbine blade on a 12 mm test coupon: a three-lobe fir-tree milled through (production ones are broached or wire-cut), dowel holes and a relief pocket.')
+outside(p, sk_rrect(70, 50, 2), 12, 'Contour — Ø10 end mill, Ti speeds', (0, -25, -6))
 ft = [(-4, 26), (-4, 18), (-9, 14), (-9, 10), (-4, 8), (-4, 2), (-8, -2), (-8, -6), (-3.5, -8), (-3.5, -12), (-6, -15), (-3, -18)]
 ft = ft + [(-x, y) for x, y in reversed(ft)]
-p.cut('Fir-tree slot, 3 lobes, through', 'Contour — Ø3 end mill, rest with Ø1.5 (Contour Remachining)', cut_from(sk_poly(ft, 0.8), 0, 21), at=(0, 5, -10))
-p.cut('2 × Ø6 H7 dowel', 'Drill Ø5.8 + Ream (Bore #1)', holes([(-26, -16), (26, -16)], 6, 21), kind='hole')
-p.cut('4 × M6 × 12', 'Drill Ø5 + Tap (Ti: spiral point, slow)', holes([(-28, 16), (28, 16), (-16, -20), (16, -20)], 5, 12), kind='hole')
+p.cut('Fir-tree slot, 3 lobes, R1.5 roots, through', 'Contour — Ø6 end mill, then Ø3 Contour Remachining in the roots', cut_from(sk_poly(ft, 1.5), 0, 13), at=(0, 5, -6))
+p.cut('2 × Ø6 H7 dowel', 'Drill Ø5.8 + Ream (Bore #1)', holes([(-26, -16), (26, -16)], 6, 13), kind='hole')
+p.cut('4 × M6 × 9', 'Drill Ø5 + Tap (Ti: spiral point, slow)', holes([(-28, 16), (28, 16), (-16, -20), (16, -20)], 5, 10), kind='hole')
 p.cut('Relief pocket 20 × 12, 3 deep', 'Pocket', cut_from(sk_rrect(20, 12, 3, 0, -17), 0, 3))
 
 p = job(30, 'Lightened aircraft bracket', 'advanced', 'Al 7075-T7351', 'An L-shaped bracket: four drafted triangular pockets leave 2.5 mm ribs, two lug bores and a stepped flange.')
@@ -159,15 +159,15 @@ outside(p, sk_poly(pts, 8), 30, 'Contour — Ø16 then Ø10 finish', (85, -30, -
 tris = [[(-80, -45), (-10, -45), (-80, 2)], [(-5, -45), (80, -45), (-5, -14)], [(-80, 10), (-15, -40), (14, 45), (-80, 45)]]
 p.cut('Drafted pockets, 3° walls, 24 deep, ribs 2.5', 'Dynamic Mill + Contour (taper walls) — bull nose R1', [cut_from(sk_poly(t, 5), 0, 24, draft=3) for t in ([(-79, -44), (-12, -44), (-79, 0)], [(-3, -44), (79, -44), (-3, -16)], [(-79, 8), (-17, -38), (13, 44), (-79, 44)])], at=(-40, 15, -24))
 p.cut('2 × lug bore Ø12 H7, through', 'Drill + Circle Mill / ream', holes([(70, -30), (5, 40)], 12, 31), kind='hole')
-p.cut('Flange step 10 deep on the short arm', 'Area Mill (open on two sides)', cut_from(sk_rrect(60, 40, 0, 55, -30), 0, 10), at=(45, -30, -10))
+p.cut('Flange step 10 deep on the short arm', 'Area Mill (open on two sides)', cut_from(sk_rrect(60, 40, 5, 55, -30), 0, 10), at=(45, -30, -10))
 
 p = job(31, 'Pump volute', 'advanced', 'Al 6061-T6', 'A volute housing: a spiral channel that widens to a straight outlet, the shaft bore, an O-ring groove and the bolt circle.')
 outside(p, sk_rrect(150, 150, 14), 40, 'Contour — Ø16 end mill', (75, 0, -20))
 a = spiral(36, 36, 0, 2 * math.pi * 0.95); b = spiral(48, 64, 0, 2 * math.pi * 0.95)
 outlet = [(64 * math.cos(2 * math.pi * 0.95), 64 * math.sin(2 * math.pi * 0.95))]
 vol = a + [(80, a[-1][1]), (80, b[-1][1] + 4)][::-1][:0] + list(reversed(b))
-p.cut('Spiral channel 12 → 28 wide, 18 deep', 'Blend Mill between the two walls (or Dynamic Mill)', cut_from(sk_poly(vol), 0, 18), at=(0, 44, -18))
-p.cut('Outlet channel to the edge, 18 deep', 'Dynamic Mill — open side', cut_from(sk_poly([(40, -20), (80, -20), (80, 8), (54, 8)]), 0, 18), at=(66, -6, -18))
+p.cut('Spiral channel 12 → 28 wide, 18 deep', 'Blend Mill between the two walls (or Dynamic Mill)', cut_from(sk_poly(vol, 3), 0, 18), at=(0, 44, -18))
+p.cut('Outlet channel to the edge, 18 deep', 'Dynamic Mill — open side', cut_from(sk_poly([(40, -20), (80, -20), (80, 8), (54, 8)], 4), 0, 18), at=(66, -6, -18))
 p.cut('Shaft bore Ø30, through', 'Helix Bore', holes([(0, 0)], 30, 41), kind='hole')
 p.cut('O-ring groove Ø120, 3 wide × 2', 'Contour — Ø3 end mill, comp Off', cut_from(cq.Sketch().circle(61.5).circle(58.5, mode='s'), 0, 2), at=(0, -60, -2))
 p.cut('8 × M8 × 16 on PCD 134', 'Drill Ø6.8 + Tap', holes(bolt_circle(8, 67, 22.5), 6.8, 16), kind='hole')
@@ -180,7 +180,7 @@ arm = cq.Sketch().polygon(arc_out + arc_in + [arc_out[0]]).push([(-62, 2)]).circ
 arm = arm.push([(-62, 2)]).circle(20, mode='s').push([(0, 10)]).circle(22, mode='s').push([(62, 2)]).circle(20, mode='s')
 p.cut('Arm lowered 12 round three bosses', 'Dynamic Mill — From outside, then Contour round the bosses', W('XY').workplane(offset=-12).placeSketch(arm).extrude(13).val().fuse(prism(sk_rrect(200, 80), UP, -12).cut(prism(sk, UP + 1, -13))) if False else W('XY').workplane(offset=-12).placeSketch(arm).extrude(13).val(), at=(-31, 12, -12))
 p.cut('Pivot bore Ø16 H7, through', 'Drill + Helix Bore / ream', holes([(0, 10)], 16, 31), kind='hole')
-p.cut('Roller fork slot 12 wide, through', 'Contour — open chain from the end', cut_from(sk_rrect(34, 12, 0, -72, 2), 0, 31), at=(-62, 2, -15))
+p.cut('Roller fork slot 12 wide, round end, through', 'Contour — open chain from the end (Ø10)', cut_from(sk_slot(-92, 2, -66, 2, 12), 0, 31), at=(-62, 2, -15))
 p.cut('Adjuster M10 × 1, through', 'Drill Ø9 + Thread Mill', holes([(62, 2)], 9, 31), kind='hole')
 p.cut('Oil hole Ø3 to the pivot', 'Advanced Drill — deep, small (or peck)', holes([(0, 24)], 3, 20), kind='hole')
 
@@ -190,7 +190,7 @@ outside(p, sk, 30, 'Contour — Ø16 end mill', (0, -20, -15))
 p.cut('2 × bearing seat Ø47 × 10', 'Circle Mill (or Helix Bore) — finish to H7', [cut_from(sk_circle(47, x, 0), 0, 10) for x in (-80, 80)], at=(-80, 18, -10))
 p.cut('2 × through bore Ø35', 'Helix Bore', [cut_from(sk_circle(35, x, 0), -10, 21) for x in (-80, 80)], kind='hole', at=(80, 0, -10))
 web = [[(-46, 14), (46, 14), (0, 3)], [(-46, -14), (46, -14), (0, -3)], [(-48, 11), (-48, -11), (-6, 0)], [(48, 11), (48, -11), (6, 0)]]
-p.cut('X-braced pocket, 4 cells, 22 deep', 'Dynamic Mill (Ø8) + Contour finish — 2 mm ribs', [cut_from(sk_poly(t, 2), 0, 22) for t in web], at=(-30, 0, -22))
+p.cut('X-braced pocket, 4 cells, 22 deep, R3 corners', 'Dynamic Mill (Ø8) + Contour finish (Ø6) — 2 mm ribs', [cut_from(sk_poly(t, 3), 0, 22) for t in web], at=(-30, 0, -22))
 p.cut('“LINK 1” engraved', 'Engrave', text_cut('LINK 1', 6, 0, -17), at=(0, -17, 0))
 
 # ------------------------------------------------------------------ expert
@@ -207,10 +207,10 @@ def tri_lattice(size, rib, rmin, rmax):
     return out
 
 
-p = job(34, 'Reaction-wheel mount', 'expert', 'Al 7075-T7351', 'A satellite mount: an isogrid of triangular pockets with 1.6 mm ribs and 4 mm floors, a centre boss and a bolt flange.', test=True)
+p = job(34, 'Reaction-wheel mount', 'expert', 'Al 7075-T7351', 'A satellite mount: an isogrid of triangular pockets 20 deep with 2 mm ribs and a 10 mm floor, a centre bore and a bolt flange.', test=True)
 p.round = True
 outside(p, sk_circle(180), 30, '—', (90, 0, -15))
-p.cut('Isogrid pockets, 26 deep', '—', [cut_from(sk_poly(t, 2), 0, 26) for t in tri_lattice(34, 1.6, 28, 76)], at=(0, 50, -26))
+p.cut('Isogrid pockets, R3 corners, 20 deep', '—', [cut_from(sk_poly(t, 3), 0, 20) for t in tri_lattice(36, 2, 28, 76)], at=(0, 50, -20))
 p.cut('Centre bore Ø40, through', '—', holes([(0, 0)], 40, 31), kind='hole')
 p.cut('6 × M5 c’bore on PCD 164', '—', holes(bolt_circle(6, 82, 0), 5.5, 31) + [cut_from(sk_circle(9.5, x, y), 0, 5.5) for x, y in bolt_circle(6, 82, 0)], kind='hole')
 
@@ -224,7 +224,7 @@ p.cut('6 × Ø6.35 fastener holes in the flange', 'Drill (spot + Ø6.35 carbide,
 
 p = job(36, 'Mouse mould cavity', 'expert', 'P20 steel (~30 HRC)', 'An injection mould cavity for a computer mouse: a lofted cavity through three sections, a runner, guide bores and ejector holes.')
 outside(p, sk_rrect(160, 110, 4), 50, 'Contour — Ø20 end mill', (80, 0, -25))
-secs = [cq.Wire.makeEllipse(56, 32, cq.Vector(0, 0, 0.5), cq.Vector(0, 0, 1), cq.Vector(1, 0, 0)), cq.Wire.makeEllipse(52, 29, cq.Vector(4, 0, -12), cq.Vector(0, 0, 1), cq.Vector(1, 0, 0)), cq.Wire.makeEllipse(34, 18, cq.Vector(10, 0, -22), cq.Vector(0, 0, 1), cq.Vector(1, 0, 0))]
+secs = [cq.Wire.makeEllipse(56, 32, cq.Vector(0, 0, 0.5), cq.Vector(0, 0, 1), cq.Vector(1, 0, 0)), cq.Wire.makeEllipse(48, 26, cq.Vector(4, 0, -12), cq.Vector(0, 0, 1), cq.Vector(1, 0, 0)), cq.Wire.makeEllipse(34, 18, cq.Vector(10, 0, -22), cq.Vector(0, 0, 1), cq.Vector(1, 0, 0))]
 cav = cq.Solid.makeLoft(secs, False).fuse(W('XY').workplane(offset=0.5).ellipse(56, 32).extrude(UP).val())
 p.cut('Mouse cavity, lofted, 22 deep', 'Dynamic Mill in Z steps + Lofted (Ø6 ball) — 3D toolpath in production', cav, at=(6, 0, -22))
 p.cut('Runner 6 wide × 4 to the edge', 'Slot Mill (ball for a round runner)', cut_from(sk_rrect(30, 6, 0, -68, 0), 0, 4), at=(-68, 0, -4))
@@ -242,7 +242,7 @@ for k in range(9):
     a0 = 2 * math.pi * k / 9
     in_ = [(r * math.cos(a0 + (r - 32) / 60), r * math.sin(a0 + (r - 32) / 60)) for r in range(32, 76, 4)]
     out_ = [(r * math.cos(a0 + 0.22 + (r - 32) / 60), r * math.sin(a0 + 0.22 + (r - 32) / 60)) for r in range(32, 76, 4)]
-    passages.append(cut_from(sk_poly(in_ + list(reversed(out_)), 1), -12, 16))
+    passages.append(cut_rounded(in_ + list(reversed(out_)), 2.5, -12, 16))
 p.cut('9 × curved blade passages, 16 deep', '—', passages, at=(52, 20, -28))
 p.cut('Bore Ø12, through', '—', holes([(0, 0)], 12, 41), kind='hole')
 p.cut('6 × balance holes Ø5 × 10', '—', holes(bolt_circle(6, 74, 20), 5, 22, -12), kind='hole', at=(69.5, 25.3, -12))

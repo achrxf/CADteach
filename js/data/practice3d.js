@@ -7,7 +7,7 @@ export const models3d = [
    feats:[
     ["A",-42,20,-10,"Pocket 56×40 R8 × 10, Ø10 island","Dynamic Mill + Pocket (finish)"],
     ["B",-57,-27,-6,"Crescent channel, depth 6","Blend Mill — Along"],
-    ["C",47,41,-8,"Open step 55×18, depth 8","Area Mill + 2025 Finish passes"],
+    ["C",47,41,-8,"Open step 55×18, depth 8, R4 inside corner","Area Mill + 2025 Finish passes"],
     ["D",50,-30,-10,"Diagonal channel 14.1 wide × 10","Peel Mill — Dynamic peel"],
     ["E",8,15,-15,"Bore Ø30 × 15","Helix Bore"],
     ["F",40,10,0,"M16×2 × 16 (Ø14 drill × 22)","Drill chip-break + Thread Mill internal"],

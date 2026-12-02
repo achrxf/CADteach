@@ -126,7 +126,7 @@
   "name": "CPU heat sink",
   "level": "intermediate",
   "mat": "Al 6063-T5",
-  "blurb": "A finned block: thirteen 3 mm slots leave twelve fins, a pocket under the fan, and four counterbored screw holes in the base.",
+  "blurb": "A finned block: eleven 4 mm slots leave 3 mm fins, a pocket under the fan, and four counterbored screw holes in the base.",
   "test": false,
   "tier": null,
   "op": null
@@ -216,7 +216,7 @@
   "name": "Spur gear 24T m4",
   "level": "advanced",
   "mat": "C45 steel",
-  "blurb": "A 24-tooth spur gear: the teeth, a bore with keyway, a recessed web and four lightening holes.",
+  "blurb": "A 24-tooth spur gear, 12 wide: the teeth (a milled practice profile, not a true involute), a bore with keyway, a recessed web and four lightening holes.",
   "test": false,
   "tier": null,
   "op": null
@@ -225,7 +225,7 @@
   "name": "Fir-tree test coupon",
   "level": "advanced",
   "mat": "Ti-6Al-4V",
-  "blurb": "The root slot of a turbine blade on a test coupon: a three-lobe fir-tree cut through, dowel holes and a relief pocket.",
+  "blurb": "The root slot of a turbine blade on a 12 mm test coupon: a three-lobe fir-tree milled through (production ones are broached or wire-cut), dowel holes and a relief pocket.",
   "test": false,
   "tier": null,
   "op": null
@@ -270,7 +270,7 @@
   "name": "Reaction-wheel mount",
   "level": "expert",
   "mat": "Al 7075-T7351",
-  "blurb": "A satellite mount: an isogrid of triangular pockets with 1.6 mm ribs and 4 mm floors, a centre boss and a bolt flange.",
+  "blurb": "A satellite mount: an isogrid of triangular pockets 20 deep with 2 mm ribs and a 10 mm floor, a centre bore and a bolt flange.",
   "test": true,
   "tier": null,
   "op": null
@@ -411,10 +411,10 @@
   "op": "advanced-drill"
  },
  "part50": {
-  "name": "Cross-hole block",
+  "name": "Interrupted deep hole",
   "level": "single",
   "mat": "Al 7075-T6",
-  "blurb": "A \u00d86 hole 50 deep that breaks through a slot halfway down: slow down at the crossing.",
+  "blurb": "A \u00d86 hole 45 deep drilled next to a 25 deep slot: for 25 mm the drill breaks into the slot wall on one side. Slow down there.",
   "test": false,
   "tier": 2,
   "op": "advanced-drill"
@@ -555,10 +555,10 @@
   "op": "ruled"
  },
  "part66": {
-  "name": "Twisted slot",
+  "name": "Twisted pocket",
   "level": "single",
   "mat": "Al 7075-T6",
-  "blurb": "A slot whose top and bottom outlines are turned 20\u00b0 to each other: the walls twist.",
+  "blurb": "A pocket whose top and bottom outlines are turned 20\u00b0 to each other: the walls twist but always lean outward, so a ball reaches them from the top.",
   "test": false,
   "tier": 2,
   "op": "ruled"

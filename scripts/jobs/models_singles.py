@@ -35,7 +35,7 @@ wave = lambda f, y0, a: [(x, y0 + a * math.sin(f * x)) for x in range(-50, 51, 5
 p = single(43, 'blend-mill', 1, 'Curved channel', 'Al 6061-T6', 'A channel between two wavy walls, 6 deep: Blend Mill passes morph from one wall to the other.', 100, 60, 15)
 p.cut('Channel between two curves, 6 deep', 'Blend Mill', cut_from(sk_poly(wave(0.05, -12, 6) + list(reversed(wave(0.05, 12, 6)))), 0, 6), at=(0, 0, -6))
 p = single(44, 'blend-mill', 2, 'Tapering race', 'Al 7075-T6', 'A track that narrows from 34 to 12 wide while it bends: the passes must squeeze together, 10 deep.', 120, 70, 20)
-lo = [(x, -17 + 11 * (x + 55) / 110 + 8 * math.sin(x / 25)) for x in range(-55, 56, 5)]; hi = [(x, 17 - 11 * (x + 55) / 110 + 8 * math.sin(x / 25)) for x in range(55, -56, -5)]
+lo = [(x, -17 + 11 * (x + 55) / 110 + 8 * math.sin(x / 25)) for x in range(-65, 66, 5)]; hi = [(x, 17 - 11 * (x + 55) / 110 + 8 * math.sin(x / 25)) for x in range(65, -66, -5)]
 p.cut('Narrowing race, 10 deep', 'Blend Mill (Zigzag) + depth cuts', cut_from(sk_poly(lo + hi), 0, 10), at=(0, 0, -10))
 
 # FBM Mill
@@ -45,7 +45,7 @@ p.cut('Pocket Ø30, 12 deep', 'FBM Mill', cut_from(sk_circle(30, 30, 12), 0, 12)
 p.cut('Pocket 70 × 16 R8, 5 deep', 'FBM Mill', cut_from(sk_rrect(70, 16, 8, 0, -22), 0, 5))
 p = single(46, 'fbm-mill', 2, 'Stepped block for FBM', 'Al 6082-T6', 'Open steps, an open pocket and a closed pocket with an island: harder for feature recognition.', 120, 80, 30)
 p.cut('Open step 20 wide, 10 deep', 'FBM Mill', cut_from(sk_rrect(20, 82, 0, -50, 0), 0, 10), at=(-50, 0, -10))
-p.cut('Open pocket 30 × 40 to the edge, 15 deep', 'FBM Mill', cut_from(sk_rrect(30, 50, 0, 45, 20), 0, 15), at=(45, 22, -15))
+p.cut('Open pocket 30 × 40 to the edge, 15 deep', 'FBM Mill', cut_from(sk_rrect(30, 50, 5, 45, 20), 0, 15), at=(45, 22, -15))
 p.cut('Pocket 40 × 34 round a Ø14 island, 12 deep', 'FBM Mill', cut_from(cq.Sketch().push([(0, -10)]).rect(40, 34).reset().vertices().fillet(6).push([(0, -10)]).circle(7, mode='s'), 0, 12), at=(-12, -10, -12))
 
 # Chamfer Drill
@@ -61,9 +61,9 @@ p.cut('6 × countersinks 90° Ø8.4 / Ø10.4 / Ø12.4', 'Chamfer Drill (counters
 # Advanced Drill
 p = single(49, 'advanced-drill', 1, 'Deep hole block', 'C45 steel', 'Two Ø8 holes 60 deep (7.5×D): slow entry, pecked middle, slow break-out.', 60, 40, 70)
 p.cut('2 × Ø8 × 60, blind', 'Advanced Drill (segments)', holes([(-12, 0), (12, 0)], 8, 60), kind='hole')
-p = single(50, 'advanced-drill', 2, 'Cross-hole block', 'Al 7075-T6', 'A Ø6 hole 50 deep that breaks through a slot halfway down: slow down at the crossing.', 60, 50, 60)
-p.cut('Slot 10 wide across, 20 to 30 deep (done)', 'Slot Mill (already done)', prism(sk_rrect(62, 10, 0, 0, 0), -20, -30), at=(0, -5, -20))
-p.cut('Ø6 × 50 through the slot', 'Advanced Drill — slow segment at the crossing', holes([(0, 0)], 6, 50), kind='hole')
+p = single(50, 'advanced-drill', 2, 'Interrupted deep hole', 'Al 7075-T6', 'A Ø6 hole 45 deep drilled next to a 25 deep slot: for 25 mm the drill breaks into the slot wall on one side. Slow down there.', 60, 50, 60)
+p.cut('Slot 10 wide, 25 deep, across the block', 'Slot Mill (open both ends)', cut_from(sk_rrect(10, 52, 0, 0, 0), 0, 25), at=(0, -12, -25))
+p.cut('Ø6 × 45, breaking into the slot wall', 'Advanced Drill — slow segment where it breaks into the slot', holes([(6.5, 12)], 6, 45), kind='hole')
 
 # Process Hole
 p = single(51, 'process-hole', 1, 'M8 tapped plate', 'Al 6082-T6', 'Eight M8 × 16 holes: one process (spot, Ø6.8 drill, chamfer, tap) applied to all of them.', 100, 70, 20)
@@ -106,8 +106,10 @@ def groove(path_pts, r):
     path = W('XY').spline([cq.Vector(*q) for q in path_pts], includeCurrent=False)
     e = path.val(); t = e.tangentAt(0); o = e.startPoint()
     x = t.cross(cq.Vector(0, 0, 1)); x = x if x.Length > 1e-6 else cq.Vector(1, 0, 0)
-    prof = W(cq.Plane(origin=o, xDir=x.normalized(), normal=t.normalized())).circle(r)
-    sol = prof.sweep(path, transition='round').val()
+    # ball-end groove: the ball's circle plus straight walls up past the top face (open to the top)
+    sk = cq.Sketch().circle(r).push([(0, 20)]).rect(2 * r, 40)
+    prof = W(cq.Plane(origin=o, xDir=x.normalized(), normal=t.normalized())).placeSketch(sk)
+    sol = prof.sweep(path, transition='right').val()
     if sol.Volume() < 0: sol = cq.Solid(sol.wrapped.Reversed())
     return sol
 
@@ -115,7 +117,15 @@ def groove(path_pts, r):
 p = single(59, 'swept-3d', 1, 'Wavy ball groove', 'Al 6061-T6', 'An R4 groove that wanders across the top: the ball follows the path, the profile stays the same.', 110, 60, 15)
 p.cut('R4 groove along a wave', 'Swept 3D (Ø8 ball)', groove([(x, 12 * math.sin(x / 18), 0) for x in range(-60, 61, 10)], 4), at=(0, 0, -4))
 p = single(60, 'swept-3d', 2, 'Ramped ball groove', 'Al 7075-T6', 'An R5 groove that dives from the top face to 12 deep along an S curve: the path moves in Z too.', 120, 70, 25)
-p.cut('R5 groove, Z0 to Z-12', 'Swept 3D (Ø10 ball) — 3D along curve', groove([(x, 18 * math.sin(x / 22), -12 * (x + 65) / 130) for x in range(-65, 66, 10)], 5), at=(0, 0, -6))
+def ball_track(pts, r, step=1.5):
+    """What a ball end mill leaves when it follows a 3D path: a ball at every step, with its shank above it."""
+    e = W('XY').spline([cq.Vector(*q) for q in pts], includeCurrent=False).val(); n = max(2, int(e.Length() / step))
+    out = []
+    for k in range(n + 1):
+        c = e.positionAt(k / n)
+        out.append(cq.Solid.makeSphere(r, c, angleDegrees1=-90).fuse(cq.Solid.makeCylinder(r, UP - c.z + 0.5, c)))
+    return out
+p.cut('R5 groove, Z0 to Z-12', 'Swept 3D (Ø10 ball) — 3D along curve', ball_track([(x, 18 * math.sin(x / 22), -12 * (x + 65) / 130) for x in range(-65, 66, 10)], 5), at=(0, 0, -6))
 
 # Revolved
 p = single(61, 'revolved', 1, 'Spherical dish', 'Al 6061-T6', 'An SR30 dish 12 deep: Revolved spins the profile arc round the centre axis.', 90, 90, 25)
@@ -139,9 +149,9 @@ p.cut('Funnel, 3 sections, 18 deep', 'Lofted (Ø6 ball) — sections in order, s
 p = single(65, 'ruled', 1, 'Tapered boss', 'Al 6061-T6', 'A boss 40 × 30 at the top, 56 × 46 at the bottom, 16 high: straight lines between two chains.', 100, 90, 30)
 rr_ = lambda w, h, z: cq.Wire.makePolygon([cq.Vector(-w / 2, -h / 2, z), cq.Vector(w / 2, -h / 2, z), cq.Vector(w / 2, h / 2, z), cq.Vector(-w / 2, h / 2, z)], close=True)
 p.cut('Tapered boss, 16 high', 'Dynamic Mill round it + Ruled (Ø6 ball, or a taper tool)', prism(sk_rrect(102, 92), UP, -16).cut(cq.Solid.makeLoft([rr_(56, 46, -16), rr_(40, 30, 0)], True)), at=(0, 38, -16))
-p = single(66, 'ruled', 2, 'Twisted slot', 'Al 7075-T6', 'A slot whose top and bottom outlines are turned 20° to each other: the walls twist.', 110, 70, 30)
+p = single(66, 'ruled', 2, 'Twisted pocket', 'Al 7075-T6', 'A pocket whose top and bottom outlines are turned 20° to each other: the walls twist but always lean outward, so a ball reaches them from the top.', 110, 70, 30)
 rot = lambda w, h, z, a: cq.Wire.makePolygon([cq.Vector(x * math.cos(math.radians(a)) - y * math.sin(math.radians(a)), x * math.sin(math.radians(a)) + y * math.cos(math.radians(a)), z) for x, y in ((-w / 2, -h / 2), (w / 2, -h / 2), (w / 2, h / 2), (-w / 2, h / 2))], close=True)
-p.cut('Twisted slot 70 × 16, 14 deep', 'Ruled (Ø6 ball) — chains in the same direction', cq.Solid.makeLoft([rot(60, 14, -14, -10), rot(70, 16, 0.01, 10)], True).fuse(cq.Solid.extrudeLinear(cq.Face.makeFromWires(rot(70, 16, 0.01, 10)), cq.Vector(0, 0, UP))), at=(0, 0, -14))
+p.cut('Twisted pocket 70 × 24 → 30 × 4, 14 deep', 'Ruled (Ø6 ball) — chains in the same direction', cq.Solid.makeLoft([rot(30, 4, -14, -10), rot(70, 24, 0.01, 10)], True).fuse(cq.Solid.extrudeLinear(cq.Face.makeFromWires(rot(70, 24, 0.01, 10)), cq.Vector(0, 0, UP))), at=(0, 0, -14))
 
 # Coons
 def patch_top(X, Y, zf):

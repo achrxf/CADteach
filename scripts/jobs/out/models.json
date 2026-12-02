@@ -4,7 +4,7 @@
   "file": "models/part24.json",
   "name": "Part 24 \u2014 Bicycle chainring 34T",
   "mat": "Al 7075-T6",
-  "size": "\u00d8147.8 \u00d7 6",
+  "size": "\u00d8147.6 \u00d7 6",
   "stock": [
    153,
    153,
@@ -82,23 +82,23 @@
   "feats": [
    [
     "A",
-    -70,
-    0,
-    -4,
+    -70.5,
+    0.0,
+    -4.0,
     "Outside profile, through (leave tabs)",
     "Contour \u2014 \u00d86 end mill + tabs"
    ],
    [
     "B",
-    54,
-    -11,
-    -1,
+    53.5,
+    -11.0,
+    -1.0,
     "Motor pad 30 \u00d7 30, 1 deep",
     "Facing (\u00d816) or Pocket"
    ],
    [
     "C",
-    54.0,
+    53.5,
     0.0,
     0,
     "Centre \u00d88 + 4 \u00d7 M3 on 16/19",
@@ -106,15 +106,15 @@
    ],
    [
     "D",
-    -30,
-    0,
-    -4,
+    -30.5,
+    0.0,
+    -4.0,
     "4 \u00d7 triangular windows, through",
     "Pocket (\u00d84 end mill) \u2014 or Dynamic Mill"
    ],
    [
     "E",
-    -64.0,
+    -64.5,
     0.0,
     0,
     "2 \u00d7 M3 frame holes + slot 3.2 \u00d7 12",
@@ -158,9 +158,9 @@
     "B",
     0,
     0,
-    -24,
-    "13 \u00d7 fin slots 3.2 wide \u00d7 24 deep",
-    "Slot Mill (or Dynamic Mill, \u00d83 long reach) \u2014 depth cuts"
+    -20,
+    "11 \u00d7 fin slots 4 wide \u00d7 20 deep (fins 3 thick)",
+    "Slot Mill (\u00d84, 5\u00d7D reach) \u2014 depth cuts, climb"
    ],
    [
     "C",
@@ -183,7 +183,7 @@
    "name": "CPU heat sink",
    "level": "intermediate",
    "mat": "Al 6063-T5",
-   "blurb": "A finned block: thirteen 3 mm slots leave twelve fins, a pocket under the fan, and four counterbored screw holes in the base.",
+   "blurb": "A finned block: eleven 4 mm slots leave 3 mm fins, a pocket under the fan, and four counterbored screw holes in the base.",
    "test": false,
    "tier": null,
    "op": null
@@ -330,41 +330,41 @@
   "feats": [
    [
     "A",
-    0,
-    -8,
-    -3,
+    0.3,
+    -8.0,
+    -3.0,
     "Outside profile",
     "Contour \u2014 \u00d810 end mill, 2 depth cuts"
    ],
    [
     "B",
-    -70.0,
+    -69.7,
     4.0,
     -6.0,
-    "Open jaw 13 A/F at 15\u00b0",
+    "Open jaw 13 A/F at 15\u00b0, R2 in the corners",
     "Contour (\u00d86 end mill) \u2014 open chain"
    ],
    [
     "C",
-    58.0,
-    0.0,
+    58.3,
+    -0.0,
     -6.0,
-    "Hex ring 13 A/F, through",
-    "Pocket (\u00d86) + Contour finish \u2014 corners R3 max"
+    "Hex ring 13 A/F, R1.5 corners, through",
+    "Pocket (\u00d86) + Contour Remachining (\u00d83) for the corners"
    ],
    [
     "D",
-    0.0,
-    0.0,
+    0.3,
+    -0.0,
     -2.0,
     "Lightening slot 56 \u00d7 6, 2 deep",
     "Slot Mill"
    ],
    [
     "E",
-    36,
-    0,
-    0,
+    36.3,
+    -0.0,
+    -0.0,
     "\u201c13\u201d on the handle",
     "Engrave"
    ]
@@ -481,8 +481,8 @@
     0,
     12,
     0,
-    "Keyway 6 wide to 22.8, through",
-    "Contour (\u00d84 end mill) \u2014 open chain"
+    "Keyway 6 wide to 22.8, full-radius end, through",
+    "Contour (\u00d85 end mill) \u2014 open chain; the key gets a matching radius"
    ],
    [
     "D",
@@ -598,7 +598,7 @@
     20,
     -1.5,
     "8-point star, 1.5 deep",
-    "Pocket \u2014 \u00d83 end mill for the points"
+    "Pocket \u2014 \u00d82 end mill for the points (R1)"
    ],
    [
     "C",
@@ -655,8 +655,8 @@
     0,
     4,
     -5,
-    "8 \u00d7 open slots 6 wide, 14 deep in Y",
-    "Slot Mill (open slots) \u2014 or Contour, open chain"
+    "8 \u00d7 open slots 6.4 wide, round bottom",
+    "Slot Mill (\u00d86) \u2014 or Contour, open chain"
    ],
    [
     "C",
@@ -740,11 +740,11 @@
   "file": "models/part28.json",
   "name": "Part 28 \u2014 Spur gear 24T m4",
   "mat": "C45 steel",
-  "size": "\u00d8103.6 \u00d7 20",
+  "size": "\u00d8103.3 \u00d7 12",
   "stock": [
-   109,
-   109,
-   23,
+   108,
+   108,
+   15,
    3
   ],
   "ops": 8,
@@ -754,9 +754,9 @@
     "A",
     52,
     0,
-    -10,
+    -6,
     "Outside profile",
-    "Contour \u2014 \u00d85 end mill in the roots, depth cuts + finish pass"
+    "Contour \u2014 \u00d83 end mill in the roots (R1.6), depth cuts + finish pass"
    ],
    [
     "B",
@@ -787,15 +787,15 @@
     0,
     15,
     0,
-    "Keyway 8 \u00d7 28.3, through",
-    "Contour (\u00d85) \u2014 open chain into the bore"
+    "Keyway 8 \u00d7 28.3, full-radius end, through",
+    "Contour (\u00d86) \u2014 open chain into the bore"
    ]
   ],
   "meta": {
    "name": "Spur gear 24T m4",
    "level": "advanced",
    "mat": "C45 steel",
-   "blurb": "A 24-tooth spur gear: the teeth, a bore with keyway, a recessed web and four lightening holes.",
+   "blurb": "A 24-tooth spur gear, 12 wide: the teeth (a milled practice profile, not a true involute), a bore with keyway, a recessed web and four lightening holes.",
    "test": false,
    "tier": null,
    "op": null
@@ -806,11 +806,11 @@
   "file": "models/part29.json",
   "name": "Part 29 \u2014 Fir-tree test coupon",
   "mat": "Ti-6Al-4V",
-  "size": "70 \u00d7 50 \u00d7 20",
+  "size": "70 \u00d7 50 \u00d7 12",
   "stock": [
    75,
    55,
-   23,
+   15,
    3
   ],
   "ops": 8,
@@ -820,7 +820,7 @@
     "A",
     0,
     -25,
-    -10,
+    -6,
     "Outside profile",
     "Contour \u2014 \u00d810 end mill, Ti speeds"
    ],
@@ -828,9 +828,9 @@
     "B",
     0,
     5,
-    -10,
-    "Fir-tree slot, 3 lobes, through",
-    "Contour \u2014 \u00d83 end mill, rest with \u00d81.5 (Contour Remachining)"
+    -6,
+    "Fir-tree slot, 3 lobes, R1.5 roots, through",
+    "Contour \u2014 \u00d86 end mill, then \u00d83 Contour Remachining in the roots"
    ],
    [
     "C",
@@ -845,7 +845,7 @@
     -28.0,
     16.0,
     0,
-    "4 \u00d7 M6 \u00d7 12",
+    "4 \u00d7 M6 \u00d7 9",
     "Drill \u00d85 + Tap (Ti: spiral point, slow)"
    ],
    [
@@ -861,7 +861,7 @@
    "name": "Fir-tree test coupon",
    "level": "advanced",
    "mat": "Ti-6Al-4V",
-   "blurb": "The root slot of a turbine blade on a test coupon: a three-lobe fir-tree cut through, dowel holes and a relief pocket.",
+   "blurb": "The root slot of a turbine blade on a 12 mm test coupon: a three-lobe fir-tree milled through (production ones are broached or wire-cut), dowel holes and a relief pocket.",
    "test": false,
    "tier": null,
    "op": null
@@ -1043,8 +1043,8 @@
     -62.5,
     -5.0,
     -15.0,
-    "Roller fork slot 12 wide, through",
-    "Contour \u2014 open chain from the end"
+    "Roller fork slot 12 wide, round end, through",
+    "Contour \u2014 open chain from the end (\u00d810)"
    ],
    [
     "E",
@@ -1117,8 +1117,8 @@
     -30,
     0,
     -22,
-    "X-braced pocket, 4 cells, 22 deep",
-    "Dynamic Mill (\u00d88) + Contour finish \u2014 2 mm ribs"
+    "X-braced pocket, 4 cells, 22 deep, R3 corners",
+    "Dynamic Mill (\u00d88) + Contour finish (\u00d86) \u2014 2 mm ribs"
    ],
    [
     "E",
@@ -1166,8 +1166,8 @@
     "B",
     0,
     50,
-    -26,
-    "Isogrid pockets, 26 deep",
+    -20,
+    "Isogrid pockets, R3 corners, 20 deep",
     "Test: pick the toolpaths"
    ],
    [
@@ -1191,7 +1191,7 @@
    "name": "Reaction-wheel mount",
    "level": "expert",
    "mat": "Al 7075-T7351",
-   "blurb": "A satellite mount: an isogrid of triangular pockets with 1.6 mm ribs and 4 mm floors, a centre boss and a bolt flange.",
+   "blurb": "A satellite mount: an isogrid of triangular pockets 20 deep with 2 mm ribs and a 10 mm floor, a centre bore and a bolt flange.",
    "test": true,
    "tier": null,
    "op": null
@@ -1958,7 +1958,7 @@
  "50": {
   "id": 50,
   "file": "models/part50.json",
-  "name": "Part 50 \u2014 Cross-hole block",
+  "name": "Part 50 \u2014 Interrupted deep hole",
   "mat": "Al 7075-T6",
   "size": "60 \u00d7 50 \u00d7 60",
   "stock": [
@@ -1973,25 +1973,25 @@
    [
     "A",
     0,
-    -5,
-    -20,
-    "Slot 10 wide across, 20 to 30 deep (done)",
-    "Slot Mill (already done)"
+    -12,
+    -25,
+    "Slot 10 wide, 25 deep, across the block",
+    "Slot Mill (open both ends)"
    ],
    [
     "B",
-    0.0,
-    0.0,
+    6.5,
+    12.0,
     0,
-    "\u00d86 \u00d7 50 through the slot",
-    "Advanced Drill \u2014 slow segment at the crossing"
+    "\u00d86 \u00d7 45, breaking into the slot wall",
+    "Advanced Drill \u2014 slow segment where it breaks into the slot"
    ]
   ],
   "meta": {
-   "name": "Cross-hole block",
+   "name": "Interrupted deep hole",
    "level": "single",
    "mat": "Al 7075-T6",
-   "blurb": "A \u00d86 hole 50 deep that breaks through a slot halfway down: slow down at the crossing.",
+   "blurb": "A \u00d86 hole 45 deep drilled next to a 25 deep slot: for 25 mm the drill breaks into the slot wall on one side. Slow down there.",
    "test": false,
    "tier": 2,
    "op": "advanced-drill"
@@ -2534,7 +2534,7 @@
  "66": {
   "id": 66,
   "file": "models/part66.json",
-  "name": "Part 66 \u2014 Twisted slot",
+  "name": "Part 66 \u2014 Twisted pocket",
   "mat": "Al 7075-T6",
   "size": "110 \u00d7 70 \u00d7 30",
   "stock": [
@@ -2551,15 +2551,15 @@
     0,
     0,
     -14,
-    "Twisted slot 70 \u00d7 16, 14 deep",
+    "Twisted pocket 70 \u00d7 24 \u2192 30 \u00d7 4, 14 deep",
     "Ruled (\u00d86 ball) \u2014 chains in the same direction"
    ]
   ],
   "meta": {
-   "name": "Twisted slot",
+   "name": "Twisted pocket",
    "level": "single",
    "mat": "Al 7075-T6",
-   "blurb": "A slot whose top and bottom outlines are turned 20\u00b0 to each other: the walls twist.",
+   "blurb": "A pocket whose top and bottom outlines are turned 20\u00b0 to each other: the walls twist but always lean outward, so a ball reaches them from the top.",
    "test": false,
    "tier": 2,
    "op": "ruled"

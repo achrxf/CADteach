@@ -2,6 +2,13 @@
 
 Versions follow `MAJOR.MINOR.PATCH`: a new product area or app platform is a major version, new toolpaths or tools are minor, fixes and content corrections are patches.
 
+## 1.12.1 — 2026-12-02
+
+- Every practice part checked for 3-axis machining from the top (a new script tests reach from above, sharp inside corners, small radii and tool reach) and fixed where it failed:
+  - inside corners that had no radius: spanner jaw (R2) and hex (R1.5), keyways in the pulley and gear (full-radius ends), cable comb slots, chainring and gear tooth roots, rocker fork slot, volute channel, FBM open pocket, compressor passages, Part 1 open step (R4)
+  - parts that could not be reached from the top: the ramped ball groove was a closed tunnel (now the real ball-end track), the cross-hole block had a hidden side slot (now a slot from the top the drill breaks into), the mouse cavity and the twisted pocket had slight undercuts
+  - long reach eased: gear and fir-tree coupon now 12 thick with R1.6 / R1.5 roots, heat sink slots 4 wide × 20 deep (fins 3 thick), isogrid 20 deep with R3 corners and 2 mm ribs, robot link and compressor corners R3 / R2.5
+
 ## 1.12.0 — 2026-12-02
 
 - Practice parts rebuilt. "Shop jobs" replaces Complete 2D jobs: 40 parts, 10 per level, each a STEP solid with a top-view drawing, lettered features, a live 3D view, the full viewer (section, edit model) and a suggested program. 25 new ones modelled for it: bottle opener, 13 mm spanner, phone stand, pulley, hex nut, coaster, cable comb, dog tag, chainring, drone arm, heat sink, gear-shift gate, spur gear, fir-tree coupon, lightened bracket, pump volute, rocker arm, robot link, reaction-wheel isogrid, wing spar fitting, mouse mould cavity, compressor backplate, labyrinth seal, topology-optimised bracket and a race car upright
