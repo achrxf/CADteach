@@ -111,6 +111,7 @@ export function render(r) {
               <h1>${nm(op)}</h1>
               <p class="summary">${op.summary}</p>
               <div class="head-actions">
+                ${guide ? html`<a class="btn btn-select" href="#/op/${op.id}/select">▶ How to select</a>` : ''}
                 <a class="btn btn-cycle" href="#/quiz/${op.id}"><span class="cycle-dot" aria-hidden="true"></span>Test yourself${best ? html` <span class="quiz-badge ${best.score === best.of ? 'perfect' : ''}">best ${best.score}/${best.of}</span>` : ''}</a>
                 <button class="btn ghost" type="button" data-bookmark="${opKey}" aria-pressed="${!!bookmarks[opKey]}">${raw(bookmarks[opKey] ? ui.savedFill : ui.saved)} ${bookmarks[opKey] ? t('bookmarked') : t('bookmark')}</button>
               </div>
@@ -140,7 +141,7 @@ export function render(r) {
 
       <nav class="page-tabs" aria-label="Parameter pages">
         <span class="tabs-op">${nm(op)}</span>
-        ${guide ? html`<a href="#/op/${op.id}/select" class="tab-select" ${isSel ? raw('aria-current="page"') : ''}>How to select</a>` : ''}
+        ${guide ? html`<a href="#/op/${op.id}/select" class="tab-select" ${isSel ? raw('aria-current="page"') : ''}>▶ How to select</a>` : ''}
         ${op.pages.map((p) => { const ps = statusIn({ op: op.id, page: p.id }, V); return html`<a href="#/op/${op.id}/${p.id}" class="${ps.missing ? 'v-missing' : ''}" ${p.id === page.id ? raw('aria-current="page"') : ''} ${ps.missing ? raw(`title="Not in Mastercam ${V}: added in ${ps.missing.v}"`) : ''}>${nm(p)}${ps.missing ? html`<span class="v-tag">${ps.missing.v}+</span>` : p.isNew ? ' ●' : ''}</a>`; })}
       </nav>
 
@@ -172,6 +173,8 @@ export function render(r) {
       }, { rootMargin: '300px' });
       root.querySelectorAll('.param-viz').forEach((el) => io.observe(el));
       const simEl = root.querySelector('[data-select-sim]');
+      // opening How to select: bring the drawing into view instead of leaving it under the header
+      if (simEl) setTimeout(() => { const t = root.querySelector('.sel-page'); if (t && t.getBoundingClientRect().top > innerHeight * 0.5) t.scrollIntoView({ block: 'start' }); }, 60);
       if (simEl) import('../viz/select-sim.js').then(async (m) => { const { scenes } = await import('../data/select.js'); if (root.contains(simEl)) cleanups.push(m.mountSelect(simEl, guide, scenes[guide.scene], { opId: op.id, sceneId: guide.scene })); });
       cleanups.push(() => { io.disconnect(); vizStops.forEach((f) => f()); });
       const lightbox = root.querySelector('.lightbox');

@@ -2,6 +2,11 @@
 
 Versions follow `MAJOR.MINOR.PATCH`: a new product area or app platform is a major version, new toolpaths or tools are minor, fixes and content corrections are patches.
 
+## 1.10.2 — 2026-12-02
+
+- How to select is easy to find: a blue "▶ How to select" button in every toolpath's header, the first entry under the toolpath in the left menu, and a highlighted first tab. Opening it scrolls straight to the drawing
+- The Iso / Top / Front buttons only show in 3D
+
 ## 1.10.1 — 2026-12-01
 
 - How to select: you can now select in 3D. Hover an edge and it lights up with its name; click it to pick it. Picked chains show thick in their colour with the green start point and the direction arrow; a wrong pick lights the right edge in green. Hidden edges behind the part cannot be picked, as in Mastercam
