@@ -2,6 +2,12 @@
 
 Versions follow `MAJOR.MINOR.PATCH`: a new product area or app platform is a major version, new toolpaths or tools are minor, fixes and content corrections are patches.
 
+## 1.13.1 — 2026-12-02
+
+- Livelier wording all over: the home page, the Practice, Fix a problem, Speeds & feeds, G-code, quiz, glossary and Saved intros, buttons and empty screens, the group and toolpath summaries
+- The first 15 practice parts have real names now (Fixture locating block, Pipe flange DN50, Avionics box cover, Indexing cam plate, Chuck scroll plate…) and every shop job got a new write-up: what the part does and what makes it tricky
+- Job pages: "How we'd program it", "Peek at our plan", "Before you hit Post"
+
 ## 1.13.0 — 2026-12-02
 
 - Every shop job now says what it really is and shows **where it goes**: a 3D view of the part in its assembly (chainring on the crank spider, pulley on the motor shaft with its key, cover on the avionics box, rocker arm with pushrod and valve, mould plate on its guide pillars…), with the bolts and cap screws in its own holes. Explode it, or hide each mating part from the list

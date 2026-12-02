@@ -109,7 +109,7 @@ const modelCard = (p) => {
     <span class="part-thumb">${raw(modelDrawing(p, { small: true }))}</span>
     <span class="part-info">
       <strong><a class="card-link" href="#/practice/model-${p.n}">${p.name}</a>${p.test ? html` <span class="tier tier-2">test</span>` : ''}</strong>
-      ${p.test ? html`<span class="muted">You choose the toolpaths</span>` : chips(ops)}
+      ${p.test ? html`<span class="muted">No hints: you pick the toolpaths</span>` : chips(ops)}
       <span class="part-meta">${p.mat} · ${modelSize(p)} mm · ${m.feats.length} features${typeof m.ops === 'number' ? ` · ${m.ops} operations` : ''}</span>
       <span class="card-dl"><a href="parts/user/${p.id}.step" download="${modelFile(p)}">⬇ STEP</a></span>
     </span>
@@ -146,12 +146,12 @@ function list() {
     title: 'Practice parts',
     html: html`
       <h1 class="page-title">Practice parts</h1>
-      <p class="lede">Real parts to program in your own Mastercam. Each one comes as a STEP model with a drawing, a 3D view and a suggested program. Two kinds: <a href="#/practice" data-jump="jobs">shop jobs</a>, whole parts from Beginner to Expert, and <a href="#/practice" data-jump="singles">one toolpath at a time</a>, a small part for every toolpath.</p>
+      <p class="lede">Real parts from real things: a bottle opener, a bike chainring, a turbine disc, a race car upright. Grab the STEP, program it in your own Mastercam, then peek at how we’d do it. <a href="#/practice" data-jump="jobs">Shop jobs</a> go from Beginner to Expert; <a href="#/practice" data-jump="singles">one toolpath at a time</a> gives every toolpath its own little test piece.</p>
       <h2 class="section-title" id="jobs">Shop jobs</h2>
-      <p class="muted">Whole parts the way they reach the shop: a solid model to import, features to find, a program to write. Bottle openers and spanners to start, chainrings, gears and mould cavities later. Parts marked test give no hints: you choose the toolpaths.</p>
+      <p class="muted">Each one arrives the way jobs really do: a solid model, a material, a place it has to fit. See where it bolts in, then program it. Start on a bottle opener, finish on a titanium wing fitting. Parts tagged test come with no hints at all.</p>
       ${LV.map((lv) => { const ps = shopJobs().filter((p) => p.level === lv); return ps.length ? html`${lvHead(lv, ps.length)}<div class="part-grid big">${ps.map(modelCard)}</div>` : ''; })}
       <h2 class="section-title" id="singles">One toolpath at a time</h2>
-      <p class="muted">A small part for each of the ${opsOrder.length} toolpaths, a first one and a harder one, so you can try its settings on their own.</p>
+      <p class="muted">A small test piece for each of the ${opsOrder.length} toolpaths: a first one to learn the settings, a harder one to see where they break.</p>
       ${groups.map((g) => { const ps = singles.filter((p) => groupOf(singleOp(p)) === g.id).sort((a, b) => order(singleOp(a)) - order(singleOp(b)) || (a.tier || 1) - (b.tier || 1)); return ps.length ? html`<h3 class="part-group" data-group="${g.id}"><span class="group-chip"></span>${nm(g)}</h3>
         <div class="part-grid">${ps.map(singleCard)}</div>` : ''; })}
     `,
@@ -239,19 +239,19 @@ export function render(r) {
         </aside>
       </div>
 
-      <h2 class="section-title">A way to program it</h2>
-      <p class="muted">Try it yourself first. This is one good plan, not the only one.</p>
+      <h2 class="section-title">How we’d program it</h2>
+      <p class="muted">Have a go yourself first. This is one good plan; yours can be different and still right.</p>
       <details class="plan-reveal">
-        <summary>Show the plan (${part.plan.length} steps)</summary>
+        <summary>Peek at our plan (${part.plan.length} steps)</summary>
         <ol class="plan">${part.plan.map((s) => html`<li data-group="${groupOf(s.op)}"><a class="op-chip" href="#/op/${s.op}/${s.page}">${nm(opById[s.op])} › ${opById[s.op].pages.find((p) => p.id === s.page)?.name || ''}</a><p>${s.do}</p></li>`)}</ol>
       </details>
 
-      <h2 class="section-title">Before you post it</h2>
+      <h2 class="section-title">Before you hit Post</h2>
       <ul class="checks">${part.checks.map((c) => html`<li>${c}</li>`)}</ul>
 
       <section class="cycle-log">
         <h2 class="section-title">Your cycle time</h2>
-        <p class="muted">Enter the cycle time Mastercam or Vericut gives you for the whole program.</p>
+        <p class="muted">Put in the cycle time Mastercam or Vericut gives you for the whole program, and see if you beat ours.</p>
         <form data-log class="log-row">
           <label for="cyc">Minutes</label><input id="cyc" class="input" type="number" min="0.1" step="any" inputmode="decimal" value="${log || ''}" placeholder="e.g. ${b.cycle + 1.5}">
           <button class="btn" type="submit">Save</button>
@@ -330,7 +330,7 @@ function modelPage(n) {
         <div class="machine-body">
           <div>
             <h1>${p.name}</h1>
-            <p class="summary">${p.blurb}${p.test ? ' A test: no toolpaths are given. Decide them, then compare with the plan at the bottom.' : ''}</p>
+            <p class="summary">${p.blurb}${p.test ? ' This one’s a test: no toolpaths given. Decide them yourself, then check your answer against the plan at the bottom.' : ''}</p>
             ${p.test ? '' : chips(ops)}
             <dl class="counters job">
               <div><dt>Size mm</dt><dd>${modelSize(p)}</dd></div>
@@ -391,14 +391,14 @@ function modelPage(n) {
         </aside>
       </div>
 
-      <h2 class="section-title">A way to program it</h2>
-      <p class="muted">Try it yourself first. This is one good plan, built from the features found on the model, not the only one.</p>
+      <h2 class="section-title">How we’d program it</h2>
+      <p class="muted">Have a go yourself first. This is one good plan, built from the features on the model; yours can be different and still right.</p>
       <details class="plan-reveal">
-        <summary>Show the plan (${steps.length} steps)</summary>
+        <summary>Peek at our plan (${steps.length} steps)</summary>
         <ol class="plan">${steps.map((st) => html`<li data-group="${groupOf(st.op)}"><a class="op-chip" href="#/op/${st.op}">${nm(opById[st.op])}</a> <span class="muted">${st.tool}</span><p>${st.what}${st.note ? html` <span class="muted">${st.note}</span>` : ''}</p></li>`)}</ol>
       </details>
 
-      <h2 class="section-title">Before you post it</h2>
+      <h2 class="section-title">Before you hit Post</h2>
       <ul class="checks">${STD_CHECKS.map((c) => html`<li>${c}</li>`)}</ul>
 
       <nav class="pager sp-pager">

@@ -10,7 +10,7 @@ export function render(r) {
   return {
     title: t('tools'),
     html: html`<h1 class="page-title">${t('tools')}</h1>
-      <p class="lede">Small calculators for the things you check between programming and the machine.</p>
+      <p class="lede">The sums you do between the CAM station and the machine, done for you.</p>
       <div class="strip" style="margin-top:20px">
         <a href="#/tools/feeds"><h3>${t('feeds')}</h3><p>RPM, feed, chip thinning and metal removal rate. Metric or inch.</p></a>
         <a href="#/tools/gcode"><h3>${t('gcode')}</h3><p>Paste posted code and read what every line does, with warnings for risky blocks.</p></a>
@@ -46,7 +46,7 @@ function feeds(preset) {
     title: t('feeds'),
     html: html`
       <h1 class="page-title">${t('feeds')}</h1>
-      <p class="lede">Starting values for carbide endmills. Your tool maker’s data always wins — use this to check the math and the chip thinning.</p>
+      <p class="lede">Starting numbers for carbide end mills, chip thinning worked out for you. The tool maker’s catalogue still has the last word: use this to sanity-check the maths before you press cycle start.</p>
       <div class="tool-grid">
         <form class="panel" id="feeds-form" onsubmit="return false">
           <div class="form-grid">
@@ -282,7 +282,7 @@ function gcode(r) {
     title: t('gcode'),
     html: html`
       <h1 class="page-title">${t('gcode')}</h1>
-      <p class="lede">Paste a program from your post (Fanuc or Haas style). Every block is explained, and risky blocks get a warning.</p>
+      <p class="lede">Paste a program straight from your post (Fanuc or Haas style). Every line gets explained in plain words, and the risky ones get flagged before the machine finds them for you.</p>
       ${code ? html`<div class="panel" style="padding:14px 16px;margin-top:16px;max-width:640px"><div class="muted" style="font-size:var(--t-xs)">Code</div><div style="font-family:var(--f-head);font-size:var(--t-2xl);font-weight:600">${code.toUpperCase()}</div><p style="margin:0">${single || 'Not in the list — check your control manual.'}</p></div>` : ''}
       <div class="tool-grid" style="grid-template-columns:minmax(0,1fr)">
         <div>
@@ -302,7 +302,7 @@ function gcode(r) {
         store.set('gcode', ta.value);
         const st = { abs: true, units: 'mm', motion: null, cycle: null, spindle: false, feed: false, lengthComp: false, toolChanged: false };
         const lines = ta.value.split(/\r?\n/).filter((l) => l.trim());
-        if (!lines.length) { out.innerHTML = `<div class="empty">Paste a program above.</div>`; return; }
+        if (!lines.length) { out.innerHTML = `<div class="empty">Paste a program above, or load the sample to see how it works.</div>`; return; }
         out.innerHTML = lines
           .slice(0, 1500)
           .map((l) => {

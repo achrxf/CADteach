@@ -62,7 +62,7 @@ export function render(r) {
     title: 'Mastercam versions 2018–2026',
     html: html`
       <h1 class="page-title">Mastercam 2018 to 2026</h1>
-      <p class="lede">This guide is written for Mastercam 2025. Pick your version at the top and every toolpath and CAD page marks what is missing, different or newer in it. Here is the whole story, one release at a time.</p>
+      <p class="lede">Written for Mastercam 2025, but your shop might be on 2019. Pick your version at the top and every toolpath and CAD page marks what is missing, different or newer in it. Here is the whole story, one release at a time.</p>
 
       <section class="vt" aria-label="Version timeline">
         <div class="vt-track" role="tablist" aria-label="Versions">

@@ -8,7 +8,7 @@ export default {
   path: 'Toolpaths → 2D → Contour',
   preview: 'contour',
   checked: true,
-  summary: 'Follows a chain at a set side and depth. The most-used 2D toolpath: walls, profiles, chamfers and cut-outs.',
+  summary: 'Runs the tool along a chain, on the side you pick, at the depth you pick. Walls, outside profiles, chamfers, cut-outs: the toolpath you will use more than any other.',
   useFor: ['Finishing outside and inside walls', 'Cutting a part out of plate (with tabs)', 'Chamfers and deburring with a chamfer mill'],
   avoid: ['Clearing large areas — use Pocket, Dynamic Mill or Area Mill', 'Heavy roughing in steel or titanium — use Dynamic Contour'],
   chaining: 'Chain the wall. The chain direction plus Compensation direction decides which side is cut.',

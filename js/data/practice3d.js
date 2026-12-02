@@ -3,7 +3,7 @@
 // Shared by the viewer and the Practice pages.
 import { models3dGen } from './practice3d-gen.js';
 export const models3d = [
- { id:1, file:"models/part1.json", name:"Part 1 — Aluminium block", mat:"Al 6061-T6", size:"150 × 100 × 40", stock:[155,105,42,2], ops:23,
+ { id:1, file:"models/part1.json", name:"Part 1 \u2014 Fixture locating block", mat:"Al 6061-T6", size:"150 × 100 × 40", stock:[155,105,42,2], ops:23,
    feats:[
     ["A",-42,20,-10,"Pocket 56×40 R8 × 10, Ø10 island","Dynamic Mill + Pocket (finish)"],
     ["B",-57,-27,-6,"Crescent channel, depth 6","Blend Mill — Along"],
@@ -18,7 +18,7 @@ export const models3d = [
     ["L",75,0,-16,"Outer profile 150×100 R10, 1×45° top edge","Dynamic Contour + Contour + 2D chamfer"],
     ["M",-14,32,0,"Edge breaks 0.5×45°","Model Chamfer"],
     ["N",-42,5.5,-10,"Text “2D OPS” 0.2 deep","Engrave"]]},
- { id:2, file:"models/part2.json", name:"Part 2 — Steel flange", mat:"S355J2 steel", size:"120 × 120 × 30", stock:[125,125,33,3], ops:17,
+ { id:2, file:"models/part2.json", name:"Part 2 \u2014 Pipe flange DN50", mat:"S355J2 steel", size:"120 × 120 × 30", stock:[125,125,33,3], ops:17,
    feats:[
     ["A",-45,-12,-8,"Floor Z-8 around Ø64 boss","Dynamic Mill — From outside"],
     ["B",60,0,-16,"Outer 120×120 R15 to Z-24","Contour Ramp + Contour finish"],
@@ -28,7 +28,7 @@ export const models3d = [
     ["F",45,-45,-17,"4× Ø9 thru + Ø15 × 9 c'bore","Peck + G82 counterbore + Transform Rotate"],
     ["G",0,26,0,"6× M6 × 10 on PCD 52","Chip-break + Tap + Transform Rotate"],
     ["I",0,-46,-8,"Text “P2 C45” 0.3 deep","Engrave with roughing"]]},
- { id:3, file:"models/part3.json", name:"Part 3 — Titanium bracket", mat:"Ti-6Al-4V", size:"140 × 80 × 25", stock:[145,85,28,2], ops:17,
+ { id:3, file:"models/part3.json", name:"Part 3 \u2014 Hydraulic line bracket", mat:"Ti-6Al-4V", size:"140 × 80 × 25", stock:[145,85,28,2], ops:17,
    feats:[
     ["A",-35,10,-10,"Pocket 50×36 R4 × 10","Dynamic Mill + Dynamic Mill rest"],
     ["B",15,15,-8,"Pocket 28×28 R2.5 × 8","Start Hole + Pocket + Pocket Remachining"],
@@ -38,7 +38,7 @@ export const models3d = [
     ["F",0,-20,0,"M10×1.5 LH × 15","Drill + Thread Mill left-hand"],
     ["G",25,-15,-5,"Slot 8×25 at 30°, depth 5","Slot Mill"],
     ["H",-60,-30,0,"Top face","Face — Dynamic"]]},
- { id:4, file:"models/part4.json", name:"Part 4 — Cover plate", mat:"Al 7075-T6", size:"160 × 100 × 12", stock:[180,120,13,1], ops:15,
+ { id:4, file:"models/part4.json", name:"Part 4 \u2014 Avionics box cover", mat:"Al 7075-T6", size:"160 × 100 × 12", stock:[180,120,13,1], ops:15,
    feats:[
     ["A",-60,-15,-3,"Lowered area Z-3 around pad","Pocket — Facing"],
     ["H",-55,10,0,"Pad top 140×40","Face — Single pass centre"],
@@ -49,7 +49,7 @@ export const models3d = [
     ["F",-68,35,-6,"2× Ø8 H7 thru","Drill + Bore #2 G86 ream"],
     ["G",60,0,0,"2× M5 × 10","Chip-break + Tap"],
     ["L",80,-30,-6,"Outer 160×100 R10 thru","Contour with Tabs"]]},
- { id:5, file:"models/part5.json", name:"Part 5 — Mould insert", mat:"Al 7075-T651 (prototype mould)", size:"140 × 100 × 40", stock:[145,105,43,3], ops:16,
+ { id:5, file:"models/part5.json", name:"Part 5 \u2014 Mould insert", mat:"Al 7075-T651 (prototype mould)", size:"140 × 100 × 40", stock:[145,105,43,3], ops:16,
    feats:[
     ["A",-32,-22.5,-20,"Recess Ø64 × 20","Dynamic Mill with avoidance"],
     ["B",-32,30.2,-18.3,"R6 floor fillet","Swept 2D (Ø8 ball)"],
@@ -58,14 +58,14 @@ export const models3d = [
     ["E",45,-36,-4,"Lofted groove","Lofted (Ø6 ball)"],
     ["M",45,36,-4,"Mirrored groove","Transform — Mirror"],
     ["F",-60,-42,-6.5,"4× M6 c'bore","Hole Making + FBM Drill"]]},
- { id:6, file:"models/part6.json", name:"Part 6 — Revolved, Lofted, Ruled", mat:"Al 6061-T6", size:"120 × 80 × 30", stock:[125,85,33,3], ops:10,
+ { id:6, file:"models/part6.json", name:"Part 6 \u2014 Soap dish", mat:"Al 6061-T6", size:"120 × 80 × 30", stock:[125,85,33,3], ops:10,
    feats:[
     ["A",-30,12,-10,"Concave bowl SR25, Ø40 × 10","Pocket wedding cake + Revolved (Ø10 ball)"],
     ["B",-45,-27,-5,"Channel through 4 sections","Lofted (Ø6 ball)"],
     ["C",35,0,0,"Tapered boss 30×24 → 36×30, 12 high","Dynamic Mill + Ruled (Ø6 ball)"],
     ["D",55,25,-12,"Floor Z-12, open right side","Dynamic Mill + Contour"],
     ["F",-52,32,0,"Top face","Face — Zigzag"]]},
- { id:7, file:"models/part7.json", name:"Part 7 — Pump cover", mat:"Al 6061-T6", size:"160 × 110 × 35", stock:[165,115,38,3], ops:19,
+ { id:7, file:"models/part7.json", name:"Part 7 \u2014 Pump cover", mat:"Al 6061-T6", size:"160 × 110 × 35", stock:[165,115,38,3], ops:19,
    feats:[
     ["A",-50,30,-15,"Pocket 120×84 R14, 10° draft, R1 floor","Pocket taper walls + Ruled (bull R1)"],
     ["B",-22,-21,-10,"Boss Ø42, R8 round, R5 base fillet","Contour + Revolved (Ø8 ball)"],
@@ -73,7 +73,7 @@ export const models3d = [
     ["D",68,0,-6,"Inlet channel, 3 sections","Lofted (Ø8 ball)"],
     ["E",68,35,0,"4× M8 × 16","Chip-break + Tap"],
     ["F",-70,15,0,"2× Ø8 H7","Drill + Ream"]]},
- { id:8, file:"models/part8.json", name:"Part 8 — Mould cavity plate", mat:"P20 (1.2311) pre-hardened ~30 HRC", size:"150 × 130 × 40", stock:[150,130,40.3,0.3], ops:24,
+ { id:8, file:"models/part8.json", name:"Part 8 \u2014 Mould cavity plate", mat:"P20 (1.2311) pre-hardened ~30 HRC", size:"150 × 130 × 40", stock:[150,130,40.3,0.3], ops:24,
    feats:[
     ["A",-30,-5,-12,"Funnel Ø60 → Ø28, R2 rim, R6 floor","Wedding cake + Revolved (Ø10 ball)"],
     ["B",28,-18,-14,"Square 36×36 R6 → Ø24, R3 floor","Slice pockets + Ruled (Ø6 ball)"],
@@ -82,7 +82,7 @@ export const models3d = [
     ["E",-62,-52,0,"4× Ø16 H7 guide bores","Peck + Helix Bore + Fine bore"],
     ["F",66,20,0,"4× M10 × 18","Chip-break + Tap"],
     ["G",-30,12,-22,"Sprue Ø8 + ejector Ø6 H7","Peck + Ream"]]},
- { id:9, file:"models/part9.json", name:"Part 9 — Aero fitting", mat:"Al 7075-T7351", size:"150 × 90 × 45 (5° draft)", stock:[160,100,48,3], ops:23,
+ { id:9, file:"models/part9.json", name:"Part 9 \u2014 Wing fitting", mat:"Al 7075-T7351", size:"150 × 90 × 45 (5° draft)", stock:[160,100,48,3], ops:23,
    feats:[
     ["A",-62,25,-20,"Pocket 80×80 R12, R1 floor","Dynamic Mill + Contour (bull R1)"],
     ["B",-30,0,-4,"Dome SR20, R5 base fillet","Wedding cake + Revolved (Ø8 ball)"],
@@ -91,7 +91,7 @@ export const models3d = [
     ["E",55,30,-8,"2× slot 10×26","Slot Mill"],
     ["F",25,33,0,"2× M6 × 12","Drill + Tap"],
     ["G",0,-46.3,-15,"Outer 5° draft walls","Dynamic Contour + Ruled (bull R1)"]]},
- { id:10, file:"models/part10.json", name:"Part 10 — Gearbox cover (test)", mat:"Al 6082-T6", size:"180 × 120 × 40", stock:[185,125,43,3], ops:"you decide", test:true,
+ { id:10, file:"models/part10.json", name:"Part 10 \u2014 Gearbox cover", mat:"Al 6082-T6", size:"180 × 120 × 40", stock:[185,125,43,3], ops:"you decide", test:true,
    feats:[
     ["A",-80,-50,0,"Top + outer 180×120 R12, 1×45° edge","Test: pick the toolpaths"],
     ["B",-45,40,-15,"Pocket 70×50 R8 × 15, island 24×16 R5 top Z-6","Test: pick the toolpaths"],
@@ -103,7 +103,7 @@ export const models3d = [
     ["C",50,22,-3,"Hub: R4 round, 15° flank, R4 fillet","Test: pick the toolpaths"],
     ["H",86,22,-5,"Channel, 3 sections","Test: pick the toolpaths"],
     ["J",65,-40,-8,"Open diagonal channel 12 × 8","Test: pick the toolpaths"]]},
- { id:11, file:"models/part11.json", name:"Part 11 — Cam plate (test)", mat:"42CrMo4 +QT (~30 HRC)", size:"160 × 160 × 35", stock:[165,165,38,3], ops:"you decide", test:true,
+ { id:11, file:"models/part11.json", name:"Part 11 \u2014 Indexing cam plate", mat:"42CrMo4 +QT (~30 HRC)", size:"160 × 160 × 35", stock:[165,165,38,3], ops:"you decide", test:true,
    feats:[
     ["A",-65,40,-15,"Flange floor Z-15","Test: pick the toolpaths"],
     ["B",-30,0,-8,"Boss 60×60 R10, 8° draft","Test: pick the toolpaths"],
@@ -113,7 +113,7 @@ export const models3d = [
     ["F",60,0,-9,"4× dome SR10, R4 fillet","Test: pick the toolpaths"],
     ["G",-42,-70,-15,"“P11 C45” engraving","Test: pick the toolpaths"],
     ["H",80,-60,-20,"Outer 160×160 R10","Test: pick the toolpaths"]]},
- { id:12, file:"models/part12.json", name:"Part 12 — Titanium bracket (test)", mat:"Ti-6Al-4V", size:"170 × 90 × 30", stock:[175,95,33,3], ops:"you decide", test:true,
+ { id:12, file:"models/part12.json", name:"Part 12 \u2014 Gear-door hinge bracket", mat:"Ti-6Al-4V", size:"170 × 90 × 30", stock:[175,95,33,3], ops:"you decide", test:true,
    feats:[
     ["B",55,-25,-15,"Notch 30×20, inside R4","Test: pick the toolpaths"],
     ["C",-75,30,-10,"Open step 10 deep","Test: pick the toolpaths"],
@@ -124,7 +124,7 @@ export const models3d = [
     ["G",35,-25,-5,"2× slot 8×24 × 5","Test: pick the toolpaths"],
     ["H",-45,-33,-6,"Curved open channel","Test: pick the toolpaths"],
     ["I",22,40,-3,"Channel between 2 arcs","Test: pick the toolpaths"]]},
- { id:13, file:"models/part13.json", name:"Part 13 — Turbine disc (test)", mat:"Inconel 718", size:"Ø200 × 40", stock:[205,205,43,3], ops:"you decide", test:true,
+ { id:13, file:"models/part13.json", name:"Part 13 \u2014 Turbine disc", mat:"Inconel 718", size:"Ø200 × 40", stock:[205,205,43,3], ops:"you decide", test:true,
    feats:[
     ["G",0,-97,-15,"24-tooth rim Ø200, R3","Test: pick the toolpaths"],
     ["A",0,-55,-12,"Web floor Z-12","Test: pick the toolpaths"],
@@ -134,14 +134,14 @@ export const models3d = [
     ["C",0,14,-4,"Bowl SR29, Ø40 × 8","Test: pick the toolpaths"],
     ["D",0,0,-20,"Bore Ø16 thru","Test: pick the toolpaths"],
     ["E",69,40,-10,"12 kidneys 8 wide × 10","Test: pick the toolpaths"]]},
- { id:14, file:"models/part14.json", name:"Part 14 — Isogrid wing rib (test)", mat:"Al-Li 2050-T84", size:"380 × 110 × 25", stock:[385,120,28,3], ops:"you decide", test:true,
+ { id:14, file:"models/part14.json", name:"Part 14 \u2014 Isogrid wing rib", mat:"Al-Li 2050-T84", size:"380 × 110 × 25", stock:[385,120,28,3], ops:"you decide", test:true,
    feats:[
     ["I",0,0,-20,"27 isogrid pockets, 4 mm ribs, 20 deep","Test: pick the toolpaths"],
     ["L",-135,0,-12,"Lug bore Ø40, R3 round","Test: pick the toolpaths"],
     ["M",135,0,-5,"Lug bore Ø28 + Ø48 × 5","Test: pick the toolpaths"],
     ["K",-135,37,-15,"10 lug kidneys","Test: pick the toolpaths"],
     ["D",-60,-46,-10,"Outer wall 5° draft","Test: pick the toolpaths"]]},
- { id:15, file:"models/part15.json", name:"Part 15 — Spiral maze disc (test)", mat:"42CrMo4 +QT", size:"Ø200 × 30", stock:[205,205,33,3], ops:"you decide", test:true,
+ { id:15, file:"models/part15.json", name:"Part 15 \u2014 Chuck scroll plate", mat:"42CrMo4 +QT", size:"Ø200 × 30", stock:[205,205,33,3], ops:"you decide", test:true,
    feats:[
     ["A",-27,-14,-12,"Centre pocket Ø60 × 12","Test: pick the toolpaths"],
     ["B",0,22,0,"6-point star, 7° draft","Test: pick the toolpaths"],

@@ -19,10 +19,10 @@ export const products = [
 ];
 
 export const groups = [
-  { id: 'standard', name: 'Standard 2D', fr: '2D standard', blurb: 'The classic toolpaths: facing, walls, pockets and slots.' },
-  { id: 'dynamic', name: 'Dynamic (high-speed)', fr: 'Dynamique (UGV)', blurb: 'Constant engagement, full flute depth, smooth motion.' },
-  { id: 'holes', name: 'Holes & threads', fr: 'Trous et filetages', blurb: 'Drilling cycles, milled holes and thread milling.' },
-  { id: 'surface', name: '3D shapes from the 2D tab', fr: 'Formes 3D depuis l’onglet 2D', blurb: 'Model Chamfer and the wireframe toolpaths: rounds, coves, domes and freeform faces cut with a ball or a chamfer mill, no surfaces needed.' },
+  { id: 'standard', name: 'Standard 2D', fr: '2D standard', blurb: 'The everyday ones: faces, walls, pockets and slots.' },
+  { id: 'dynamic', name: 'Dynamic (high-speed)', fr: 'Dynamique (UGV)', blurb: 'Light stepover, full flute, constant load. Rough fast without breaking tools.' },
+  { id: 'holes', name: 'Holes & threads', fr: 'Trous et filetages', blurb: 'Drill it, mill it, thread it: every way to make a hole.' },
+  { id: 'surface', name: '3D shapes from the 2D tab', fr: 'Formes 3D depuis l’onglet 2D', blurb: 'Rounds, coves, domes and freeform faces from the 2D tab: a ball or a chamfer mill, no surfaces needed.' },
 ];
 
 export const operations = [facing, contour, pocket, slot, engrave, blendMill, fbmMill, dynamicMill, dynamicContour, areaMill, peelMill, drill, chamferDrill, advancedDrill, processHole, fbmDrill, circleMill, helixBore, threadMill, ...wireframeOps];

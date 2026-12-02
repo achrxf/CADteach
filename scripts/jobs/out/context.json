@@ -1,6 +1,6 @@
 {
  "1": {
-  "what": "Stepped locating block from a machining fixture",
+  "what": "Fixture locating block",
   "where": "Bolted to the fixture plate on the machine table; the workpiece sits on its steps and the angled shoulder.",
   "mat": "Al 6061-T6",
   "matId": "al",
@@ -8,7 +8,7 @@
   "asm": true
  },
  "2": {
-  "what": "Weld-neck style pipe flange",
+  "what": "Pipe flange DN50",
   "where": "Welded to a DN50 pipe, bolted face to face to the mating flange with a gasket between them.",
   "mat": "S355J2 steel",
   "matId": "steel-low",
@@ -16,7 +16,7 @@
   "asm": true
  },
  "3": {
-  "what": "Hydraulic line support bracket (aircraft)",
+  "what": "Hydraulic line bracket (aircraft)",
   "where": "Bolted to a frame web; the \u00d820 bore holds the hydraulic line.",
   "mat": "Ti-6Al-4V",
   "matId": "ti",
@@ -24,7 +24,7 @@
   "asm": true
  },
  "4": {
-  "what": "Avionics enclosure cover",
+  "what": "Avionics box cover",
   "where": "Screwed on top of the electronics box, located by two dowels; the board sits inside.",
   "mat": "Al 7075-T6",
   "matId": "al-7075",
@@ -40,7 +40,7 @@
   "asm": true
  },
  "6": {
-  "what": "Soap dish style tray (product)",
+  "what": "Soap dish",
   "where": "A stand-alone product: the dish, the square boss and the drain channel are its shape. No assembly.",
   "mat": "Al 6061-T6",
   "matId": "al",
@@ -80,7 +80,7 @@
   "asm": true
  },
  "11": {
-  "what": "Cam plate (indexing machine)",
+  "what": "Indexing cam plate",
   "where": "Keyed on the camshaft; the follower roller runs on its profile and drives the arm.",
   "mat": "42CrMo4 +QT (~30 HRC)",
   "matId": "steel-alloy",
@@ -88,7 +88,7 @@
   "asm": true
  },
  "12": {
-  "what": "Landing-gear door hinge bracket",
+  "what": "Gear-door hinge bracket",
   "where": "Bolted to the door frame; the \u00d850 bore takes the hinge bush and pin.",
   "mat": "Ti-6Al-4V",
   "matId": "ti",
@@ -112,7 +112,7 @@
   "asm": true
  },
  "15": {
-  "what": "Lathe chuck scroll plate (practice version)",
+  "what": "Lathe chuck scroll plate",
   "where": "Turns inside the chuck body; its spiral drives the three jaws in and out together.",
   "mat": "42CrMo4 +QT",
   "matId": "steel-alloy",

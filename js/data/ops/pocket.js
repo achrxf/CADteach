@@ -8,7 +8,7 @@ export default {
   path: 'Toolpaths → 2D → Pocket',
   preview: 'pocket',
   checked: true,
-  summary: 'Clears material inside closed chains, around islands, with a roughing pattern and optional finish passes.',
+  summary: 'Empties everything inside a closed chain and steers round the islands, then cleans the walls with finish passes. Old-school roughing, still everywhere.',
   useFor: ['Pockets with good engagement control in aluminium', 'Pockets with islands', 'Pockets open on one side (Open type)'],
   avoid: ['Deep pockets in steel or titanium — Dynamic Mill keeps the load constant'],
   chaining: 'Chain the outer boundary and every island. Mastercam works out which is which.',

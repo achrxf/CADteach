@@ -25,14 +25,14 @@ export function render() {
         <div class="machine-bar">
           <span class="lamp" aria-hidden="true"></span>
           <span>Mastercam ${version}</span><span>2D Mill</span>
-          <span class="machine-bar-r">${tot.seen ? `${tot.seen} of ${tot.total} pages explored` : 'Program ready'}</span>
+          <span class="machine-bar-r">${tot.seen ? `${tot.seen} of ${tot.total} pages explored` : 'Ready when you are'}</span>
         </div>
         <div class="machine-body">
           <div class="hero-text">
-            <h1>Know what every Mastercam field does.</h1>
-            <p class="lede">Every 2D mill toolpath, page by page as in the dialog: what each field does, when to change it, values for aluminium, steel and titanium, and the mistakes that scrap parts.</p>
+            <h1>Every Mastercam field, explained like you’re at the machine.</h1>
+            <p class="lede">Open a toolpath, flip through its pages like the real dialog, and see what each field does to the part. Values for aluminium, steel and titanium, and the mistakes that end with a scrapped part and a long chat with the shift lead.</p>
             <div class="actions">
-              <a class="btn btn-cycle" href="#/op/contour"><span class="cycle-dot" aria-hidden="true"></span>Start with Contour</a>
+              <a class="btn btn-cycle" href="#/op/contour"><span class="cycle-dot" aria-hidden="true"></span>Cycle start: Contour</a>
               <button class="btn ghost" type="button" data-search>${t('search')} <kbd>/</kbd></button>
             </div>
             <dl class="counters">
@@ -52,9 +52,9 @@ export function render() {
       </section>
 
       <div class="doors">
-        <a href="#/op/contour" data-group="standard"><strong>Learn the toolpaths</strong><span>${operations.length} toolpaths, page by page as in the dialog</span></a>
-        <a href="#/practice" data-group="dynamic"><strong>Practice parts</strong><span>${stepParts.length + parts.filter((p) => p.level === 'single').length} parts with STEP models, 3D views and a suggested program</span></a>
-        <a href="#/cad" data-group="holes"><strong>Design (CAD)</strong><span>Draw in Mastercam: every ribbon tab explained</span></a>
+        <a href="#/op/contour" data-group="standard"><strong>Learn the toolpaths</strong><span>All ${operations.length}, page by page like the real dialog</span></a>
+        <a href="#/practice" data-group="dynamic"><strong>Practice parts</strong><span>${stepParts.length + parts.filter((p) => p.level === 'single').length} real parts to program, from a bottle opener to a turbine disc</span></a>
+        <a href="#/cad" data-group="holes"><strong>Design (CAD)</strong><span>Every ribbon tab, and your first part drawn from nothing</span></a>
       </div>
 
       ${recent.length
@@ -64,8 +64,8 @@ export function render() {
 
       <section class="first-part" aria-labelledby="fp-title">
         <div class="fp-head">
-          <h2 class="section-title" id="fp-title">New to 2D? Program a first part</h2>
-          <p>Five toolpaths in the order you would run them on a plate: face, rough, finish, pocket, drill.</p>
+          <h2 class="section-title" id="fp-title">Never programmed a part? Start here</h2>
+          <p>Face, rough, finish, pocket, drill: the five toolpaths you’d run on a plate, in the order you’d run them.</p>
         </div>
         <ol class="fp-route">
           ${path.map((o, i) => {
@@ -83,7 +83,7 @@ export function render() {
         </ol>
       </section>
 
-      <h2 class="section-title">${t('operations')} in Mastercam ${version}</h2>
+      <h2 class="section-title">Every toolpath in Mastercam ${version}</h2>
       ${allOps.length > operations.length ? html`<p class="muted v-filter-note">${allOps.length - operations.length} toolpath${allOps.length - operations.length > 1 ? 's' : ''} hidden: not in ${version} (${allOps.filter((o) => !operations.includes(o)).map((o) => o.name).join(', ')}). Pick another version at the top to see them.</p>` : ''}
       <div class="op-groups">
         ${groups.filter((g) => operations.some((o) => o.group === g.id)).map(

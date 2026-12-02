@@ -98,8 +98,8 @@ export function render(r) {
   if (!op) {
     return {
       title: 'Test yourself',
-      html: html`<h1 class="page-title">Test yourself</h1><p class="lede">Pick a toolpath. Eight questions: problems at the machine, choosing the right toolpath for a job, and what the fields do.</p>
-        <div class="quiz-pick">${opsIn(store.get('version', '2025')).map((o) => { const b = bestScore(o.id); return html`<a href="#/quiz/${o.id}" data-group="${o.group}"><strong>${nm(o)}</strong>${b ? html`<span class="quiz-badge ${b.score === b.of ? 'perfect' : ''}">best ${b.score}/${b.of}</span>` : html`<span class="muted">Not tried</span>`}</a>`; })}</div>`,
+      html: html`<h1 class="page-title">Test yourself</h1><p class="lede">Pick a toolpath, get eight questions: trouble at the machine, which toolpath for which job, what the fields really do. Nobody’s watching, and your best score stays on this device.</p>
+        <div class="quiz-pick">${opsIn(store.get('version', '2025')).map((o) => { const b = bestScore(o.id); return html`<a href="#/quiz/${o.id}" data-group="${o.group}"><strong>${nm(o)}</strong>${b ? html`<span class="quiz-badge ${b.score === b.of ? 'perfect' : ''}">best ${b.score}/${b.of}</span>` : html`<span class="muted">Not tried yet</span>`}</a>`; })}</div>`,
     };
   }
   return {

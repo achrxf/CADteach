@@ -24,7 +24,7 @@ function overview() {
         <div class="machine-body">
           <div>
             <h1>Draw it before you machine it.</h1>
-            <p class="summary">Every ribbon tab of Mastercam's CAD side: what each function does, when a programmer actually uses it, and the traps. Wireframe and Transform in detail, the rest at the level you need for 2D work.</p>
+            <p class="summary">Every ribbon tab of Mastercam’s CAD side: what each button does, when a programmer really reaches for it, and the traps waiting behind it. Wireframe and Transform in detail, the rest at the level you need for 2D work.</p>
             <div class="head-actions"><a class="btn btn-cycle" href="#/cad/basics"><span class="cycle-dot" aria-hidden="true"></span>Start here: planes, levels, chaining</a><a class="btn ghost" href="#/cad/wireframe">Wireframe</a></div>
           </div>
           <div class="screen ribbon-screen">${shot('ribbon-wireframe', 'The Wireframe tab of the Mastercam 2025 ribbon', 'shot ribbon-shot')}</div>

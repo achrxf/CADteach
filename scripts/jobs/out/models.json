@@ -91,7 +91,7 @@
    "name": "Bicycle chainring 34T",
    "level": "intermediate",
    "mat": "Al 7075-T6",
-   "blurb": "A 34-tooth chainring: the toothed outside, a five-arm spider with curved windows, five bolt holes and a stepped centre.",
+   "blurb": "Bolts to a bike crank: 34 teeth, a five-arm spider with curved windows and five bolt holes. Get the tooth roots right or the chain jumps.",
    "test": false,
    "tier": null,
    "op": null
@@ -189,7 +189,7 @@
    "name": "Drone motor arm",
    "level": "intermediate",
    "mat": "Al 7075-T6",
-   "blurb": "A tapered arm: motor pad with its hole pattern at one end, frame holes at the other, triangular lightening windows in between.",
+   "blurb": "Holds a motor out at the end of a racing drone: the motor pad and its hole pattern, frame holes and triangular lightening windows. Light, stiff, crash-proof.",
    "test": false,
    "tier": null,
    "op": null
@@ -269,7 +269,7 @@
    "name": "CPU heat sink",
    "level": "intermediate",
    "mat": "Al 6063-T5",
-   "blurb": "A finned block: eight 6 mm slots leave 3 mm fins, a pocket under the fan, and four counterbored screw holes in the base.",
+   "blurb": "Pulls the heat out of a CPU: eight slots leave the fins, a seat for the fan on top, counterbored screw holes underneath.",
    "test": false,
    "tier": null,
    "op": null
@@ -377,7 +377,7 @@
    "name": "Gear-shift gate plate",
    "level": "intermediate",
    "mat": "Al 6061-T6",
-   "blurb": "The H-pattern gate of a sequential shifter: a 10 mm channel through the plate, counterbored holes and the gear numbers engraved.",
+   "blurb": "The H-pattern gate a gear lever runs in: a 10 mm channel through the plate, counterbored holes and the gear numbers engraved.",
    "test": false,
    "tier": null,
    "op": null
@@ -442,7 +442,7 @@
    "name": "Bottle opener",
    "level": "beginner",
    "mat": "Al 6061-T6",
-   "blurb": "A 6 mm plate with a round head and a straight handle: profile it, cut the opener mouth, drill the key-ring hole and engrave the handle.",
+   "blurb": "A 6 mm key-ring opener: profile it, cut the mouth, drill the ring hole, engrave the handle. Your first whole part, and a useful one.",
    "test": false,
    "tier": null,
    "op": null
@@ -509,7 +509,7 @@
    "name": "Combination spanner 13",
    "level": "beginner",
    "mat": "31CrV3 chrome-vanadium steel",
-   "blurb": "A 13 mm spanner blank: open jaw at one end, a hex ring at the other and a lightening slot in the handle.",
+   "blurb": "A real 13 mm spanner: open jaw at one end, hex ring at the other, a lightening slot in the handle. Fits an M8 bolt when you\u2019re done.",
    "test": false,
    "tier": null,
    "op": null
@@ -576,7 +576,7 @@
    "name": "Phone stand",
    "level": "beginner",
    "mat": "Al 6061-T6",
-   "blurb": "A trapezoid plate with an angled slot the phone sits in, a cable cut-out and four shallow pockets for rubber feet.",
+   "blurb": "Sits on your desk and holds your phone at a nice angle: an angled slot, a cable cut-out and four pockets for rubber feet.",
    "test": false,
    "tier": null,
    "op": null
@@ -679,7 +679,7 @@
    "name": "Pulley disc",
    "level": "beginner",
    "mat": "Al 6082-T6",
-   "blurb": "A round \u00d880 disc: bore and keyway for the shaft, six lightening holes and a spot face round the hub.",
+   "blurb": "Keyed on a motor shaft, drives a belt: a bore with a keyway, six lightening holes and a spot face round the hub.",
    "test": false,
    "tier": null,
    "op": null
@@ -744,7 +744,7 @@
    "name": "Hex coupling nut",
    "level": "beginner",
    "mat": "C45 steel",
-   "blurb": "A hexagon 36 A/F, 25 tall: profile the flats, thread mill an M16, counterbore the top and engrave the size.",
+   "blurb": "Joins two M16 threaded rods: profile the hexagon, thread-mill the M16, counterbore the top and engrave the size on a flat.",
    "test": false,
    "tier": null,
    "op": null
@@ -824,7 +824,7 @@
    "name": "Compass rose coaster",
    "level": "beginner",
    "mat": "POM (acetal)",
-   "blurb": "A \u00d8100 disc with an 8-point star pocket, a ring groove round it and four drain holes.",
+   "blurb": "A \u00d8100 coaster in acetal: an 8-point star pocket, a ring groove to catch the drips and four drain holes.",
    "test": false,
    "tier": null,
    "op": null
@@ -896,7 +896,7 @@
    "name": "Cable comb",
    "level": "beginner",
    "mat": "Al 6061-T6",
-   "blurb": "A 10 mm bar with eight open slots that hold cables, two counterbored mounting holes and chamfered ends.",
+   "blurb": "Screws under your desk and keeps eight cables in line: open slots and counterbored mounting holes. Ten minutes on the machine, a tidy desk for years.",
    "test": false,
    "tier": null,
    "op": null
@@ -961,7 +961,7 @@
    "name": "Dog tag",
    "level": "beginner",
    "mat": "Stainless 304",
-   "blurb": "A 4 mm tag with a notch, a chain hole and a name engraved in a shallow recessed panel.",
+   "blurb": "A stainless tag on a ball chain: a notch, a chain hole and your name engraved in a recessed panel.",
    "test": false,
    "tier": null,
    "op": null
@@ -1054,7 +1054,7 @@
    "name": "Spur gear 24T m4",
    "level": "advanced",
    "mat": "42CrMo4 +QT",
-   "blurb": "A 24-tooth spur gear, 12 wide: the teeth (a milled practice profile, not a true involute), a bore with keyway, a recessed web and four lightening holes.",
+   "blurb": "A 24-tooth gear keyed on a \u00d825 shaft: the teeth, a bore with keyway, a recessed web and four lightening holes.",
    "test": false,
    "tier": null,
    "op": null
@@ -1152,7 +1152,7 @@
    "name": "Fir-tree test coupon",
    "level": "advanced",
    "mat": "Inconel 718",
-   "blurb": "The root slot of a turbine blade on a 12 mm test coupon: a three-lobe fir-tree milled through (production ones are broached or wire-cut), dowel holes and a relief pocket.",
+   "blurb": "The slot a turbine blade slides into, on a test coupon in Inconel 718: a three-lobe fir-tree milled through, dowel holes and a relief pocket.",
    "test": false,
    "tier": null,
    "op": null
@@ -1222,7 +1222,7 @@
    "name": "Lightened aircraft bracket",
    "level": "advanced",
    "mat": "Al 7075-T7351",
-   "blurb": "An L-shaped bracket: three drafted lightening pockets leave 5 mm ribs, two lug bores and a stepped flange.",
+   "blurb": "Carries an actuator on an aircraft frame: three drafted lightening pockets leave 5 mm ribs, two lug bores and a stepped flange.",
    "test": false,
    "tier": null,
    "op": null
@@ -1323,7 +1323,7 @@
    "name": "Pump volute",
    "level": "advanced",
    "mat": "Al 6061-T6",
-   "blurb": "A volute housing: a spiral channel that widens to a straight outlet, the shaft bore, an O-ring groove and four corner bolts.",
+   "blurb": "Where the water spins out of a pump: a spiral channel that widens to the outlet, the shaft bore, an O-ring groove and four corner bolts.",
    "test": false,
    "tier": null,
    "op": null
@@ -1414,7 +1414,7 @@
    "name": "Rocker arm",
    "level": "advanced",
    "mat": "42CrMo4 +QT",
-   "blurb": "A curved rocker arm: three bosses stand 12 mm above the arm, a pivot bore, a roller fork slot and a threaded adjuster.",
+   "blurb": "Opens an engine valve: the pushrod lifts one end, the other end pushes the valve. Three bosses, a pivot bore, a roller fork slot and a threaded adjuster.",
    "test": false,
    "tier": null,
    "op": null
@@ -1492,7 +1492,7 @@
    "name": "Robot arm link",
    "level": "advanced",
    "mat": "Al 7075-T6",
-   "blurb": "A dog-bone link: bearing seats at both ends, an X-braced centre pocket and an engraved name.",
+   "blurb": "Joins two joints of a robot arm: bearing seats at both ends, an X-braced pocket in the middle and its name engraved.",
    "test": false,
    "tier": null,
    "op": null
@@ -1617,7 +1617,7 @@
    "name": "Reaction-wheel mount",
    "level": "expert",
    "mat": "Al 7075-T7351",
-   "blurb": "A satellite mount: an isogrid of triangular pockets 20 deep with 2 mm ribs and a 10 mm floor, a centre bore and a bolt flange.",
+   "blurb": "Holds a reaction wheel on a satellite: an isogrid of triangular pockets with 2 mm ribs, a centre bore and a bolt flange.",
    "test": true,
    "tier": null,
    "op": null
@@ -1720,7 +1720,7 @@
    "name": "Wing spar fitting",
    "level": "expert",
    "mat": "Ti-6Al-4V",
-   "blurb": "A spar fitting in titanium: two deep drafted pockets, a lug with an H7 bore, a stepped flange and a row of fastener holes.",
+   "blurb": "Takes the clevis pin at the root of a wing, in titanium: two deep drafted pockets, a lug with an H7 bore, a stepped flange and a row of fastener holes.",
    "test": false,
    "tier": null,
    "op": null
@@ -1828,7 +1828,7 @@
    "name": "Mouse mould cavity",
    "level": "expert",
    "mat": "P20 (1.2311) pre-hardened ~30 HRC",
-   "blurb": "An injection mould cavity for a computer mouse: a lofted cavity through three sections, a runner, guide bores and ejector holes.",
+   "blurb": "Makes the shell of a computer mouse in an injection mould: a lofted cavity through three sections, a runner, guide bores and ejector holes. P20 at 30 HRC.",
    "test": false,
    "tier": null,
    "op": null
@@ -1931,7 +1931,7 @@
    "name": "Compressor wheel backplate",
    "level": "expert",
    "mat": "Al 2618-T61",
-   "blurb": "A compressor backplate: a revolved hub dome, nine curved blade passages cut into the lowered face, a bore and balance holes.",
+   "blurb": "Sits behind the compressor wheel of a turbo: a revolved hub dome and nine curved blade passages round it.",
    "test": true,
    "tier": null,
    "op": null
@@ -2116,7 +2116,7 @@
    "name": "Labyrinth seal ring",
    "level": "expert",
    "mat": "Ti-6Al-4V",
-   "blurb": "A seal ring: a large inner bore, three concentric labyrinth grooves 3.2 wide and 6 deep, and a counterbored bolt circle.",
+   "blurb": "Stops hot gas leaking along a turbine shaft: a big inner bore, three labyrinth grooves 3.2 wide and a counterbored bolt circle, in titanium.",
    "test": false,
    "tier": null,
    "op": null
@@ -2186,7 +2186,7 @@
    "name": "Topology-optimised bracket",
    "level": "expert",
    "mat": "Ti-6Al-4V",
-   "blurb": "A bracket shaped by optimisation software: an organic outline, organic windows through the web and two lug bores.",
+   "blurb": "Shaped by software, not by a person: an organic outline, organic windows and two lug bores. Every wall is a different curve.",
    "test": true,
    "tier": null,
    "op": null
@@ -2287,7 +2287,7 @@
    "name": "Race car upright plate",
    "level": "expert",
    "mat": "Al 7075-T6",
-   "blurb": "A Formula Student upright plate: bearing bore with a circlip step, three drafted pockets, caliper bosses and the steering arm slot.",
+   "blurb": "Holds the wheel of a Formula Student car: bearing bore with a circlip step, three drafted pockets, caliper bosses and the steering arm slot.",
    "test": false,
    "tier": null,
    "op": null

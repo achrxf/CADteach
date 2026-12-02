@@ -9,7 +9,7 @@ export function render(r) {
   if (top === 'glossary') return glossaryView();
   if (top === 'saved') return saved();
   if (top === 'about') return about();
-  return { title: 'Not found', html: html`<h1 class="page-title">Page not found</h1><p><a href="#/">Go to all operations</a></p>` };
+  return { title: 'Not found', html: html`<h1 class="page-title">Nothing at this address</h1><p>The link may be old. <a href="#/">Back to all the toolpaths</a></p>` };
 }
 
 function glossaryView() {
@@ -17,8 +17,8 @@ function glossaryView() {
   return {
     title: t('glossary'),
     html: html`<h1 class="page-title">${t('glossary')}</h1>
-      <p class="lede">The words used on CADteach, in English and French, as they are used in the shop.</p>
-      <p class="muted gloss-tip">Terms with ▸ Show it open a small drawing you can play with.</p>
+      <p class="lede">The words you hear round the machines, in English and in French, the way people at the machine actually use them.</p>
+      <p class="muted gloss-tip">Hit ▸ Show it on a word for a little drawing you can play with.</p>
       <dl class="gloss">${sorted.map((g) => html`<div class="gloss-row" id="${g.en}"><dt><div>${g.en}<span class="fr">${g.fr}</span></div></dt><dd><div>${g.def}</div>${g.viz ? html`<details class="gloss-viz" data-viz="${g.viz}"><summary>▸ Show it</summary><div class="gloss-viz-body"></div></details>` : ''}</dd></div>`)}</dl>`,
     mount(root) {
       const stops = new Map();
@@ -50,12 +50,12 @@ function saved() {
   return {
     title: t('saved'),
     html: html`<h1 class="page-title">${t('saved')}</h1>
-      <p class="lede">Parameters you saved and the notes you wrote. They stay on this device; export them to move them to another one.</p>
+      <p class="lede">Your bookmarks and notes. They live on this device: export them to take them to another one.</p>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
         <button class="btn ghost" type="button" data-export>Export (.json)</button>
         <label class="btn ghost" style="cursor:pointer">Import<input type="file" accept="application/json" data-import hidden></label>
       </div>
-      ${!items.length && !noteOnly.length ? html`<p class="empty">Nothing saved yet. Use the bookmark button next to any parameter.</p>` : ''}
+      ${!items.length && !noteOnly.length ? html`<p class="empty">Nothing here yet. Hit the bookmark on any field you want to come back to.</p>` : ''}
       <ul class="saved-list">
         ${items.map(([k, v]) => {
           const l = label(k);

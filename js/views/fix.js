@@ -21,7 +21,7 @@ export function render(r) {
     title: t('fix'),
     html: html`
       <h1 class="page-title">${t('fix')}</h1>
-      <p class="lede">Start from what you see on the part or hear at the machine. Each cause links to the exact parameter to change.</p>
+      <p class="lede">Chatter on the wall, a step on the floor, a tool that keeps snapping? Start from what you see on the part or hear at the machine; every cause points to the exact field to change.</p>
       <div class="filters" role="group" aria-label="Filter by area">
         <a class="pill" href="#/fix" ${!area ? raw('style="background:var(--ink);color:var(--paper)"') : ''}>All</a>
         ${areas.map((a) => html`<a class="pill" href="#/fix?area=${encodeURIComponent(a)}" ${a === area ? raw('style="background:var(--ink);color:var(--paper)"') : ''}>${a}</a>`)}
