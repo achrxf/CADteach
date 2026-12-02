@@ -1,5 +1,6 @@
 // Practice parts: a list, then one page per part with the 3D setup, the drawing,
 // downloads, the job brief and a suggested plan.
+import { stepParts } from '../data/step-parts.js';
 import { html, raw, store, toast } from '../util.js';
 import { nm } from '../i18n.js';
 import { opById, groups } from '../data/index.js';
@@ -94,8 +95,17 @@ function list() {
   return {
     title: 'Practice parts',
     html: html`
-      <h1 class="page-title">Practice parts</h1>
-      <p class="lede">Real little jobs to program in your own Mastercam. Download the drawing as a DXF, set up the stock and the vise like in the 3D preview, and try to beat the target cycle time.</p>
+      <div class="pr-head">
+        <h1 class="page-title">Practice parts</h1>
+        <a class="btn btn-select" href="parts/cadteach-all-parts.zip" download="cadteach-all-parts.zip">⬇ Download all parts (.zip, 2 MB)</a>
+      </div>
+      <p class="lede">Real jobs to program in your own Mastercam: your 15 parts with their 3D models, and practice drawings with DXF, STEP and a target cycle time. The zip has every STEP and DXF.</p>
+      <h2 class="section-title">Your 15 parts (Mastercam 2025 practice set)</h2>
+      <p class="muted">Open one in the 3D viewer: lettered features, the toolpath for each, section cut, stock and Edit model. Parts 10–15 are tests: you pick the toolpaths.</p>
+      <div class="part-grid sp-grid">${stepParts.map((p) => html`<a class="part-card sp-card" href="#/myparts/${p.id}">
+          <img src="img/step-parts/${p.id}.png" alt="" loading="lazy" width="520" height="400">
+          <span class="part-body"><span class="part-name">Part ${p.n} · ${p.name}</span><span class="part-meta">${p.mat} · ${+p.size[0].toFixed(1)} × ${+p.size[1].toFixed(1)} × ${+p.size[2].toFixed(1)} mm</span></span>
+        </a>`)}</div>
       <h2 class="section-title">Complete 2D jobs</h2>
       <p class="muted">Whole parts, from a first plate to expert jobs with thin ribs, stepped islands and clamps in the way. Only the 12 standard 2D toolpaths are needed.</p>
       ${['beginner', 'intermediate', 'advanced', 'expert'].map((lv) => { const js = jobs.filter((p) => p.level === lv); return js.length ? html`<h3 class="part-group"><span class="level level-${lv}">${levels[lv]}</span><span class="muted" style="font:400 var(--t-sm) var(--f-body)">${js.length} part${js.length > 1 ? 's' : ''}</span></h3><div class="part-grid big">${js.map((p) => card(p, true))}</div>` : ''; })}

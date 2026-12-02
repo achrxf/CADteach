@@ -23,6 +23,13 @@ export const opIcons = {
   lofted: s('<path d="M4 19c0-6 2-12 4-12s2 12 4 12 2-9 4-9 4 9 4 9" opacity=".35"/><path d="M5 19c1-4 2-6 3-6M11 19c1-6 2-9 3-9M17 19c1-3 2-5 3-5"/>'),
   ruled: s('<path d="M3 19h18M7 5h10" /><path d="M4 19l4-14M8 19l2.7-14M12 19V5M16 19l-2.7-14M20 19L16 5" opacity=".6"/>'),
   coons: s('<path d="M3 17c4-3 14-3 18 0M4 7c4-2 12-2 16 0" /><path d="M3 17L4 7M21 17l-1-10M12 15.5L12 5.5" /><path d="M3.5 12c4-2 13-2 17 0" opacity=".5"/>'),
+  'chamfer-drill': s('<circle cx="8" cy="12" r="2.5"/><circle cx="8" cy="12" r="4.5" opacity=".5"/><circle cx="17" cy="12" r="1.8"/><circle cx="17" cy="12" r="3.4" opacity=".5"/>'),
+  'advanced-drill': s('<path d="M12 3v18" opacity=".35"/><path d="M9 4h6M9 9h6M9 14h6M9 19h6"/><path d="M12 4v5M12 9v5M12 14v5" stroke-dasharray=".08 .06"/>'),
+  'process-hole': s('<circle cx="7" cy="8" r="2.5"/><circle cx="7" cy="17" r="2.5"/><path d="M13 6h7M13 10h5M13 15h7M13 19h5" opacity=".6"/>'),
+  'fbm-drill': s('<rect x="3" y="4" width="18" height="16" rx="2" opacity=".35"/><circle cx="8" cy="9" r="2"/><circle cx="16" cy="9" r="2"/><circle cx="12" cy="15" r="2"/><path d="M3 3l3 3M21 3l-3 3" opacity=".6"/>'),
+  'fbm-mill': s('<rect x="3" y="4" width="18" height="16" rx="2" opacity=".35"/><rect x="6" y="7" width="6" height="5" rx="1"/><rect x="14" y="12" width="4" height="5" rx="1"/><path d="M3 3l3 3" opacity=".6"/>'),
+  engrave: s('<path d="M4 18V7l4 6 4-6v11" /><path d="M20 9a3.5 3.5 0 1 0 0 7" opacity=".85"/><path d="M3 21h18" opacity=".35"/>'),
+  'blend-mill': s('<path d="M3 6c5-2 13 2 18 0" opacity=".5"/><path d="M3 18c5 2 13-3 18 0" opacity=".5"/><path d="M3 10c5-1 13 1 18-1M3 14c5 1 13-2 18 0"/>'),
 };
 
 export const ui = {

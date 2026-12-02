@@ -115,7 +115,19 @@ const chamfer = {
   },
 };
 
-export const scenes = { plate, peel, sweep2d, sweep3d, revolve, loft, ruled, coons, chamfer };
+// Letters made with Create Letters: each closed letter is one chain.
+const L = (pts) => pts;
+const engraveScene = {
+  decor: `<rect x="14" y="14" width="392" height="232" rx="6" class="ss-part"/>`,
+  ents: {
+    lM: { pts: L([[60, 190], [60, 70], [82, 70], [110, 130], [138, 70], [160, 70], [160, 190], [142, 190], [142, 108], [118, 160], [102, 160], [78, 108], [78, 190]]), closed: true, label: [62, 210, 'letter M'], why: 'Letter M.' },
+    lC: { pts: [...curve((t) => { const a = Math.PI * (0.25 + 1.5 * t); return [250 + 60 * Math.cos(a), 130 - 60 * Math.sin(a)]; }, 24), ...curve((t) => { const a = Math.PI * (1.75 - 1.5 * t); return [250 + 42 * Math.cos(a), 130 - 42 * Math.sin(a)]; }, 18)], closed: true, label: [220, 210, 'letter C'], why: 'Letter C.' },
+    lDot: { pts: circ(345, 175, 14, 20), closed: true, center: [345, 175], label: [328, 210, 'dot'], why: 'The dot.' },
+    edge: { pts: ccwr(rr(20, 20, 400, 240, 6)), closed: true, why: 'That is the part outline, not a letter.' },
+  },
+};
+
+export const scenes = { plate, peel, sweep2d, sweep3d, revolve, loft, ruled, coons, chamfer, engrave: engraveScene };
 
 // ---------------------------------------------------------------- guides
 const CH = 'Chaining (Wireframe)';
@@ -259,6 +271,85 @@ export const selectGuides = {
     finish: 'Done. Internal or external is set on the Cut Parameters page, not by the pick.',
     real: real('Toolpaths → 2D → Thread Mill.', 'Pick the arcs or points.', 'OK.'),
     tips: ['Draw the arc at the major (internal) or minor (external) diameter, or use Override geometry diameter.'],
+  },
+  'chamfer-drill': {
+    scene: 'plate', dialog: 'Toolpath Hole Definition', where: 'Same hole panel as Drill',
+    roles: { a: 'Hole to chamfer' }, numbers: true,
+    steps: [
+      { say: 'Window the four small holes: one spot drill will chamfer them all.', short: 'Window the 4 holes', pick: holes, all: true, btn: 'Window' },
+      { say: 'Now click the Ø44 bore too: it gets a bigger chamfer, same tool, deeper.', short: 'Add the Ø44 bore', pick: ['bore'] },
+      { say: 'Press OK.', short: 'OK', btn: 'OK' },
+    ],
+    finish: 'Done: five holes of two sizes in one operation. Each depth comes from its own diameter and the chamfer width.',
+    real: real('Toolpaths → 2D → Chamfer Drill.', 'Toolpath Hole Definition: pick arcs or solid holes (not bare points).', 'OK, then set the chamfer width on the Cut Parameters page.'),
+    tips: ['Pick the arc at the size of the hole edge: for a tapped hole that is the thread size.', 'Check the tool point angle before anything else.'],
+  },
+  'advanced-drill': {
+    scene: 'plate', dialog: 'Toolpath Hole Definition', where: 'Same hole panel as Drill',
+    roles: { a: 'Hole' }, numbers: true,
+    steps: [
+      { say: 'Click the four small holes in the order you want them drilled.', short: 'Click the 4 holes', pick: holes, all: true, btn: 'Window', wrong: { bore: 'That Ø44 bore is milled, not drilled.' } },
+      { say: 'Press OK. The segments are set in the dialog, not here.', short: 'OK', btn: 'OK' },
+    ],
+    finish: 'Done: same picking as Drill. The segment table decides how each depth band is drilled.',
+    real: real('Toolpaths → 2D → Advanced Drill.', 'Toolpath Hole Definition: pick the holes.', 'OK, then build the segment table.'),
+    tips: ['Picking a solid hole gives the depth for the segments.'],
+  },
+  'process-hole': {
+    scene: 'plate', dialog: 'Process Hole — solid hole selection (name to check)', where: 'Inside the Process Hole panel',
+    roles: { a: 'Solid hole' }, numbers: true,
+    steps: [
+      { say: 'Click the four small holes on the solid: they all get the same process.', short: 'Pick the 4 holes', pick: holes, all: true, btn: 'Window' },
+      { say: 'Press OK. Then choose the process (for example "M8 tapped") from your Operations Library.', short: 'OK', btn: 'OK' },
+    ],
+    finish: 'Done: the process brings its spot drill, drill and chamfer, in its own order.',
+    real: real('Toolpaths → 2D → Process Hole.', 'Pick solid hole features.', 'Choose the process from the Operations Library.', 'OK.'),
+    tips: ['Solid holes only: arcs and points do not work here.', 'Right-click the operation → explode to edit one tool on its own.'],
+  },
+  'fbm-drill': {
+    scene: 'plate', dialog: 'FBM Drill — Setup page (name to check)', where: 'FBM Drill dialog, Setup page',
+    roles: { a: 'Detected hole' }, numbers: true,
+    steps: [
+      { say: 'No chaining: press Detect. FBM looks at the solid and lists the holes it finds.', short: 'Press Detect', btn: 'Detect', auto: holes },
+      { say: 'The Ø44 bore is above the diameter range: it stays out (mill it). Press OK.', short: 'OK', btn: 'OK' },
+    ],
+    finish: 'Done: FBM found the four holes and will write spot and drill operations with tools from your library.',
+    real: real('Toolpaths → 2D → FBM Drill.', 'Setup page: pick the solid if asked, set the diameter range, press Detect.', 'Untick holes you do not want, check the strategy pages, OK.'),
+    tips: ['Always look at the operations it made before posting.', 'Press Detect again after any model change.'],
+  },
+  'fbm-mill': {
+    scene: 'plate', dialog: 'FBM Mill — Setup page (name to check)', where: 'FBM Mill dialog, Setup page',
+    roles: { a: 'Detected feature' },
+    steps: [
+      { say: 'Press Detect: FBM finds the pocket (with its island) and the slot on the solid.', short: 'Press Detect', btn: 'Detect', auto: ['pocket', 'island', 'slot'] },
+      { say: 'Press OK.', short: 'OK', btn: 'OK' },
+    ],
+    finish: 'Done: roughing and finishing for each feature, written by FBM.',
+    real: real('Toolpaths → 2D → FBM Mill.', 'Setup page: tick the feature types, press Detect.', 'Untick features you do not want, set roughing and finishing, OK.'),
+    tips: ['Fillets on the floor make FBM read the pocket smaller: check the floor finish.'],
+  },
+  engrave: {
+    scene: 'engrave', dialog: CH, where: chainWhere,
+    roles: { a: 'Letter' },
+    steps: [
+      { say: 'Window round all the letters: each closed letter becomes a chain.', short: 'Window the letters', pick: ['lM', 'lC', 'lDot'], all: true, btn: 'Window', wrong: { edge: 'That is the part outline. Window only the letters.' } },
+      { say: 'Press OK.', short: 'OK', btn: 'OK' },
+    ],
+    finish: 'Done: three letters, engraved 0.3 deep with a 60° tool.',
+    real: real('Toolpaths → 2D → Engrave.', 'Chaining dialog → Window: drag a box round the letters.', 'OK.'),
+    tips: ['Make the letters with Create Letters; a TrueType font gives closed outlines.', 'Window picks everything inside the box: keep other geometry on another level.'],
+  },
+  'blend-mill': {
+    scene: 'peel', dialog: CH, where: chainWhere,
+    roles: { a: 'Chain 1', b: 'Chain 2' },
+    steps: [
+      { say: 'Click wall 1 near its left end.', short: 'Wall 1', pick: ['wallA'], wrong: { edge: 'That is the stock edge. Pick wall 1.' } },
+      { say: 'Click wall 2 near its left end too, so both chains point the same way.', short: 'Wall 2, same direction', sameDir: true, pick: ['wallB'], role: 'b' },
+      { say: 'Press OK.', short: 'OK', btn: 'OK' },
+    ],
+    finish: 'Done: passes that blend from wall 1 to wall 2.',
+    real: real('Toolpaths → 2D → Blend Mill.', 'Chain the first open chain, then the second, same direction.', 'OK.'),
+    tips: ['Chains pointing opposite ways twist the passes: Reverse one.'],
   },
   'model-chamfer': {
     scene: 'chamfer', dialog: 'Solid selection (name to check)', where: 'Pick edges on the solid when you start Model Chamfer',

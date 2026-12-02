@@ -1,7 +1,7 @@
 import { html, raw, $, store, toast } from './util.js';
 import { t, nm, getLang, setLang } from './i18n.js';
 import { ui, opIcons } from './icons.js';
-import { operations, groups, versions, products, opById, defaultPageIndex } from './data/index.js';
+import { operations, groups, versions, products, opById, defaultPageIndex, opsIn } from './data/index.js';
 import { openSearch } from './views/palette.js';
 import * as home from './views/home.js';
 import * as opView from './views/op.js';
@@ -16,7 +16,7 @@ import * as stepParts from './views/stepparts.js';
 import { cadTabs } from './data/cad.js';
 import { selectGuides } from './data/select.js';
 
-export const APP_VERSION = '1.10.2';
+export const APP_VERSION = '1.11.0';
 
 // ---------- theme ----------
 const applyTheme = (th) => {
@@ -162,17 +162,16 @@ function renderNav(r) {
       <a href="#/fix" ${cur(top === 'fix')}>${raw(ui.fix)}${t('fix')}</a>
       <a href="#/tools/feeds" ${cur(top === 'tools' && opId === 'feeds')}>${raw(ui.calc)}${t('feeds')}</a>
       <a href="#/tools/gcode" ${cur(top === 'tools' && opId === 'gcode')}>${raw(ui.gcode)}${t('gcode')}</a>
-      <a href="#/practice" ${cur(top === 'practice')}>${raw(ui.part)}Practice parts</a>
-      <a href="#/myparts" ${cur(top === 'myparts')}>${raw(ui.part)}Your practice parts</a>
+      <a href="#/practice" ${cur(top === 'practice' || top === 'myparts')}>${raw(ui.part)}Practice parts</a>
       <a href="#/cad" ${cur(top === 'cad')}>${raw(ui.book)}Design (CAD)</a>
       <a href="#/versions" ${cur(top === 'versions')}>${raw(ui.versions)}Versions 2018–2026</a>
       <a href="#/quiz" ${cur(top === 'quiz')}>${raw(ui.check)}Test yourself</a>
       <a href="#/glossary" ${cur(top === 'glossary')}>${raw(ui.book)}${t('glossary')}</a>
       <a href="#/saved" ${cur(top === 'saved')}>${raw(ui.saved)}${t('saved')}</a>
     </div>
-    ${groups.map(
+    ${groups.filter((g) => opsIn(store.get('version', '2025')).some((o) => o.group === g.id)).map(
       (g) => html`<div class="nav-section" data-group="${g.id}"><div class="nav-heading">${nm(g)}</div>
-        ${operations.filter((o) => o.group === g.id).map((o) => html`
+        ${opsIn(store.get('version', '2025')).filter((o) => o.group === g.id).map((o) => html`
           <a href="#/op/${o.id}" ${cur(top === 'op' && opId === o.id)}><span class="op-icon">${raw(opIcons[o.id] || '')}</span>${nm(o)}</a>
           ${top === 'op' && opId === o.id ? html`<div class="sub">${selectGuides[o.id] ? html`<a class="sub-select" href="#/op/${o.id}/select" ${cur(pageId === 'select')}>▶ How to select</a>` : ''}${o.pages.map((p, i) => html`<a href="#/op/${o.id}/${p.id}" ${cur(pageId !== 'select' && (pageId || o.pages[defaultPageIndex(o)].id) === p.id)}>${nm(p)}</a>`)}</div>` : ''}
         `)}

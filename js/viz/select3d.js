@@ -2,7 +2,8 @@
 // with the tool on it. Shares its timeline with the 2D drawing (setProgress 0..1).
 //   const v = await mount3d(el, { solid, moves, tool, chains }); v.setProgress(t); v.setChains(list); v.dispose();
 
-let T = null, Orbit = null;
+import { McControls, mcViewBar } from './mcnav.js';
+let T = null;
 const FEED = 0x1f5fd6, RAPID = 0xe0a800;
 
 function shapeFrom(pts, T) {
@@ -49,7 +50,7 @@ function toolMesh(tool, T) {
 }
 
 export async function mount3d(el, data) {
-  if (!T) { T = await import('three'); ({ OrbitControls: Orbit } = await import('three/addons/OrbitControls.js')); }
+  if (!T) T = await import('three');
   const renderer = new T.WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   el.append(renderer.domElement);
@@ -62,7 +63,12 @@ export async function mount3d(el, data) {
   const box = new T.Box3().setFromObject(solid);
   const c = box.getCenter(new T.Vector3()), size = box.getSize(new T.Vector3()).length();
   const camera = new T.PerspectiveCamera(32, 1, 1, 20000); camera.up.set(0, 0, 1);
-  const controls = new Orbit(camera, renderer.domElement); controls.enableDamping = true;
+  let shaded = true;
+  const controls = new McControls(T, camera, renderer.domElement, {
+    fit: () => new T.Box3().setFromObject(solid),
+    onShading: () => { shaded = !shaded; solid.traverse((o) => { if (o.isMesh) o.material.wireframe = !shaded; }); bar.setShading(shaded); },
+  });
+  const bar = mcViewBar(T, el, controls, { shading: true });
   const dir = new T.Vector3(...(data.view === 'oblique' ? [0.35, -1, 0.75] : [-0.55, -0.95, 0.9])).normalize();
   camera.position.copy(c).add(dir.multiplyScalar(size * 1.35)); controls.target.copy(c); controls.update();
 
@@ -173,17 +179,14 @@ export async function mount3d(el, data) {
 
   const sizeIt = () => { const w = el.clientWidth || 400, h = el.clientHeight || 260; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); };
   const ro = new ResizeObserver(sizeIt); ro.observe(el); sizeIt();
+  if (data.view !== 'oblique') controls.setView('iso'); else controls.fit();
   let raf = 0, alive = true;
   const loop = () => { if (!alive) return; controls.update(); renderer.render(scene, camera); raf = requestAnimationFrame(loop); };
   loop();
   return {
     setProgress,
     setState(st) { state = { ...state, ...st }; redraw(); },
-    view(v) {
-      const dirs = { iso: data.view === 'oblique' ? [0.35, -1, 0.75] : [-0.55, -0.95, 0.9], top: [0, -0.001, 1], front: [0, -1, 0.001] };
-      const d = new T.Vector3(...dirs[v]).normalize();
-      camera.position.copy(c).add(d.multiplyScalar(size * 1.35)); controls.target.copy(c); controls.update();
-    },
-    dispose() { alive = false; cancelAnimationFrame(raf); ro.disconnect(); controls.dispose(); scene.traverse((o) => { o.geometry?.dispose(); [].concat(o.material || []).forEach((m) => m.dispose()); }); renderer.dispose(); renderer.domElement.remove(); },
+    view(v) { controls.setView(v); },
+    dispose() { alive = false; cancelAnimationFrame(raf); ro.disconnect(); controls.dispose(); bar.dispose(); scene.traverse((o) => { o.geometry?.dispose(); [].concat(o.material || []).forEach((m) => m.dispose()); }); renderer.dispose(); renderer.domElement.remove(); },
   };
 }

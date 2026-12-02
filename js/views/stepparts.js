@@ -97,11 +97,14 @@ export function list() {
 // The 3D viewer from the practice-parts chat, kept as its own page (viewer/index.html) and shown here.
 function viewer(n) {
   return {
-    title: 'Your practice parts',
+    title: 'Your 15 parts',
     html: html`
+      <div class="crumbs"><a href="#/practice">Practice parts</a> › Your 15 parts</div>
       <div class="sp-framebar">
-        <h1 class="page-title">Your practice parts</h1>
+        <h1 class="page-title">Your 15 parts</h1>
         <span class="sp-framelinks">
+          <a href="parts/user/part${n}.step" download data-steplink>⬇ This part (STEP)</a>
+          <a href="parts/cadteach-all-parts.zip" download="cadteach-all-parts.zip">⬇ All parts (.zip)</a>
           <a href="#/myparts/part${n}/plan" data-planlink>Feature finder and suggested program for P${n}</a>
           <a href="viewer/index.html#part-${n}" target="_blank" rel="noopener" data-fulllink>Open full screen</a>
         </span>
@@ -114,6 +117,7 @@ function viewer(n) {
         history.replaceState(null, '', `#/myparts/part${k}`);
         const a = root.querySelector('[data-planlink]'); a.href = `#/myparts/part${k}/plan`; a.textContent = `Feature finder and suggested program for P${k}`;
         root.querySelector('[data-fulllink]').href = `viewer/index.html#part-${k}`;
+        root.querySelector('[data-steplink]').href = `parts/user/part${k}.step`;
       };
       addEventListener('message', onMsg);
       return () => removeEventListener('message', onMsg);

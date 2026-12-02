@@ -2,6 +2,14 @@
 
 Versions follow `MAJOR.MINOR.PATCH`: a new product area or app platform is a major version, new toolpaths or tools are minor, fixes and content corrections are patches.
 
+## 1.11.0 — 2026-12-02
+
+- 3D views move like Mastercam: wheel-drag (middle button) rotates, Shift + wheel-drag pans, the wheel zooms at the cursor. Alt+1 Top, Alt+2 Front, Alt+5 Right, Alt+7 Isometric, Alt+F1 / F2 fit and unzoom, Alt+S shading, arrows rotate. A view bar on the right (Fit, Unzoom, Top, Front, Right, Iso, Shading), the gnomon and the view name in the corner, and the grey Mastercam background. Same everywhere: toolpath previews, How to select, practice parts and the part viewer
+- Practice parts are one page: your 15 parts (3D viewer) and the practice drawings together, with a Download all parts button (every STEP and DXF in one zip) and a STEP download on each part
+- The version you pick now decides which toolpaths you see: the home page, the left menu and Test yourself only list the toolpaths that exist in that version, and say which ones are hidden
+- 7 more toolpaths: Chamfer Drill and Advanced Drill (2021+), Process Hole (2024+), FBM Drill, FBM Mill, Engrave and Blend Mill, each with its pages, a 3D preview and an interactive How to select (FBM has a Detect button)
+- Glossary: 24 terms have a "Show it" drawing you can play with
+
 ## 1.10.2 — 2026-12-02
 
 - How to select is easy to find: a blue "▶ How to select" button in every toolpath's header, the first entry under the toolpath in the left menu, and a highlighted first tab. Opening it scrolls straight to the drawing

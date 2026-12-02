@@ -1,7 +1,7 @@
 import { html, raw, store } from '../util.js';
 import { t, nm } from '../i18n.js';
 import { opIcons } from '../icons.js';
-import { operations, groups } from '../data/index.js';
+import { operations as allOps, groups, opsIn } from '../data/index.js';
 import { symptoms } from '../data/reference.js';
 import { droHtml, droTicker } from './machine.js';
 import { opProgress, totals, bestScore, ring } from './progress.js';
@@ -11,6 +11,7 @@ const firstSentence = (s) => (s.match(/^.*?[.!?](\s|$)/) || [s])[0].trim();
 
 export function render() {
   const version = store.get('version', '2025');
+  const operations = opsIn(version);
   const paramCount = new Set(operations.flatMap((o) => o.pages.flatMap((p) => p.params))).size;
   const recent = store.get('recent', []).map((id) => operations.find((o) => o.id === id)).filter(Boolean).slice(0, 4);
   const tot = totals();
@@ -34,7 +35,7 @@ export function render() {
               <button class="btn ghost" type="button" data-search>${t('search')} <kbd>/</kbd></button>
             </div>
             <dl class="counters">
-              <div><dt>Toolpaths</dt><dd>${operations.length}</dd></div>
+              <div><dt>Toolpaths in ${version}</dt><dd>${operations.length}</dd></div>
               <div><dt>Fields explained</dt><dd>${paramCount}</dd></div>
               <div><dt>Shop problems</dt><dd>${symptoms.length}</dd></div>
             </dl>
@@ -81,9 +82,10 @@ export function render() {
         </ol>
       </section>
 
-      <h2 class="section-title">${t('operations')}</h2>
+      <h2 class="section-title">${t('operations')} in Mastercam ${version}</h2>
+      ${allOps.length > operations.length ? html`<p class="muted v-filter-note">${allOps.length - operations.length} toolpath${allOps.length - operations.length > 1 ? 's' : ''} hidden: not in ${version} (${allOps.filter((o) => !operations.includes(o)).map((o) => o.name).join(', ')}). Pick another version at the top to see them.</p>` : ''}
       <div class="op-groups">
-        ${groups.map(
+        ${groups.filter((g) => operations.some((o) => o.group === g.id)).map(
           (g) => html`<section class="op-group" data-group="${g.id}">
             <h2><span class="group-chip" aria-hidden="true"></span>${nm(g)}</h2>
             <p>${g.blurb}</p>

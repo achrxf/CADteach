@@ -17,6 +17,7 @@ const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 function panelKind(g) {
   if (/Chain Options/i.test(g.dialog)) return 'regions';
+  if (/FBM/i.test(g.dialog)) return 'fbm';
   if (/Hole/i.test(g.dialog)) return 'holes';
   if (/Solid/i.test(g.dialog)) return 'solid';
   return 'chain';
@@ -45,10 +46,9 @@ export function mountSelect(el, guide, scene, opts = {}) {
         <g class="ss-scene"></g><g class="ss-res"></g><g class="ss-gnomon"></g>
       </svg>
       <div class="mc-3d" hidden></div>
-      <div class="mc-hint3d" hidden>Click an edge on the part to select it · drag to turn · scroll to zoom</div>
+      <div class="mc-hint3d" hidden>Click an edge to select it · wheel-drag: rotate · Shift+wheel-drag: pan · wheel: zoom</div>
       <div class="mc-tools">
         <span class="mc-seg" role="group" aria-label="View"><button type="button" data-v="2d" aria-pressed="true">2D</button><button type="button" data-v="3d" aria-pressed="false">3D</button></span>
-        <span class="mc-seg mc-views" role="group" aria-label="3D view" hidden><button type="button" data-view="iso">Iso</button><button type="button" data-view="top">Top</button><button type="button" data-view="front">Front</button></span>
         <button type="button" class="mc-play" data-play hidden>▶ Play</button>
         <span class="mc-key" hidden><i class="f"></i>feed <i class="r"></i>rapid</span>
       </div>
@@ -146,7 +146,7 @@ export function mountSelect(el, guide, scene, opts = {}) {
     try { localStorage.setItem('cadteach:sel3d', on ? '1' : ''); } catch {}
     el.querySelectorAll('[data-v]').forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.v === '3d') === on)));
     svg.style.visibility = on ? 'hidden' : ''; box3.hidden = !on;
-    $('.mc-views').hidden = !on; $('.mc-hint3d').hidden = !on || done;
+    $('.mc-hint3d').hidden = !on || done;
     if (on && !v3 && !v3loading) {
       v3loading = true;
       try {
@@ -158,7 +158,7 @@ export function mountSelect(el, guide, scene, opts = {}) {
           ents3: ents3d(opts.sceneId, S), roleCols: Object.fromEntries(Object.entries(ROLE_COL).map(([r, c]) => [r, hex(c)])),
           closed: Object.fromEntries(Object.entries(S.ents).map(([id, e]) => [id, !!e.closed])),
           noArrow: Object.fromEntries(Object.entries(S.ents).map(([id, e]) => [id, !!e.noArrow])),
-          onHover: (id) => { const t = $('.mc-hint3d'); if (done) return; t.textContent = id ? `${(S.ents[id].label || [0, 0, id])[2]}: click to select` : 'Click an edge on the part to select it · drag to turn · scroll to zoom'; },
+          onHover: (id) => { const t = $('.mc-hint3d'); if (done) return; t.textContent = id ? `${(S.ents[id].label || [0, 0, id])[2]}: click to select` : 'Click an edge to select it · wheel-drag: rotate · Shift+wheel-drag: pan · wheel: zoom'; },
           onPick: (h) => {
             if (done) return;
             if (!h) { const cur = step(); if (cur && cur.pick) { msg = 'Nothing there: click right on an edge or a line. ' + cur.say; draw(); } return; }
@@ -191,6 +191,9 @@ export function mountSelect(el, guide, scene, opts = {}) {
     } else if (kind === 'holes') {
       o += `<div class="mc-row"><span class="mc-lbl">Select</span><span class="mc-chip on">Arcs / points</span><span class="mc-chip">Solid holes</span></div>`
         + `<table class="mc-holes"><thead><tr><th>#</th><th>Type</th><th>X</th><th>Y</th></tr></thead><tbody>${[...picked.entries()].sort((a, b) => a[1].order - b[1].order).map(([id, p]) => { const c = ent(id).center || ent(id).pts[0]; return `<tr><td>${p.order}</td><td>Arc</td><td>${f2(c[0] - 20)}</td><td>${f2(240 - c[1])}</td></tr>`; }).join('') || '<tr><td colspan="4" class="mc-none">No features yet</td></tr>'}</tbody></table>`;
+    } else if (kind === 'fbm') {
+      o += `<div class="mc-row"><span class="mc-lbl">Detect</span><span class="mc-chip on">Solid: Plate</span></div>`
+        + `<div class="mc-list"><div class="mc-lh">Features found</div>${[...picked.keys()].map((id, i) => `<div class="mc-li"><i style="background:${ROLE_COL.a}"></i>☑ ${i + 1}. ${esc((ent(id).label || [0, 0, ent(id).why ? ent(id).why.replace(/^(That is |A )|\.$/g, '') : id])[2])}</div>`).join('') || '<div class="mc-li mc-none">Press Detect</div>'}</div>`;
     } else {
       o += `<div class="mc-row"><span class="mc-lbl">Select</span><span class="mc-chip on">Edge</span><span class="mc-chip">Face</span><span class="mc-chip">Loop</span></div>`
         + `<div class="mc-list"><div class="mc-lh">Edges selected</div>${[...picked.keys()].map((id, i) => `<div class="mc-li"><i style="background:${ROLE_COL.a}"></i>${i + 1}. ${esc((ent(id).label || [0, 0, id])[2])}</div>`).join('') || '<div class="mc-li mc-none">None yet</div>'}</div>`;
@@ -206,7 +209,8 @@ export function mountSelect(el, guide, scene, opts = {}) {
       : `<button type="button" class="mc-btn ok" data-ss="OK" title="OK">✓ OK</button>`
         + `<button type="button" class="mc-btn x" data-ss="reset" title="Cancel and start over">✗</button>`
         + (needRev ? `<button type="button" class="mc-btn" data-ss="Reverse" ${picked.size ? '' : 'disabled'}>⇄ Reverse</button>` : '')
-        + (cur && cur.btn === 'Window' ? `<button type="button" class="mc-btn" data-ss="Window">⬚ Window</button>` : '');
+        + (cur && cur.btn === 'Window' ? `<button type="button" class="mc-btn" data-ss="Window">⬚ Window</button>` : '')
+        + (cur && cur.auto ? `<button type="button" class="mc-btn" data-ss="${esc(cur.btn)}">⌕ ${esc(cur.btn)}</button>` : '');
     list.innerHTML = guide.steps.map((s, i) => `<li class="${i < k || done ? 'done' : i === k ? 'cur' : ''}">${esc(s.short || s.say)}</li>`).join('');
   }
 
@@ -267,6 +271,7 @@ export function mountSelect(el, guide, scene, opts = {}) {
       if (cur.btn === 'Reverse') { next(); return; }
       draw(); return;
     }
+    if (cur.auto && a === cur.btn) { cur.auto.forEach((id) => { if (!picked.has(id)) picked.set(id, { role: cur.role || 'a', order: ++order, start: 0 }); }); next(); return; }
     if (a === 'Window' && cur.btn === 'Window') { cur.pick.forEach((id) => { if (!picked.has(id)) picked.set(id, { role: cur.role || 'a', order: ++order, start: 0 }); }); next(); return; }
     if (a === 'OK') {
       if (cur.btn === 'OK') { next(); return; }

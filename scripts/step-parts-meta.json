@@ -1,17 +1,77 @@
 {
- "part1": {"name": "Stepped block", "blurb": "Steps at four depths, an angled shoulder, a slot, counterbores and tapped holes."},
- "part2": {"name": "Boss flange plate", "blurb": "Whole top stepped down round a raised ring, a centre bore, counterbored and tapped bolt holes."},
- "part3": {"name": "Pocket and slot block", "blurb": "Pockets at three depths, an open step, a through bore and an engraved part number."},
- "part4": {"name": "Thin cover plate", "blurb": "12 mm plate: shallow raised panel, a long slot and a pocket, thin floors."},
- "part5": {"name": "Dome boss block", "blurb": "A spherical dome inside a big bore, a square pocket, a ramp and counterbored holes."},
- "part6": {"name": "Dish and boss block", "blurb": "Spherical dish, a square boss and a sloped channel: 3D shapes from the 2D tab."},
- "part7": {"name": "Tray with dome boss", "blurb": "One big pocket with a dome boss in the middle, tapped holes all round."},
- "part8": {"name": "Cone crater block", "blurb": "Conical crater, a deep square pocket, through bores and tapped holes."},
- "part9": {"name": "Deep pocket with dome", "blurb": "20 mm deep pocket with a dome on its floor and a ramp up one side."},
- "part10": {"name": "Bore and dish block", "blurb": "Big shallow bore, stepped bores, a pocket and an open step."},
- "part11": {"name": "Arc slot plate", "blurb": "Square boss on a stepped-down plate, four pockets, arc slots and small domes."},
- "part12": {"name": "Stepped slider block", "blurb": "Open steps on both ends, slots, a pocket and a shallow bore."},
- "part13": {"name": "Sprocket disc", "blurb": "Toothed outside, curved pockets, a shallow face pattern and a hub bore."},
- "part14": {"name": "Spanner with lattice", "blurb": "383 mm long: rows of small lattice pockets, ring ends with counterbored holes."},
- "part15": {"name": "Grooved disc", "blurb": "200 mm disc with concentric grooves, a splined hub pocket and engraving."}
+ "part1": {
+  "name": "Aluminium block",
+  "blurb": "Steps at four depths, an angled shoulder, a slot, counterbores and tapped holes.",
+  "mat": "Al 6061-T6"
+ },
+ "part2": {
+  "name": "Steel flange",
+  "blurb": "Whole top stepped down round a raised ring, a centre bore, counterbored and tapped bolt holes.",
+  "mat": "C45 steel"
+ },
+ "part3": {
+  "name": "Titanium bracket",
+  "blurb": "Pockets at three depths, an open step, a through bore and an engraved part number.",
+  "mat": "Ti-6Al-4V"
+ },
+ "part4": {
+  "name": "Cover plate",
+  "blurb": "12 mm plate: shallow raised panel, a long slot and a pocket, thin floors.",
+  "mat": "Al 7075-T6"
+ },
+ "part5": {
+  "name": "Mould insert",
+  "blurb": "A spherical dome inside a big bore, a square pocket, a ramp and counterbored holes.",
+  "mat": "Al 6082-T6"
+ },
+ "part6": {
+  "name": "Revolved, Lofted, Ruled",
+  "blurb": "Spherical dish, a square boss and a sloped channel: 3D shapes from the 2D tab.",
+  "mat": "Al 6061-T6"
+ },
+ "part7": {
+  "name": "Pump cover",
+  "blurb": "One big pocket with a dome boss in the middle, tapped holes all round.",
+  "mat": "Al 6061-T6"
+ },
+ "part8": {
+  "name": "Mould cavity plate",
+  "blurb": "Conical crater, a deep square pocket, through bores and tapped holes.",
+  "mat": "P20 steel"
+ },
+ "part9": {
+  "name": "Aero fitting",
+  "blurb": "20 mm deep pocket with a dome on its floor and a ramp up one side.",
+  "mat": "Al 7075-T6"
+ },
+ "part10": {
+  "name": "Gearbox cover (test)",
+  "blurb": "Big shallow bore, stepped bores, a pocket and an open step.",
+  "mat": "Al 6082-T6"
+ },
+ "part11": {
+  "name": "Cam plate (test)",
+  "blurb": "Square boss on a stepped-down plate, four pockets, arc slots and small domes.",
+  "mat": "C45 steel"
+ },
+ "part12": {
+  "name": "Titanium bracket (test)",
+  "blurb": "Open steps on both ends, slots, a pocket and a shallow bore.",
+  "mat": "Ti-6Al-4V"
+ },
+ "part13": {
+  "name": "Turbine disc (test)",
+  "blurb": "Toothed outside, curved pockets, a shallow face pattern and a hub bore.",
+  "mat": "Al 7075-T6"
+ },
+ "part14": {
+  "name": "Isogrid wing rib (test)",
+  "blurb": "383 mm long: rows of small lattice pockets, ring ends with counterbored holes.",
+  "mat": "Ti-6Al-4V"
+ },
+ "part15": {
+  "name": "Spiral maze disc (test)",
+  "blurb": "200 mm disc with concentric grooves, a splined hub pocket and engraving.",
+  "mat": "C45 steel"
+ }
 }

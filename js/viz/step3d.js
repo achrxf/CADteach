@@ -5,7 +5,8 @@
 //   const v = await mountStep(el, part, { onPick(featureIndex) {} });
 //   v.highlight(i) · v.hover(i) · v.view('iso'|'top'|'front') · v.section(depth|null) · v.stock(on) · v.dispose()
 
-let T = null, OrbitControls = null;
+import { McControls, mcViewBar } from './mcnav.js';
+let T = null;
 const css = (n, el) => getComputedStyle(el).getPropertyValue(n).trim() || '#888';
 const cache = new Map();
 
@@ -25,7 +26,7 @@ async function loadMesh(part) {
 }
 
 export async function mountStep(el, part, opts = {}) {
-  if (!T) { T = await import('three'); ({ OrbitControls } = await import('three/addons/OrbitControls.js')); }
+  if (!T) T = await import('three');
   const { pos, idx } = await loadMesh(part);
   const [X, Y, H] = part.size;
 
@@ -72,8 +73,13 @@ export async function mountStep(el, part, opts = {}) {
 
   const camera = new T.PerspectiveCamera(32, 1, 1, 20000);
   camera.up.set(0, 0, 1);
-  const controls = new OrbitControls(camera, renderer.domElement);
-  controls.enableDamping = true;
+  let shaded = true;
+  const controls = new McControls(T, camera, renderer.domElement, {
+    touchScroll: true,
+    fit: () => new T.Box3().setFromObject(mesh),
+    onShading: () => { shaded = !shaded; mats.forEach((m) => { m.wireframe = !shaded; }); bar.setShading(shaded); },
+  });
+  const bar = mcViewBar(T, el, controls, { shading: true });
   controls.target.set(X / 2, Y / 2, -H / 2);
   const rad = 0.5 * Math.hypot(X, Y, H);
   const dirs = { iso: [-0.55, -0.75, 0.62], top: [0, -0.0001, 1], front: [0, -1, 0.0001], right: [1, 0, 0.0001] };
@@ -135,7 +141,7 @@ export async function mountStep(el, part, opts = {}) {
     section(d) { clip.constant = d == null ? 1e6 : -d; },
     stock(on) { stock.visible = on; },
     dispose() {
-      alive = false; cancelAnimationFrame(raf); ro.disconnect(); controls.dispose();
+      alive = false; cancelAnimationFrame(raf); ro.disconnect(); controls.dispose(); bar.dispose();
       geo.dispose(); edges.geometry.dispose(); st.dispose(); mats.forEach((m) => m.dispose());
       renderer.dispose(); renderer.domElement.remove();
     },

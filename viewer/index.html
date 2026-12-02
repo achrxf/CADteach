@@ -35,7 +35,7 @@
   .badge{width:24px;height:24px;border-radius:50%;background:var(--accent);color:#fff;font:600 12px "IBM Plex Sans",system-ui,sans-serif;display:grid;place-items:center}
   .feat b{display:block;font-weight:500;font-size:13px}
   .feat span{display:block;color:var(--muted);font-size:12px;margin-top:2px}
-  main{position:relative;min-width:0;min-height:0}
+  main{position:relative;min-width:0;min-height:0;background:linear-gradient(#9aa6b3,#f2f4f6)}
   #view{position:absolute;inset:0}
   #labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
   .lbl{position:absolute;transform:translate(-50%,-50%);width:22px;height:22px;border-radius:50%;background:var(--accent);color:#fff;font:600 11px "IBM Plex Sans",system-ui,sans-serif;display:grid;place-items:center;box-shadow:0 1px 4px rgba(0,0,0,.35);pointer-events:auto;cursor:pointer;border:2px solid #fff;transition:transform .12s}
@@ -58,7 +58,8 @@
   .card .tp{color:var(--ink);font-weight:500}
   .card .xyz{font:12px "IBM Plex Mono",ui-monospace,monospace;color:var(--muted);margin-top:6px}
   .loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-size:13px;pointer-events:none}
-  .hint{position:absolute;bottom:62px;left:12px;color:var(--muted);font-size:11.5px;pointer-events:none}
+  .mcv-gn{bottom:62px!important}
+  .hint{display:none!important;position:absolute;bottom:62px;left:76px;color:var(--muted);font-size:11.5px;pointer-events:none}
   .editp{position:absolute;top:12px;right:12px;bottom:64px;width:310px;background:rgba(255,255,255,.97);border:1px solid var(--line);border-radius:10px;box-shadow:0 6px 22px rgba(20,30,40,.14);display:none;flex-direction:column;overflow:hidden;z-index:5}
   .editp.show{display:flex}
   .editp header{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-bottom:1px solid var(--line)}
@@ -101,7 +102,7 @@
   <aside>
     <div class="brand">
       <a class="back" href="../index.html#/" target="_top">‹ CADteach</a><h1>Mastercam 2025 — 2D practice parts</h1>
-      <p>Drag to rotate · right-drag to pan · scroll to zoom · click the part for X Y Z</p>
+      <p>Like Mastercam: wheel-drag rotate · Shift+wheel-drag pan · wheel zoom · Alt+1 Top · Alt+7 Iso · click the part for X Y Z</p>
     </div>
     <div class="parts" id="parts"></div>
     <div class="meta" id="meta"></div>
@@ -146,9 +147,7 @@
       <div class="status" id="estatus">Original model.</div>
     </div>
     <div class="toolbar">
-      <div class="group" id="views">
-        <button data-v="iso" class="on">Iso</button><button data-v="top">Top</button><button data-v="front">Front</button><button data-v="right">Right</button>
-      </div>
+      
       <div class="group">
         <button id="tEdges" class="on">Edges</button><button id="tLabels" class="on">Labels</button><button id="tStock">Stock</button><button id="tWire">Wire</button></div><div class="group"><button id="tEdit">Edit model</button>
       </div>
@@ -171,7 +170,7 @@
 </script>
 <script type="module">
 import * as THREE from "three";
-import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { McControls, mcViewBar } from "../js/viz/mcnav.js";
 import { STLLoader } from "three/addons/loaders/STLLoader.js";
 import { mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
 import { Brush, Evaluator, SUBTRACTION, ADDITION } from "three-bvh-csg";
@@ -341,22 +340,23 @@ function opLinks(text){
   return out.length ? `<div class="tplinks">${out.join("")}</div>` : "";
 }
 const view = document.getElementById("view"), labelsEl = document.getElementById("labels");
-const renderer = new THREE.WebGLRenderer({antialias:true});
+const renderer = new THREE.WebGLRenderer({antialias:true, alpha:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 renderer.localClippingEnabled = true;
 view.appendChild(renderer.domElement);
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0xeef1f4);
+// Mastercam's graphics background: a grey-blue gradient behind the transparent canvas (CSS on #view)
 const camera = new THREE.PerspectiveCamera(35,1,1,5000);
 camera.up.set(0,0,1);
-const controls = new OrbitControls(camera, renderer.domElement);
-controls.enableDamping = true; controls.dampingFactor = .12;
+// Move like in Mastercam: wheel-drag rotate, Shift+wheel-drag pan, wheel zoom, Alt+1/2/5/7 views, Alt+F1 fit, Alt+S shading
+const controls = new McControls(THREE, camera, renderer.domElement, { fit: () => bbox ? bbox.clone() : null, onShading: () => document.getElementById("tWire").click() });
+const viewBar = mcViewBar(THREE, document.querySelector("main"), controls, { shading: true });
 
 scene.add(new THREE.HemisphereLight(0xffffff,0x7d8894,1.15));
 const d1 = new THREE.DirectionalLight(0xffffff,1.6); d1.position.set(150,-200,300); scene.add(d1);
 const d2 = new THREE.DirectionalLight(0xffffff,.6); d2.position.set(-200,150,120); scene.add(d2);
 
-const grid = new THREE.GridHelper(400,40,0xc3ccd6,0xd9dfe6); grid.rotation.x = Math.PI/2; scene.add(grid);
+const grid = new THREE.GridHelper(400,40,0xc3ccd6,0xd9dfe6); grid.rotation.x = Math.PI/2; grid.visible = false; scene.add(grid);
 const axes = new THREE.Group(); scene.add(axes);
 function arrow(dir,col){ const a=new THREE.ArrowHelper(new THREE.Vector3(...dir),new THREE.Vector3(0,0,0.05),22,col,5,3); a.renderOrder=10; a.traverse(o=>{if(o.material){o.material.depthTest=false;o.material.transparent=true}}); axes.add(a); }
 arrow([1,0,0],0xd62828); arrow([0,1,0],0x2a9d47); arrow([0,0,1],0x1d4ed8);
@@ -375,15 +375,7 @@ let showEdges=true, showLabels=true, showStock=false;
 function size(){ const r=view.getBoundingClientRect(); renderer.setSize(r.width,r.height); camera.aspect=r.width/r.height; camera.updateProjectionMatrix(); }
 addEventListener("resize",size);
 
-function setView(v, animate=true){
-  if(!bbox) return;
-  const c = bbox.getCenter(new THREE.Vector3()), s = bbox.getSize(new THREE.Vector3()).length();
-  const dirs = {iso:[0.75,-1.1,0.95], top:[0,-0.0001,1], front:[0,-1,0.0001], right:[1,0,0.0001]};
-  const d = new THREE.Vector3(...dirs[v]).normalize().multiplyScalar(s*1.55*Math.max(1,1.25/camera.aspect));
-  camera.position.copy(c).add(d); controls.target.copy(c); controls.update();
-  document.querySelectorAll("#views button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
-}
-document.querySelectorAll("#views button").forEach(b=>b.onclick=()=>setView(b.dataset.v));
+function setView(v){ if(!bbox) return; controls.setView(v); }
 
 function buildStock(p){
   if(stock){ scene.remove(stock); stock=null; }
@@ -644,7 +636,7 @@ function toggle(id, fn){ const b=document.getElementById(id); b.onclick=()=>{ co
 toggle("tEdges", on=>{ showEdges=on; if(edges) edges.visible=on; });
 toggle("tLabels", on=>{ showLabels=on; labelsEl.style.display=on?"block":"none"; });
 toggle("tStock", on=>{ showStock=on; if(stock) stock.visible=on; });
-toggle("tWire", on=>{ matSolid.wireframe=on; applySection(); });
+toggle("tWire", on=>{ matSolid.wireframe=on; viewBar.setShading(!on); applySection(); });
 
 // readout + click
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();

@@ -3,11 +3,10 @@
 // preview is shown so the rest of the site stays light.
 
 let THREE = null;
-let OrbitControls = null;
+import { McControls } from './mcnav.js';
 async function load() {
   if (!THREE) {
     THREE = await import('three');
-    ({ OrbitControls } = await import('three/addons/OrbitControls.js'));
   }
 }
 
@@ -270,6 +269,43 @@ const scenes = {
       },
     };
   },
+  'chamfer-drill'() {
+    // Six drilled holes (two sizes) chamfered with one 90° spot/chamfer tool: down to the depth that gives the width.
+    const holes = [[25, 22, 4], [50, 22, 4], [75, 22, 4], [25, 48, 6], [50, 48, 6], [75, 48, 6]];
+    const b = builder(), w = 1, Rz = STOCK.z + 3;
+    b.rapid(holes[0][0], holes[0][1], SAFE);
+    holes.forEach(([x, y, r]) => { b.rapid(x, y, Rz).feed(x, y, STOCK.z - (r + w)).rapid(x, y, Rz); });
+    b.rapid(holes[5][0], holes[5][1], SAFE);
+    return { toolR: 8, toolH: 40, tool: 'chamfer', path: b.pts, part: (T) => blockWith(T, (s) => holes.forEach(([x, y, r]) => s.holes.push(circleHole(T, x, y, r + w))), 18) };
+  },
+  engrave() {
+    // The letters "MC" engraved 0.4 deep with a 60° engraving tool, one stroke at a time.
+    const z = STOCK.z - 0.4, sc = 1.1, ox = 18, oy = 15;
+    const strokes = [
+      [[0, 0], [0, 36], [14, 14], [28, 36], [28, 0]],
+      [[66, 30], [60, 35], [50, 36], [42, 32], [38, 24], [38, 12], [42, 4], [50, 0], [60, 1], [66, 6]],
+    ].map((st) => st.map(([x, y]) => [ox + x * sc, oy + y * sc * 1.05]));
+    const b = builder();
+    b.rapid(strokes[0][0][0], strokes[0][0][1], SAFE);
+    strokes.forEach((st) => { b.rapid(st[0][0], st[0][1], STOCK.z + 2).feed(st[0][0], st[0][1], z).feedPts(st.map(([x, y]) => [x, y, z])); const e = st.at(-1); b.rapid(e[0], e[1], STOCK.z + 2); });
+    const e = strokes.at(-1).at(-1); b.rapid(e[0], e[1], SAFE);
+    return { toolR: 3, toolH: 30, tool: 'chamfer', feed: 60, path: b.pts, part: (T) => box(T, STOCK.x, STOCK.y, STOCK.z - 0.5) };
+  },
+  blend() {
+    // A wavy channel 4 deep: Blend Mill runs passes that morph from one wall to the other.
+    const R = 4, zf = STOCK.z - 4;
+    const yA = (x) => 16 + 7 * Math.sin((x / STOCK.x) * Math.PI * 1.4), yB = (x) => 50 + 5 * Math.sin((x / STOCK.x) * Math.PI * 2 + 1);
+    const b = builder(), n = 6;
+    for (let k = 0; k <= n; k++) {
+      const pts = [];
+      for (let x = -R - 4; x <= STOCK.x + R + 4; x += 3) { const t = k / n; pts.push([x, (1 - t) * (yA(x) + R) + t * (yB(x) - R), zf]); }
+      if (k % 2) pts.reverse();
+      if (k === 0) b.rapid(pts[0][0], pts[0][1], SAFE).rapid(pts[0][0], pts[0][1], STOCK.z + 2);
+      b.feedPts(pts);
+    }
+    const last = b.pts.at(-1); b.rapid(last[0], last[1], SAFE);
+    return { toolR: R, toolH: 30, path: b.pts, part: (T) => mesh(T, heightField(T, (x, y) => (y > yA(x) && y < yB(x) ? zf : STOCK.z))) };
+  },
   'swept-2d'() {
     // Swept 2D: an R8 round swept along a rounded rectangle; Ø8 ball, one loop per step on the profile.
     const w = 64, h = 44, rc = 10, r = 8, R = 4, top = STOCK.z, zb = 10;
@@ -450,19 +486,11 @@ export async function mountPreview(el, kind, { autoRotate = true, onTick = null 
   const camera = new T.PerspectiveCamera(32, 1, 1, 2000);
   camera.up.set(0, 0, 1);
   camera.position.set(cx + 105, cy - 135, 115);
-  const controls = new OrbitControls(camera, renderer.domElement);
-  controls.target.set(cx, cy, 8);
-  controls.enableDamping = true;
-  controls.enablePan = false;
-  // Never trap page scrolling: no wheel zoom, and on touch one finger scrolls the page,
-  // two fingers rotate/zoom the model.
-  controls.enableZoom = false;
-  if (matchMedia('(pointer: coarse)').matches) controls.touches = { ONE: null, TWO: T.TOUCH.DOLLY_ROTATE };
-  renderer.domElement.style.touchAction = 'pan-y'; // OrbitControls sets 'none', which would block page scrolling
-  controls.minDistance = 120;
-  controls.maxDistance = 520;
-  controls.autoRotate = autoRotate && !reduceMotion();
-  controls.autoRotateSpeed = 0.6;
+  // Mastercam navigation; on touch one finger still scrolls the page, two fingers turn the model.
+  const controls = new McControls(T, camera, renderer.domElement, { touchScroll: true, fit: () => new T.Box3(new T.Vector3(cx - 70, cy - 50, -10), new T.Vector3(cx + 70, cy + 50, 40)) });
+  controls.target.set(cx, cy, 8); controls.update();
+  let auto = autoRotate && !reduceMotion();
+  controls.addEventListener('start', () => { auto = false; }); controls.addEventListener('change', () => { auto = false; });
 
   scene.add(new T.HemisphereLight(0xffffff, 0x445566, 1.6));
   const sun = new T.DirectionalLight(0xffffff, 1.8);
@@ -576,6 +604,7 @@ export async function mountPreview(el, kind, { autoRotate = true, onTick = null 
     if (!running) return;
     raf = requestAnimationFrame(frame);
     if (!visible) return;
+    if (auto) controls.rotate(0.0025, 0);
     controls.update();
     if (animateTool) place((performance.now() - t0) / 1000);
     renderer.render(scene, camera);

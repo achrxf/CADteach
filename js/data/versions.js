@@ -69,6 +69,8 @@ export const changes = [
   { v: '2020', type: 'info', cad: 'boolean', text: 'Boolean takes several tool bodies at once.' },
 
   // ---------------------------------------------------------------- 2021
+  { v: '2021', type: 'added', op: 'chamfer-drill', text: 'New 2D toolpath Chamfer Drill: chamfers holes with a pointed tool; the depth comes from the chamfer width or depth you want, so one tool does several hole sizes in one operation.' },
+  { v: '2021', type: 'added', op: 'advanced-drill', text: 'New 2D toolpath Advanced Drill: a drill cycle built from segments, each with its own conditions (deep holes, spot drilling, back spot facing).' },
   { v: '2021', type: 'added', op: 'dynamic-mill', page: 'entry-motion', param: 'skip-pockets', text: 'Skip pockets smaller than (tool % or a minimum size) and Skip all on the Entry Motion page.', before: 'No skip option: small closed areas were entered whatever their size.' },
   { v: '2021', type: 'added', op: 'area-mill', page: 'entry-motion', param: 'skip-pockets', text: 'Skip pockets smaller than / Skip all (listed for Dynamic Mill; check on Area Mill).', check: true },
   { v: '2021', type: 'added', op: 'dynamic-mill', page: 'corner-pretreatment', text: 'Corner Pretreatment page: clears corners before the main cut.' },
@@ -94,6 +96,7 @@ export const changes = [
   { v: '2023', type: 'info', text: 'Area Roughing and Dynamic OptiRough see undercut stock and cut less air.' },
 
   // ---------------------------------------------------------------- 2024
+  { v: '2024', type: 'added', op: 'process-hole', text: 'New toolpath Process Hole: applies a hole process saved in an Operations Library (tools, feeds, order) to solid holes; can be exploded into its operations.' },
   { v: '2024', type: 'changed', op: '*', page: 'linking', param: 'break-through', text: 'Break Through sits on the main Linking Parameters page.', before: 'Break Through was its own child page under Cut Parameters (tick the page, then set the amount).' },
   { v: '2024', type: 'changed', op: '*', page: 'linking', param: 'tip-comp', text: 'Tip Comp sits on the main Linking Parameters page.', before: 'Tip Comp was a child page under Linking Parameters.' },
   { v: '2024', type: 'changed', op: 'contour', page: 'cut', param: 'tip-comp', text: 'Tip Comp sits on the main Linking Parameters page.', before: 'Tip Comp was a child page under Linking Parameters.' },
@@ -159,5 +162,8 @@ export function opDiff(opId, V) {
     .filter((c) => opMatch(c, opId))
     .filter((c) => (vNum(V) < vNum(BASE_VERSION) ? vNum(c.v) > vNum(V) && vNum(c.v) <= vNum(BASE_VERSION) : vNum(c.v) > vNum(BASE_VERSION) && vNum(c.v) <= vNum(V)));
 }
+
+/** Does the toolpath exist in version V? */
+export function opInVersion(opId, V) { const st = statusIn({ op: opId }, V); return !st.missing && !st.gone; }
 
 export const versionIds = versionList.map((v) => v.id);

@@ -263,6 +263,74 @@ G['peel-mill'] = (sc) => {
   return { solid: { kind: 'layers', layers: [{ z0: -30, z1: -12, outer: [[20, 40], [400, 40], [400, 220], [20, 220]], holes: [] }, { z0: -12, z1: 0, outer: [[20, 40], [400, 40], [400, 220], [20, 220]], holes: [chan] }] }, moves, tool: { r: 8, type: 'flat' }, note: 'Ø16 end mill: trochoidal peel between the two walls, coming in from the open end.' };
 };
 
+
+// ---------------------------------------------------------------- hole recipes and the rest of the gallery
+const holeIds = (picks) => Object.entries(picks).sort((a, b) => a[1].order - b[1].order).map(([id]) => id);
+const visit = (sc, ids, down) => {
+  const moves = []; let prev = null;
+  for (const id of ids) {
+    const [x, y] = sc.ents[id].center;
+    moves.push(mv(prev ? [[prev[0], prev[1], 3], [x, y, 3]] : [[x, y, 25], [x, y, 3]], true));
+    down(moves, x, y, id);
+    prev = [x, y];
+  }
+  if (prev) moves.push(mv([[prev[0], prev[1], 3], [prev[0], prev[1], 25]], true));
+  return moves;
+};
+G['chamfer-drill'] = (sc, picks) => {
+  const moves = visit(sc, holeIds(picks), (m, x, y, id) => { const z = -(id === 'bore' ? 23 : 7); m.push(mv([[x, y, 3], [x, y, z]])); m.push(mv([[x, y, z], [x, y, 3]], true)); });
+  return plate({ moves, tool: { r: 12, type: 'chamfer' }, note: 'Ø25 90° spot drill: 1 mm chamfer on every hole, deeper on the big bore because it is bigger.' });
+};
+G['advanced-drill'] = (sc, picks) => {
+  const moves = visit(sc, holeIds(picks), (m, x, y) => {
+    m.push(mv([[x, y, 3], [x, y, -6]]));
+    for (const z of [-14, -22]) { m.push(mv([[x, y, z + 8], [x, y, 1], [x, y, z + 7]], true)); m.push(mv([[x, y, z + 7], [x, y, z]])); }
+    m.push(mv([[x, y, -22], [x, y, 1], [x, y, -21]], true)); m.push(mv([[x, y, -21], [x, y, -32]]));
+    m.push(mv([[x, y, -32], [x, y, 3]], true));
+  });
+  return plate({ moves, tool: { r: 4.25, type: 'drill' }, note: 'Ø8.5 drill: slow entry segment, two pecked segments, slow break-out segment.' });
+};
+const recipe = (sc, ids, note) => {
+  const spot = visit(sc, ids, (m, x, y) => { m.push(mv([[x, y, 3], [x, y, -5]])); m.push(mv([[x, y, -5], [x, y, 3]], true)); });
+  const drillM = visit(sc, ids, (m, x, y) => { m.push(mv([[x, y, 3], [x, y, -32]])); m.push(mv([[x, y, -32], [x, y, 3]], true)); });
+  return plate({ moves: [...spot, ...drillM], tool: { r: 4.25, type: 'drill' }, note });
+};
+G['process-hole'] = (sc, picks) => recipe(sc, holeIds(picks), 'From the process: spot drill on all four, then Ø8.5 drill through, in the library order.');
+G['fbm-drill'] = (sc, picks) => recipe(sc, holeIds(picks), 'FBM wrote two operations: spot drill, then Ø8.5 drill (Chip Break), tools from your library.');
+G['fbm-mill'] = (sc) => {
+  // Same clearing as Pocket on the pocket (round the island), then the slot: what FBM writes for these features.
+  const pocket = G.pocket ? G.pocket(sc, { pocket: { order: 1, role: 'a', start: 0 }, island: { order: 2, role: 'a', start: 0 } }) : { moves: [] };
+  const R = 5, sl = offsetLoop(sc.ents.slot.pts, -R), slot = closeLoop(sl);
+  const moves = [...pocket.moves];
+  const last = moves.at(-1)?.p3.at(-1) || [sl[0][0], -sl[0][1], 25];
+  moves.push(mv([[last[0], -last[1], 25], [slot[0][0], slot[0][1], 25], [slot[0][0], slot[0][1], -10]], true));
+  moves.push(mv(top(slot, -10)));
+  moves.push(mv([[slot.at(-1)[0], slot.at(-1)[1], -10], [slot.at(-1)[0], slot.at(-1)[1], 25]], true));
+  return plate({ moves, tool: pocket.tool || { r: R, type: 'flat' }, note: 'FBM roughs the pocket round the island and finishes it, then the slot. Tools from your library.' });
+};
+const ENGRAVE = { kind: 'layers', layers: [{ z0: -20, z1: 0, outer: rr(20, 20, 400, 240, 6), holes: [] }] };
+G.engrave = (sc, picks) => {
+  const moves = [];
+  for (const id of holeIds(picks)) {
+    if (id === 'edge') continue;
+    const loop = closeLoop(sc.ents[id].pts);
+    moves.push(mv([[loop[0][0], loop[0][1], 25], [loop[0][0], loop[0][1], -0.3]], true));
+    moves.push(mv(top(loop, -0.3)));
+    moves.push(mv([[loop.at(-1)[0], loop.at(-1)[1], -0.3], [loop.at(-1)[0], loop.at(-1)[1], 25]], true));
+  }
+  return { solid: ENGRAVE, moves, tool: { r: 3, type: 'chamfer' }, note: '60° engraver, 0.3 deep, round each letter in the order of the window sort.' };
+};
+G['blend-mill'] = (sc, picks) => {
+  const A = sc.ents.wallA.pts, B = sc.ents.wallB.pts, R = 6, n = 5, moves = [];
+  const rows = [];
+  for (let k = 0; k <= n; k++) { const t = k / n; const row = A.map((p, i) => [p[0], lerp(p[1] + R, B[i][1] - R, t)]); rows.push(k % 2 ? row.reverse() : row); }
+  moves.push(mv([[rows[0][0][0] - 20, rows[0][0][1], 25], [rows[0][0][0] - 20, rows[0][0][1], -12]], true));
+  moves.push(mv(top([[rows[0][0][0] - 20, rows[0][0][1]], ...rows.flat()], -12)));
+  const e = rows.at(-1).at(-1); moves.push(mv([[e[0], e[1], -12], [e[0], e[1], 25]], true));
+  const peelSolid = G['peel-mill'](sc, picks).solid;
+  return { solid: peelSolid, moves, tool: { r: R, type: 'flat' }, note: 'Ø12 end mill: zigzag passes that change shape from wall 1 to wall 2.' };
+};
+
 // ---------------------------------------------------------------- wireframe toolpaths: rows of a surface
 const rowsMoves = (rows, zigzag = true, proj = null) => {
   const moves = [];
@@ -362,6 +430,7 @@ export function buildResult(opId, scene, picks) {
 export function solidFor(opId, scene, sceneId) {
   if (sceneId === 'plate') return PLATE;
   if (sceneId === 'chamfer') return CHAMFER;
+  if (sceneId === 'engrave') return ENGRAVE;
   try { return G[opId](scene, {}).solid; } catch { return PLATE; }
 }
 
@@ -373,7 +442,7 @@ export function ents3d(sceneId, scene) {
   const flat = (id, z) => { out[id] = E[id].pts.map(([x, y]) => [x, -y, z]); };
   if (sceneId === 'plate') Object.keys(E).forEach((id) => flat(id, 0.05));
   else if (sceneId === 'chamfer') { flat('outerEdge', 0.05); flat('pocketEdge', 0.05); flat('bossEdge', 10.05); flat('pocketFloor', -14.95); }
-  else if (sceneId === 'peel') Object.keys(E).forEach((id) => flat(id, 0.05));
+  else if (sceneId === 'peel' || sceneId === 'engrave') Object.keys(E).forEach((id) => flat(id, 0.05));
   else if (sceneId === 'sweep2d') {
     const r = 22, n = E.across.pts.length - 1;
     out.along = E.along.pts.map(([x, y]) => [x, -y, -r]);

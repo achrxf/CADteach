@@ -1,3 +1,4 @@
+import { mountViz } from '../viz/param-viz.js';
 import { html, raw, store, toast } from '../util.js';
 import { t, nm } from '../i18n.js';
 import { glossary } from '../data/reference.js';
@@ -17,7 +18,20 @@ function glossaryView() {
     title: t('glossary'),
     html: html`<h1 class="page-title">${t('glossary')}</h1>
       <p class="lede">The words used on CADteach, in English and French, as they are used in the shop.</p>
-      <dl class="gloss">${sorted.map((g) => html`<div class="gloss-row" id="${g.en}"><dt><div>${g.en}<span class="fr">${g.fr}</span></div></dt><dd><div>${g.def}</div></dd></div>`)}</dl>`,
+      <p class="muted gloss-tip">Terms with ▸ Show it open a small drawing you can play with.</p>
+      <dl class="gloss">${sorted.map((g) => html`<div class="gloss-row" id="${g.en}"><dt><div>${g.en}<span class="fr">${g.fr}</span></div></dt><dd><div>${g.def}</div>${g.viz ? html`<details class="gloss-viz" data-viz="${g.viz}"><summary>▸ Show it</summary><div class="gloss-viz-body"></div></details>` : ''}</dd></div>`)}</dl>`,
+    mount(root) {
+      const stops = new Map();
+      const onToggle = (e) => {
+        const d = e.target;
+        if (!d.matches?.('details.gloss-viz')) return;
+        if (d.open && !stops.has(d)) stops.set(d, mountViz(d.dataset.viz, d.querySelector('.gloss-viz-body')));
+        if (!d.open && stops.has(d)) { stops.get(d)(); stops.delete(d); d.querySelector('.gloss-viz-body').innerHTML = ''; }
+      };
+      root.addEventListener('toggle', onToggle, true);
+      // open the term from the address (#/glossary, then the term id), drawing included
+      return () => { root.removeEventListener('toggle', onToggle, true); stops.forEach((f) => f()); };
+    },
   };
 }
 

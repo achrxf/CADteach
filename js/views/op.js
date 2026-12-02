@@ -25,6 +25,7 @@ export function render(r) {
   const notes = store.get('notes', {});
   const verified = store.get('verified', {});
   const version = store.get('version', '2025');
+  const opSt = statusIn({ op: op.id }, version), opMissing = opSt.missing || opSt.gone ? opSt : null;
   const opKey = keyOf(op.id);
   const pageKey = keyOf(op.id, page.id);
 
@@ -110,6 +111,7 @@ export function render(r) {
             <div class="op-head-text">
               <h1>${nm(op)}</h1>
               <p class="summary">${op.summary}</p>
+              ${opMissing ? html`<p class="vnote vnote-missing op-missing"><b>Not in Mastercam ${version}.</b> ${opMissing.missing ? html`${op.name} arrived in ${opMissing.missing.v}. ${opMissing.missing.before || ''}` : html`Removed in ${opMissing.gone.v}.`} The page stays here so you know what it is.</p>` : ''}
               <div class="head-actions">
                 ${guide ? html`<a class="btn btn-select" href="#/op/${op.id}/select">▶ How to select</a>` : ''}
                 <a class="btn btn-cycle" href="#/quiz/${op.id}"><span class="cycle-dot" aria-hidden="true"></span>Test yourself${best ? html` <span class="quiz-badge ${best.score === best.of ? 'perfect' : ''}">best ${best.score}/${best.of}</span>` : ''}</a>
@@ -123,7 +125,7 @@ export function render(r) {
             <div class="screen">
               <div class="op-stage" id="op-stage" aria-label="3D preview of the ${op.name} toolpath">
                 <div class="stage-legend"><span><i></i>feed</span><span><i class="rapid"></i>rapid</span></div>
-                <div class="stage-hint">${matchMedia('(pointer: coarse)').matches ? 'Two fingers to rotate' : 'Drag to rotate'}</div>
+                <div class="stage-hint">${matchMedia('(pointer: coarse)').matches ? 'Two fingers to rotate' : 'Wheel-drag to rotate · wheel to zoom'}</div>
               </div>
               ${droHtml(op.preview)}
             </div>

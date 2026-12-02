@@ -1,6 +1,6 @@
 import { linking, toolPage, arcFilter, coolant } from '../common.js';
 
-const drillLinking = {
+export const drillLinking = {
   ...linking,
   intro: 'For drilling the heights become canned-cycle words. There is no Feed Plane, and Tip Comp sits on this page.',
   shot: 'drill-linking',

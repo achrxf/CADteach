@@ -1,7 +1,7 @@
 // "Test yourself": 8 questions built from a toolpath's own content.
-import { html, raw } from '../util.js';
+import { html, raw, store } from '../util.js';
 import { nm } from '../i18n.js';
-import { opById, operations } from '../data/index.js';
+import { opById, operations, opsIn } from '../data/index.js';
 import { saveScore, bestScore } from './progress.js';
 import { symptoms } from '../data/reference.js';
 import { parts } from '../data/practice.js';
@@ -99,7 +99,7 @@ export function render(r) {
     return {
       title: 'Test yourself',
       html: html`<h1 class="page-title">Test yourself</h1><p class="lede">Pick a toolpath. Eight questions: problems at the machine, choosing the right toolpath for a job, and what the fields do.</p>
-        <div class="quiz-pick">${operations.map((o) => { const b = bestScore(o.id); return html`<a href="#/quiz/${o.id}" data-group="${o.group}"><strong>${nm(o)}</strong>${b ? html`<span class="quiz-badge ${b.score === b.of ? 'perfect' : ''}">best ${b.score}/${b.of}</span>` : html`<span class="muted">Not tried</span>`}</a>`; })}</div>`,
+        <div class="quiz-pick">${opsIn(store.get('version', '2025')).map((o) => { const b = bestScore(o.id); return html`<a href="#/quiz/${o.id}" data-group="${o.group}"><strong>${nm(o)}</strong>${b ? html`<span class="quiz-badge ${b.score === b.of ? 'perfect' : ''}">best ${b.score}/${b.of}</span>` : html`<span class="muted">Not tried</span>`}</a>`; })}</div>`,
     };
   }
   return {

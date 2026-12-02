@@ -2,11 +2,12 @@
 // (vise on parallels, or a vacuum table) on a machine table with T-slots.
 import { slabs } from '../practice-geom.js';
 
-let T = null, OrbitControls = null;
+import { McControls, mcViewBar } from './mcnav.js';
+let T = null;
 const css = (n, el) => getComputedStyle(el).getPropertyValue(n).trim() || '#888';
 
 export async function mountPart(el, part, opts = {}) {
-  if (!T) { T = await import('three'); ({ OrbitControls } = await import('three/addons/OrbitControls.js')); }
+  if (!T) T = await import('three');
   const renderer = new T.WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   el.append(renderer.domElement);
@@ -127,9 +128,13 @@ export async function mountPart(el, part, opts = {}) {
   camera.up.set(0, 0, 1);
   const R = Math.hypot(S.x, S.y) * 0.5 + 45;
   const home = () => { camera.position.set(R * 1.15, -R * 1.9, R * 1.55); controls.target.set(0, -S.y * 0.08, z0 * 0.6); controls.update(); };
-  const controls = new OrbitControls(camera, renderer.domElement);
-  controls.enableDamping = true; controls.enablePan = false; controls.enableZoom = false;
-  if (matchMedia('(pointer: coarse)').matches) controls.touches = { ONE: null, TWO: T.TOUCH.DOLLY_ROTATE };
+  let shaded = true;
+  const controls = new McControls(T, camera, renderer.domElement, {
+    touchScroll: true,
+    fit: () => new T.Box3().setFromObject(partG),
+    onShading: () => { shaded = !shaded; partG.traverse((o) => { if (o.isMesh) o.material.wireframe = !shaded; }); bar.setShading(shaded); },
+  });
+  const bar = mcViewBar(T, el, controls, { shading: true });
   home();
 
   const resize = () => { const w = el.clientWidth, h = el.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); };
@@ -137,9 +142,10 @@ export async function mountPart(el, part, opts = {}) {
   let raf, run = true, visible = true;
   const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; }); io.observe(el);
   const spin = opts.autoRotate !== false && !matchMedia('(prefers-reduced-motion: reduce)').matches;
-  controls.autoRotate = spin; controls.autoRotateSpeed = 0.6;
-  renderer.domElement.addEventListener('pointerdown', () => { controls.autoRotate = false; }, { once: true });
-  const frame = () => { if (!run) return; raf = requestAnimationFrame(frame); if (!visible) return; controls.update(); renderer.render(scene, camera); };
+  let auto = spin;
+  controls.addEventListener('start', () => { auto = false; }); controls.addEventListener('change', () => { auto = false; });
+  renderer.domElement.addEventListener('pointerdown', () => { auto = false; }, { once: true });
+  const frame = () => { if (!run) return; raf = requestAnimationFrame(frame); if (!visible) return; if (auto) controls.rotate(0.0025, 0); renderer.render(scene, camera); };
   frame();
 
   return {
@@ -147,7 +153,7 @@ export async function mountPart(el, part, opts = {}) {
     home,
     stl() { return toSTL(partG); },
     dispose() {
-      run = false; cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); controls.dispose();
+      run = false; cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); controls.dispose(); bar.dispose();
       scene.traverse((o) => o.geometry?.dispose?.()); Object.values(mats).forEach((m) => m.dispose());
       renderer.dispose(); renderer.domElement.remove();
     },
