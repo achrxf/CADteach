@@ -2,6 +2,10 @@
 
 Versions follow `MAJOR.MINOR.PATCH`: a new product area or app platform is a major version, new toolpaths or tools are minor, fixes and content corrections are patches.
 
+## 1.13.2 — 2026-12-02
+
+- The sidebar can hide: the panel button next to the logo (or the [ key) tucks it away and gives the page the full width; the Menu button at the top left (or [ again) brings it back. Remembered on this device; on phones and tablets nothing changes (they already use the top and bottom bars)
+
 ## 1.13.1 — 2026-12-02
 
 - Livelier wording all over: the home page, the Practice, Fix a problem, Speeds & feeds, G-code, quiz, glossary and Saved intros, buttons and empty screens, the group and toolpath summaries

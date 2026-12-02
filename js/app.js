@@ -16,7 +16,7 @@ import * as stepParts from './views/stepparts.js';
 import { cadTabs } from './data/cad.js';
 import { selectGuides } from './data/select.js';
 
-export const APP_VERSION = '1.13.1';
+export const APP_VERSION = '1.13.2';
 
 // ---------- theme ----------
 const applyTheme = (th) => {
@@ -99,12 +99,31 @@ function versionSelect(id) {
   </select>`;
 }
 
+// sidebar panel icon (a window with its left column)
+const SIDE_ICON = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg>';
+// the sidebar can be hidden on wide screens (remembered on this device)
+function applySide() {
+  const hidden = store.get('sideHidden', false);
+  document.body.classList.toggle('side-hidden', hidden);
+  document.querySelector('.sidebar')?.toggleAttribute('inert', hidden);
+}
+function toggleSide() {
+  store.set('sideHidden', !store.get('sideHidden', false));
+  applySide();
+  // 3D views and canvases resize with their box; nudge anything that listens to the window
+  setTimeout(() => window.dispatchEvent(new Event('resize')), 260);
+  (store.get('sideHidden', false) ? document.querySelector('.side-show') : document.querySelector('.side-hide'))?.focus();
+}
+
 function renderShell() {
   document.body.innerHTML = String(html`
   <a class="visually-hidden" href="#content" id="skip">Skip to content</a>
   <div class="shell">
     <aside class="sidebar" aria-label="Navigation">
-      <a class="brand" href="#/">${raw(ui.logo)}<span><span class="brand-name">CADteach</span><span class="brand-sub">Mastercam, explained</span></span></a>
+      <div class="brand-row">
+        <a class="brand" href="#/">${raw(ui.logo)}<span><span class="brand-name">CADteach</span><span class="brand-sub">Mastercam, explained</span></span></a>
+        <button class="icon-btn side-hide" type="button" data-side-toggle aria-label="Hide the menu" title="Hide the menu ( [ )">${raw(SIDE_ICON)}</button>
+      </div>
       <div class="version-picker">
         <div><label for="ver-side">${t('version')}</label>${versionSelect('ver-side')}</div>
         <div><label for="prod-side">${t('product')}</label>
@@ -125,6 +144,7 @@ function renderShell() {
       <button class="icon-btn text-size" type="button" data-text-size aria-pressed="false" aria-label="Larger text">A+</button>
       <button class="icon-btn" type="button" data-theme-toggle aria-label="Toggle dark mode"></button>
     </header>
+    <button class="icon-btn side-show" type="button" data-side-toggle aria-label="Show the menu" title="Show the menu ( [ )">${raw(SIDE_ICON)}<span>Menu</span></button>
     <main class="main"><div class="content" id="content" tabindex="-1"></div></main>
     <nav class="tabbar" aria-label="Main">
       <a href="#/learn" data-tab="learn">${raw(ui.learn)}<span>${t('learn')}</span></a>
@@ -136,6 +156,7 @@ function renderShell() {
   </div>`);
   updateThemeButtons();
   applyTextSize();
+  applySide();
 }
 
 // Larger text for people who need it: scales every rem-based size.
@@ -198,6 +219,7 @@ function renderNav(r) {
 function bind() {
   document.addEventListener('click', (e) => {
     if (e.target.closest('[data-search]')) { e.preventDefault(); openSearch(); }
+    if (e.target.closest('[data-side-toggle]')) toggleSide();
     if (e.target.closest('[data-text-size]')) { store.set('bigText', !store.get('bigText', false)); applyTextSize(); }
     if (e.target.closest('[data-theme-toggle]')) {
       theme = isDark() ? 'light' : 'dark';
@@ -223,6 +245,7 @@ function bind() {
   });
   document.addEventListener('keydown', (e) => {
     const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName) || document.activeElement?.isContentEditable;
+    if (e.key === '[' && !typing && !e.ctrlKey && !e.metaKey && !e.altKey && matchMedia('(min-width: 1024px)').matches) { e.preventDefault(); toggleSide(); }
     if ((e.key === '/' && !typing) || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k')) {
       e.preventDefault();
       openSearch();
