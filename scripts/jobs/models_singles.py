@@ -31,7 +31,7 @@ p.cut('“CNC” filled letters 0.8 deep', 'Engrave — rough + finish', text_cu
 p.cut('Border line, 0.3 deep', 'Engrave (or Contour comp Off)', cut_from(cq.Sketch().rect(82, 42).rect(80, 40, mode='s'), 0, 0.3), at=(0, -20, 0))
 
 # Blend Mill
-wave = lambda f, y0, a: [(x, y0 + a * math.sin(f * x)) for x in range(-50, 51, 5)]
+wave = lambda f, y0, a: [(x, y0 + a * math.sin(f * x)) for x in range(-60, 61, 5)]
 p = single(43, 'blend-mill', 1, 'Curved channel', 'Al 6061-T6', 'A channel between two wavy walls, 6 deep: Blend Mill passes morph from one wall to the other.', 100, 60, 15)
 p.cut('Channel between two curves, 6 deep', 'Blend Mill', cut_from(sk_poly(wave(0.05, -12, 6) + list(reversed(wave(0.05, 12, 6)))), 0, 6), at=(0, 0, -6))
 p = single(44, 'blend-mill', 2, 'Tapering race', 'Al 7075-T6', 'A track that narrows from 34 to 12 wide while it bends: the passes must squeeze together, 10 deep.', 120, 70, 20)
@@ -45,7 +45,7 @@ p.cut('Pocket Ø30, 12 deep', 'FBM Mill', cut_from(sk_circle(30, 30, 12), 0, 12)
 p.cut('Pocket 70 × 16 R8, 5 deep', 'FBM Mill', cut_from(sk_rrect(70, 16, 8, 0, -22), 0, 5))
 p = single(46, 'fbm-mill', 2, 'Stepped block for FBM', 'Al 6082-T6', 'Open steps, an open pocket and a closed pocket with an island: harder for feature recognition.', 120, 80, 30)
 p.cut('Open step 20 wide, 10 deep', 'FBM Mill', cut_from(sk_rrect(20, 82, 0, -50, 0), 0, 10), at=(-50, 0, -10))
-p.cut('Open pocket 30 × 40 to the edge, 15 deep', 'FBM Mill', cut_from(sk_rrect(30, 50, 5, 45, 20), 0, 15), at=(45, 22, -15))
+p.cut('Open pocket 30 × 40 to the edge, 15 deep', 'FBM Mill', cut_from(sk_rrect(36, 56, 5, 48, 17), 0, 15), at=(45, 22, -15))
 p.cut('Pocket 40 × 34 round a Ø14 island, 12 deep', 'FBM Mill', cut_from(cq.Sketch().push([(0, -10)]).rect(40, 34).reset().vertices().fillet(6).push([(0, -10)]).circle(7, mode='s'), 0, 12), at=(-12, -10, -12))
 
 # Chamfer Drill
@@ -125,7 +125,7 @@ def ball_track(pts, r, step=1.5):
         c = e.positionAt(k / n)
         out.append(cq.Solid.makeSphere(r, c, angleDegrees1=-90).fuse(cq.Solid.makeCylinder(r, UP - c.z + 0.5, c)))
     return out
-p.cut('R5 groove, Z0 to Z-12', 'Swept 3D (Ø10 ball) — 3D along curve', ball_track([(x, 18 * math.sin(x / 22), -12 * (x + 65) / 130) for x in range(-65, 66, 10)], 5), at=(0, 0, -6))
+p.cut('R5 groove, Z0 to Z-12', 'Swept 3D (Ø10 ball) — 3D along curve', ball_track([(x, 14 * math.sin(math.pi * x / 40), min(4, -12 * (x + 65) / 130)) for x in range(-75, 76, 5)], 5), at=(0, 0, -6))
 
 # Revolved
 p = single(61, 'revolved', 1, 'Spherical dish', 'Al 6061-T6', 'An SR30 dish 12 deep: Revolved spins the profile arc round the centre axis.', 90, 90, 25)

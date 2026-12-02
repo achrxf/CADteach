@@ -2,6 +2,14 @@
 
 Versions follow `MAJOR.MINOR.PATCH`: a new product area or app platform is a major version, new toolpaths or tools are minor, fixes and content corrections are patches.
 
+## 1.12.2 — 2026-12-02
+
+- Practice parts made machinable with standard tools. A new check slices every part every 0.5 mm and tests whether a standard end mill (Ø3 to 9 deep, then Ø4…Ø20 at no more than 4×D) can reach every spot from the top, and flags walls under 1 mm. Everything it found is fixed:
+  - every pocket now has corners sized to a standard cutter (R3 where the shape allows) and every outside profile has inside corners of at least R5, so a Ø10 goes round it: no more sharp joins on the bottle opener, spanner, phone stand, rocker arm and the rest
+  - open pockets and slots run past the part edge, so no knife-edge horns are left where they leave the part
+  - heat sink slots 6 wide × 18 deep (Ø6), fan seat squared to the fins; isogrid, robot link and compressor corners sized to their depth; gear and chainring roots sized to a Ø4 / Ø3
+  - Part 12: two edge horns removed; Part 15: the spiral now opens into the centre pocket instead of leaving a wall under 1 mm; Part 13's job card says how to cut its 40 mm toothed rim (flip, or Ø6 long reach)
+
 ## 1.12.1 — 2026-12-02
 
 - Every practice part checked for 3-axis machining from the top (a new script tests reach from above, sharp inside corners, small radii and tool reach) and fixed where it failed:

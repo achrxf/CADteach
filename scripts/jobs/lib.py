@@ -38,6 +38,50 @@ def sk_slot(x1, y1, x2, y2, w):
     return cq.Sketch().push([cq.Location(cq.Vector((x1 + x2) / 2, (y1 + y2) / 2, 0), cq.Vector(0, 0, 1), a)]).slot(L, w)
 
 
+def sk_faces(sk):
+    """The faces a sketch makes (on Z0)."""
+    return W('XY').placeSketch(sk).extrude(1).faces('<Z').vals()
+
+
+def _offset(w, d):
+    out = w.offset2D(d, 'arc')
+    return out
+
+
+def round_face(f, r, mode):
+    """mode 'open' rounds the face's convex corners (a pocket: the tool is inside),
+    'close' rounds its concave corners (a part outline: the tool goes round the outside).
+    Faces with holes are left alone (their holes are circles here)."""
+    if r <= 0 or f.innerWires(): return [f]
+    w = f.outerWire()
+    try:
+        if mode == 'open':
+            ws = [x for a in _offset(w, -r) for x in _offset(a, r)]
+        else:
+            ws = [x for a in _offset(w, r) for x in _offset(a, -r)]
+        fs = [cq.Face.makeFromWires(x) for x in ws]
+        if not fs or any(not x.isValid() for x in fs): return [f]
+        return fs
+    except Exception:
+        return [f]
+
+
+def auto_open(f, rs=(3, 2.5, 2, 1.6, 1.5)):
+    """Round a pocket's corners to the biggest standard cutter radius that keeps its shape (>= 97 % area)."""
+    A = f.Area()
+    for r in rs:
+        fs = round_face(f, r, 'open')
+        if fs and abs(sum(x.Area() for x in fs) - A) / A < 0.03: return fs
+    return [f]
+
+
+def face_prism(f, z_top, z_bot, draft=0):
+    if draft:
+        return cq.Solid.extrudeLinear(f.translate(cq.Vector(0, 0, z_bot)), cq.Vector(0, 0, z_top - z_bot), taper=-draft) if False else \
+            W('XY').workplane(offset=z_bot).add(f.translate(cq.Vector(0, 0, z_bot))).toPending().extrude(z_top - z_bot, taper=-draft).val()
+    return cq.Solid.extrudeLinear(f.translate(cq.Vector(0, 0, z_bot)), cq.Vector(0, 0, z_top - z_bot))
+
+
 def prism(sk, z_top, z_bot):
     """Solid from a sketch between two Z levels."""
     return W('XY').workplane(offset=z_bot).placeSketch(sk).extrude(z_top - z_bot).val()
@@ -48,11 +92,14 @@ def wire_prism(wp2d, z_top, z_bot):
     return wp2d(W('XY').workplane(offset=z_bot)).extrude(z_top - z_bot).val()
 
 
-def cut_from(sk, z_face, depth, draft=0):
-    """Pocket tool: from z_face (plus UP) down `depth`."""
-    if draft:
-        return W('XY').workplane(offset=z_face - depth).placeSketch(sk).extrude(depth + UP, taper=-draft).val()
-    return prism(sk, z_face + UP, z_face - depth)
+def cut_from(sk, z_face, depth, draft=0, r='auto'):
+    """Pocket tool: from z_face (plus UP) down `depth`. Its corners are rounded so a standard end mill
+    makes them: r='auto' takes the biggest of R3 / 2.5 / 2 / 1.6 / 1.5 that keeps the shape, or give r."""
+    fs = []
+    for f in sk_faces(sk):
+        fs += auto_open(f) if r == 'auto' else round_face(f, r, 'open')
+    sols = [face_prism(f, z_face + UP, z_face - depth, draft) for f in fs]
+    return union(sols) if len(sols) > 1 else sols[0]
 
 
 def holes(pts, d, depth, z_face=0):

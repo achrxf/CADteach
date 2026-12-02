@@ -145,7 +145,7 @@ export const models3d = [
    feats:[
     ["A",-27,-14,-12,"Centre pocket Ø60 × 12","Test: pick the toolpaths"],
     ["B",0,22,0,"6-point star, 7° draft","Test: pick the toolpaths"],
-    ["C",-50,0,-8,"Spiral 10 wide × 8","Test: pick the toolpaths"],
+    ["C",-50,0,-8,"Spiral 10 wide × 8, opens into the centre pocket","Test: pick the toolpaths"],
     ["D",88,36,-3,"6 rim scoops","Test: pick the toolpaths"],
     ["E",0,-90,0,"“P15 C45” engraving","Test: pick the toolpaths"],
     ["G",100,0,-15,"Ø200 outer","Test: pick the toolpaths"]]}

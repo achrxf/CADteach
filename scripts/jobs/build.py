@@ -26,10 +26,13 @@ db_path = OUT / 'models.json'
 db = json.loads(db_path.read_text()) if db_path.exists() else {}
 for P in PARTS:
     if only and P.n not in only: continue
-    for f in P.feats:
-        assert all(t.isValid() for t in f['tools']), (P.n, f['name'])
-    s = P.solid()
-    assert s.isValid(), P.n
+    try:
+        for f in P.feats:
+            assert all(t.isValid() for t in f['tools']), f['name']
+        s = P.solid()
+        assert s.isValid(), 'final solid not valid'
+    except Exception as ex:
+        print('FAILED', P.n, P.name, ex); continue
     bb = cq.occ_impl.geom.BoundBox._fromTopoDS(s.wrapped, optimal=True)
     # work zero = centre of the part's box, Z0 on the top: move everything there
     cx, cy = (bb.xmin + bb.xmax) / 2, (bb.ymin + bb.ymax) / 2
@@ -53,12 +56,18 @@ for P in PARTS:
             x, y = (tb.xmin + tb.xmax) / 2, (tb.ymin + tb.ymax) / 2
             z = tb.zmax if f['op'] == 'union' else (0 if f['kind'] == 'hole' else max(tb.zmin, -H))
         rows.append([chr(65 + i), round(x, 1), round(y, 1), round(z, 1), f['name'], f['how']])
+    hl = []
+    for f in P.feats:
+        if f['kind'] != 'hole': continue
+        for t in f['tools']:
+            tb = t.BoundingBox()
+            if abs(tb.xlen - tb.ylen) < 0.05: hl.append([round((tb.xmin + tb.xmax) / 2, 3), round((tb.ymin + tb.ymax) / 2, 3), round(tb.xlen / 2, 3)])
     nops = 1 + sum(len(re.split(r'\s\+\s', f['how'])) for f in P.feats)
     round_ = abs(X - Y) < 0.6 and getattr(P, 'round', False)
     size = f'Ø{fmt(X)} × {fmt(H)}' if round_ else f'{fmt(X)} × {fmt(Y)} × {fmt(H)}'
     db[str(P.n)] = dict(id=P.n, file=f'models/part{P.n}.json', name=f'Part {P.n} — {P.name}', mat=P.mat, size=size,
                         stock=[round(X + 5), round(Y + 5), round(H + P.stock_top), P.stock_top], ops=nops if not P.test else 'you decide',
-                        test=P.test, feats=rows if not P.test else [r[:5] + ['Test: pick the toolpaths'] for r in rows],
+                        test=P.test, holes=hl, feats=rows if not P.test else [r[:5] + ['Test: pick the toolpaths'] for r in rows],
                         meta=dict(name=P.name, level=P.level, mat=P.mat, blurb=P.blurb, test=P.test, tier=P.tier, op=P.op))
     print(P.n, P.name, size, len(P.feats), 'features')
     db_path.write_text(json.dumps(db, indent=1))

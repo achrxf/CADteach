@@ -85,7 +85,7 @@
  },
  "part13": {
   "name": "Turbine disc",
-  "blurb": "Toothed outside, curved pockets, a shallow face pattern and a hub bore.",
+  "blurb": "Toothed outside, curved pockets, a shallow face pattern and a hub bore. The 40 mm toothed rim: cut half from each side (flip the part) or use a \u00d86 long-reach tool below 24 deep.",
   "mat": "Al 7075-T6",
   "level": "expert",
   "test": true
@@ -99,7 +99,7 @@
  },
  "part15": {
   "name": "Spiral maze disc",
-  "blurb": "200 mm disc with concentric grooves, a splined hub pocket and engraving.",
+  "blurb": "200 mm disc with concentric grooves, a spiral that opens into the centre pocket, a splined hub pocket and engraving.",
   "mat": "C45 steel",
   "level": "expert",
   "test": true
@@ -126,7 +126,7 @@
   "name": "CPU heat sink",
   "level": "intermediate",
   "mat": "Al 6063-T5",
-  "blurb": "A finned block: eleven 4 mm slots leave 3 mm fins, a pocket under the fan, and four counterbored screw holes in the base.",
+  "blurb": "A finned block: eight 6 mm slots leave 3 mm fins, a pocket under the fan, and four counterbored screw holes in the base.",
   "test": false,
   "tier": null,
   "op": null
@@ -243,7 +243,7 @@
   "name": "Pump volute",
   "level": "advanced",
   "mat": "Al 6061-T6",
-  "blurb": "A volute housing: a spiral channel that widens to a straight outlet, the shaft bore, an O-ring groove and the bolt circle.",
+  "blurb": "A volute housing: a spiral channel that widens to a straight outlet, the shaft bore, an O-ring groove and four corner bolts.",
   "test": false,
   "tier": null,
   "op": null
