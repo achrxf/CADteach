@@ -2,6 +2,8 @@
 // downloads, the job brief and a suggested plan.
 import { stepParts } from '../data/step-parts.js';
 import { plan as stepPlan } from './stepparts.js';
+import { models3d, opsInText } from '../data/practice3d.js';
+import { stepTops } from '../data/step-tops.js';
 import { html, raw, store, toast } from '../util.js';
 import { nm } from '../i18n.js';
 import { opById, groups } from '../data/index.js';
@@ -81,19 +83,28 @@ export function drawing(part, { small = false } = {}) {
 
 const chips = (ops) => html`<span class="op-chips">${[...new Set(ops)].map((o) => html`<span class="op-chip" data-group="${groupOf(o)}">${nm(opById[o])}</span>`)}</span>`;
 
-// The user's 15 STEP parts, shown like the other jobs: level, toolpaths, size, their own download.
-const spLevel = (lv) => stepParts.filter((p) => p.level === lv);
-const spCard = (p) => {
-  const ops = [...new Set(stepPlan(p).map((s) => s.op))];
-  const nf = p.features.reduce((a, f) => a + (f.count || 1), 0);
-  return html`<article class="part-card big sp-card" data-group="${groupOf(ops[1] || ops[0])}">
-    <span class="part-thumb sp-thumb"><img src="img/step-parts/${p.id}.png" alt="" loading="lazy" width="520" height="400"></span>
+// Jobs that come as a 3D model (STEP): same cards and job page as the other practice parts.
+const modelOf = (n) => models3d.find((m) => m.id === n);
+const modelOps = (p) => { const m = modelOf(p.n); const ops = [...new Set(m.feats.flatMap((f) => opsInText(f[5])))]; return ops.length ? ops : [...new Set(stepPlan(p).map((s) => s.op))]; };
+const modelSize = (p) => modelOf(p.n).size.replace(/ \(.*\)/, '');
+const modelFile = (p) => `Practice_${p.n}_${p.name.replace(/[^A-Za-z0-9]+/g, '_')}.step`;
+// top view with the feature letters, in the same style as the other drawings
+function modelDrawing(p, { small = false } = {}) {
+  const t = stepTops[p.id], m = modelOf(p.n);
+  const [x, y, w, h] = t.vb, pad = Math.max(w, h) * (small ? 0.04 : 0.06), u = Math.max(w, h) / 120;
+  const cx = x + w / 2, cy = -(y + h / 2);
+  const tags = small ? '' : m.feats.map(([L, fx, fy]) => `<g class="dw-tag" data-f="${L}"><circle cx="${fmt(cx + fx)}" cy="${fmt(-(cy + fy))}" r="${fmt(3.6 * u)}"/><text x="${fmt(cx + fx)}" y="${fmt(-(cy + fy) + 1.4 * u)}" style="font-size:${fmt(3.9 * u)}px">${L}</text></g>`).join('');
+  return `<svg class="drawing" viewBox="${fmt(x - pad)} ${fmt(y - pad)} ${fmt(w + 2 * pad)} ${fmt(h + 2 * pad)}" role="img" aria-label="Top view of ${p.name}"><path class="dw-geo" d="${t.d}" style="stroke-width:${fmt((small ? 1.1 : 0.55) * u)}px"/>${tags}</svg>`;
+}
+const modelCard = (p) => {
+  const m = modelOf(p.n), ops = modelOps(p);
+  return html`<article class="part-card big" data-group="${groupOf(ops.find((o) => o !== 'facing') || ops[0])}">
+    <span class="part-thumb">${raw(modelDrawing(p, { small: true }))}</span>
     <span class="part-info">
-      <strong><a class="card-link" href="#/myparts/${p.id}">Part ${p.n} · ${p.name}</a>${p.test ? html` <span class="tier tier-2">test</span>` : ''}</strong>
-      <span class="muted">${p.blurb}</span>
-      ${chips(ops)}
-      <span class="part-meta">${p.mat} · ${fmt(p.size[0])} × ${fmt(p.size[1])} × ${fmt(p.size[2])} mm · ${nf} features</span>
-      <span class="card-dl"><a href="parts/user/${p.id}.step" download="Part${p.n}_${p.name.replace(/[^A-Za-z0-9]+/g, '_')}.step">⬇ STEP</a></span>
+      <strong><a class="card-link" href="#/practice/model-${p.n}">${p.name}</a>${p.test ? html` <span class="tier tier-2">test</span>` : ''}</strong>
+      ${p.test ? html`<span class="muted">You choose the toolpaths</span>` : chips(ops)}
+      <span class="part-meta">${p.mat} · ${modelSize(p)} mm · ${m.feats.length} features${typeof m.ops === 'number' ? ` · ${m.ops} operations` : ''}</span>
+      <span class="card-dl"><a href="parts/user/${p.id}.step" download="${modelFile(p)}">⬇ STEP</a></span>
     </span>
   </article>`;
 };
@@ -117,17 +128,17 @@ function list() {
     title: 'Practice parts',
     html: html`
       <h1 class="page-title">Practice parts</h1>
-      <p class="lede">Real jobs to program in your own Mastercam, from a first plate to expert parts. Every part has its own download (DXF, STEP), a 3D view and a suggested program. <a href="#/practice" data-jump="your-parts">Your 15 parts</a> are at the end.</p>
-      <h2 class="section-title">Complete 2D jobs</h2>
+      <p class="lede">Real jobs to program in your own Mastercam, from a first plate to expert parts. Every part has its own download, a 3D view and a suggested program. Three kinds: <a href="#/practice" data-jump="jobs">complete 2D jobs</a>, <a href="#/practice" data-jump="singles">one toolpath at a time</a> and <a href="#/practice" data-jump="model-jobs">jobs from a 3D model</a>.</p>
+      <h2 class="section-title" id="jobs">Complete 2D jobs</h2>
       <p class="muted">Whole parts, from a first plate to expert jobs with thin ribs, stepped islands and clamps in the way. Only the 12 standard 2D toolpaths are needed.</p>
       ${LV.map((lv) => { const js = jobs.filter((p) => p.level === lv); return js.length ? html`${lvHead(lv, js.length)}<div class="part-grid big">${js.map((p) => card(p, true))}</div>` : ''; })}
-      <h2 class="section-title">One toolpath at a time</h2>
+      <h2 class="section-title" id="singles">One toolpath at a time</h2>
       <p class="muted">A small part for each toolpath, so you can try its settings on their own.</p>
       ${groups.map((g) => { const ps = singles.filter((p) => groupOf(p.ops[0]) === g.id); return ps.length ? html`<h3 class="part-group" data-group="${g.id}"><span class="group-chip"></span>${nm(g)}</h3>
         <div class="part-grid">${ps.map((p) => card(p, false))}</div>` : ''; })}
-      <h2 class="section-title" id="your-parts">Your 15 parts</h2>
-      <p class="muted">The STEP parts from your Mastercam 2025 practice folder. Open one in the 3D viewer: every feature lettered with its toolpath, section cut, stock and Edit model. Parts 10–15 are tests: you choose the toolpaths.</p>
-      ${LV.map((lv) => { const ps = spLevel(lv); return ps.length ? html`${lvHead(lv, ps.length)}<div class="part-grid big">${ps.map(spCard)}</div>` : ''; })}
+      <h2 class="section-title" id="model-jobs">Jobs from a 3D model</h2>
+      <p class="muted">Parts that come as a STEP solid, like most jobs in the shop: import the model, find the features, program them. Some need the 3D shapes from the 2D tab (Revolved, Lofted, Ruled). The ones marked test give no hints: you choose the toolpaths.</p>
+      ${LV.map((lv) => { const ps = stepParts.filter((p) => p.level === lv); return ps.length ? html`${lvHead(lv, ps.length)}<div class="part-grid big">${ps.map(modelCard)}</div>` : ''; })}
     `,
     mount(root) {
       const onClick = (e) => { const a = e.target.closest('[data-jump]'); if (a) { e.preventDefault(); root.querySelector('#' + a.dataset.jump)?.scrollIntoView({ behavior: 'smooth' }); } };
@@ -140,6 +151,7 @@ function list() {
 export function render(r) {
   const id = r.parts[1];
   if (!id) return list();
+  if (/^model-\d+$/.test(id)) return modelPage(+id.slice(6));
   const part = partById[id];
   if (!part) return { title: 'Not found', html: html`<p class="empty">No practice part called “${id}”. <a href="#/practice">All practice parts</a></p>` };
   const mach = machines[part.machine];
@@ -275,6 +287,111 @@ export function render(r) {
       };
       root.addEventListener('click', onClick); root.addEventListener('change', onChange); form.addEventListener('submit', onSubmit);
       return () => { cancelled = true; viewer?.dispose(); root.removeEventListener('click', onClick); root.removeEventListener('change', onChange); };
+    },
+  };
+}
+
+// ---------------------------------------------------------------- a job from a 3D model
+const STD_CHECKS = [
+  'Import the STEP, check its units (mm) and that the top of the part is at Z0 on the WCS.',
+  'Stock from the Stock Setup: bounding box plus the stock shown here.',
+  'Backplot, then Verify (or Vericut) with the real holder: look for gouges and rest material in corners.',
+  'Every hole depth, thread and fit from the drawing, not only from the model.',
+];
+function modelPage(n) {
+  const p = stepParts.find((x) => x.n === n), m = modelOf(n);
+  if (!p || !m) return { title: 'Not found', html: html`<p class="empty">No practice part ${n}. <a href="#/practice">All practice parts</a></p>` };
+  const ops = modelOps(p), steps = stepPlan(p);
+  const idx = stepParts.indexOf(p), prev = stepParts[idx - 1], next = stepParts[idx + 1];
+  const [sx, sy, sz, top] = m.stock;
+  return {
+    title: `${p.name} — practice`,
+    html: html`
+      <div class="crumbs"><a href="#/practice">Practice parts</a> › <a href="#/practice" data-jump="model-jobs">Jobs from a 3D model</a> › ${levels[p.level]}</div>
+      <section class="machine part-head" data-group="${groupOf(ops.find((o) => o !== 'facing') || ops[0])}">
+        <div class="machine-bar"><span class="lamp" aria-hidden="true"></span><span>Job card · 3D model</span><span class="machine-bar-r">${levels[p.level]}${p.test ? ' · test' : ''}</span></div>
+        <div class="machine-body">
+          <div>
+            <h1>${p.name}</h1>
+            <p class="summary">${p.blurb}${p.test ? ' A test: no toolpaths are given. Decide them, then compare with the plan at the bottom.' : ''}</p>
+            ${p.test ? '' : chips(ops)}
+            <dl class="counters job">
+              <div><dt>Size mm</dt><dd>${modelSize(p)}</dd></div>
+              <div><dt>Features</dt><dd>${m.feats.length}</dd></div>
+              <div><dt>Operations</dt><dd>${typeof m.ops === 'number' ? m.ops : '?'}</dd></div>
+            </dl>
+            <div class="head-actions" style="margin-top:18px">
+              <a class="btn btn-cycle" href="parts/user/${p.id}.step" download="${modelFile(p)}"><span class="cycle-dot" aria-hidden="true"></span>Download STEP</a>
+              <a class="btn ghost" href="viewer/index.html#part-${n}" target="_blank" rel="noopener">3D viewer: section, edit model ↗</a>
+            </div>
+          </div>
+          <div class="screen">
+            <div class="part-stage" id="part-stage" aria-label="3D view of the part"><div class="stage-hint">${matchMedia('(pointer: coarse)').matches ? 'Two fingers to rotate' : 'Wheel-drag to rotate'}</div></div>
+            <div class="stage-toggles" role="group" aria-label="Show in the 3D view">
+              <label><input type="checkbox" data-show="stock"> Stock</label>
+              <label class="sp-sec">Section Z <input type="range" min="0" max="${p.size[2]}" step="0.5" value="0" data-section aria-label="Section depth"><output data-secout>off</output></label>
+              <button type="button" class="linkish" data-home>Reset view</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="part-layout">
+        <section>
+          <h2 class="section-title">Drawing</h2>
+          <figure class="drawing-wrap">${raw(modelDrawing(p))}<figcaption>Top view from the model, mm. Point at a letter or a table row to light up both. X and Y are from the centre of the part, Z0 is the finished top.</figcaption></figure>
+          <div class="table-wrap"><table class="feat-table">
+            <thead><tr><th></th><th>Feature</th><th>Position X, Y</th><th>Z</th><th>Toolpath</th></tr></thead>
+            <tbody>${m.feats.map(([L, x, y, z, what, how]) => { const os = opsInText(how); return html`<tr data-f="${L}" tabindex="0"><td><span class="tag">${L}</span></td><td>${what}</td><td class="pos">${fmt(x)}, ${fmt(y)}</td><td class="pos">${z ? `Z${fmt(z)}` : 'Z0'}</td><td>${p.test ? html`<span class="muted">you decide</span>` : html`${os.map((o) => html`<a href="#/op/${o}" data-group="${groupOf(o)}" class="op-chip">${nm(opById[o])}</a> `)}<span class="muted feat-how">${how}</span>`}</td></tr>`; })}</tbody>
+          </table></div>
+        </section>
+        <aside class="job-facts">
+          <h2 class="section-title">The job</h2>
+          <dl class="facts">
+            <div><dt>Material</dt><dd>${m.mat}</dd></div>
+            <div><dt>Finished</dt><dd>${m.size} mm</dd></div>
+            <div><dt>Stock</dt><dd>${sx} × ${sy} × ${sz} mm<br><span class="muted">${top} mm on the top face</span></dd></div>
+            <div><dt>Work zero</dt><dd>Centre of the part, Z0 on the finished top</dd></div>
+            <div><dt>Model</dt><dd>${p.file}<br><span class="muted">STEP solid, mm</span></dd></div>
+          </dl>
+        </aside>
+      </div>
+
+      <h2 class="section-title">A way to program it</h2>
+      <p class="muted">Try it yourself first. This is one good plan, built from the features found on the model, not the only one.</p>
+      <details class="plan-reveal">
+        <summary>Show the plan (${steps.length} steps)</summary>
+        <ol class="plan">${steps.map((st) => html`<li data-group="${groupOf(st.op)}"><a class="op-chip" href="#/op/${st.op}">${nm(opById[st.op])}</a> <span class="muted">${st.tool}</span><p>${st.what}${st.note ? html` <span class="muted">${st.note}</span>` : ''}</p></li>`)}</ol>
+      </details>
+
+      <h2 class="section-title">Before you post it</h2>
+      <ul class="checks">${STD_CHECKS.map((c) => html`<li>${c}</li>`)}</ul>
+
+      <nav class="pager sp-pager">
+        ${prev ? html`<a href="#/practice/model-${prev.n}"><small>‹ Previous</small>${prev.name}</a>` : html`<span></span>`}
+        ${next ? html`<a href="#/practice/model-${next.n}" class="nx"><small>Next ›</small>${next.name}</a>` : ''}
+      </nav>
+    `,
+    mount(root) {
+      const stage = root.querySelector('#part-stage');
+      let viewer = null, cancelled = false;
+      import('../viz/step3d.js').then((mod) => mod.mountStep(stage, p, {})).then((v) => { if (cancelled) v.dispose(); else viewer = v; })
+        .catch(() => { stage.innerHTML = '<p class="empty">3D preview needs WebGL.</p>'; });
+      const light = (fid) => { root.querySelectorAll('[data-f].hl').forEach((e) => e.classList.remove('hl')); if (fid) root.querySelectorAll(`[data-f="${CSS.escape(fid)}"]`).forEach((e) => e.classList.add('hl')); };
+      const over = (e) => { const f = e.target.closest('[data-f]'); if (f) light(f.dataset.f); };
+      root.querySelector('.drawing-wrap')?.addEventListener('pointerover', over);
+      root.querySelector('.feat-table')?.addEventListener('pointerover', over);
+      root.querySelector('.feat-table')?.addEventListener('focusin', over);
+      const onClick = (e) => {
+        if (e.target.closest('[data-home]')) viewer?.view('iso');
+        const a = e.target.closest('[data-jump]'); if (a) { e.preventDefault(); location.hash = '#/practice'; setTimeout(() => document.getElementById(a.dataset.jump)?.scrollIntoView(), 150); }
+      };
+      const onInput = (e) => {
+        if (e.target.matches('[data-show="stock"]')) viewer?.stock(e.target.checked);
+        if (e.target.matches('[data-section]')) { const d = +e.target.value; viewer?.section(d > 0 ? d : null); root.querySelector('[data-secout]').textContent = d > 0 ? `Z−${fmt(d)}` : 'off'; }
+      };
+      root.addEventListener('click', onClick); root.addEventListener('input', onInput);
+      return () => { cancelled = true; viewer?.dispose(); root.removeEventListener('click', onClick); root.removeEventListener('input', onInput); };
     },
   };
 }

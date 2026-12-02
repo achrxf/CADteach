@@ -16,7 +16,7 @@ import * as stepParts from './views/stepparts.js';
 import { cadTabs } from './data/cad.js';
 import { selectGuides } from './data/select.js';
 
-export const APP_VERSION = '1.11.1';
+export const APP_VERSION = '1.11.2';
 
 // ---------- theme ----------
 const applyTheme = (th) => {
@@ -173,7 +173,7 @@ function renderNav(r) {
       (g) => html`<div class="nav-section" data-group="${g.id}"><div class="nav-heading">${nm(g)}</div>
         ${opsIn(store.get('version', '2025')).filter((o) => o.group === g.id).map((o) => html`
           <a href="#/op/${o.id}" ${cur(top === 'op' && opId === o.id)}><span class="op-icon">${raw(opIcons[o.id] || '')}</span>${nm(o)}</a>
-          ${top === 'op' && opId === o.id ? html`<div class="sub">${selectGuides[o.id] ? html`<a class="sub-select" href="#/op/${o.id}/select" ${cur(pageId === 'select')}>▶ How to select</a>` : ''}${o.pages.map((p, i) => html`<a href="#/op/${o.id}/${p.id}" ${cur(pageId !== 'select' && (pageId || o.pages[defaultPageIndex(o)].id) === p.id)}>${nm(p)}</a>`)}</div>` : ''}
+          ${top === 'op' && opId === o.id ? html`<div class="sub">${selectGuides[o.id] ? html`<a class="sub-select" href="#/op/${o.id}/select" ${cur(pageId === 'select')}>▶ How to select</a>` : ''}${o.pages.map((p, i) => html`<a href="#/op/${o.id}/${p.id}" ${cur(pageId !== 'select' && (pageId || o.pages[defaultPageIndex(o)].id) === p.id)}>${String(nm(p)).replace(/ \(names? to check\)/, '')}</a>`)}</div>` : ''}
         `)}
       </div>`,
     )}

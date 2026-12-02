@@ -3,7 +3,7 @@
   "name": "Aluminium block",
   "blurb": "Steps at four depths, an angled shoulder, a slot, counterbores and tapped holes.",
   "mat": "Al 6061-T6",
-  "level": "beginner",
+  "level": "advanced",
   "test": false
  },
  "part2": {
@@ -38,7 +38,7 @@
   "name": "Revolved, Lofted, Ruled",
   "blurb": "Spherical dish, a square boss and a sloped channel: 3D shapes from the 2D tab.",
   "mat": "Al 6061-T6",
-  "level": "advanced",
+  "level": "intermediate",
   "test": false
  },
  "part7": {
@@ -63,42 +63,42 @@
   "test": false
  },
  "part10": {
-  "name": "Gearbox cover (test)",
+  "name": "Gearbox cover",
   "blurb": "Big shallow bore, stepped bores, a pocket and an open step.",
   "mat": "Al 6082-T6",
   "level": "intermediate",
   "test": true
  },
  "part11": {
-  "name": "Cam plate (test)",
+  "name": "Cam plate",
   "blurb": "Square boss on a stepped-down plate, four pockets, arc slots and small domes.",
   "mat": "C45 steel",
   "level": "advanced",
   "test": true
  },
  "part12": {
-  "name": "Titanium bracket (test)",
+  "name": "Titanium bracket",
   "blurb": "Open steps on both ends, slots, a pocket and a shallow bore.",
   "mat": "Ti-6Al-4V",
   "level": "intermediate",
   "test": true
  },
  "part13": {
-  "name": "Turbine disc (test)",
+  "name": "Turbine disc",
   "blurb": "Toothed outside, curved pockets, a shallow face pattern and a hub bore.",
   "mat": "Al 7075-T6",
   "level": "expert",
   "test": true
  },
  "part14": {
-  "name": "Isogrid wing rib (test)",
+  "name": "Isogrid wing rib",
   "blurb": "383 mm long: rows of small lattice pockets, ring ends with counterbored holes.",
   "mat": "Ti-6Al-4V",
   "level": "expert",
   "test": true
  },
  "part15": {
-  "name": "Spiral maze disc (test)",
+  "name": "Spiral maze disc",
   "blurb": "200 mm disc with concentric grooves, a splined hub pocket and engraving.",
   "mat": "C45 steel",
   "level": "expert",

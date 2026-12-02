@@ -144,7 +144,7 @@ export function render(r) {
       <nav class="page-tabs" aria-label="Parameter pages">
         <span class="tabs-op">${nm(op)}</span>
         ${guide ? html`<a href="#/op/${op.id}/select" class="tab-select" ${isSel ? raw('aria-current="page"') : ''}>▶ How to select</a>` : ''}
-        ${op.pages.map((p) => { const ps = statusIn({ op: op.id, page: p.id }, V); return html`<a href="#/op/${op.id}/${p.id}" class="${ps.missing ? 'v-missing' : ''}" ${p.id === page.id ? raw('aria-current="page"') : ''} ${ps.missing ? raw(`title="Not in Mastercam ${V}: added in ${ps.missing.v}"`) : ''}>${nm(p)}${ps.missing ? html`<span class="v-tag">${ps.missing.v}+</span>` : p.isNew ? ' ●' : ''}</a>`; })}
+        ${op.pages.map((p) => { const ps = statusIn({ op: op.id, page: p.id }, V); return html`<a href="#/op/${op.id}/${p.id}" class="${ps.missing ? 'v-missing' : ''}" ${p.id === page.id ? raw('aria-current="page"') : ''} ${ps.missing ? raw(`title="Not in Mastercam ${V}: added in ${ps.missing.v}"`) : ''}>${String(nm(p)).replace(/ \(names? to check\)/, '')}${ps.missing ? html`<span class="v-tag">${ps.missing.v}+</span>` : p.isNew ? ' ●' : ''}</a>`; })}
       </nav>
 
       ${isSel ? selectBody(op, guide) : html`<div class="page-body">

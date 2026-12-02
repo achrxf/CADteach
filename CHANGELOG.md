@@ -2,6 +2,13 @@
 
 Versions follow `MAJOR.MINOR.PATCH`: a new product area or app platform is a major version, new toolpaths or tools are minor, fixes and content corrections are patches.
 
+## 1.11.2 — 2026-12-02
+
+- Wheel-drag rotation fixed left/right: the model now follows the mouse both ways, as in Mastercam
+- The 15 STEP parts are practice parts like the others: a "Jobs from a 3D model" section after Complete 2D jobs and One toolpath at a time, with the same cards (top-view drawing, level, toolpaths, material, STEP download) and the same job page (job card with a live 3D view, stock and section cut, lettered drawing, feature table with toolpaths, the job, the plan to reveal, checks before posting, previous / next). Levels redone from the number of operations
+- Old part links (#/myparts/…) open the new job pages
+- Whole-site pass (316 pages, desktop and phone): no errors, broken links or missing files; fixed the drawing pushing the job pages sideways on phones, the 3D view bar now sits along the bottom on phones, the view name is readable on dark views, tab names no longer show "(name to check)", the About page and home counts are up to date
+
 ## 1.11.1 — 2026-12-02
 
 - Wheel-drag rotation now turns the model the right way round (it was reversed)

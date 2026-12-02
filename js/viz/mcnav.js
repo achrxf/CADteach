@@ -53,9 +53,9 @@ export class McControls {
       if (!drag.moved && Math.hypot(dx, dy) < 4) return;
       if (!drag.moved) { drag.moved = true; this._emit('start'); }
       drag.x = e.clientX; drag.y = e.clientY;
-      // mouse: the model turns the way the mouse moves, as in Mastercam; touch keeps the "grab" feel
-      const k = e.pointerType === 'mouse' ? 1 : -1;
-      if (drag.mode === 'pan') this._panPx(dx, dy); else this.rotate(k * dx * 0.008, k * dy * 0.008);
+            // mouse, as in Mastercam: the model follows the mouse left/right; up/down tilts it the Mastercam way
+      const mouse = e.pointerType === 'mouse';
+      if (drag.mode === 'pan') this._panPx(dx, dy); else this.rotate(-dx * 0.008, (mouse ? dy : -dy) * 0.008);
       this.view = ''; this._emit('change');
     });
     const up = (e) => {
@@ -193,11 +193,11 @@ function css() {
 .mcv-bar hr{border:0;border-top:1px solid #cfd5db;margin:2px 3px}
 .mcv-gn{position:absolute;left:8px;bottom:8px;pointer-events:none;z-index:3;display:flex;align-items:flex-end;gap:6px}
 .mcv-gn svg{overflow:visible}
-.mcv-gn b{font:700 12px/1 "Barlow Condensed",system-ui,sans-serif;color:#1d232a;text-shadow:0 0 3px rgba(255,255,255,.9);letter-spacing:.02em}
+.mcv-gn b{font:700 12px/1 "Barlow Condensed",system-ui,sans-serif;color:#1d232a;background:rgba(246,247,249,.88);border-radius:3px;padding:3px 5px;letter-spacing:.02em}
 .mcv-help{position:absolute;right:44px;top:50%;transform:translateY(-50%);background:rgba(255,255,255,.97);border:1px solid #b9c0c8;border-radius:6px;padding:8px 10px;font:12px/1.5 system-ui,sans-serif;color:#1d232a;z-index:5;width:250px;box-shadow:0 4px 14px rgba(20,30,40,.16)}
 .mcv-help b{display:block;margin-bottom:2px}
 .mcv-help kbd{font:11px ui-monospace,monospace;background:#eef1f4;border:1px solid #cfd5db;border-radius:3px;padding:0 3px}
-@media (max-width:600px){.mcv-bar button{width:28px;height:28px}.mcv-help{right:40px;width:210px}}`;
+@media (max-width:600px){.mcv-bar{top:auto;bottom:6px;transform:none;flex-direction:row;padding:2px}.mcv-bar button{width:26px;height:26px}.mcv-bar button svg{width:16px;height:16px}.mcv-bar hr{border-top:0;border-left:1px solid #cfd5db;margin:3px 2px}.mcv-gn{bottom:40px}.mcv-help{right:6px;bottom:40px;top:auto;transform:none;width:min(240px,calc(100% - 12px))}}`;
   document.head.append(s);
 }
 
