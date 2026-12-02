@@ -4,59 +4,72 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mastercam 2025 Practice Parts — 3D Viewer</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
+  @font-face{font-family:'Barlow';font-weight:400;font-display:swap;src:url(../fonts/barlow-latin-400-normal.woff2) format('woff2')}
+  @font-face{font-family:'Barlow';font-weight:500;font-display:swap;src:url(../fonts/barlow-latin-500-normal.woff2) format('woff2')}
+  @font-face{font-family:'Barlow';font-weight:600;font-display:swap;src:url(../fonts/barlow-latin-600-normal.woff2) format('woff2')}
+  @font-face{font-family:'Barlow Condensed';font-weight:600;font-display:swap;src:url(../fonts/barlow-condensed-latin-600-normal.woff2) format('woff2')}
+  @font-face{font-family:'Barlow Condensed';font-weight:700;font-display:swap;src:url(../fonts/barlow-condensed-latin-700-normal.woff2) format('woff2')}
+  @font-face{font-family:'JetBrains Mono';font-weight:400;font-display:swap;src:url(../fonts/jetbrains-mono-latin-400-normal.woff2) format('woff2')}
+  /* CADteach backplot palette: blue = feed, amber = rapid, steel = stock */
   :root{
-    --bg:#eef1f4; --panel:#ffffff; --ink:#1c232b; --muted:#5f6b78; --line:#d8dee5;
-    --accent:#c2410c; --accent-soft:#fdeee6; --sel:#0f4c81;
+    --bg:#e4e9ed; --panel:#f3f6f8; --ink:#15212c; --muted:#6c7b88; --line:#c7d0d8;
+    --accent:#1f5fd6; --accent-soft:#dbe6fb; --sel:#b97e06; --rapid-soft:#f6ead0;
+    --m-bg:#16222c; --m-ink:#e2e8ed; --m-line:#2b3c49;
+    --f-body:'Barlow',system-ui,sans-serif; --f-head:'Barlow Condensed','Barlow',system-ui,sans-serif; --f-code:'JetBrains Mono',ui-monospace,monospace;
   }
   *{box-sizing:border-box}
-  html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,sans-serif;font-size:14px}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:14px}
   .app{display:grid;grid-template-columns:320px 1fr;height:100vh}
   aside{background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
   .brand{padding:16px 18px 10px}
   .back{display:inline-block;margin-bottom:6px;font-size:12px;color:var(--sel);text-decoration:none}.back:hover{text-decoration:underline}
   .tplinks{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:6px}.tplinks a{font-size:12px;color:var(--sel);text-decoration:none}.tplinks a:hover{text-decoration:underline}
-  body.embedded .back{display:none}
-  .brand h1{font-size:15px;margin:0;font-weight:600;letter-spacing:.01em}
+  .parts{display:none!important}
+  body.embedded .back,body.embedded .brand{display:none}
+  body.embedded .meta h2{display:none}
+  .brand h1{font:600 20px/1.1 var(--f-head);margin:0;letter-spacing:.01em}
   .brand p{margin:4px 0 0;color:var(--muted);font-size:12px}
   .parts{display:flex;gap:6px;padding:4px 18px 12px;flex-wrap:wrap}
-  .parts button{flex:1 0 auto;border:1px solid var(--line);background:#f7f9fa;color:var(--ink);padding:7px 10px;border-radius:7px;font:500 13px "IBM Plex Sans",system-ui,sans-serif;cursor:pointer}
+  .parts button{flex:1 0 auto;border:1px solid var(--line);background:#fff;color:var(--ink);padding:7px 10px;border-radius:5px;font:500 13px var(--f-body);cursor:pointer}
   .parts button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
-  .meta{padding:12px 18px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-  .meta h2{font-size:14px;margin:0 0 6px;font-weight:600}
-  .meta dl{display:grid;grid-template-columns:78px 1fr;gap:3px 8px;margin:0;font-size:12.5px}
-  .meta dt{color:var(--muted)} .meta dd{margin:0}
+  .meta{position:relative;padding:14px 18px 14px;background:var(--m-bg);color:var(--m-ink);border-bottom:1px solid #000}
+  .meta::before{content:"";position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(90deg,var(--accent),#2fa37a,var(--sel))}
+  .meta h2{font:600 18px/1.1 var(--f-head);margin:0 0 8px;letter-spacing:.01em}
+  .meta dl{display:grid;grid-template-columns:84px 1fr;gap:4px 8px;margin:0;font-size:12.5px}
+  .meta dt{color:#8fa1b0;text-transform:uppercase;letter-spacing:.06em;font-size:10.5px;padding-top:2px} .meta dd{margin:0;font-family:var(--f-code);font-size:12px;color:#e9f6ff}
+  .fhead{display:flex;align-items:baseline;justify-content:space-between;padding:12px 18px 2px;font:600 13px var(--f-head);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+  .fhead span{font:400 11.5px var(--f-body);letter-spacing:0;text-transform:none}
   .feats{overflow:auto;flex:1;padding:8px 10px 16px}
-  .feat{display:grid;grid-template-columns:26px 1fr;gap:8px;padding:8px;border-radius:8px;cursor:pointer;align-items:start}
-  .feat:hover{background:#f4f6f8}
-  .feat.on{background:var(--accent-soft)}
-  .badge{width:24px;height:24px;border-radius:50%;background:var(--accent);color:#fff;font:600 12px "IBM Plex Sans",system-ui,sans-serif;display:grid;place-items:center}
-  .feat b{display:block;font-weight:500;font-size:13px}
-  .feat span{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+  .feat{display:grid;grid-template-columns:26px 1fr;gap:10px;padding:9px 8px;border-radius:6px;cursor:pointer;align-items:start;border-left:3px solid transparent;transition:background .12s}
+  .feat:hover{background:#fff}
+  .feat.on{background:var(--rapid-soft);border-left-color:var(--sel)}
+  .feat.on .badge{background:var(--sel)}
+  .badge{width:24px;height:24px;border-radius:5px;background:var(--accent);color:#fff;font:600 12px var(--f-body);display:grid;place-items:center}
+  .feat b{display:block;font-weight:500;font-size:13.5px;line-height:1.3}
+  .feat span{display:inline-block;margin-top:4px;padding:2px 7px;border-radius:4px;background:var(--accent-soft);color:var(--accent);font-size:11.5px;font-weight:600}
   main{position:relative;min-width:0;min-height:0;background:linear-gradient(#9aa6b3,#f2f4f6)}
   #view{position:absolute;inset:0}
   #labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
-  .lbl{position:absolute;transform:translate(-50%,-50%);width:22px;height:22px;border-radius:50%;background:var(--accent);color:#fff;font:600 11px "IBM Plex Sans",system-ui,sans-serif;display:grid;place-items:center;box-shadow:0 1px 4px rgba(0,0,0,.35);pointer-events:auto;cursor:pointer;border:2px solid #fff;transition:transform .12s}
+  .lbl{position:absolute;transform:translate(-50%,-50%);width:22px;height:22px;border-radius:50%;background:var(--accent);color:#fff;font:600 11px var(--f-body);display:grid;place-items:center;box-shadow:0 1px 4px rgba(0,0,0,.35);pointer-events:auto;cursor:pointer;border:2px solid #fff;transition:transform .12s}
   .lbl.on{transform:translate(-50%,-50%) scale(1.3);background:var(--sel)}
   .lbl.hid{opacity:.35}
   .toolbar{position:absolute;left:12px;right:12px;bottom:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;pointer-events:none}
-  .group{background:rgba(255,255,255,.94);border:1px solid var(--line);border-radius:9px;padding:4px;display:flex;gap:2px;align-items:center;pointer-events:auto;box-shadow:0 2px 10px rgba(20,30,40,.08)}
-  .group button{border:0;background:transparent;padding:6px 10px;border-radius:6px;font:500 12.5px "IBM Plex Sans",system-ui,sans-serif;color:var(--ink);cursor:pointer}
+  .group{background:rgba(243,246,248,.95);border:1px solid var(--line);border-radius:6px;padding:4px;display:flex;gap:2px;align-items:center;pointer-events:auto;box-shadow:0 2px 10px rgba(20,30,40,.08)}
+  .group button{border:0;background:transparent;padding:6px 10px;border-radius:6px;font:500 12.5px var(--f-body);color:var(--ink);cursor:pointer}
   .group button:hover{background:#eef1f4}
   .group button.on{background:var(--ink);color:#fff}
   .group label{font-size:12.5px;padding:0 6px;color:var(--muted)}
   .group input[type=range]{width:160px;accent-color:var(--accent)}
-  .zval{font:500 12px "IBM Plex Mono",ui-monospace,monospace;min-width:62px;text-align:right;padding-right:6px}
-  .readout{position:absolute;top:12px;right:12px;background:rgba(28,35,43,.9);color:#fff;border-radius:9px;padding:9px 12px;font:12px "IBM Plex Mono",ui-monospace,monospace;line-height:1.5;pointer-events:none;min-width:170px}
-  .readout .h{font-family:"IBM Plex Sans",system-ui,sans-serif;font-size:11px;opacity:.7;margin-bottom:2px}
+  .zval{font:500 12px var(--f-code);min-width:62px;text-align:right;padding-right:6px}
+  .readout{position:absolute;top:12px;right:60px;background:rgba(22,34,44,.92);border:1px solid #000;box-shadow:0 0 0 1px var(--m-line);color:#fff;border-radius:9px;padding:9px 12px;font:12px var(--f-code);line-height:1.5;pointer-events:none;min-width:170px}
+  .readout .h{font-family:var(--f-body);font-size:11px;opacity:.7;margin-bottom:2px}
   .card{position:absolute;top:12px;left:12px;max-width:340px;background:rgba(255,255,255,.96);border:1px solid var(--line);border-radius:10px;padding:12px 14px;box-shadow:0 4px 16px rgba(20,30,40,.12);display:none}
   .card.show{display:block}
   .card h3{margin:0 0 4px;font-size:14px;font-weight:600;display:flex;gap:8px;align-items:center}
   .card p{margin:4px 0 0;font-size:12.5px;color:var(--muted)}
   .card .tp{color:var(--ink);font-weight:500}
-  .card .xyz{font:12px "IBM Plex Mono",ui-monospace,monospace;color:var(--muted);margin-top:6px}
+  .card .xyz{font:12px var(--f-code);color:var(--muted);margin-top:6px}
   .loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-size:13px;pointer-events:none}
   .mcv-gn{bottom:62px!important}
   .hint{display:none!important;position:absolute;bottom:62px;left:76px;color:var(--muted);font-size:11.5px;pointer-events:none}
@@ -64,21 +77,21 @@
   .editp.show{display:flex}
   .editp header{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-bottom:1px solid var(--line)}
   .editp header b{font-size:13.5px}
-  .editp header button{border:0;background:#eef1f4;border-radius:6px;padding:4px 9px;cursor:pointer;font:500 12px "IBM Plex Sans",system-ui,sans-serif}
+  .editp header button{border:0;background:#eef1f4;border-radius:6px;padding:4px 9px;cursor:pointer;font:500 12px var(--f-body)}
   .editp .body{overflow:auto;padding:8px 12px 12px}
   .editp h4{margin:10px 0 6px;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
   .frow{display:flex;align-items:center;gap:8px;padding:5px 4px;border-radius:6px;font-size:12.5px}
   .frow:hover{background:#f4f6f8}
   .frow input{accent-color:var(--accent)}
   .frow.off span{text-decoration:line-through;color:var(--muted)}
-  .frow .tag{font:600 10px "IBM Plex Sans",system-ui,sans-serif;color:#fff;background:#64748b;border-radius:4px;padding:1px 5px}
+  .frow .tag{font:600 10px var(--f-body);color:#fff;background:#64748b;border-radius:4px;padding:1px 5px}
   .frow .tag.add{background:var(--accent)}
   .frow .x{margin-left:auto;border:0;background:transparent;color:#b91c1c;cursor:pointer;font-size:15px;line-height:1}
   .form{display:grid;grid-template-columns:1fr 1fr;gap:6px 8px;font-size:12px}
   .form label{display:flex;flex-direction:column;gap:2px;color:var(--muted)}
-  .form input,.form select{font:12.5px "IBM Plex Mono",ui-monospace,monospace;padding:5px 6px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink);width:100%}
+  .form input,.form select{font:12.5px var(--f-code);padding:5px 6px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink);width:100%}
   .form .full{grid-column:1/-1}
-  .btn{border:1px solid var(--line);background:#f7f9fa;border-radius:7px;padding:7px 10px;cursor:pointer;font:500 12.5px "IBM Plex Sans",system-ui,sans-serif}
+  .btn{border:1px solid var(--line);background:#f7f9fa;border-radius:7px;padding:7px 10px;cursor:pointer;font:500 12.5px var(--f-body)}
   .btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
   .btn.on{background:var(--ink);color:#fff;border-color:var(--ink)}
   .btns{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
@@ -392,7 +405,7 @@ async function loadPart(id){
   document.querySelectorAll("#parts button").forEach(b=>b.classList.toggle("on",+b.dataset.id===p.id));
   document.getElementById("meta").innerHTML = `<h2>${p.name}</h2><dl><dt>Material</dt><dd>${p.mat}</dd><dt>Finished</dt><dd>${p.size} mm</dd><dt>Stock</dt><dd>${p.stock[0]} × ${p.stock[1]} × ${p.stock[2]} mm</dd><dt>Operations</dt><dd>${p.ops}</dd><dt>WCS</dt><dd>Part centre, Z0 = top</dd></dl>`;
   const fe = document.getElementById("feats");
-  fe.innerHTML = p.feats.map((f,i)=>`<div class="feat" data-i="${i}"><div class="badge">${f[0]}</div><div><b>${f[4]}</b><span>${f[5]}</span></div></div>`).join("");
+  fe.innerHTML = `<div class="fhead">Features <span>${p.feats.length} · tap one</span></div>` + p.feats.map((f,i)=>`<div class="feat" data-i="${i}"><div class="badge">${f[0]}</div><div><b>${f[4]}</b><span>${f[5]}</span></div></div>`).join("");
   fe.querySelectorAll(".feat").forEach(el=>el.onclick=()=>select(+el.dataset.i,true));
   document.getElementById("card").classList.remove("show");
   labelsEl.innerHTML="";

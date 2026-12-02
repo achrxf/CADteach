@@ -53,7 +53,9 @@ export class McControls {
       if (!drag.moved && Math.hypot(dx, dy) < 4) return;
       if (!drag.moved) { drag.moved = true; this._emit('start'); }
       drag.x = e.clientX; drag.y = e.clientY;
-      if (drag.mode === 'pan') this._panPx(dx, dy); else this.rotate(-dx * 0.008, -dy * 0.008);
+      // mouse: the model turns the way the mouse moves, as in Mastercam; touch keeps the "grab" feel
+      const k = e.pointerType === 'mouse' ? 1 : -1;
+      if (drag.mode === 'pan') this._panPx(dx, dy); else this.rotate(k * dx * 0.008, k * dy * 0.008);
       this.view = ''; this._emit('change');
     });
     const up = (e) => {

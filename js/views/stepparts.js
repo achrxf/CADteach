@@ -5,6 +5,7 @@ import { html, raw } from '../util.js';
 import { nm } from '../i18n.js';
 import { opById } from '../data/index.js';
 import { stepParts } from '../data/step-parts.js';
+import { levels } from '../data/practice.js';
 
 const byId = Object.fromEntries(stepParts.map((p) => [p.id, p]));
 const fmt = (n) => (+(+n).toFixed(2)).toString();
@@ -22,7 +23,7 @@ const opLink = (id) => (opById[id] ? html`<a class="op-chip" data-group="${opByI
 const selLink = (id) => (opById[id] ? html`<a class="sel-link" href="#/op/${id}/select">How to select it</a>` : '');
 
 // The program, in the order you would run it, built from the features found.
-function plan(part) {
+export function plan(part) {
   const F = part.features.map((f, i) => ({ ...f, i }));
   const of = (...k) => F.filter((f) => k.includes(f.kind));
   const [X, Y] = part.size;
@@ -94,33 +95,50 @@ export function list() {
   };
 }
 
-// The 3D viewer from the practice-parts chat, kept as its own page (viewer/index.html) and shown here.
+// One of the user's 15 parts: a job card like the other practice parts, then the 3D viewer
+// (viewer/index.html, the one from the practice-parts chat) in a machine screen.
 function viewer(n) {
+  const part = stepParts.find((p) => p.n === n) || stepParts[0];
+  const idx = stepParts.indexOf(part), prev = stepParts[idx - 1], next = stepParts[idx + 1];
+  const steps = plan(part), ops = [...new Set(steps.map((s) => s.op))];
+  const [X, Y, H] = part.size;
+  const file = `Part${part.n}_${part.name.replace(/[^A-Za-z0-9]+/g, '_')}.step`;
   return {
-    title: 'Your 15 parts',
+    title: `Part ${part.n} · ${part.name}`,
     html: html`
-      <div class="crumbs"><a href="#/practice">Practice parts</a> › Your 15 parts</div>
-      <div class="sp-framebar">
-        <h1 class="page-title">Your 15 parts</h1>
-        <span class="sp-framelinks">
-          <a href="parts/user/part${n}.step" download data-steplink>⬇ This part (STEP)</a>
-          <a href="parts/cadteach-all-parts.zip" download="cadteach-all-parts.zip">⬇ All parts (.zip)</a>
-          <a href="#/myparts/part${n}/plan" data-planlink>Feature finder and suggested program for P${n}</a>
-          <a href="viewer/index.html#part-${n}" target="_blank" rel="noopener" data-fulllink>Open full screen</a>
-        </span>
-      </div>
-      <iframe class="sp-frame" src="viewer/index.html#part-${n}" title="3D viewer of the practice parts" allow="fullscreen"></iframe>`,
+      <div class="crumbs"><a href="#/practice">Practice parts</a> › <a href="#/practice" data-jump="your-parts">Your 15 parts</a> › ${levels[part.level]}</div>
+      <section class="machine part-head sp-job" data-group="${opById[ops[1] || ops[0]]?.group || 'standard'}">
+        <div class="machine-bar"><span class="lamp" aria-hidden="true"></span><span>Job card · Part ${part.n} of ${stepParts.length}</span><span class="machine-bar-r">${levels[part.level]}${part.test ? ' · test' : ''}</span></div>
+        <div class="machine-body sp-job-body">
+          <div>
+            <h1>Part ${part.n} · ${part.name}</h1>
+            <p class="summary">${part.blurb}${part.test ? ' This one is a test: decide the toolpaths yourself before you open the suggested program.' : ''}</p>
+            <span class="op-chips">${ops.map((o) => html`<a class="op-chip" data-group="${opById[o].group}" href="#/op/${o}">${nm(opById[o])}</a>`)}</span>
+            <dl class="counters job">
+              <div><dt>Size mm</dt><dd>${fmt(X)} × ${fmt(Y)} × ${fmt(H)}</dd></div>
+              <div><dt>Material</dt><dd>${part.mat}</dd></div>
+            </dl>
+            <div class="head-actions">
+              <a class="btn btn-cycle" href="parts/user/${part.id}.step" download="${file}"><span class="cycle-dot" aria-hidden="true"></span>Download STEP</a>
+              <a class="btn ghost" href="#/myparts/${part.id}/plan">Feature finder and program</a>
+              <a class="btn ghost" href="viewer/index.html#part-${part.n}" target="_blank" rel="noopener">Full screen ↗</a>
+            </div>
+          </div>
+          <div class="screen sp-job-thumb"><img src="img/step-parts/${part.id}.png" alt="Part ${part.n} in 3D" width="520" height="400"></div>
+        </div>
+      </section>
+      <section class="machine sp-screen">
+        <div class="machine-bar"><span class="lamp" aria-hidden="true"></span><span>3D viewer</span><span class="machine-bar-r">Wheel-drag rotate · Shift+wheel-drag pan · wheel zoom · Alt+1 Top · Alt+7 Iso</span></div>
+        <iframe class="sp-frame" src="viewer/index.html#part-${part.n}" title="3D viewer of Part ${part.n}" allow="fullscreen"></iframe>
+      </section>
+      <nav class="pager sp-pager">
+        ${prev ? html`<a href="#/myparts/${prev.id}"><small>‹ Previous</small>Part ${prev.n} · ${prev.name}</a>` : html`<span></span>`}
+        ${next ? html`<a href="#/myparts/${next.id}" class="nx"><small>Next ›</small>Part ${next.n} · ${next.name}</a>` : ''}
+      </nav>`,
     mount(root) {
-      const onMsg = (e) => {
-        const k = e.data && e.data.cadteachPart;
-        if (!k || e.source !== root.querySelector('.sp-frame')?.contentWindow) return;
-        history.replaceState(null, '', `#/myparts/part${k}`);
-        const a = root.querySelector('[data-planlink]'); a.href = `#/myparts/part${k}/plan`; a.textContent = `Feature finder and suggested program for P${k}`;
-        root.querySelector('[data-fulllink]').href = `viewer/index.html#part-${k}`;
-        root.querySelector('[data-steplink]').href = `parts/user/part${k}.step`;
-      };
-      addEventListener('message', onMsg);
-      return () => removeEventListener('message', onMsg);
+      const onClick = (e) => { const a = e.target.closest('[data-jump]'); if (a) { e.preventDefault(); location.hash = '#/practice'; setTimeout(() => document.getElementById(a.dataset.jump)?.scrollIntoView(), 120); } };
+      root.addEventListener('click', onClick);
+      return () => root.removeEventListener('click', onClick);
     },
   };
 }
@@ -138,7 +156,7 @@ export function render(r) {
   return {
     title: `${part.name} — your parts`,
     html: html`
-      <div class="crumbs"><a href="#/myparts/${part.id}">Your practice parts</a> › P${part.n} › Feature finder</div>
+      <div class="crumbs"><a href="#/practice">Practice parts</a> › <a href="#/myparts/${part.id}">Part ${part.n} · ${part.name}</a> › Feature finder</div>
       <section class="machine part-head sp-head" data-group="standard">
         <div class="machine-bar"><span class="lamp" aria-hidden="true"></span><span>${part.file}</span><span class="machine-bar-r">P${part.n} of ${stepParts.length}</span></div>
         <div class="machine-body sp-body">
@@ -156,7 +174,6 @@ export function render(r) {
           <div class="sp-view">
             <div class="part-stage sp-stage" id="sp-stage" role="img" aria-label="3D model of ${part.name}. Drag to turn, tap a feature."><p class="sp-loading">Loading the 3D model…</p></div>
             <div class="sp-tools" role="toolbar" aria-label="View">
-              ${['iso', 'top', 'front', 'right'].map((v) => html`<button type="button" class="btn ghost sm" data-view="${v}">${v === 'iso' ? 'Iso' : v[0].toUpperCase() + v.slice(1)}</button>`)}
               <label class="sp-check"><input type="checkbox" data-stock> Stock</label>
             </div>
             <label class="sp-section"><span>Section at Z</span><input type="range" min="0" max="${H}" step="0.5" value="0" data-section aria-label="Section depth"><output data-secout>off</output></label>

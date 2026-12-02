@@ -2,6 +2,14 @@
 
 Versions follow `MAJOR.MINOR.PATCH`: a new product area or app platform is a major version, new toolpaths or tools are minor, fixes and content corrections are patches.
 
+## 1.11.1 — 2026-12-02
+
+- Wheel-drag rotation now turns the model the right way round (it was reversed)
+- Practice parts: every card has its own downloads (DXF and STEP on the practice jobs, STEP on your parts); the download-everything zip is gone. Your 15 parts come last, grouped Beginner → Expert like the other jobs, with their toolpaths and material
+- Each of your 15 parts opens on a job card like the other practice parts (level, toolpaths, size, material, Download STEP, feature finder, full screen) with the 3D viewer below it in a machine screen, and previous / next part at the bottom
+- The 3D viewer uses the CADteach look (Barlow, blue feed, amber selection, dark readout panel) and no longer has the Part 1–15 buttons: you pick the part on the Practice page
+- The 15-parts feature finder lost its own Iso/Top/Front buttons: the Mastercam view bar does that
+
 ## 1.11.0 — 2026-12-02
 
 - 3D views move like Mastercam: wheel-drag (middle button) rotates, Shift + wheel-drag pans, the wheel zooms at the cursor. Alt+1 Top, Alt+2 Front, Alt+5 Right, Alt+7 Isometric, Alt+F1 / F2 fit and unzoom, Alt+S shading, arrows rotate. A view bar on the right (Fit, Unzoom, Top, Front, Right, Iso, Shading), the gnomon and the view name in the corner, and the grey Mastercam background. Same everywhere: toolpath previews, How to select, practice parts and the part viewer

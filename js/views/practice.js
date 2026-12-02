@@ -1,6 +1,7 @@
 // Practice parts: a list, then one page per part with the 3D setup, the drawing,
 // downloads, the job brief and a suggested plan.
 import { stepParts } from '../data/step-parts.js';
+import { plan as stepPlan } from './stepparts.js';
 import { html, raw, store, toast } from '../util.js';
 import { nm } from '../i18n.js';
 import { opById, groups } from '../data/index.js';
@@ -80,40 +81,59 @@ export function drawing(part, { small = false } = {}) {
 
 const chips = (ops) => html`<span class="op-chips">${[...new Set(ops)].map((o) => html`<span class="op-chip" data-group="${groupOf(o)}">${nm(opById[o])}</span>`)}</span>`;
 
+// The user's 15 STEP parts, shown like the other jobs: level, toolpaths, size, their own download.
+const spLevel = (lv) => stepParts.filter((p) => p.level === lv);
+const spCard = (p) => {
+  const ops = [...new Set(stepPlan(p).map((s) => s.op))];
+  const nf = p.features.reduce((a, f) => a + (f.count || 1), 0);
+  return html`<article class="part-card big sp-card" data-group="${groupOf(ops[1] || ops[0])}">
+    <span class="part-thumb sp-thumb"><img src="img/step-parts/${p.id}.png" alt="" loading="lazy" width="520" height="400"></span>
+    <span class="part-info">
+      <strong><a class="card-link" href="#/myparts/${p.id}">Part ${p.n} · ${p.name}</a>${p.test ? html` <span class="tier tier-2">test</span>` : ''}</strong>
+      <span class="muted">${p.blurb}</span>
+      ${chips(ops)}
+      <span class="part-meta">${p.mat} · ${fmt(p.size[0])} × ${fmt(p.size[1])} × ${fmt(p.size[2])} mm · ${nf} features</span>
+      <span class="card-dl"><a href="parts/user/${p.id}.step" download="Part${p.n}_${p.name.replace(/[^A-Za-z0-9]+/g, '_')}.step">⬇ STEP</a></span>
+    </span>
+  </article>`;
+};
+
 function list() {
   const singles = parts.filter((p) => p.level === 'single');
   const jobs = parts.filter((p) => p.level !== 'single');
   const logs = store.get('cycles', {});
-  const card = (p, big) => html`<a class="part-card ${big ? 'big' : ''}" href="#/practice/${p.id}" data-group="${groupOf(p.ops[0])}">
+  const card = (p, big) => html`<article class="part-card ${big ? 'big' : ''}" data-group="${groupOf(p.ops[0])}">
       <span class="part-thumb">${raw(drawing(p, { small: true }))}</span>
       <span class="part-info">
-        <strong>${p.name}${!big ? html` <span class="tier tier-${p.tier || 1}">${p.tier === 2 ? 'harder' : 'first'}</span>` : ''}</strong>
+        <strong><a class="card-link" href="#/practice/${p.id}">${p.name}</a>${!big ? html` <span class="tier tier-${p.tier || 1}">${p.tier === 2 ? 'harder' : 'first'}</span>` : ''}</strong>
         ${big ? chips(p.ops) : html`<span class="muted">${nm(opById[p.ops[0]])}</span>`}
         <span class="part-meta">${p.material.split(',')[0]} · ${p.qty || p.brief.qty} pcs · target ${p.brief.cycle} min${logs[p.id] ? html` · <b class="${logs[p.id] <= p.brief.cycle ? 'ok' : ''}">yours ${logs[p.id]} min</b>` : ''}</span>
+        <span class="card-dl"><a href="parts/${p.id}.dxf" download>⬇ DXF</a><a href="parts/${p.id}.step" download>⬇ STEP</a></span>
       </span>
-    </a>`;
+    </article>`;
+  const LV = ['beginner', 'intermediate', 'advanced', 'expert'];
+  const lvHead = (lv, n) => html`<h3 class="part-group"><span class="level level-${lv}">${levels[lv]}</span><span class="muted" style="font:400 var(--t-sm) var(--f-body)">${n} part${n > 1 ? 's' : ''}</span></h3>`;
   return {
     title: 'Practice parts',
     html: html`
-      <div class="pr-head">
-        <h1 class="page-title">Practice parts</h1>
-        <a class="btn btn-select" href="parts/cadteach-all-parts.zip" download="cadteach-all-parts.zip">⬇ Download all parts (.zip, 2 MB)</a>
-      </div>
-      <p class="lede">Real jobs to program in your own Mastercam: your 15 parts with their 3D models, and practice drawings with DXF, STEP and a target cycle time. The zip has every STEP and DXF.</p>
-      <h2 class="section-title">Your 15 parts (Mastercam 2025 practice set)</h2>
-      <p class="muted">Open one in the 3D viewer: lettered features, the toolpath for each, section cut, stock and Edit model. Parts 10–15 are tests: you pick the toolpaths.</p>
-      <div class="part-grid sp-grid">${stepParts.map((p) => html`<a class="part-card sp-card" href="#/myparts/${p.id}">
-          <img src="img/step-parts/${p.id}.png" alt="" loading="lazy" width="520" height="400">
-          <span class="part-body"><span class="part-name">Part ${p.n} · ${p.name}</span><span class="part-meta">${p.mat} · ${+p.size[0].toFixed(1)} × ${+p.size[1].toFixed(1)} × ${+p.size[2].toFixed(1)} mm</span></span>
-        </a>`)}</div>
+      <h1 class="page-title">Practice parts</h1>
+      <p class="lede">Real jobs to program in your own Mastercam, from a first plate to expert parts. Every part has its own download (DXF, STEP), a 3D view and a suggested program. <a href="#/practice" data-jump="your-parts">Your 15 parts</a> are at the end.</p>
       <h2 class="section-title">Complete 2D jobs</h2>
       <p class="muted">Whole parts, from a first plate to expert jobs with thin ribs, stepped islands and clamps in the way. Only the 12 standard 2D toolpaths are needed.</p>
-      ${['beginner', 'intermediate', 'advanced', 'expert'].map((lv) => { const js = jobs.filter((p) => p.level === lv); return js.length ? html`<h3 class="part-group"><span class="level level-${lv}">${levels[lv]}</span><span class="muted" style="font:400 var(--t-sm) var(--f-body)">${js.length} part${js.length > 1 ? 's' : ''}</span></h3><div class="part-grid big">${js.map((p) => card(p, true))}</div>` : ''; })}
+      ${LV.map((lv) => { const js = jobs.filter((p) => p.level === lv); return js.length ? html`${lvHead(lv, js.length)}<div class="part-grid big">${js.map((p) => card(p, true))}</div>` : ''; })}
       <h2 class="section-title">One toolpath at a time</h2>
       <p class="muted">A small part for each toolpath, so you can try its settings on their own.</p>
-      ${groups.map((g) => html`<h3 class="part-group" data-group="${g.id}"><span class="group-chip"></span>${nm(g)}</h3>
-        <div class="part-grid">${singles.filter((p) => groupOf(p.ops[0]) === g.id).map((p) => card(p, false))}</div>`)}
+      ${groups.map((g) => { const ps = singles.filter((p) => groupOf(p.ops[0]) === g.id); return ps.length ? html`<h3 class="part-group" data-group="${g.id}"><span class="group-chip"></span>${nm(g)}</h3>
+        <div class="part-grid">${ps.map((p) => card(p, false))}</div>` : ''; })}
+      <h2 class="section-title" id="your-parts">Your 15 parts</h2>
+      <p class="muted">The STEP parts from your Mastercam 2025 practice folder. Open one in the 3D viewer: every feature lettered with its toolpath, section cut, stock and Edit model. Parts 10–15 are tests: you choose the toolpaths.</p>
+      ${LV.map((lv) => { const ps = spLevel(lv); return ps.length ? html`${lvHead(lv, ps.length)}<div class="part-grid big">${ps.map(spCard)}</div>` : ''; })}
     `,
+    mount(root) {
+      const onClick = (e) => { const a = e.target.closest('[data-jump]'); if (a) { e.preventDefault(); root.querySelector('#' + a.dataset.jump)?.scrollIntoView({ behavior: 'smooth' }); } };
+      root.addEventListener('click', onClick);
+      return () => root.removeEventListener('click', onClick);
+    },
   };
 }
 
