@@ -18,7 +18,7 @@ export const models3d = [
     ["L",75,0,-16,"Outer profile 150×100 R10, 1×45° top edge","Dynamic Contour + Contour + 2D chamfer"],
     ["M",-14,32,0,"Edge breaks 0.5×45°","Model Chamfer"],
     ["N",-42,5.5,-10,"Text “2D OPS” 0.2 deep","Engrave"]]},
- { id:2, file:"models/part2.json", name:"Part 2 — Steel flange", mat:"C45 / AISI 1045", size:"120 × 120 × 30", stock:[125,125,33,3], ops:17,
+ { id:2, file:"models/part2.json", name:"Part 2 — Steel flange", mat:"S355J2 steel", size:"120 × 120 × 30", stock:[125,125,33,3], ops:17,
    feats:[
     ["A",-45,-12,-8,"Floor Z-8 around Ø64 boss","Dynamic Mill — From outside"],
     ["B",60,0,-16,"Outer 120×120 R15 to Z-24","Contour Ramp + Contour finish"],
@@ -44,12 +44,12 @@ export const models3d = [
     ["H",-55,10,0,"Pad top 140×40","Face — Single pass centre"],
     ["B",20,0,-6,"Pocket 100×24 R5 × 6","Pocket — Morph spiral"],
     ["C",-40,-35,-6,"Window 36×16 R4 thru","Contour + Break through"],
-    ["D",-20,38,-5,"S-groove, 2 deep","Blend Mill — Across"],
+    ["D",-20,38,-5,"Curved slot, 2 deep, R3 ends","Blend Mill — Across"],
     ["E",65,35,-6,"4× Ø12 H8 thru","Drill Ø10 + Circle Mill multi-pass"],
     ["F",-68,35,-6,"2× Ø8 H7 thru","Drill + Bore #2 G86 ream"],
     ["G",60,0,0,"2× M5 × 10","Chip-break + Tap"],
     ["L",80,-30,-6,"Outer 160×100 R10 thru","Contour with Tabs"]]},
- { id:5, file:"models/part5.json", name:"Part 5 — Mould insert", mat:"Al 6082-T6", size:"140 × 100 × 40", stock:[145,105,43,3], ops:16,
+ { id:5, file:"models/part5.json", name:"Part 5 — Mould insert", mat:"Al 7075-T651 (prototype mould)", size:"140 × 100 × 40", stock:[145,105,43,3], ops:16,
    feats:[
     ["A",-32,-22.5,-20,"Recess Ø64 × 20","Dynamic Mill with avoidance"],
     ["B",-32,30.2,-18.3,"R6 floor fillet","Swept 2D (Ø8 ball)"],
@@ -73,7 +73,7 @@ export const models3d = [
     ["D",68,0,-6,"Inlet channel, 3 sections","Lofted (Ø8 ball)"],
     ["E",68,35,0,"4× M8 × 16","Chip-break + Tap"],
     ["F",-70,15,0,"2× Ø8 H7","Drill + Ream"]]},
- { id:8, file:"models/part8.json", name:"Part 8 — Mould cavity plate", mat:"P20 steel ~30 HRC", size:"150 × 130 × 40", stock:[150,130,40.3,0.3], ops:24,
+ { id:8, file:"models/part8.json", name:"Part 8 — Mould cavity plate", mat:"P20 (1.2311) pre-hardened ~30 HRC", size:"150 × 130 × 40", stock:[150,130,40.3,0.3], ops:24,
    feats:[
     ["A",-30,-5,-12,"Funnel Ø60 → Ø28, R2 rim, R6 floor","Wedding cake + Revolved (Ø10 ball)"],
     ["B",28,-18,-14,"Square 36×36 R6 → Ø24, R3 floor","Slice pockets + Ruled (Ø6 ball)"],
@@ -82,7 +82,7 @@ export const models3d = [
     ["E",-62,-52,0,"4× Ø16 H7 guide bores","Peck + Helix Bore + Fine bore"],
     ["F",66,20,0,"4× M10 × 18","Chip-break + Tap"],
     ["G",-30,12,-22,"Sprue Ø8 + ejector Ø6 H7","Peck + Ream"]]},
- { id:9, file:"models/part9.json", name:"Part 9 — Aero fitting", mat:"Al 7075-T6", size:"150 × 90 × 45 (5° draft)", stock:[160,100,48,3], ops:23,
+ { id:9, file:"models/part9.json", name:"Part 9 — Aero fitting", mat:"Al 7075-T7351", size:"150 × 90 × 45 (5° draft)", stock:[160,100,48,3], ops:23,
    feats:[
     ["A",-62,25,-20,"Pocket 80×80 R12, R1 floor","Dynamic Mill + Contour (bull R1)"],
     ["B",-30,0,-4,"Dome SR20, R5 base fillet","Wedding cake + Revolved (Ø8 ball)"],
@@ -103,7 +103,7 @@ export const models3d = [
     ["C",50,22,-3,"Hub: R4 round, 15° flank, R4 fillet","Test: pick the toolpaths"],
     ["H",86,22,-5,"Channel, 3 sections","Test: pick the toolpaths"],
     ["J",65,-40,-8,"Open diagonal channel 12 × 8","Test: pick the toolpaths"]]},
- { id:11, file:"models/part11.json", name:"Part 11 — Cam plate (test)", mat:"C45 / 1045 steel", size:"160 × 160 × 35", stock:[165,165,38,3], ops:"you decide", test:true,
+ { id:11, file:"models/part11.json", name:"Part 11 — Cam plate (test)", mat:"42CrMo4 +QT (~30 HRC)", size:"160 × 160 × 35", stock:[165,165,38,3], ops:"you decide", test:true,
    feats:[
     ["A",-65,40,-15,"Flange floor Z-15","Test: pick the toolpaths"],
     ["B",-30,0,-8,"Boss 60×60 R10, 8° draft","Test: pick the toolpaths"],
@@ -124,7 +124,7 @@ export const models3d = [
     ["G",35,-25,-5,"2× slot 8×24 × 5","Test: pick the toolpaths"],
     ["H",-45,-33,-6,"Curved open channel","Test: pick the toolpaths"],
     ["I",22,40,-3,"Channel between 2 arcs","Test: pick the toolpaths"]]},
- { id:13, file:"models/part13.json", name:"Part 13 — Turbine disc (test)", mat:"Al 7075-T6", size:"Ø200 × 40", stock:[205,205,43,3], ops:"you decide", test:true,
+ { id:13, file:"models/part13.json", name:"Part 13 — Turbine disc (test)", mat:"Inconel 718", size:"Ø200 × 40", stock:[205,205,43,3], ops:"you decide", test:true,
    feats:[
     ["G",0,-97,-15,"24-tooth rim Ø200, R3","Test: pick the toolpaths"],
     ["A",0,-55,-12,"Web floor Z-12","Test: pick the toolpaths"],
@@ -134,14 +134,14 @@ export const models3d = [
     ["C",0,14,-4,"Bowl SR29, Ø40 × 8","Test: pick the toolpaths"],
     ["D",0,0,-20,"Bore Ø16 thru","Test: pick the toolpaths"],
     ["E",69,40,-10,"12 kidneys 8 wide × 10","Test: pick the toolpaths"]]},
- { id:14, file:"models/part14.json", name:"Part 14 — Isogrid wing rib (test)", mat:"Ti-6Al-4V", size:"380 × 110 × 25", stock:[385,120,28,3], ops:"you decide", test:true,
+ { id:14, file:"models/part14.json", name:"Part 14 — Isogrid wing rib (test)", mat:"Al-Li 2050-T84", size:"380 × 110 × 25", stock:[385,120,28,3], ops:"you decide", test:true,
    feats:[
     ["I",0,0,-20,"27 isogrid pockets, 4 mm ribs, 20 deep","Test: pick the toolpaths"],
     ["L",-135,0,-12,"Lug bore Ø40, R3 round","Test: pick the toolpaths"],
     ["M",135,0,-5,"Lug bore Ø28 + Ø48 × 5","Test: pick the toolpaths"],
     ["K",-135,37,-15,"10 lug kidneys","Test: pick the toolpaths"],
     ["D",-60,-46,-10,"Outer wall 5° draft","Test: pick the toolpaths"]]},
- { id:15, file:"models/part15.json", name:"Part 15 — Spiral maze disc (test)", mat:"C45 / 1045 steel", size:"Ø200 × 30", stock:[205,205,33,3], ops:"you decide", test:true,
+ { id:15, file:"models/part15.json", name:"Part 15 — Spiral maze disc (test)", mat:"42CrMo4 +QT", size:"Ø200 × 30", stock:[205,205,33,3], ops:"you decide", test:true,
    feats:[
     ["A",-27,-14,-12,"Centre pocket Ø60 × 12","Test: pick the toolpaths"],
     ["B",0,22,0,"6-point star, 7° draft","Test: pick the toolpaths"],

@@ -45,7 +45,7 @@ def section(tri, z):
         if len(pts) == 2 and pts[0] != pts[1]: segs.append(LineString(pts))
     polys = list(polygonize(unary_union(segs))) if segs else []
     region = Polygon()
-    for q in polys: region = region.symmetric_difference(q)  # even-odd: holes inside material come out
+    for q in polys: region = region.symmetric_difference(Polygon(q.exterior))  # even-odd on the outer rings only: pockets and holes come out
     return region.buffer(0)
 
 

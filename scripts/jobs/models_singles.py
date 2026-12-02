@@ -139,8 +139,8 @@ p.cut('Domed boss Ø50, dome 8 high', 'Dynamic Mill round the boss + Revolved (�
 def loft_cut(wires, top_wire):
     return cq.Solid.makeLoft(wires + [top_wire], False)
 p = single(63, 'lofted', 1, 'Square-to-round pocket', 'Al 6061-T6', 'A pocket that starts square at the top and ends round at the bottom, 15 deep.', 90, 90, 25)
-sq = lambda s, z: cq.Wire.makePolygon([cq.Vector(-s, -s, z), cq.Vector(s, -s, z), cq.Vector(s, s, z), cq.Vector(-s, s, z)], close=True)
-p.cut('Square 50 → Ø30, 15 deep', 'Lofted (Ø6 ball) after a rough', loft_cut([cq.Wire.makeCircle(15, cq.Vector(0, 0, -15), cq.Vector(0, 0, 1))], sq(25, 0.01)).fuse(prism(sk_rrect(50, 50), UP, 0)), at=(0, 0, -15))
+sq = lambda s, z: sk_faces(sk_rrect(2 * s, 2 * s, 3))[0].outerWire().translate(cq.Vector(0, 0, z))
+p.cut('Square 50 R3 → Ø30, 15 deep', 'Lofted (Ø6 ball) after a rough', loft_cut([cq.Wire.makeCircle(15, cq.Vector(0, 0, -15), cq.Vector(0, 0, 1))], sq(25, 0.01)).fuse(prism(sk_rrect(50, 50, 3), UP, 0)), at=(0, 0, -15))
 p = single(64, 'lofted', 2, 'Funnel through three sections', 'Al 7075-T6', 'An offset funnel: an ellipse at the top, a smaller ellipse halfway, a circle at 18 deep.', 110, 90, 30)
 el = lambda a, b, x, z: cq.Wire.makeEllipse(a, b, cq.Vector(x, 0, z), cq.Vector(0, 0, 1), cq.Vector(1, 0, 0))
 p.cut('Funnel, 3 sections, 18 deep', 'Lofted (Ø6 ball) — sections in order, same start point', cq.Solid.makeLoft([cq.Wire.makeCircle(9, cq.Vector(18, 0, -18), cq.Vector(0, 0, 1)), el(24, 16, 8, -9), el(42, 30, 0, 0.01)], False).fuse(W('XY').ellipse(42, 30).extrude(UP).val()), at=(18, 0, -18))
@@ -150,8 +150,8 @@ p = single(65, 'ruled', 1, 'Tapered boss', 'Al 6061-T6', 'A boss 40 × 30 at the
 rr_ = lambda w, h, z: cq.Wire.makePolygon([cq.Vector(-w / 2, -h / 2, z), cq.Vector(w / 2, -h / 2, z), cq.Vector(w / 2, h / 2, z), cq.Vector(-w / 2, h / 2, z)], close=True)
 p.cut('Tapered boss, 16 high', 'Dynamic Mill round it + Ruled (Ø6 ball, or a taper tool)', prism(sk_rrect(102, 92), UP, -16).cut(cq.Solid.makeLoft([rr_(56, 46, -16), rr_(40, 30, 0)], True)), at=(0, 38, -16))
 p = single(66, 'ruled', 2, 'Twisted pocket', 'Al 7075-T6', 'A pocket whose top and bottom outlines are turned 20° to each other: the walls twist but always lean outward, so a ball reaches them from the top.', 110, 70, 30)
-rot = lambda w, h, z, a: cq.Wire.makePolygon([cq.Vector(x * math.cos(math.radians(a)) - y * math.sin(math.radians(a)), x * math.sin(math.radians(a)) + y * math.cos(math.radians(a)), z) for x, y in ((-w / 2, -h / 2), (w / 2, -h / 2), (w / 2, h / 2), (-w / 2, h / 2))], close=True)
-p.cut('Twisted pocket 70 × 24 → 30 × 4, 14 deep', 'Ruled (Ø6 ball) — chains in the same direction', cq.Solid.makeLoft([rot(30, 4, -14, -10), rot(70, 24, 0.01, 10)], True).fuse(cq.Solid.extrudeLinear(cq.Face.makeFromWires(rot(70, 24, 0.01, 10)), cq.Vector(0, 0, UP))), at=(0, 0, -14))
+rot = lambda w, h, z, a, r=0: sk_faces(sk_rrect(w, h, r, 0, 0, a))[0].outerWire().translate(cq.Vector(0, 0, z))
+p.cut('Twisted pocket 70 × 24 → 30 × 4, 14 deep', 'Ruled (Ø6 ball) — chains in the same direction', cq.Solid.makeLoft([rot(30, 4, -14, -10, 1.9), rot(70, 24, 0.01, 10, 3)], True).fuse(cq.Solid.extrudeLinear(cq.Face.makeFromWires(rot(70, 24, 0.01, 10, 3)), cq.Vector(0, 0, UP))), at=(0, 0, -14))
 
 # Coons
 def patch_top(X, Y, zf):

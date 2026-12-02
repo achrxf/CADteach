@@ -5,7 +5,7 @@ import { materials, materialGroups, gcodes, words } from '../data/reference.js';
 
 export function render(r) {
   const which = r.parts[1];
-  if (which === 'feeds') return feeds();
+  if (which === 'feeds') return feeds(r.parts[2]);
   if (which === 'gcode') return gcode(r);
   return {
     title: t('tools'),
@@ -28,8 +28,16 @@ export function render(r) {
 const suggestedFz = (m, dMm) => m.fz * Math.pow(Math.min(Math.max((dMm || 10) / 10, 0.2), 2.5), 0.8);
 
 // ---------------------------------------------------------------------------
-function feeds() {
+function feeds(preset) {
   const s = store.get('feeds', { unit: 'mm', mat: 'al', d: 10, z: 3, vc: 450, fz: 0.06, ae: 10, ap: 20, max: 12000 });
+  // #/tools/feeds/<material>: open on that material with its suggested speed and chip load (from a practice part)
+  const pm = preset && materials.find((m) => m.id === preset);
+  if (pm && s.mat !== pm.id) {
+    s.mat = pm.id;
+    const mid = (pm.vc[0] + pm.vc[1]) / 2, fzD = suggestedFz(pm, s.unit === 'mm' ? +s.d : +s.d * 25.4);
+    if (s.unit === 'mm') { s.vc = Math.round(mid); s.fz = +fzD.toFixed(3); } else { s.vc = Math.round((mid * 3.2808) / 10) * 10; s.fz = +(fzD / 25.4).toFixed(4); }
+    store.set('feeds', s);
+  }
   if (!materials.some((m) => m.id === s.mat)) s.mat = 'al';
   const matOpts = materialGroups.map(
     (g) => html`<optgroup label="${g.name}">${materials.filter((m) => m.iso === g.id).map((m) => html`<option value="${m.id}" ${m.id === s.mat ? raw('selected') : ''}>${m.name}</option>`)}</optgroup>`,

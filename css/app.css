@@ -1310,3 +1310,19 @@ li.open > .sp-more { display: block; }
 .stage-toggles .sp-sec input { width: 110px; accent-color: var(--feed); }
 .stage-toggles .sp-sec output { font: 400 var(--t-xs) var(--f-code); min-width: 44px; }
 .drawing-wrap .drawing { max-height: 560px; }
+/* Where it goes: the part in its assembly */
+.where-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 18px; align-items: stretch; }
+.where-text { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+.where-text p { margin: 0; max-width: 60ch; }
+.where-what { font: 600 var(--t-lg) var(--f-head); }
+.where-mat { font-size: var(--t-sm); }
+.asm-tools { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; width: 100%; }
+.asm-legend { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font-size: var(--t-sm); }
+.asm-legend label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+.asm-legend li:first-child { display: flex; align-items: center; gap: 6px; font-weight: 600; }
+.sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; flex: none; }
+.sw-part { background: var(--feed); } .sw-mate { background: #b9c4cd; } .sw-fastener { background: #4a5560; }
+.asm-screen { padding: 0; overflow: hidden; }
+.asm-stage { position: relative; height: 420px; background: linear-gradient(#9aa6b3, #f2f4f6); }
+.asm-wait { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; color: #2b3640; font-size: var(--t-sm); }
+@media (max-width: 800px) { .where-grid { grid-template-columns: minmax(0, 1fr); } .asm-stage { height: 320px; } }

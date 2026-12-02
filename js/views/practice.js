@@ -4,6 +4,7 @@ import { stepParts } from '../data/step-parts.js';
 import { plan as stepPlan } from './stepparts.js';
 import { models3d, opsInText } from '../data/practice3d.js';
 import { stepTops } from '../data/step-tops.js';
+import { partContext } from '../data/part-context.js';
 import { html, raw, store, toast } from '../util.js';
 import { nm } from '../i18n.js';
 import { opById, groups, operations } from '../data/index.js';
@@ -86,6 +87,11 @@ const chips = (ops) => html`<span class="op-chips">${[...new Set(ops)].map((o) =
 
 // Jobs that come as a 3D model (STEP): same cards and job page as the other practice parts.
 const modelOf = (n) => models3d.find((m) => m.id === n);
+// the Speeds & feeds material for a material name (shop jobs carry theirs in part-context.js)
+const MAT_RULES = [[/Al-Li|2050|2198/i, 'al-li'], [/7075|2024|2618/, 'al-7075'], [/5083|5754/, 'al-5083'], [/^Al |606[13]|6082/, 'al'], [/Brass|CuZn/i, 'brass'],
+  [/POM|acetal/i, 'plastic'], [/Ti-6Al/, 'ti'], [/Inconel 718/, 'inconel'], [/P20|1\.2311/, 'tool-steel'], [/42CrMo4|31CrV3|Cr-?V/i, 'steel-alloy'],
+  [/C45/, 'steel'], [/S355|S235/, 'steel-low'], [/30[34]|316/, 'stainless']];
+export const matIdOf = (p) => partContext[p.n]?.matId || (MAT_RULES.find(([re]) => re.test(p.mat)) || [null, 'al'])[1];
 const modelOps = (p) => { const m = modelOf(p.n); const ops = [...new Set(m.feats.flatMap((f) => opsInText(f[5])))]; return ops.length ? ops : [...new Set(stepPlan(p).map((s) => s.op))]; };
 const modelSize = (p) => modelOf(p.n).size.replace(/ \(.*\)/, '');
 const modelFile = (p) => `Practice_${p.n}_${p.name.replace(/[^A-Za-z0-9]+/g, '_')}.step`;
@@ -310,7 +316,7 @@ const STD_CHECKS = [
 function modelPage(n) {
   const p = stepParts.find((x) => x.n === n), m = modelOf(n);
   if (!p || !m) return { title: 'Not found', html: html`<p class="empty">No practice part ${n}. <a href="#/practice">All practice parts</a></p>` };
-  const ops = modelOps(p), steps = stepPlan(p);
+  const ops = modelOps(p), steps = stepPlan(p), ctx = partContext[p.n];
   const LVO = ['beginner', 'intermediate', 'advanced', 'expert'];
   const seq = p.level === 'single' ? stepParts.filter((x) => x.level === 'single') : shopJobs().sort((a, b) => LVO.indexOf(a.level) - LVO.indexOf(b.level));
   const idx = seq.indexOf(p), prev = seq[idx - 1], next = seq[idx + 1];
@@ -347,6 +353,23 @@ function modelPage(n) {
         </div>
       </section>
 
+      ${ctx ? html`<section class="where">
+        <h2 class="section-title">Where it goes</h2>
+        <div class="where-grid">
+          <div class="where-text">
+            <p class="where-what">${ctx.what}</p>
+            <p>${ctx.where}</p>
+            <p class="where-mat"><b>${p.mat}</b> <span class="muted">— ${ctx.why}</span></p>
+            <a class="btn" href="#/tools/feeds/${matIdOf(p)}">Speeds &amp; feeds for ${p.mat.split(' (')[0]}</a>
+            ${ctx.asm ? html`<div class="asm-tools" hidden>
+              <button type="button" class="btn ghost sm" data-explode aria-pressed="false">Explode</button>
+              <ul class="asm-legend"></ul>
+            </div>` : ''}
+          </div>
+          ${ctx.asm ? html`<div class="screen asm-screen"><div class="asm-stage" id="asm-stage" aria-label="The part in its assembly"><p class="asm-wait">Loading the assembly…</p></div></div>` : ''}
+        </div>
+      </section>` : ''}
+
       <div class="part-layout">
         <section>
           <h2 class="section-title">Drawing</h2>
@@ -359,7 +382,7 @@ function modelPage(n) {
         <aside class="job-facts">
           <h2 class="section-title">The job</h2>
           <dl class="facts">
-            <div><dt>Material</dt><dd>${m.mat}</dd></div>
+            <div><dt>Material</dt><dd>${p.mat}<br><a href="#/tools/feeds/${matIdOf(p)}">Speeds &amp; feeds for it ›</a></dd></div>
             <div><dt>Finished</dt><dd>${m.size} mm</dd></div>
             <div><dt>Stock</dt><dd>${sx} × ${sy} × ${sz} mm<br><span class="muted">${top} mm on the top face</span></dd></div>
             <div><dt>Work zero</dt><dd>Centre of the part, Z0 on the finished top</dd></div>
@@ -401,8 +424,32 @@ function modelPage(n) {
         if (e.target.matches('[data-show="stock"]')) viewer?.stock(e.target.checked);
         if (e.target.matches('[data-section]')) { const d = +e.target.value; viewer?.section(d > 0 ? d : null); root.querySelector('[data-secout]').textContent = d > 0 ? `Z−${fmt(d)}` : 'off'; }
       };
-      root.addEventListener('click', onClick); root.addEventListener('input', onInput);
-      return () => { cancelled = true; viewer?.dispose(); root.removeEventListener('click', onClick); root.removeEventListener('input', onInput); };
+      // the assembly: loaded when it scrolls into view
+      let asm = null, io = null;
+      const asmStage = root.querySelector('#asm-stage');
+      if (asmStage) {
+        io = new IntersectionObserver((es) => {
+          if (!es.some((e) => e.isIntersecting)) return;
+          io.disconnect(); io = null;
+          import('../viz/asm3d.js').then((mod) => mod.mountAsm(asmStage, p.n, {
+            onReady(bodies) {
+              asmStage.querySelector('.asm-wait')?.remove();
+              const tools = root.querySelector('.asm-tools'); tools.hidden = false;
+              tools.querySelector('.asm-legend').innerHTML = `<li><span class="sw sw-part"></span>${p.name} (this part)</li>` +
+                bodies.map((b, i) => `<li><label><input type="checkbox" checked data-body="${i}"> <span class="sw sw-${b.kind}"></span>${b.name}</label></li>`).join('');
+            },
+          })).then((v) => { if (cancelled) v.dispose(); else asm = v; })
+            .catch(() => { asmStage.innerHTML = '<p class="empty">The 3D assembly needs WebGL.</p>'; });
+        }, { rootMargin: '200px' });
+        io.observe(asmStage);
+      }
+      const onAsm = (e) => {
+        const b = e.target.closest('[data-explode]');
+        if (b) { const on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', String(on)); b.textContent = on ? 'Put it together' : 'Explode'; asm?.explode(on ? 1 : 0); }
+      };
+      const onBody = (e) => { if (e.target.matches('[data-body]')) asm?.show(+e.target.dataset.body, e.target.checked); };
+      root.addEventListener('click', onClick); root.addEventListener('input', onInput); root.addEventListener('click', onAsm); root.addEventListener('change', onBody);
+      return () => { cancelled = true; io?.disconnect(); asm?.dispose(); viewer?.dispose(); root.removeEventListener('click', onClick); root.removeEventListener('input', onInput); root.removeEventListener('click', onAsm); root.removeEventListener('change', onBody); };
     },
   };
 }

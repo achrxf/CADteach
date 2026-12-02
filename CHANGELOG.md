@@ -2,6 +2,12 @@
 
 Versions follow `MAJOR.MINOR.PATCH`: a new product area or app platform is a major version, new toolpaths or tools are minor, fixes and content corrections are patches.
 
+## 1.13.0 — 2026-12-02
+
+- Every shop job now says what it really is and shows **where it goes**: a 3D view of the part in its assembly (chainring on the crank spider, pulley on the motor shaft with its key, cover on the avionics box, rocker arm with pushrod and valve, mould plate on its guide pillars…), with the bolts and cap screws in its own holes. Explode it, or hide each mating part from the list
+- **Real materials**: each job is made of what that part is really made of (Cr-V steel spanner, 42CrMo4 gear, cam and rocker arm, Inconel 718 turbine disc and fir-tree coupon, Al-Li 2050 wing rib, 304 stainless dog tag, 2618 compressor backplate, P20 mould steel…), with why. One click opens Speeds & feeds already set to that material (#/tools/feeds/<material>)
+- Cover plate: the small angled slot had sharp corners at both ends; now R3. The machining check was blind to closed pockets (it filled them in when slicing); fixed, all 68 parts re-checked: aircraft bracket pockets redrawn (no thin rib, no sharp tips), spar fitting pockets moved off the flange holes, compressor passages 10 deep with R3.2 ends, labyrinth grooves 3.2 wide for a Ø3, rounded top corners on the lofted and ruled pockets
+
 ## 1.12.2 — 2026-12-02
 
 - Practice parts made machinable with standard tools. A new check slices every part every 0.5 mm and tests whether a standard end mill (Ø3 to 9 deep, then Ø4…Ø20 at no more than 4×D) can reach every spot from the top, and flags walls under 1 mm. Everything it found is fixed:
