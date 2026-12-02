@@ -5,6 +5,22 @@ root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 src = open(os.path.join(root, 'js/data/step-parts.js')).read()
 parts = [json.loads(l.strip().rstrip(',')) for l in src.splitlines() if l.strip().startswith('{"id"')]
 out = {}
+
+
+def rdp(pts, eps):
+    if len(pts) < 3: return pts
+    if pts[0] == pts[-1]:  # closed loop: split at the point farthest from the start
+        k = max(range(len(pts)), key=lambda i: math.hypot(pts[i][0] - pts[0][0], pts[i][1] - pts[0][1]))
+        if k == 0: return pts
+        return rdp(pts[:k + 1], eps)[:-1] + rdp(pts[k:], eps)
+    (x1, y1), (x2, y2) = pts[0], pts[-1]
+    L = math.hypot(x2 - x1, y2 - y1) or 1e-9
+    dmax, k = 0, 0
+    for i in range(1, len(pts) - 1):
+        dd = abs((x2 - x1) * (y1 - pts[i][1]) - (x1 - pts[i][0]) * (y2 - y1)) / L
+        if dd > dmax: dmax, k = dd, i
+    if dmax <= eps: return [pts[0], pts[-1]]
+    return rdp(pts[:k + 1], eps)[:-1] + rdp(pts[k:], eps)
 for p in parts:
     raw = base64.b64decode(open(os.path.join(root, f"parts/user/{p['id']}.mesh.txt")).read().strip())
     nv, nt = p['nv'], p['nt']
@@ -29,17 +45,25 @@ for p in parts:
             edges.setdefault(tuple(sorted(e)), []).append(t)
     segs = []
     for (a, b), ts in edges.items():
-        if len(ts) == 1: ok = norms[ts[0]][2] > 0.3
+        if len(ts) == 1: ok = abs(norms[ts[0]][2]) > 0.3
         else:
             n1, n2 = norms[ts[0]], norms[ts[1]]
             d = sum(n1[i]*n2[i] for i in range(3))
-            ok = d < math.cos(math.radians(25)) and max(n1[2], n2[2]) > 0.3
+            up = max(abs(n1[2]), abs(n2[2]))
+            ok = (d < math.cos(math.radians(25)) and up > 0.3) or (up > 0.1 and min(abs(n1[2]), abs(n2[2])) < 0.02 and d < 0.995)
         if ok:
             A, B = P[a], P[b]
             if abs(A[0]-B[0]) + abs(A[1]-B[1]) > 0.05: segs.append((A[0], A[1], B[0], B[1]))
+    tol = max(max(P_[0] for P_ in P) - min(P_[0] for P_ in P), max(P_[1] for P_ in P) - min(P_[1] for P_ in P)) / 900
     # chain segments into polylines
-    adj = {}
     r = lambda x, y: (round(x, 2), round(y, 2))
+    seen = set(); uniq = []
+    for q in segs:
+        k = tuple(sorted([r(q[0], q[1]), r(q[2], q[3])]))
+        if k in seen or k[0] == k[1]: continue
+        seen.add(k); uniq.append(q)
+    segs = uniq
+    adj = {}
     for s in segs:
         adj.setdefault(r(s[0], s[1]), []).append(r(s[2], s[3])); adj.setdefault(r(s[2], s[3]), []).append(r(s[0], s[1]))
     used = set(); d = []
@@ -52,6 +76,7 @@ for p in parts:
             if len(nx) != 1 and len(adj[line[-1]]) != 2: break
             if not nx: break
             used.add((line[-1], nx[0])); used.add((nx[0], line[-1])); line.append(nx[0])
+        line = rdp(line, tol)
         d.append('M' + ' '.join(f'{round(x,1):g} {round(-y,1):g}' for x, y in line))
     xs = [q[0] for q in P]; ys = [q[1] for q in P]
     out[p['id']] = {'vb': [round(min(xs), 1), round(-max(ys), 1), round(max(xs)-min(xs), 1), round(max(ys)-min(ys), 1)], 'd': ''.join(d)}

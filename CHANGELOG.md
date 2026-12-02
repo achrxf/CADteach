@@ -2,6 +2,12 @@
 
 Versions follow `MAJOR.MINOR.PATCH`: a new product area or app platform is a major version, new toolpaths or tools are minor, fixes and content corrections are patches.
 
+## 1.12.0 — 2026-12-02
+
+- Practice parts rebuilt. "Shop jobs" replaces Complete 2D jobs: 40 parts, 10 per level, each a STEP solid with a top-view drawing, lettered features, a live 3D view, the full viewer (section, edit model) and a suggested program. 25 new ones modelled for it: bottle opener, 13 mm spanner, phone stand, pulley, hex nut, coaster, cable comb, dog tag, chainring, drone arm, heat sink, gear-shift gate, spur gear, fir-tree coupon, lightened bracket, pump volute, rocker arm, robot link, reaction-wheel isogrid, wing spar fitting, mouse mould cavity, compressor backplate, labyrinth seal, topology-optimised bracket and a race car upright
+- One toolpath at a time now covers all 26 toolpaths, a first part and a harder one each: 28 new parts for Engrave, Blend Mill, FBM Mill, Chamfer Drill, Advanced Drill, Process Hole, FBM Drill, Model Chamfer, Swept 2D / 3D, Revolved, Lofted, Ruled and Coons
+- One work zero everywhere: centre of the part, Z0 on the finished top, in every STEP file, drawing, 3D view, viewer and job card (the 3D views of the STEP parts used the front-left corner)
+
 ## 1.11.2 — 2026-12-02
 
 - Wheel-drag rotation fixed left/right: the model now follows the mouse both ways, as in Mastercam

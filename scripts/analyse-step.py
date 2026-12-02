@@ -178,7 +178,8 @@ def analyse(path, pid):
         n = ft.get('count', 1)
         if k in ('pocket', 'slot', 'step', 'engrave', 'dish', 'dome') and n > 1: ft['name'] = f'{n} × ' + nm if k != 'engrave' else nm + f' — {n} faces'
         feats.append(ft)
-    # mesh, triangles ordered by face
+    # mesh, triangles ordered by face; work zero = centre of the part, Z0 on top
+    cx, cy = (bb.xmin + bb.xmax) / 2, (bb.ymin + bb.ymax) / 2
     BRepMesh_IncrementalMesh(sol.wrapped, 0.04, False, 0.35, True)
     pos = []; ind = []; ranges = []
     for i, f in enumerate(faces):
@@ -187,7 +188,7 @@ def analyse(path, pid):
         if tri is None: ranges.append((start, 0)); continue
         tr = loc.Transformation(); base = len(pos) // 3
         for k in range(1, tri.NbNodes() + 1):
-            p = tri.Node(k).Transformed(tr); pos += [p.X() - bb.xmin, p.Y() - bb.ymin, p.Z() - zt]
+            p = tri.Node(k).Transformed(tr); pos += [p.X() - cx, p.Y() - cy, p.Z() - zt]
         rev = f.wrapped.Orientation() == TopAbs_REVERSED
         for k in range(1, tri.NbTriangles() + 1):
             a, b, c = tri.Triangle(k).Get()
@@ -199,7 +200,7 @@ def analyse(path, pid):
         fh.write(struct.pack(f'<{len(pos)}f', *pos))
         fh.write(struct.pack(f'<{len(ind)}{"H" if nv < 65536 else "I"}', *ind))
     for ft in feats:
-        if 'pos' in ft: ft['pos'] = [[round(p[0] - bb.xmin, 2), round(p[1] - bb.ymin, 2)] for p in ft['pos']]
+        if 'pos' in ft: ft['pos'] = [[round(p[0] - cx, 2), round(p[1] - cy, 2)] for p in ft['pos']]
     return dict(id=pid, size=[round(bb.xlen, 2), round(bb.ylen, 2), round(bb.zlen, 2)], nv=nv, nt=len(ind) // 3, idx32=nv >= 65536, ranges=ranges, faces=len(faces), features=feats)
 
 res = []

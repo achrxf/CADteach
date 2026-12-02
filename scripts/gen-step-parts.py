@@ -12,7 +12,7 @@ for p in d:
         g = {k: v for k, v in f.items() if k not in ('faces',)}
         g['faces'] = f['faces']
         feats.append(g)
-    rec = dict(id=p['id'], n=int(p['id'][4:]), level=m.get('level', 'beginner'), test=m.get('test', False), mat=m.get('mat', ''), file=p['file'], name=m.get('name', 'Part ' + p['id'][4:]), blurb=m.get('blurb', ''), size=p['size'], nv=p['nv'], nt=p['nt'], idx32=p['idx32'], ranges=p['ranges'], features=feats)
+    rec = dict(id=p['id'], n=int(p['id'][4:]), level=m.get('level', 'beginner'), test=m.get('test', False), tier=m.get('tier'), op=m.get('op'), mat=m.get('mat', ''), file=p['file'], name=m.get('name', 'Part ' + p['id'][4:]), blurb=m.get('blurb', ''), size=p['size'], nv=p['nv'], nt=p['nt'], idx32=p['idx32'], ranges=p['ranges'], features=feats)
     out.append('  ' + json.dumps(rec, separators=(',', ':')) + ',')
 out.append('];')
 open('/home/claude/cadteach/js/data/step-parts.js', 'w').write('\n'.join(out) + '\n')

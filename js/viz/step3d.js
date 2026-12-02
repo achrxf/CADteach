@@ -55,8 +55,8 @@ export async function mountStep(el, part, opts = {}) {
   const edges = new T.LineSegments(new T.EdgesGeometry(geo, 28), new T.LineBasicMaterial({ color: 0x0b1319, transparent: true, opacity: 0.5, clippingPlanes: [clip] }));
   scene.add(edges);
 
-  // stock: the part's box plus 1 mm on the top and 2 mm round the sides, work zero at the top-left corner
-  const st = new T.BoxGeometry(X + 4, Y + 4, H + 1); st.translate(X / 2, Y / 2, -H / 2 + 0.5);
+  // stock: the part's box plus 1 mm on the top and 2 mm round the sides; work zero at the centre of the top face
+  const st = new T.BoxGeometry(X + 4, Y + 4, H + 1); st.translate(0, 0, -H / 2 + 0.5);
   const stock = new T.LineSegments(new T.EdgesGeometry(st), new T.LineBasicMaterial({ color: css('--rapid', el), transparent: true, opacity: 0.75 }));
   stock.visible = false; scene.add(stock);
   const triad = new T.Group();
@@ -80,15 +80,15 @@ export async function mountStep(el, part, opts = {}) {
     onShading: () => { shaded = !shaded; mats.forEach((m) => { m.wireframe = !shaded; }); bar.setShading(shaded); },
   });
   const bar = mcViewBar(T, el, controls, { shading: true });
-  controls.target.set(X / 2, Y / 2, -H / 2);
+  controls.target.set(0, 0, -H / 2);
   const rad = 0.5 * Math.hypot(X, Y, H);
   const dirs = { iso: [-0.55, -0.75, 0.62], top: [0, -0.0001, 1], front: [0, -1, 0.0001], right: [1, 0, 0.0001] };
   const setView = (v) => {
     const vf = (camera.fov * Math.PI) / 360, hf = Math.atan(Math.tan(vf) * camera.aspect);
     const d = (rad / Math.sin(Math.min(vf, hf))) * 0.9;
     const [a, b, c] = dirs[v], l = Math.hypot(a, b, c);
-    controls.target.set(X / 2, Y / 2, -H / 2);
-    camera.position.set(X / 2 + (a / l) * d, Y / 2 + (b / l) * d, -H / 2 + (c / l) * d);
+    controls.target.set(0, 0, -H / 2);
+    camera.position.set((a / l) * d, (b / l) * d, -H / 2 + (c / l) * d);
     controls.update();
   };
   let curView = 'iso';

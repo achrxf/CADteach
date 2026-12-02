@@ -1,0 +1,2636 @@
+{
+ "24": {
+  "id": 24,
+  "file": "models/part24.json",
+  "name": "Part 24 \u2014 Bicycle chainring 34T",
+  "mat": "Al 7075-T6",
+  "size": "\u00d8147.8 \u00d7 6",
+  "stock": [
+   153,
+   153,
+   9,
+   3
+  ],
+  "ops": 9,
+  "test": false,
+  "feats": [
+   [
+    "A",
+    74,
+    0,
+    -3,
+    "Outside profile",
+    "Contour \u2014 \u00d84 end mill for the tooth roots, 2 depth cuts"
+   ],
+   [
+    "B",
+    32,
+    23,
+    -3,
+    "5 \u00d7 spider windows, through",
+    "Dynamic Mill (\u00d86) + Contour finish"
+   ],
+   [
+    "C",
+    55.0,
+    0.0,
+    0,
+    "5 \u00d7 \u00d810.5 bolt holes on PCD 110",
+    "Drill + Circle Mill (chamfer both sides)"
+   ],
+   [
+    "D",
+    0.0,
+    0.0,
+    0,
+    "Centre \u00d840, through",
+    "Helix Bore + Contour"
+   ],
+   [
+    "E",
+    0,
+    -26,
+    -2,
+    "Step for the crank, \u00d864 \u00d7 2",
+    "Pocket \u2014 island = the arms"
+   ]
+  ],
+  "meta": {
+   "name": "Bicycle chainring 34T",
+   "level": "intermediate",
+   "mat": "Al 7075-T6",
+   "blurb": "A 34-tooth chainring: the toothed outside, a five-arm spider with curved windows, five bolt holes and a stepped centre.",
+   "test": false,
+   "tier": null,
+   "op": null
+  }
+ },
+ "25": {
+  "id": 25,
+  "file": "models/part25.json",
+  "name": "Part 25 \u2014 Drone motor arm",
+  "mat": "Al 7075-T6",
+  "size": "141 \u00d7 34 \u00d7 8",
+  "stock": [
+   146,
+   39,
+   11,
+   3
+  ],
+  "ops": 9,
+  "test": false,
+  "feats": [
+   [
+    "A",
+    -70,
+    0,
+    -4,
+    "Outside profile, through (leave tabs)",
+    "Contour \u2014 \u00d86 end mill + tabs"
+   ],
+   [
+    "B",
+    54,
+    -11,
+    -1,
+    "Motor pad 30 \u00d7 30, 1 deep",
+    "Facing (\u00d816) or Pocket"
+   ],
+   [
+    "C",
+    54.0,
+    0.0,
+    0,
+    "Centre \u00d88 + 4 \u00d7 M3 on 16/19",
+    "Drill (\u00d82.5) + Tap, Circle Mill \u00d88"
+   ],
+   [
+    "D",
+    -30,
+    0,
+    -4,
+    "4 \u00d7 triangular windows, through",
+    "Pocket (\u00d84 end mill) \u2014 or Dynamic Mill"
+   ],
+   [
+    "E",
+    -64.0,
+    0.0,
+    0,
+    "2 \u00d7 M3 frame holes + slot 3.2 \u00d7 12",
+    "Drill + Slot Mill"
+   ]
+  ],
+  "meta": {
+   "name": "Drone motor arm",
+   "level": "intermediate",
+   "mat": "Al 7075-T6",
+   "blurb": "A tapered arm: motor pad with its hole pattern at one end, frame holes at the other, triangular lightening windows in between.",
+   "test": false,
+   "tier": null,
+   "op": null
+  }
+ },
+ "26": {
+  "id": 26,
+  "file": "models/part26.json",
+  "name": "Part 26 \u2014 CPU heat sink",
+  "mat": "Al 6063-T5",
+  "size": "80 \u00d7 80 \u00d7 30",
+  "stock": [
+   85,
+   85,
+   33,
+   3
+  ],
+  "ops": 6,
+  "test": false,
+  "feats": [
+   [
+    "A",
+    40,
+    0,
+    -15,
+    "Outside profile",
+    "Contour \u2014 \u00d812 end mill"
+   ],
+   [
+    "B",
+    0,
+    0,
+    -24,
+    "13 \u00d7 fin slots 3.2 wide \u00d7 24 deep",
+    "Slot Mill (or Dynamic Mill, \u00d83 long reach) \u2014 depth cuts"
+   ],
+   [
+    "C",
+    0,
+    -24,
+    -4,
+    "Fan seat \u00d860, 4 deep across the fins",
+    "Pocket (\u00d810) \u2014 interrupted cut"
+   ],
+   [
+    "D",
+    -35.0,
+    -35.0,
+    0,
+    "4 \u00d7 M3 c\u2019bore from the base side",
+    "Drill + Circle Mill (flip the part)"
+   ]
+  ],
+  "meta": {
+   "name": "CPU heat sink",
+   "level": "intermediate",
+   "mat": "Al 6063-T5",
+   "blurb": "A finned block: thirteen 3 mm slots leave twelve fins, a pocket under the fan, and four counterbored screw holes in the base.",
+   "test": false,
+   "tier": null,
+   "op": null
+  }
+ },
+ "27": {
+  "id": 27,
+  "file": "models/part27.json",
+  "name": "Part 27 \u2014 Gear-shift gate plate",
+  "mat": "Al 6061-T6",
+  "size": "110 \u00d7 80 \u00d7 10",
+  "stock": [
+   115,
+   85,
+   13,
+   3
+  ],
+  "ops": 8,
+  "test": false,
+  "feats": [
+   [
+    "A",
+    0,
+    -40,
+    -5,
+    "Outside profile",
+    "Contour \u2014 \u00d810 end mill"
+   ],
+   [
+    "B",
+    0,
+    0,
+    -5,
+    "H-gate channel 10.5 wide, through",
+    "Slot Mill (\u00d88) + Contour finish \u2014 one chain round the whole gate"
+   ],
+   [
+    "C",
+    15,
+    0,
+    -1,
+    "Chamfer ring round the gate, 1 deep",
+    "Pocket \u2014 3 mm band around the gate"
+   ],
+   [
+    "D",
+    -46.0,
+    -30.0,
+    0,
+    "4 \u00d7 M5 c\u2019bore \u00d810 \u00d7 5.5",
+    "Drill + Circle Mill"
+   ],
+   [
+    "E",
+    -30,
+    31,
+    0,
+    "Gear numbers 1\u20136 and R",
+    "Engrave"
+   ]
+  ],
+  "meta": {
+   "name": "Gear-shift gate plate",
+   "level": "intermediate",
+   "mat": "Al 6061-T6",
+   "blurb": "The H-pattern gate of a sequential shifter: a 10 mm channel through the plate, counterbored holes and the gear numbers engraved.",
+   "test": false,
+   "tier": null,
+   "op": null
+  }
+ },
+ "16": {
+  "id": 16,
+  "file": "models/part16.json",
+  "name": "Part 16 \u2014 Bottle opener",
+  "mat": "Al 6061-T6",
+  "size": "114 \u00d7 44 \u00d7 6",
+  "stock": [
+   119,
+   49,
+   9,
+   3
+  ],
+  "ops": 6,
+  "test": false,
+  "feats": [
+   [
+    "A",
+    57.0,
+    0.0,
+    -3.0,
+    "Outside profile, through (leave tabs)",
+    "Contour \u2014 2 depth cuts + tabs"
+   ],
+   [
+    "B",
+    -37.0,
+    6.0,
+    -6.0,
+    "Opener mouth 24 \u00d7 12 R4, through",
+    "Pocket (or Contour, \u00d86 end mill)"
+   ],
+   [
+    "C",
+    49.0,
+    0.0,
+    0,
+    "Key-ring hole \u00d86",
+    "Drill \u2014 \u00d86 drill"
+   ],
+   [
+    "D",
+    11.0,
+    0.0,
+    -0.0,
+    "\u201cOPEN ME\u201d 0.3 deep",
+    "Engrave (60\u00b0 engraver)"
+   ]
+  ],
+  "meta": {
+   "name": "Bottle opener",
+   "level": "beginner",
+   "mat": "Al 6061-T6",
+   "blurb": "A 6 mm plate with a round head and a straight handle: profile it, cut the opener mouth, drill the key-ring hole and engrave the handle.",
+   "test": false,
+   "tier": null,
+   "op": null
+  }
+ },
+ "17": {
+  "id": 17,
+  "file": "models/part17.json",
+  "name": "Part 17 \u2014 Combination spanner 13",
+  "mat": "C45 steel",
+  "size": "148.5 \u00d7 34 \u00d7 6",
+  "stock": [
+   154,
+   39,
+   9,
+   3
+  ],
+  "ops": 7,
+  "test": false,
+  "feats": [
+   [
+    "A",
+    0,
+    -8,
+    -3,
+    "Outside profile",
+    "Contour \u2014 \u00d810 end mill, 2 depth cuts"
+   ],
+   [
+    "B",
+    -70.0,
+    4.0,
+    -6.0,
+    "Open jaw 13 A/F at 15\u00b0",
+    "Contour (\u00d86 end mill) \u2014 open chain"
+   ],
+   [
+    "C",
+    58.0,
+    0.0,
+    -6.0,
+    "Hex ring 13 A/F, through",
+    "Pocket (\u00d86) + Contour finish \u2014 corners R3 max"
+   ],
+   [
+    "D",
+    0.0,
+    0.0,
+    -2.0,
+    "Lightening slot 56 \u00d7 6, 2 deep",
+    "Slot Mill"
+   ],
+   [
+    "E",
+    36,
+    0,
+    0,
+    "\u201c13\u201d on the handle",
+    "Engrave"
+   ]
+  ],
+  "meta": {
+   "name": "Combination spanner 13",
+   "level": "beginner",
+   "mat": "C45 steel",
+   "blurb": "A 13 mm spanner blank: open jaw at one end, a hex ring at the other and a lightening slot in the handle.",
+   "test": false,
+   "tier": null,
+   "op": null
+  }
+ },
+ "18": {
+  "id": 18,
+  "file": "models/part18.json",
+  "name": "Part 18 \u2014 Phone stand",
+  "mat": "Al 6061-T6",
+  "size": "86.2 \u00d7 70 \u00d7 10",
+  "stock": [
+   91,
+   75,
+   13,
+   3
+  ],
+  "ops": 6,
+  "test": false,
+  "feats": [
+   [
+    "A",
+    0,
+    -35,
+    -5,
+    "Outside profile",
+    "Contour \u2014 \u00d810 end mill"
+   ],
+   [
+    "B",
+    0.0,
+    7.0,
+    -6.0,
+    "Phone slot 11 wide, 6 deep, at 10\u00b0",
+    "Slot Mill"
+   ],
+   [
+    "C",
+    0.0,
+    -32.0,
+    -10.0,
+    "Cable cut-out R8, through",
+    "Contour (open chain)"
+   ],
+   [
+    "D",
+    -32.0,
+    -26.0,
+    -1.5,
+    "4 \u00d7 feet pockets \u00d810 \u00d7 1.5",
+    "Circle Mill (or Pocket)"
+   ],
+   [
+    "E",
+    0.0,
+    -14.0,
+    -0.5,
+    "Logo ring \u00d818, 0.5 deep",
+    "Contour \u2014 \u00d82 end mill, comp Off"
+   ]
+  ],
+  "meta": {
+   "name": "Phone stand",
+   "level": "beginner",
+   "mat": "Al 6061-T6",
+   "blurb": "A trapezoid plate with an angled slot the phone sits in, a cable cut-out and four shallow pockets for rubber feet.",
+   "test": false,
+   "tier": null,
+   "op": null
+  }
+ },
+ "19": {
+  "id": 19,
+  "file": "models/part19.json",
+  "name": "Part 19 \u2014 Pulley disc",
+  "mat": "Al 6082-T6",
+  "size": "\u00d880 \u00d7 20",
+  "stock": [
+   85,
+   85,
+   23,
+   3
+  ],
+  "ops": 7,
+  "test": false,
+  "feats": [
+   [
+    "A",
+    40,
+    0,
+    -10,
+    "Outside profile",
+    "Contour \u2014 \u00d812 end mill, 3 depth cuts"
+   ],
+   [
+    "B",
+    0.0,
+    0.0,
+    0,
+    "Bore \u00d820 H7, through",
+    "Helix Bore + Contour finish (or bore bar)"
+   ],
+   [
+    "C",
+    0,
+    12,
+    0,
+    "Keyway 6 wide to 22.8, through",
+    "Contour (\u00d84 end mill) \u2014 open chain"
+   ],
+   [
+    "D",
+    22.5,
+    13.0,
+    0,
+    "6 \u00d7 \u00d814 on PCD 52, through",
+    "Circle Mill (\u00d810 end mill)"
+   ],
+   [
+    "E",
+    0,
+    -14,
+    -1,
+    "Hub spot face \u00d836, 1 deep",
+    "Pocket \u2014 island (the bore) left alone"
+   ]
+  ],
+  "meta": {
+   "name": "Pulley disc",
+   "level": "beginner",
+   "mat": "Al 6082-T6",
+   "blurb": "A round \u00d880 disc: bore and keyway for the shaft, six lightening holes and a spot face round the hub.",
+   "test": false,
+   "tier": null,
+   "op": null
+  }
+ },
+ "20": {
+  "id": 20,
+  "file": "models/part20.json",
+  "name": "Part 20 \u2014 Hex coupling nut",
+  "mat": "C45 steel",
+  "size": "36 \u00d7 41.4 \u00d7 25",
+  "stock": [
+   41,
+   46,
+   28,
+   3
+  ],
+  "ops": 6,
+  "test": false,
+  "feats": [
+   [
+    "A",
+    18,
+    0,
+    -12,
+    "Outside profile",
+    "Contour \u2014 \u00d812 end mill, full depth with Multi passes"
+   ],
+   [
+    "B",
+    0.0,
+    0.0,
+    0,
+    "M16 \u00d7 2, through",
+    "Drill \u00d814 + Thread Mill (internal, climb)"
+   ],
+   [
+    "C",
+    9,
+    0,
+    -3,
+    "Counterbore \u00d824 \u00d7 3",
+    "Circle Mill"
+   ],
+   [
+    "D",
+    0,
+    -14,
+    0,
+    "\u201cM16\u201d on a flat corner",
+    "Engrave"
+   ]
+  ],
+  "meta": {
+   "name": "Hex coupling nut",
+   "level": "beginner",
+   "mat": "C45 steel",
+   "blurb": "A hexagon 36 A/F, 25 tall: profile the flats, thread mill an M16, counterbore the top and engrave the size.",
+   "test": false,
+   "tier": null,
+   "op": null
+  }
+ },
+ "21": {
+  "id": 21,
+  "file": "models/part21.json",
+  "name": "Part 21 \u2014 Compass rose coaster",
+  "mat": "POM (acetal)",
+  "size": "\u00d8100 \u00d7 8",
+  "stock": [
+   105,
+   105,
+   11,
+   3
+  ],
+  "ops": 5,
+  "test": false,
+  "feats": [
+   [
+    "A",
+    50,
+    0,
+    -4,
+    "Outside profile",
+    "Contour \u2014 \u00d810 end mill, sharp tool for POM"
+   ],
+   [
+    "B",
+    0,
+    20,
+    -1.5,
+    "8-point star, 1.5 deep",
+    "Pocket \u2014 \u00d83 end mill for the points"
+   ],
+   [
+    "C",
+    40,
+    0,
+    -1,
+    "Ring groove \u00d880, 2 wide \u00d7 1",
+    "Contour \u2014 \u00d82 end mill, comp Off"
+   ],
+   [
+    "D",
+    31.1,
+    31.1,
+    0,
+    "4 \u00d7 \u00d84 drain holes",
+    "Drill"
+   ]
+  ],
+  "meta": {
+   "name": "Compass rose coaster",
+   "level": "beginner",
+   "mat": "POM (acetal)",
+   "blurb": "A \u00d8100 disc with an 8-point star pocket, a ring groove round it and four drain holes.",
+   "test": false,
+   "tier": null,
+   "op": null
+  }
+ },
+ "22": {
+  "id": 22,
+  "file": "models/part22.json",
+  "name": "Part 22 \u2014 Cable comb",
+  "mat": "Al 6061-T6",
+  "size": "120 \u00d7 30 \u00d7 10",
+  "stock": [
+   125,
+   35,
+   13,
+   3
+  ],
+  "ops": 5,
+  "test": false,
+  "feats": [
+   [
+    "A",
+    0,
+    -15,
+    -5,
+    "Outside profile",
+    "Contour \u2014 \u00d810 end mill"
+   ],
+   [
+    "B",
+    0,
+    4,
+    -5,
+    "8 \u00d7 open slots 6 wide, 14 deep in Y",
+    "Slot Mill (open slots) \u2014 or Contour, open chain"
+   ],
+   [
+    "C",
+    -56.0,
+    -8.0,
+    0,
+    "2 \u00d7 \u00d85.5 through, c\u2019bore \u00d810 \u00d7 5.5",
+    "Drill + Circle Mill"
+   ]
+  ],
+  "meta": {
+   "name": "Cable comb",
+   "level": "beginner",
+   "mat": "Al 6061-T6",
+   "blurb": "A 10 mm bar with eight open slots that hold cables, two counterbored mounting holes and chamfered ends.",
+   "test": false,
+   "tier": null,
+   "op": null
+  }
+ },
+ "23": {
+  "id": 23,
+  "file": "models/part23.json",
+  "name": "Part 23 \u2014 Dog tag",
+  "mat": "Al 6061-T6",
+  "size": "60 \u00d7 36 \u00d7 4",
+  "stock": [
+   65,
+   41,
+   7,
+   3
+  ],
+  "ops": 6,
+  "test": false,
+  "feats": [
+   [
+    "A",
+    30,
+    0,
+    -2,
+    "Outside profile, through (leave tabs)",
+    "Contour \u2014 \u00d86 end mill + tabs"
+   ],
+   [
+    "B",
+    -22.0,
+    10.0,
+    0,
+    "Chain hole \u00d85",
+    "Drill"
+   ],
+   [
+    "C",
+    4.0,
+    -4.0,
+    -0.5,
+    "Recessed panel 40 \u00d7 18, 0.5 deep",
+    "Pocket \u2014 \u00d86 end mill, finish pass"
+   ],
+   [
+    "D",
+    4,
+    -4,
+    -0.5,
+    "\u201cACHRAF\u201d in the panel",
+    "Engrave (V tool) \u2014 from the panel floor"
+   ]
+  ],
+  "meta": {
+   "name": "Dog tag",
+   "level": "beginner",
+   "mat": "Al 6061-T6",
+   "blurb": "A 4 mm tag with a notch, a chain hole and a name engraved in a shallow recessed panel.",
+   "test": false,
+   "tier": null,
+   "op": null
+  }
+ },
+ "28": {
+  "id": 28,
+  "file": "models/part28.json",
+  "name": "Part 28 \u2014 Spur gear 24T m4",
+  "mat": "C45 steel",
+  "size": "\u00d8103.6 \u00d7 20",
+  "stock": [
+   109,
+   109,
+   23,
+   3
+  ],
+  "ops": 8,
+  "test": false,
+  "feats": [
+   [
+    "A",
+    52,
+    0,
+    -10,
+    "Outside profile",
+    "Contour \u2014 \u00d85 end mill in the roots, depth cuts + finish pass"
+   ],
+   [
+    "B",
+    0,
+    30,
+    -6,
+    "Web recess \u00d878 / \u00d842, 6 deep",
+    "Pocket (island = the hub) or Dynamic Mill"
+   ],
+   [
+    "C",
+    21.2,
+    21.2,
+    -6,
+    "4 \u00d7 lightening holes \u00d816, through the web",
+    "Circle Mill"
+   ],
+   [
+    "D",
+    0.0,
+    0.0,
+    0,
+    "Bore \u00d825 H7, through",
+    "Helix Bore + finish (Contour or bore bar)"
+   ],
+   [
+    "E",
+    0,
+    15,
+    0,
+    "Keyway 8 \u00d7 28.3, through",
+    "Contour (\u00d85) \u2014 open chain into the bore"
+   ]
+  ],
+  "meta": {
+   "name": "Spur gear 24T m4",
+   "level": "advanced",
+   "mat": "C45 steel",
+   "blurb": "A 24-tooth spur gear: the teeth, a bore with keyway, a recessed web and four lightening holes.",
+   "test": false,
+   "tier": null,
+   "op": null
+  }
+ },
+ "29": {
+  "id": 29,
+  "file": "models/part29.json",
+  "name": "Part 29 \u2014 Fir-tree test coupon",
+  "mat": "Ti-6Al-4V",
+  "size": "70 \u00d7 50 \u00d7 20",
+  "stock": [
+   75,
+   55,
+   23,
+   3
+  ],
+  "ops": 8,
+  "test": false,
+  "feats": [
+   [
+    "A",
+    0,
+    -25,
+    -10,
+    "Outside profile",
+    "Contour \u2014 \u00d810 end mill, Ti speeds"
+   ],
+   [
+    "B",
+    0,
+    5,
+    -10,
+    "Fir-tree slot, 3 lobes, through",
+    "Contour \u2014 \u00d83 end mill, rest with \u00d81.5 (Contour Remachining)"
+   ],
+   [
+    "C",
+    -26.0,
+    -16.0,
+    0,
+    "2 \u00d7 \u00d86 H7 dowel",
+    "Drill \u00d85.8 + Ream (Bore #1)"
+   ],
+   [
+    "D",
+    -28.0,
+    16.0,
+    0,
+    "4 \u00d7 M6 \u00d7 12",
+    "Drill \u00d85 + Tap (Ti: spiral point, slow)"
+   ],
+   [
+    "E",
+    0.0,
+    -17.0,
+    -3.0,
+    "Relief pocket 20 \u00d7 12, 3 deep",
+    "Pocket"
+   ]
+  ],
+  "meta": {
+   "name": "Fir-tree test coupon",
+   "level": "advanced",
+   "mat": "Ti-6Al-4V",
+   "blurb": "The root slot of a turbine blade on a test coupon: a three-lobe fir-tree cut through, dowel holes and a relief pocket.",
+   "test": false,
+   "tier": null,
+   "op": null
+  }
+ },
+ "30": {
+  "id": 30,
+  "file": "models/part30.json",
+  "name": "Part 30 \u2014 Lightened aircraft bracket",
+  "mat": "Al 7075-T7351",
+  "size": "170 \u00d7 100 \u00d7 30",
+  "stock": [
+   175,
+   105,
+   33,
+   3
+  ],
+  "ops": 7,
+  "test": false,
+  "feats": [
+   [
+    "A",
+    85,
+    -30,
+    -15,
+    "Outside profile",
+    "Contour \u2014 \u00d816 then \u00d810 finish"
+   ],
+   [
+    "B",
+    -40,
+    15,
+    -24,
+    "Drafted pockets, 3\u00b0 walls, 24 deep, ribs 2.5",
+    "Dynamic Mill + Contour (taper walls) \u2014 bull nose R1"
+   ],
+   [
+    "C",
+    70.0,
+    -30.0,
+    0,
+    "2 \u00d7 lug bore \u00d812 H7, through",
+    "Drill + Circle Mill / ream"
+   ],
+   [
+    "D",
+    45,
+    -30,
+    -10,
+    "Flange step 10 deep on the short arm",
+    "Area Mill (open on two sides)"
+   ]
+  ],
+  "meta": {
+   "name": "Lightened aircraft bracket",
+   "level": "advanced",
+   "mat": "Al 7075-T7351",
+   "blurb": "An L-shaped bracket: four drafted triangular pockets leave 2.5 mm ribs, two lug bores and a stepped flange.",
+   "test": false,
+   "tier": null,
+   "op": null
+  }
+ },
+ "31": {
+  "id": 31,
+  "file": "models/part31.json",
+  "name": "Part 31 \u2014 Pump volute",
+  "mat": "Al 6061-T6",
+  "size": "150 \u00d7 150 \u00d7 40",
+  "stock": [
+   155,
+   155,
+   43,
+   3
+  ],
+  "ops": 8,
+  "test": false,
+  "feats": [
+   [
+    "A",
+    75,
+    0,
+    -20,
+    "Outside profile",
+    "Contour \u2014 \u00d816 end mill"
+   ],
+   [
+    "B",
+    0,
+    44,
+    -18,
+    "Spiral channel 12 \u2192 28 wide, 18 deep",
+    "Blend Mill between the two walls (or Dynamic Mill)"
+   ],
+   [
+    "C",
+    66,
+    -6,
+    -18,
+    "Outlet channel to the edge, 18 deep",
+    "Dynamic Mill \u2014 open side"
+   ],
+   [
+    "D",
+    0.0,
+    0.0,
+    0,
+    "Shaft bore \u00d830, through",
+    "Helix Bore"
+   ],
+   [
+    "E",
+    0,
+    -60,
+    -2,
+    "O-ring groove \u00d8120, 3 wide \u00d7 2",
+    "Contour \u2014 \u00d83 end mill, comp Off"
+   ],
+   [
+    "F",
+    61.9,
+    25.6,
+    0,
+    "8 \u00d7 M8 \u00d7 16 on PCD 134",
+    "Drill \u00d86.8 + Tap"
+   ]
+  ],
+  "meta": {
+   "name": "Pump volute",
+   "level": "advanced",
+   "mat": "Al 6061-T6",
+   "blurb": "A volute housing: a spiral channel that widens to a straight outlet, the shaft bore, an O-ring groove and the bolt circle.",
+   "test": false,
+   "tier": null,
+   "op": null
+  }
+ },
+ "32": {
+  "id": 32,
+  "file": "models/part32.json",
+  "name": "Part 32 \u2014 Rocker arm",
+  "mat": "C45 steel",
+  "size": "163.1 \u00d7 50 \u00d7 30",
+  "stock": [
+   168,
+   55,
+   33,
+   3
+  ],
+  "ops": 9,
+  "test": false,
+  "feats": [
+   [
+    "A",
+    -0.5,
+    21.0,
+    -15.0,
+    "Outside profile",
+    "Contour \u2014 \u00d812 end mill, 3 depth cuts"
+   ],
+   [
+    "B",
+    -31.5,
+    5.0,
+    -12.0,
+    "Arm lowered 12 round three bosses",
+    "Dynamic Mill \u2014 From outside, then Contour round the bosses"
+   ],
+   [
+    "C",
+    -0.5,
+    3.0,
+    0,
+    "Pivot bore \u00d816 H7, through",
+    "Drill + Helix Bore / ream"
+   ],
+   [
+    "D",
+    -62.5,
+    -5.0,
+    -15.0,
+    "Roller fork slot 12 wide, through",
+    "Contour \u2014 open chain from the end"
+   ],
+   [
+    "E",
+    61.5,
+    -5.0,
+    0,
+    "Adjuster M10 \u00d7 1, through",
+    "Drill \u00d89 + Thread Mill"
+   ],
+   [
+    "F",
+    -0.5,
+    17.0,
+    0,
+    "Oil hole \u00d83 to the pivot",
+    "Advanced Drill \u2014 deep, small (or peck)"
+   ]
+  ],
+  "meta": {
+   "name": "Rocker arm",
+   "level": "advanced",
+   "mat": "C45 steel",
+   "blurb": "A curved rocker arm: three bosses stand 12 mm above the arm, a pivot bore, a roller fork slot and a threaded adjuster.",
+   "test": false,
+   "tier": null,
+   "op": null
+  }
+ },
+ "33": {
+  "id": 33,
+  "file": "models/part33.json",
+  "name": "Part 33 \u2014 Robot arm link",
+  "mat": "Al 7075-T6",
+  "size": "224 \u00d7 64 \u00d7 30",
+  "stock": [
+   229,
+   69,
+   33,
+   3
+  ],
+  "ops": 7,
+  "test": false,
+  "feats": [
+   [
+    "A",
+    0,
+    -20,
+    -15,
+    "Outside profile",
+    "Contour \u2014 \u00d816 end mill"
+   ],
+   [
+    "B",
+    -80,
+    18,
+    -10,
+    "2 \u00d7 bearing seat \u00d847 \u00d7 10",
+    "Circle Mill (or Helix Bore) \u2014 finish to H7"
+   ],
+   [
+    "C",
+    80,
+    0,
+    -10,
+    "2 \u00d7 through bore \u00d835",
+    "Helix Bore"
+   ],
+   [
+    "D",
+    -30,
+    0,
+    -22,
+    "X-braced pocket, 4 cells, 22 deep",
+    "Dynamic Mill (\u00d88) + Contour finish \u2014 2 mm ribs"
+   ],
+   [
+    "E",
+    0,
+    -17,
+    0,
+    "\u201cLINK 1\u201d engraved",
+    "Engrave"
+   ]
+  ],
+  "meta": {
+   "name": "Robot arm link",
+   "level": "advanced",
+   "mat": "Al 7075-T6",
+   "blurb": "A dog-bone link: bearing seats at both ends, an X-braced centre pocket and an engraved name.",
+   "test": false,
+   "tier": null,
+   "op": null
+  }
+ },
+ "34": {
+  "id": 34,
+  "file": "models/part34.json",
+  "name": "Part 34 \u2014 Reaction-wheel mount",
+  "mat": "Al 7075-T7351",
+  "size": "\u00d8180 \u00d7 30",
+  "stock": [
+   185,
+   185,
+   33,
+   3
+  ],
+  "ops": "you decide",
+  "test": true,
+  "feats": [
+   [
+    "A",
+    90,
+    0,
+    -15,
+    "Outside profile",
+    "Test: pick the toolpaths"
+   ],
+   [
+    "B",
+    0,
+    50,
+    -26,
+    "Isogrid pockets, 26 deep",
+    "Test: pick the toolpaths"
+   ],
+   [
+    "C",
+    0.0,
+    0.0,
+    0,
+    "Centre bore \u00d840, through",
+    "Test: pick the toolpaths"
+   ],
+   [
+    "D",
+    82.0,
+    0.0,
+    0,
+    "6 \u00d7 M5 c\u2019bore on PCD 164",
+    "Test: pick the toolpaths"
+   ]
+  ],
+  "meta": {
+   "name": "Reaction-wheel mount",
+   "level": "expert",
+   "mat": "Al 7075-T7351",
+   "blurb": "A satellite mount: an isogrid of triangular pockets with 1.6 mm ribs and 4 mm floors, a centre boss and a bolt flange.",
+   "test": true,
+   "tier": null,
+   "op": null
+  }
+ },
+ "35": {
+  "id": 35,
+  "file": "models/part35.json",
+  "name": "Part 35 \u2014 Wing spar fitting",
+  "mat": "Ti-6Al-4V",
+  "size": "180 \u00d7 90 \u00d7 45",
+  "stock": [
+   185,
+   95,
+   48,
+   3
+  ],
+  "ops": 11,
+  "test": false,
+  "feats": [
+   [
+    "A",
+    -90,
+    0,
+    -22,
+    "Outside profile",
+    "Dynamic Contour (\u00d816, Ti) + Contour finish"
+   ],
+   [
+    "B",
+    -55,
+    0,
+    -32,
+    "2 \u00d7 pockets, 5\u00b0 walls, R6 corners, 32 deep",
+    "Dynamic Mill (\u00d812) + Contour taper walls + bull nose floor"
+   ],
+   [
+    "C",
+    68.0,
+    0.0,
+    0,
+    "Lug bore \u00d825 H7, through",
+    "Helix Bore + fine bore (G76)"
+   ],
+   [
+    "D",
+    -80,
+    0,
+    -15,
+    "Flange step 15 deep, 20 wide",
+    "Area Mill \u2014 open side"
+   ],
+   [
+    "E",
+    -80,
+    -36,
+    -15,
+    "6 \u00d7 \u00d86.35 fastener holes in the flange",
+    "Drill (spot + \u00d86.35 carbide, Ti)"
+   ]
+  ],
+  "meta": {
+   "name": "Wing spar fitting",
+   "level": "expert",
+   "mat": "Ti-6Al-4V",
+   "blurb": "A spar fitting in titanium: two deep drafted pockets, a lug with an H7 bore, a stepped flange and a row of fastener holes.",
+   "test": false,
+   "tier": null,
+   "op": null
+  }
+ },
+ "36": {
+  "id": 36,
+  "file": "models/part36.json",
+  "name": "Part 36 \u2014 Mouse mould cavity",
+  "mat": "P20 steel (~30 HRC)",
+  "size": "160 \u00d7 110 \u00d7 50",
+  "stock": [
+   165,
+   115,
+   53,
+   3
+  ],
+  "ops": 9,
+  "test": false,
+  "feats": [
+   [
+    "A",
+    80,
+    0,
+    -25,
+    "Outside profile",
+    "Contour \u2014 \u00d820 end mill"
+   ],
+   [
+    "B",
+    6,
+    0,
+    -22,
+    "Mouse cavity, lofted, 22 deep",
+    "Dynamic Mill in Z steps + Lofted (\u00d86 ball) \u2014 3D toolpath in production"
+   ],
+   [
+    "C",
+    -68,
+    0,
+    -4,
+    "Runner 6 wide \u00d7 4 to the edge",
+    "Slot Mill (ball for a round runner)"
+   ],
+   [
+    "D",
+    -68.0,
+    -43.0,
+    0,
+    "4 \u00d7 guide bores \u00d820 H7, through",
+    "Helix Bore + fine bore"
+   ],
+   [
+    "E",
+    0,
+    14,
+    -18,
+    "4 \u00d7 ejector holes \u00d86 H7 in the cavity",
+    "Advanced Drill + ream \u2014 start on the curved floor"
+   ]
+  ],
+  "meta": {
+   "name": "Mouse mould cavity",
+   "level": "expert",
+   "mat": "P20 steel (~30 HRC)",
+   "blurb": "An injection mould cavity for a computer mouse: a lofted cavity through three sections, a runner, guide bores and ejector holes.",
+   "test": false,
+   "tier": null,
+   "op": null
+  }
+ },
+ "37": {
+  "id": 37,
+  "file": "models/part37.json",
+  "name": "Part 37 \u2014 Compressor wheel backplate",
+  "mat": "Al 7075-T6",
+  "size": "\u00d8160 \u00d7 40",
+  "stock": [
+   165,
+   165,
+   43,
+   3
+  ],
+  "ops": "you decide",
+  "test": true,
+  "feats": [
+   [
+    "A",
+    80,
+    0,
+    -20,
+    "Outside profile",
+    "Test: pick the toolpaths"
+   ],
+   [
+    "B",
+    0,
+    50,
+    -12,
+    "Face lowered 12 round a domed hub",
+    "Test: pick the toolpaths"
+   ],
+   [
+    "C",
+    52,
+    20,
+    -28,
+    "9 \u00d7 curved blade passages, 16 deep",
+    "Test: pick the toolpaths"
+   ],
+   [
+    "D",
+    0.0,
+    0.0,
+    0,
+    "Bore \u00d812, through",
+    "Test: pick the toolpaths"
+   ],
+   [
+    "E",
+    69.5,
+    25.3,
+    -12,
+    "6 \u00d7 balance holes \u00d85 \u00d7 10",
+    "Test: pick the toolpaths"
+   ]
+  ],
+  "meta": {
+   "name": "Compressor wheel backplate",
+   "level": "expert",
+   "mat": "Al 7075-T6",
+   "blurb": "A compressor backplate: a revolved hub dome, nine curved blade passages cut into the lowered face, a bore and balance holes.",
+   "test": true,
+   "tier": null,
+   "op": null
+  }
+ },
+ "38": {
+  "id": 38,
+  "file": "models/part38.json",
+  "name": "Part 38 \u2014 Labyrinth seal ring",
+  "mat": "Ti-6Al-4V",
+  "size": "\u00d8170 \u00d7 25",
+  "stock": [
+   175,
+   175,
+   28,
+   3
+  ],
+  "ops": 7,
+  "test": false,
+  "feats": [
+   [
+    "A",
+    85,
+    0,
+    -12,
+    "Outside profile",
+    "Contour \u2014 \u00d816 end mill, Ti"
+   ],
+   [
+    "B",
+    0,
+    50,
+    -12,
+    "Inner bore \u00d8100, through",
+    "Dynamic Mill (\u00d816, helix entry) + Contour finish"
+   ],
+   [
+    "C",
+    0,
+    -61,
+    -6,
+    "4 \u00d7 labyrinth grooves 2.5 \u00d7 6",
+    "Contour \u2014 \u00d82 end mill, comp Off, 6 depth cuts (or Slot Mill)"
+   ],
+   [
+    "D",
+    75.3,
+    20.2,
+    0,
+    "12 \u00d7 \u00d86.6 c\u2019bore \u00d811 \u00d7 6.5 on PCD 156",
+    "Drill + Circle Mill (or Chamfer Drill for the edge)"
+   ]
+  ],
+  "meta": {
+   "name": "Labyrinth seal ring",
+   "level": "expert",
+   "mat": "Ti-6Al-4V",
+   "blurb": "A seal ring: a large inner bore, four concentric labyrinth grooves 2.5 wide and 6 deep, and a counterbored bolt circle.",
+   "test": false,
+   "tier": null,
+   "op": null
+  }
+ },
+ "39": {
+  "id": 39,
+  "file": "models/part39.json",
+  "name": "Part 39 \u2014 Topology-optimised bracket",
+  "mat": "Ti-6Al-4V",
+  "size": "177.6 \u00d7 106.3 \u00d7 30",
+  "stock": [
+   183,
+   111,
+   33,
+   3
+  ],
+  "ops": "you decide",
+  "test": true,
+  "feats": [
+   [
+    "A",
+    87.8,
+    -23.3,
+    -15.0,
+    "Organic outside profile",
+    "Test: pick the toolpaths"
+   ],
+   [
+    "B",
+    -32.2,
+    -15.3,
+    -15.0,
+    "3 \u00d7 organic windows, through",
+    "Test: pick the toolpaths"
+   ],
+   [
+    "C",
+    72.8,
+    -3.3,
+    0,
+    "2 \u00d7 lug bore \u00d820 H7",
+    "Test: pick the toolpaths"
+   ],
+   [
+    "D",
+    -2.2,
+    -3.3,
+    -18.0,
+    "Web thinned to 12 round the windows",
+    "Test: pick the toolpaths"
+   ]
+  ],
+  "meta": {
+   "name": "Topology-optimised bracket",
+   "level": "expert",
+   "mat": "Ti-6Al-4V",
+   "blurb": "A bracket shaped by optimisation software: an organic outline, organic windows through the web and two lug bores.",
+   "test": true,
+   "tier": null,
+   "op": null
+  }
+ },
+ "40": {
+  "id": 40,
+  "file": "models/part40.json",
+  "name": "Part 40 \u2014 Race car upright plate",
+  "mat": "Al 7075-T6",
+  "size": "177.5 \u00d7 160 \u00d7 35",
+  "stock": [
+   182,
+   165,
+   38,
+   3
+  ],
+  "ops": 11,
+  "test": false,
+  "feats": [
+   [
+    "A",
+    90,
+    -10,
+    -17,
+    "Outside profile",
+    "Dynamic Contour + Contour finish"
+   ],
+   [
+    "B",
+    0.0,
+    0.0,
+    0,
+    "Bearing bore \u00d872 H7, through",
+    "Helix Bore (\u00d820) + fine bore"
+   ],
+   [
+    "C",
+    0,
+    38,
+    -3,
+    "Circlip / shoulder step \u00d880 \u00d7 3",
+    "Circle Mill"
+   ],
+   [
+    "D",
+    -5,
+    -60,
+    -25,
+    "3 \u00d7 drafted pockets, 3\u00b0, 25 deep",
+    "Dynamic Mill + Contour taper \u2014 bull nose R2"
+   ],
+   [
+    "E",
+    -30.0,
+    62.0,
+    0,
+    "2 \u00d7 caliper M10 + spot face \u00d820 \u00d7 1",
+    "Drill \u00d88.5 + Tap, Circle Mill spot face"
+   ],
+   [
+    "F",
+    -67.5,
+    15.0,
+    -35.0,
+    "Steering arm slot 12 \u00d7 40, through",
+    "Slot Mill"
+   ]
+  ],
+  "meta": {
+   "name": "Race car upright plate",
+   "level": "expert",
+   "mat": "Al 7075-T6",
+   "blurb": "A Formula Student upright plate: bearing bore with a circlip step, three drafted pockets, caliper bosses and the steering arm slot.",
+   "test": false,
+   "tier": null,
+   "op": null
+  }
+ },
+ "41": {
+  "id": 41,
+  "file": "models/part41.json",
+  "name": "Part 41 \u2014 Serial plate",
+  "mat": "Al 6061-T6",
+  "size": "80 \u00d7 40 \u00d7 5",
+  "stock": [
+   85,
+   45,
+   8,
+   3
+  ],
+  "ops": 3,
+  "test": false,
+  "feats": [
+   [
+    "A",
+    0,
+    7,
+    0,
+    "\u201cP/N 4471-02\u201d",
+    "Engrave"
+   ],
+   [
+    "B",
+    0,
+    -8,
+    0,
+    "\u201cSN 0042\u201d",
+    "Engrave"
+   ]
+  ],
+  "meta": {
+   "name": "Serial plate",
+   "level": "single",
+   "mat": "Al 6061-T6",
+   "blurb": "A name plate: engrave the part number and the serial, 0.3 deep, with a 60\u00b0 engraver.",
+   "test": false,
+   "tier": 1,
+   "op": "engrave"
+  }
+ },
+ "42": {
+  "id": 42,
+  "file": "models/part42.json",
+  "name": "Part 42 \u2014 Filled-letter badge",
+  "mat": "Brass CuZn39Pb3",
+  "size": "90 \u00d7 50 \u00d7 6",
+  "stock": [
+   95,
+   55,
+   9,
+   3
+  ],
+  "ops": 4,
+  "test": false,
+  "feats": [
+   [
+    "A",
+    0,
+    2,
+    0,
+    "\u201cCNC\u201d filled letters 0.8 deep",
+    "Engrave \u2014 rough + finish"
+   ],
+   [
+    "B",
+    0,
+    -20,
+    0,
+    "Border line, 0.3 deep",
+    "Engrave (or Contour comp Off)"
+   ]
+  ],
+  "meta": {
+   "name": "Filled-letter badge",
+   "level": "single",
+   "mat": "Brass CuZn39Pb3",
+   "blurb": "Big filled letters: the engraver clears the inside of each letter (rough) and cleans the outline (finish), 0.8 deep.",
+   "test": false,
+   "tier": 2,
+   "op": "engrave"
+  }
+ },
+ "43": {
+  "id": 43,
+  "file": "models/part43.json",
+  "name": "Part 43 \u2014 Curved channel",
+  "mat": "Al 6061-T6",
+  "size": "100 \u00d7 60 \u00d7 15",
+  "stock": [
+   105,
+   65,
+   18,
+   3
+  ],
+  "ops": 2,
+  "test": false,
+  "feats": [
+   [
+    "A",
+    0,
+    0,
+    -6,
+    "Channel between two curves, 6 deep",
+    "Blend Mill"
+   ]
+  ],
+  "meta": {
+   "name": "Curved channel",
+   "level": "single",
+   "mat": "Al 6061-T6",
+   "blurb": "A channel between two wavy walls, 6 deep: Blend Mill passes morph from one wall to the other.",
+   "test": false,
+   "tier": 1,
+   "op": "blend-mill"
+  }
+ },
+ "44": {
+  "id": 44,
+  "file": "models/part44.json",
+  "name": "Part 44 \u2014 Tapering race",
+  "mat": "Al 7075-T6",
+  "size": "120 \u00d7 70 \u00d7 20",
+  "stock": [
+   125,
+   75,
+   23,
+   3
+  ],
+  "ops": 3,
+  "test": false,
+  "feats": [
+   [
+    "A",
+    0,
+    0,
+    -10,
+    "Narrowing race, 10 deep",
+    "Blend Mill (Zigzag) + depth cuts"
+   ]
+  ],
+  "meta": {
+   "name": "Tapering race",
+   "level": "single",
+   "mat": "Al 7075-T6",
+   "blurb": "A track that narrows from 34 to 12 wide while it bends: the passes must squeeze together, 10 deep.",
+   "test": false,
+   "tier": 2,
+   "op": "blend-mill"
+  }
+ },
+ "45": {
+  "id": 45,
+  "file": "models/part45.json",
+  "name": "Part 45 \u2014 Pocket plate for FBM",
+  "mat": "Al 6082-T6",
+  "size": "120 \u00d7 80 \u00d7 20",
+  "stock": [
+   125,
+   85,
+   23,
+   3
+  ],
+  "ops": 4,
+  "test": false,
+  "feats": [
+   [
+    "A",
+    -30.0,
+    12.0,
+    -8.0,
+    "Pocket 40 \u00d7 30 R5, 8 deep",
+    "FBM Mill"
+   ],
+   [
+    "B",
+    30.0,
+    12.0,
+    -12.0,
+    "Pocket \u00d830, 12 deep",
+    "FBM Mill"
+   ],
+   [
+    "C",
+    0.0,
+    -22.0,
+    -5.0,
+    "Pocket 70 \u00d7 16 R8, 5 deep",
+    "FBM Mill"
+   ]
+  ],
+  "meta": {
+   "name": "Pocket plate for FBM",
+   "level": "single",
+   "mat": "Al 6082-T6",
+   "blurb": "Three pockets of different depths: let FBM Mill find them, then check what it wrote.",
+   "test": false,
+   "tier": 1,
+   "op": "fbm-mill"
+  }
+ },
+ "46": {
+  "id": 46,
+  "file": "models/part46.json",
+  "name": "Part 46 \u2014 Stepped block for FBM",
+  "mat": "Al 6082-T6",
+  "size": "120 \u00d7 80 \u00d7 30",
+  "stock": [
+   125,
+   85,
+   33,
+   3
+  ],
+  "ops": 4,
+  "test": false,
+  "feats": [
+   [
+    "A",
+    -50,
+    0,
+    -10,
+    "Open step 20 wide, 10 deep",
+    "FBM Mill"
+   ],
+   [
+    "B",
+    45,
+    22,
+    -15,
+    "Open pocket 30 \u00d7 40 to the edge, 15 deep",
+    "FBM Mill"
+   ],
+   [
+    "C",
+    -12,
+    -10,
+    -12,
+    "Pocket 40 \u00d7 34 round a \u00d814 island, 12 deep",
+    "FBM Mill"
+   ]
+  ],
+  "meta": {
+   "name": "Stepped block for FBM",
+   "level": "single",
+   "mat": "Al 6082-T6",
+   "blurb": "Open steps, an open pocket and a closed pocket with an island: harder for feature recognition.",
+   "test": false,
+   "tier": 2,
+   "op": "fbm-mill"
+  }
+ },
+ "47": {
+  "id": 47,
+  "file": "models/part47.json",
+  "name": "Part 47 \u2014 Mixed hole plate",
+  "mat": "Al 6061-T6",
+  "size": "100 \u00d7 60 \u00d7 12",
+  "stock": [
+   105,
+   65,
+   15,
+   3
+  ],
+  "ops": 3,
+  "test": false,
+  "feats": [
+   [
+    "A",
+    -35.0,
+    15.0,
+    0,
+    "6 holes \u00d85 / \u00d88.5 / \u00d810.2, through",
+    "Drill (already done)"
+   ],
+   [
+    "B",
+    0,
+    15,
+    0,
+    "0.5 \u00d7 45\u00b0 on every hole",
+    "Chamfer Drill"
+   ]
+  ],
+  "meta": {
+   "name": "Mixed hole plate",
+   "level": "single",
+   "mat": "Al 6061-T6",
+   "blurb": "Holes of three sizes already drilled: chamfer all of them 0.5 \u00d7 45\u00b0 with one spot drill in one operation.",
+   "test": false,
+   "tier": 1,
+   "op": "chamfer-drill"
+  }
+ },
+ "48": {
+  "id": 48,
+  "file": "models/part48.json",
+  "name": "Part 48 \u2014 Countersunk cover",
+  "mat": "Al 5083",
+  "size": "120 \u00d7 70 \u00d7 8",
+  "stock": [
+   125,
+   75,
+   11,
+   3
+  ],
+  "ops": 3,
+  "test": false,
+  "feats": [
+   [
+    "A",
+    -45.0,
+    25.0,
+    0,
+    "6 \u00d7 clearance holes",
+    "Drill"
+   ],
+   [
+    "B",
+    0,
+    25,
+    0,
+    "6 \u00d7 countersinks 90\u00b0 \u00d88.4 / \u00d810.4 / \u00d812.4",
+    "Chamfer Drill (countersink, by diameter)"
+   ]
+  ],
+  "meta": {
+   "name": "Countersunk cover",
+   "level": "single",
+   "mat": "Al 5083",
+   "blurb": "Countersinks for M4, M5 and M6 flat-head screws (90\u00b0): the depth changes with each size.",
+   "test": false,
+   "tier": 2,
+   "op": "chamfer-drill"
+  }
+ },
+ "49": {
+  "id": 49,
+  "file": "models/part49.json",
+  "name": "Part 49 \u2014 Deep hole block",
+  "mat": "C45 steel",
+  "size": "60 \u00d7 40 \u00d7 70",
+  "stock": [
+   65,
+   45,
+   73,
+   3
+  ],
+  "ops": 2,
+  "test": false,
+  "feats": [
+   [
+    "A",
+    -12.0,
+    0.0,
+    0,
+    "2 \u00d7 \u00d88 \u00d7 60, blind",
+    "Advanced Drill (segments)"
+   ]
+  ],
+  "meta": {
+   "name": "Deep hole block",
+   "level": "single",
+   "mat": "C45 steel",
+   "blurb": "Two \u00d88 holes 60 deep (7.5\u00d7D): slow entry, pecked middle, slow break-out.",
+   "test": false,
+   "tier": 1,
+   "op": "advanced-drill"
+  }
+ },
+ "50": {
+  "id": 50,
+  "file": "models/part50.json",
+  "name": "Part 50 \u2014 Cross-hole block",
+  "mat": "Al 7075-T6",
+  "size": "60 \u00d7 50 \u00d7 60",
+  "stock": [
+   65,
+   55,
+   63,
+   3
+  ],
+  "ops": 3,
+  "test": false,
+  "feats": [
+   [
+    "A",
+    0,
+    -5,
+    -20,
+    "Slot 10 wide across, 20 to 30 deep (done)",
+    "Slot Mill (already done)"
+   ],
+   [
+    "B",
+    0.0,
+    0.0,
+    0,
+    "\u00d86 \u00d7 50 through the slot",
+    "Advanced Drill \u2014 slow segment at the crossing"
+   ]
+  ],
+  "meta": {
+   "name": "Cross-hole block",
+   "level": "single",
+   "mat": "Al 7075-T6",
+   "blurb": "A \u00d86 hole 50 deep that breaks through a slot halfway down: slow down at the crossing.",
+   "test": false,
+   "tier": 2,
+   "op": "advanced-drill"
+  }
+ },
+ "51": {
+  "id": 51,
+  "file": "models/part51.json",
+  "name": "Part 51 \u2014 M8 tapped plate",
+  "mat": "Al 6082-T6",
+  "size": "100 \u00d7 70 \u00d7 20",
+  "stock": [
+   105,
+   75,
+   23,
+   3
+  ],
+  "ops": 2,
+  "test": false,
+  "feats": [
+   [
+    "A",
+    -36.0,
+    -20.0,
+    0,
+    "8 \u00d7 M8 \u00d7 16 (\u00d86.8 \u00d7 20)",
+    "Process Hole \u2014 spot, drill, chamfer, tap"
+   ]
+  ],
+  "meta": {
+   "name": "M8 tapped plate",
+   "level": "single",
+   "mat": "Al 6082-T6",
+   "blurb": "Eight M8 \u00d7 16 holes: one process (spot, \u00d86.8 drill, chamfer, tap) applied to all of them.",
+   "test": false,
+   "tier": 1,
+   "op": "process-hole"
+  }
+ },
+ "52": {
+  "id": 52,
+  "file": "models/part52.json",
+  "name": "Part 52 \u2014 Three hole processes",
+  "mat": "Al 6082-T6",
+  "size": "120 \u00d7 70 \u00d7 25",
+  "stock": [
+   125,
+   75,
+   28,
+   3
+  ],
+  "ops": 4,
+  "test": false,
+  "feats": [
+   [
+    "A",
+    -45.0,
+    -22.0,
+    0,
+    "4 \u00d7 M6 \u00d7 12",
+    "Process Hole \u2014 \u201cM6 tapped\u201d"
+   ],
+   [
+    "B",
+    -15.0,
+    0.0,
+    0,
+    "2 \u00d7 M10 \u00d7 20",
+    "Process Hole \u2014 \u201cM10 tapped\u201d"
+   ],
+   [
+    "C",
+    0.0,
+    -25.0,
+    0,
+    "2 \u00d7 \u00d88 H7 through",
+    "Process Hole \u2014 \u201c\u00d88 H7 reamed\u201d"
+   ]
+  ],
+  "meta": {
+   "name": "Three hole processes",
+   "level": "single",
+   "mat": "Al 6082-T6",
+   "blurb": "Three kinds of hole on one plate, each with its own process from the library: M6, M10 and \u00d88 H7.",
+   "test": false,
+   "tier": 2,
+   "op": "process-hole"
+  }
+ },
+ "53": {
+  "id": 53,
+  "file": "models/part53.json",
+  "name": "Part 53 \u2014 Hole cluster plate",
+  "mat": "Al 6061-T6",
+  "size": "110 \u00d7 80 \u00d7 15",
+  "stock": [
+   115,
+   85,
+   18,
+   3
+  ],
+  "ops": 2,
+  "test": false,
+  "feats": [
+   [
+    "A",
+    -40,
+    25,
+    0,
+    "14 holes \u00d85 / \u00d86.8 / \u00d88.5 / \u00d810",
+    "FBM Drill"
+   ]
+  ],
+  "meta": {
+   "name": "Hole cluster plate",
+   "level": "single",
+   "mat": "Al 6061-T6",
+   "blurb": "Fourteen holes in four sizes, blind and through: press Detect and see how FBM groups them.",
+   "test": false,
+   "tier": 1,
+   "op": "fbm-drill"
+  }
+ },
+ "54": {
+  "id": 54,
+  "file": "models/part54.json",
+  "name": "Part 54 \u2014 Counterbore plate",
+  "mat": "C45 steel",
+  "size": "110 \u00d7 70 \u00d7 25",
+  "stock": [
+   115,
+   75,
+   28,
+   3
+  ],
+  "ops": 3,
+  "test": false,
+  "feats": [
+   [
+    "A",
+    -40.0,
+    -20.0,
+    0,
+    "4 \u00d7 M8 c\u2019bore \u00d814 \u00d7 8.6, \u00d89 through",
+    "FBM Drill (counterbore)"
+   ],
+   [
+    "B",
+    -10.0,
+    0.0,
+    0,
+    "2 \u00d7 \u00d88 H7 \u00d7 15 blind",
+    "FBM Drill (ream)"
+   ]
+  ],
+  "meta": {
+   "name": "Counterbore plate",
+   "level": "single",
+   "mat": "C45 steel",
+   "blurb": "Counterbored M8 holes and blind dowel holes: FBM must recognise the counterbore as one hole.",
+   "test": false,
+   "tier": 2,
+   "op": "fbm-drill"
+  }
+ },
+ "55": {
+  "id": 55,
+  "file": "models/part55.json",
+  "name": "Part 55 \u2014 Chamfered block",
+  "mat": "Al 6061-T6",
+  "size": "90 \u00d7 60 \u00d7 20",
+  "stock": [
+   95,
+   65,
+   23,
+   3
+  ],
+  "ops": 2,
+  "test": false,
+  "feats": [
+   [
+    "A",
+    45,
+    0,
+    0,
+    "1 \u00d7 45\u00b0 on the top edges",
+    "Model Chamfer"
+   ]
+  ],
+  "meta": {
+   "name": "Chamfered block",
+   "level": "single",
+   "mat": "Al 6061-T6",
+   "blurb": "Break the outside top edge and the pocket rim 1 \u00d7 45\u00b0: pick the edges on the solid.",
+   "test": false,
+   "tier": 1,
+   "op": "model-chamfer"
+  }
+ },
+ "56": {
+  "id": 56,
+  "file": "models/part56.json",
+  "name": "Part 56 \u2014 Boss with chamfers at two levels",
+  "mat": "Al 7075-T6",
+  "size": "100 \u00d7 70 \u00d7 33",
+  "stock": [
+   105,
+   75,
+   36,
+   3
+  ],
+  "ops": 2,
+  "test": false,
+  "feats": [
+   [
+    "A",
+    18,
+    0,
+    0,
+    "0.8 \u00d7 45\u00b0 on boss, plate and hole edges",
+    "Model Chamfer"
+   ]
+  ],
+  "meta": {
+   "name": "Boss with chamfers at two levels",
+   "level": "single",
+   "mat": "Al 7075-T6",
+   "blurb": "Edges at two heights: the boss top, the plate top and the holes. One Model Chamfer, the tool tip offset keeps the floor clean.",
+   "test": false,
+   "tier": 2,
+   "op": "model-chamfer"
+  }
+ },
+ "57": {
+  "id": 57,
+  "file": "models/part57.json",
+  "name": "Part 57 \u2014 Rounded block",
+  "mat": "Al 6061-T6",
+  "size": "90 \u00d7 60 \u00d7 20",
+  "stock": [
+   95,
+   65,
+   23,
+   3
+  ],
+  "ops": 2,
+  "test": false,
+  "feats": [
+   [
+    "A",
+    45,
+    0,
+    -2,
+    "R5 round on the top edge",
+    "Swept 2D (\u00d88 ball) \u2014 or a corner-rounding tool"
+   ]
+  ],
+  "meta": {
+   "name": "Rounded block",
+   "level": "single",
+   "mat": "Al 6061-T6",
+   "blurb": "An R5 round on the outside top edge: a \u00d88 ball sweeps the profile round the outline.",
+   "test": false,
+   "tier": 1,
+   "op": "swept-2d"
+  }
+ },
+ "58": {
+  "id": 58,
+  "file": "models/part58.json",
+  "name": "Part 58 \u2014 Pocket with a rounded rim",
+  "mat": "Al 6061-T6",
+  "size": "100 \u00d7 70 \u00d7 20",
+  "stock": [
+   105,
+   75,
+   23,
+   3
+  ],
+  "ops": 2,
+  "test": false,
+  "feats": [
+   [
+    "A",
+    25,
+    0,
+    -2,
+    "R4 round on the pocket rim",
+    "Swept 2D (\u00d86 ball)"
+   ]
+  ],
+  "meta": {
+   "name": "Pocket with a rounded rim",
+   "level": "single",
+   "mat": "Al 6061-T6",
+   "blurb": "An R4 round on the inside top edge of a pocket: same idea from the inside, watch the corners.",
+   "test": false,
+   "tier": 2,
+   "op": "swept-2d"
+  }
+ },
+ "59": {
+  "id": 59,
+  "file": "models/part59.json",
+  "name": "Part 59 \u2014 Wavy ball groove",
+  "mat": "Al 6061-T6",
+  "size": "110 \u00d7 60 \u00d7 15",
+  "stock": [
+   115,
+   65,
+   18,
+   3
+  ],
+  "ops": 2,
+  "test": false,
+  "feats": [
+   [
+    "A",
+    0,
+    0,
+    -4,
+    "R4 groove along a wave",
+    "Swept 3D (\u00d88 ball)"
+   ]
+  ],
+  "meta": {
+   "name": "Wavy ball groove",
+   "level": "single",
+   "mat": "Al 6061-T6",
+   "blurb": "An R4 groove that wanders across the top: the ball follows the path, the profile stays the same.",
+   "test": false,
+   "tier": 1,
+   "op": "swept-3d"
+  }
+ },
+ "60": {
+  "id": 60,
+  "file": "models/part60.json",
+  "name": "Part 60 \u2014 Ramped ball groove",
+  "mat": "Al 7075-T6",
+  "size": "120 \u00d7 70 \u00d7 25",
+  "stock": [
+   125,
+   75,
+   28,
+   3
+  ],
+  "ops": 2,
+  "test": false,
+  "feats": [
+   [
+    "A",
+    0,
+    0,
+    -6,
+    "R5 groove, Z0 to Z-12",
+    "Swept 3D (\u00d810 ball) \u2014 3D along curve"
+   ]
+  ],
+  "meta": {
+   "name": "Ramped ball groove",
+   "level": "single",
+   "mat": "Al 7075-T6",
+   "blurb": "An R5 groove that dives from the top face to 12 deep along an S curve: the path moves in Z too.",
+   "test": false,
+   "tier": 2,
+   "op": "swept-3d"
+  }
+ },
+ "61": {
+  "id": 61,
+  "file": "models/part61.json",
+  "name": "Part 61 \u2014 Spherical dish",
+  "mat": "Al 6061-T6",
+  "size": "90 \u00d7 90 \u00d7 25",
+  "stock": [
+   95,
+   95,
+   28,
+   3
+  ],
+  "ops": 2,
+  "test": false,
+  "feats": [
+   [
+    "A",
+    0,
+    0,
+    -12,
+    "Spherical dish \u00d860 \u00d7 12",
+    "Revolved (\u00d810 ball) after a rough"
+   ]
+  ],
+  "meta": {
+   "name": "Spherical dish",
+   "level": "single",
+   "mat": "Al 6061-T6",
+   "blurb": "An SR30 dish 12 deep: Revolved spins the profile arc round the centre axis.",
+   "test": false,
+   "tier": 1,
+   "op": "revolved"
+  }
+ },
+ "62": {
+  "id": 62,
+  "file": "models/part62.json",
+  "name": "Part 62 \u2014 Domed boss",
+  "mat": "Al 7075-T6",
+  "size": "100 \u00d7 100 \u00d7 30",
+  "stock": [
+   105,
+   105,
+   33,
+   3
+  ],
+  "ops": 3,
+  "test": false,
+  "feats": [
+   [
+    "A",
+    0,
+    30,
+    -15,
+    "Domed boss \u00d850, dome 8 high",
+    "Dynamic Mill round the boss + Revolved (\u00d88 ball)"
+   ]
+  ],
+  "meta": {
+   "name": "Domed boss",
+   "level": "single",
+   "mat": "Al 7075-T6",
+   "blurb": "A \u00d850 boss with a domed top standing 15 high: rough round it, then Revolved over the dome.",
+   "test": false,
+   "tier": 2,
+   "op": "revolved"
+  }
+ },
+ "63": {
+  "id": 63,
+  "file": "models/part63.json",
+  "name": "Part 63 \u2014 Square-to-round pocket",
+  "mat": "Al 6061-T6",
+  "size": "90 \u00d7 90 \u00d7 25",
+  "stock": [
+   95,
+   95,
+   28,
+   3
+  ],
+  "ops": 2,
+  "test": false,
+  "feats": [
+   [
+    "A",
+    0,
+    0,
+    -15,
+    "Square 50 \u2192 \u00d830, 15 deep",
+    "Lofted (\u00d86 ball) after a rough"
+   ]
+  ],
+  "meta": {
+   "name": "Square-to-round pocket",
+   "level": "single",
+   "mat": "Al 6061-T6",
+   "blurb": "A pocket that starts square at the top and ends round at the bottom, 15 deep.",
+   "test": false,
+   "tier": 1,
+   "op": "lofted"
+  }
+ },
+ "64": {
+  "id": 64,
+  "file": "models/part64.json",
+  "name": "Part 64 \u2014 Funnel through three sections",
+  "mat": "Al 7075-T6",
+  "size": "110 \u00d7 90 \u00d7 30",
+  "stock": [
+   115,
+   95,
+   33,
+   3
+  ],
+  "ops": 2,
+  "test": false,
+  "feats": [
+   [
+    "A",
+    18,
+    0,
+    -18,
+    "Funnel, 3 sections, 18 deep",
+    "Lofted (\u00d86 ball) \u2014 sections in order, same start point"
+   ]
+  ],
+  "meta": {
+   "name": "Funnel through three sections",
+   "level": "single",
+   "mat": "Al 7075-T6",
+   "blurb": "An offset funnel: an ellipse at the top, a smaller ellipse halfway, a circle at 18 deep.",
+   "test": false,
+   "tier": 2,
+   "op": "lofted"
+  }
+ },
+ "65": {
+  "id": 65,
+  "file": "models/part65.json",
+  "name": "Part 65 \u2014 Tapered boss",
+  "mat": "Al 6061-T6",
+  "size": "100 \u00d7 90 \u00d7 30",
+  "stock": [
+   105,
+   95,
+   33,
+   3
+  ],
+  "ops": 3,
+  "test": false,
+  "feats": [
+   [
+    "A",
+    0,
+    38,
+    -16,
+    "Tapered boss, 16 high",
+    "Dynamic Mill round it + Ruled (\u00d86 ball, or a taper tool)"
+   ]
+  ],
+  "meta": {
+   "name": "Tapered boss",
+   "level": "single",
+   "mat": "Al 6061-T6",
+   "blurb": "A boss 40 \u00d7 30 at the top, 56 \u00d7 46 at the bottom, 16 high: straight lines between two chains.",
+   "test": false,
+   "tier": 1,
+   "op": "ruled"
+  }
+ },
+ "66": {
+  "id": 66,
+  "file": "models/part66.json",
+  "name": "Part 66 \u2014 Twisted slot",
+  "mat": "Al 7075-T6",
+  "size": "110 \u00d7 70 \u00d7 30",
+  "stock": [
+   115,
+   75,
+   33,
+   3
+  ],
+  "ops": 2,
+  "test": false,
+  "feats": [
+   [
+    "A",
+    0,
+    0,
+    -14,
+    "Twisted slot 70 \u00d7 16, 14 deep",
+    "Ruled (\u00d86 ball) \u2014 chains in the same direction"
+   ]
+  ],
+  "meta": {
+   "name": "Twisted slot",
+   "level": "single",
+   "mat": "Al 7075-T6",
+   "blurb": "A slot whose top and bottom outlines are turned 20\u00b0 to each other: the walls twist.",
+   "test": false,
+   "tier": 2,
+   "op": "ruled"
+  }
+ },
+ "67": {
+  "id": 67,
+  "file": "models/part67.json",
+  "name": "Part 67 \u2014 Saddle face",
+  "mat": "Al 6061-T6",
+  "size": "80 \u00d7 60 \u00d7 30",
+  "stock": [
+   85,
+   65,
+   33,
+   3
+  ],
+  "ops": 2,
+  "test": false,
+  "feats": [
+   [
+    "A",
+    0,
+    0,
+    -6,
+    "Saddle top, Z0 to Z-12",
+    "Coons (\u00d88 ball) \u2014 4 curves"
+   ]
+  ],
+  "meta": {
+   "name": "Saddle face",
+   "level": "single",
+   "mat": "Al 6061-T6",
+   "blurb": "The whole top is a saddle: high on two corners, low on the other two. Four boundary curves, one patch.",
+   "test": false,
+   "tier": 1,
+   "op": "coons"
+  }
+ },
+ "68": {
+  "id": 68,
+  "file": "models/part68.json",
+  "name": "Part 68 \u2014 Blended ramp face",
+  "mat": "Al 7075-T6",
+  "size": "110 \u00d7 70 \u00d7 30",
+  "stock": [
+   115,
+   75,
+   33,
+   3
+  ],
+  "ops": 2,
+  "test": false,
+  "feats": [
+   [
+    "A",
+    0,
+    0,
+    -10,
+    "Crowned ramp, Z-20 to Z0",
+    "Coons (\u00d88 ball) \u2014 patches along / across"
+   ]
+  ],
+  "meta": {
+   "name": "Blended ramp face",
+   "level": "single",
+   "mat": "Al 7075-T6",
+   "blurb": "A face that rises from 18 deep at one end to 4 deep at the other, with a crown across: blend it from its edges.",
+   "test": false,
+   "tier": 2,
+   "op": "coons"
+  }
+ }
+}

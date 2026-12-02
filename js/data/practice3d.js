@@ -1,6 +1,7 @@
 // The STEP practice parts as set up in the 3D viewer (viewer/index.html): stock, operation count and
 // the lettered features with where they sit (X, Y, Z from the part centre, Z0 on top) and how to cut them.
 // Shared by the viewer and the Practice pages.
+import { models3dGen } from './practice3d-gen.js';
 export const models3d = [
  { id:1, file:"models/part1.json", name:"Part 1 — Aluminium block", mat:"Al 6061-T6", size:"150 × 100 × 40", stock:[155,105,42,2], ops:23,
    feats:[
@@ -148,6 +149,7 @@ export const models3d = [
     ["D",88,36,-3,"6 rim scoops","Test: pick the toolpaths"],
     ["E",0,-90,0,"“P15 C45” engraving","Test: pick the toolpaths"],
     ["G",100,0,-15,"Ø200 outer","Test: pick the toolpaths"]]}
+, ...models3dGen
 ];
 
 // Toolpath names in the feature notes -> the CADteach page that explains them.

@@ -6,7 +6,8 @@ import { models3d, opsInText } from '../data/practice3d.js';
 import { stepTops } from '../data/step-tops.js';
 import { html, raw, store, toast } from '../util.js';
 import { nm } from '../i18n.js';
-import { opById, groups } from '../data/index.js';
+import { opById, groups, operations } from '../data/index.js';
+const opsOrder = operations.map((o) => o.id);
 import { parts, partById, machines, levels } from '../data/practice.js';
 import { svgPaths, geoBox } from '../practice-geom.js';
 import { chips as burst } from './quiz.js';
@@ -109,36 +110,44 @@ const modelCard = (p) => {
   </article>`;
 };
 
+// one card for the small "one toolpath" parts, whichever way they were made
+const singleCard = (p) => p.n ? html`<article class="part-card" data-group="${groupOf(p.op)}">
+    <span class="part-thumb">${raw(modelDrawing(p, { small: true }))}</span>
+    <span class="part-info">
+      <strong><a class="card-link" href="#/practice/model-${p.n}">${p.name}</a> <span class="tier tier-${p.tier || 1}">${p.tier === 2 ? 'harder' : 'first'}</span></strong>
+      <span class="muted">${nm(opById[p.op])}</span>
+      <span class="part-meta">${p.mat} · ${modelSize(p)} mm</span>
+      <span class="card-dl"><a href="parts/user/${p.id}.step" download="${modelFile(p)}">⬇ STEP</a></span>
+    </span>
+  </article>` : html`<article class="part-card" data-group="${groupOf(p.ops[0])}">
+    <span class="part-thumb">${raw(drawing(p, { small: true }))}</span>
+    <span class="part-info">
+      <strong><a class="card-link" href="#/practice/${p.id}">${p.name}</a> <span class="tier tier-${p.tier || 1}">${p.tier === 2 ? 'harder' : 'first'}</span></strong>
+      <span class="muted">${nm(opById[p.ops[0]])}</span>
+      <span class="part-meta">${p.material.split(',')[0]} · ${p.qty || p.brief.qty} pcs · target ${p.brief.cycle} min</span>
+      <span class="card-dl"><a href="parts/${p.id}.dxf" download>⬇ DXF</a><a href="parts/${p.id}.step" download>⬇ STEP</a></span>
+    </span>
+  </article>`;
+const singleOp = (p) => (p.n ? p.op : p.ops[0]);
+export const shopJobs = () => stepParts.filter((p) => p.level !== 'single');
+export const singleParts = () => [...parts.filter((p) => p.level === 'single'), ...stepParts.filter((p) => p.level === 'single')];
+
 function list() {
-  const singles = parts.filter((p) => p.level === 'single');
-  const jobs = parts.filter((p) => p.level !== 'single');
-  const logs = store.get('cycles', {});
-  const card = (p, big) => html`<article class="part-card ${big ? 'big' : ''}" data-group="${groupOf(p.ops[0])}">
-      <span class="part-thumb">${raw(drawing(p, { small: true }))}</span>
-      <span class="part-info">
-        <strong><a class="card-link" href="#/practice/${p.id}">${p.name}</a>${!big ? html` <span class="tier tier-${p.tier || 1}">${p.tier === 2 ? 'harder' : 'first'}</span>` : ''}</strong>
-        ${big ? chips(p.ops) : html`<span class="muted">${nm(opById[p.ops[0]])}</span>`}
-        <span class="part-meta">${p.material.split(',')[0]} · ${p.qty || p.brief.qty} pcs · target ${p.brief.cycle} min${logs[p.id] ? html` · <b class="${logs[p.id] <= p.brief.cycle ? 'ok' : ''}">yours ${logs[p.id]} min</b>` : ''}</span>
-        <span class="card-dl"><a href="parts/${p.id}.dxf" download>⬇ DXF</a><a href="parts/${p.id}.step" download>⬇ STEP</a></span>
-      </span>
-    </article>`;
   const LV = ['beginner', 'intermediate', 'advanced', 'expert'];
   const lvHead = (lv, n) => html`<h3 class="part-group"><span class="level level-${lv}">${levels[lv]}</span><span class="muted" style="font:400 var(--t-sm) var(--f-body)">${n} part${n > 1 ? 's' : ''}</span></h3>`;
+  const singles = singleParts(), order = (o) => opsOrder.indexOf(o);
   return {
     title: 'Practice parts',
     html: html`
       <h1 class="page-title">Practice parts</h1>
-      <p class="lede">Real jobs to program in your own Mastercam, from a first plate to expert parts. Every part has its own download, a 3D view and a suggested program. Three kinds: <a href="#/practice" data-jump="jobs">complete 2D jobs</a>, <a href="#/practice" data-jump="singles">one toolpath at a time</a> and <a href="#/practice" data-jump="model-jobs">jobs from a 3D model</a>.</p>
-      <h2 class="section-title" id="jobs">Complete 2D jobs</h2>
-      <p class="muted">Whole parts, from a first plate to expert jobs with thin ribs, stepped islands and clamps in the way. Only the 12 standard 2D toolpaths are needed.</p>
-      ${LV.map((lv) => { const js = jobs.filter((p) => p.level === lv); return js.length ? html`${lvHead(lv, js.length)}<div class="part-grid big">${js.map((p) => card(p, true))}</div>` : ''; })}
+      <p class="lede">Real parts to program in your own Mastercam. Each one comes as a STEP model with a drawing, a 3D view and a suggested program. Two kinds: <a href="#/practice" data-jump="jobs">shop jobs</a>, whole parts from Beginner to Expert, and <a href="#/practice" data-jump="singles">one toolpath at a time</a>, a small part for every toolpath.</p>
+      <h2 class="section-title" id="jobs">Shop jobs</h2>
+      <p class="muted">Whole parts the way they reach the shop: a solid model to import, features to find, a program to write. Bottle openers and spanners to start, chainrings, gears and mould cavities later. Parts marked test give no hints: you choose the toolpaths.</p>
+      ${LV.map((lv) => { const ps = shopJobs().filter((p) => p.level === lv); return ps.length ? html`${lvHead(lv, ps.length)}<div class="part-grid big">${ps.map(modelCard)}</div>` : ''; })}
       <h2 class="section-title" id="singles">One toolpath at a time</h2>
-      <p class="muted">A small part for each toolpath, so you can try its settings on their own.</p>
-      ${groups.map((g) => { const ps = singles.filter((p) => groupOf(p.ops[0]) === g.id); return ps.length ? html`<h3 class="part-group" data-group="${g.id}"><span class="group-chip"></span>${nm(g)}</h3>
-        <div class="part-grid">${ps.map((p) => card(p, false))}</div>` : ''; })}
-      <h2 class="section-title" id="model-jobs">Jobs from a 3D model</h2>
-      <p class="muted">Parts that come as a STEP solid, like most jobs in the shop: import the model, find the features, program them. Some need the 3D shapes from the 2D tab (Revolved, Lofted, Ruled). The ones marked test give no hints: you choose the toolpaths.</p>
-      ${LV.map((lv) => { const ps = stepParts.filter((p) => p.level === lv); return ps.length ? html`${lvHead(lv, ps.length)}<div class="part-grid big">${ps.map(modelCard)}</div>` : ''; })}
+      <p class="muted">A small part for each of the ${opsOrder.length} toolpaths, a first one and a harder one, so you can try its settings on their own.</p>
+      ${groups.map((g) => { const ps = singles.filter((p) => groupOf(singleOp(p)) === g.id).sort((a, b) => order(singleOp(a)) - order(singleOp(b)) || (a.tier || 1) - (b.tier || 1)); return ps.length ? html`<h3 class="part-group" data-group="${g.id}"><span class="group-chip"></span>${nm(g)}</h3>
+        <div class="part-grid">${ps.map(singleCard)}</div>` : ''; })}
     `,
     mount(root) {
       const onClick = (e) => { const a = e.target.closest('[data-jump]'); if (a) { e.preventDefault(); root.querySelector('#' + a.dataset.jump)?.scrollIntoView({ behavior: 'smooth' }); } };
@@ -302,14 +311,16 @@ function modelPage(n) {
   const p = stepParts.find((x) => x.n === n), m = modelOf(n);
   if (!p || !m) return { title: 'Not found', html: html`<p class="empty">No practice part ${n}. <a href="#/practice">All practice parts</a></p>` };
   const ops = modelOps(p), steps = stepPlan(p);
-  const idx = stepParts.indexOf(p), prev = stepParts[idx - 1], next = stepParts[idx + 1];
+  const LVO = ['beginner', 'intermediate', 'advanced', 'expert'];
+  const seq = p.level === 'single' ? stepParts.filter((x) => x.level === 'single') : shopJobs().sort((a, b) => LVO.indexOf(a.level) - LVO.indexOf(b.level));
+  const idx = seq.indexOf(p), prev = seq[idx - 1], next = seq[idx + 1];
   const [sx, sy, sz, top] = m.stock;
   return {
     title: `${p.name} — practice`,
     html: html`
-      <div class="crumbs"><a href="#/practice">Practice parts</a> › <a href="#/practice" data-jump="model-jobs">Jobs from a 3D model</a> › ${levels[p.level]}</div>
+      <div class="crumbs"><a href="#/practice">Practice parts</a> › ${p.level === 'single' ? html`<a href="#/practice" data-jump="singles">One toolpath at a time</a> › ${nm(opById[p.op])}` : html`<a href="#/practice" data-jump="jobs">Shop jobs</a> › ${levels[p.level]}`}</div>
       <section class="machine part-head" data-group="${groupOf(ops.find((o) => o !== 'facing') || ops[0])}">
-        <div class="machine-bar"><span class="lamp" aria-hidden="true"></span><span>Job card · 3D model</span><span class="machine-bar-r">${levels[p.level]}${p.test ? ' · test' : ''}</span></div>
+        <div class="machine-bar"><span class="lamp" aria-hidden="true"></span><span>Job card</span><span class="machine-bar-r">${p.level === 'single' ? `One toolpath · ${p.tier === 2 ? 'harder' : 'first'}` : levels[p.level]}${p.test ? ' · test' : ''}</span></div>
         <div class="machine-body">
           <div>
             <h1>${p.name}</h1>

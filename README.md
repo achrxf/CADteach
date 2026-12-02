@@ -6,14 +6,14 @@ Mastercam explained parameter by parameter — for programmers and machinists.
 
 ## What's in v1.4
 
-- **Practice parts** (`#/practice`): 12 single-toolpath parts and 3 complete 2D jobs, each with a 3D setup preview (vise or vacuum table), job card, target cycle time, DXF/STL/SVG downloads (`parts/`, built by `node scripts/build-parts.mjs`)
+- **Practice parts** (`#/practice`): the 12 standard toolpaths also have DXF/STEP single parts with a 3D setup preview and target cycle time (`parts/`, built by `node scripts/build-parts.mjs`)
 - **Design (CAD)** (`#/cad`): every Mastercam 2025 ribbon tab, 107 functions, panel screenshots (`img/mc2025/cad/`) and 18 CAD visuals (`js/viz/specs-cad.js`)
 - **Machine-screen look** with a live DRO, quizzes per toolpath (`#/quiz`), progress on tiles
 
 ## What was in v1.0
 
 - **How to select:** a click-along drawing for every toolpath (chains, direction, islands, regions, holes, solid edges)
-- **Jobs from a 3D model:** 15 STEP practice parts with a top-view drawing, lettered features, a 3D viewer (section, edit model) and a suggested program
+- **Practice parts:** 40 shop jobs (10 per level, Beginner to Expert) and a small part for every toolpath, each a STEP model with a top-view drawing, lettered features, a 3D viewer (section, edit model) and a suggested program
 - **19 toolpaths:** Facing, Contour, Pocket, Slot Mill, Dynamic Mill, Dynamic Contour, Area Mill, Peel Mill, Drill, Circle Mill, Helix Bore, Thread Mill, and the 3D shapes from the 2D tab: Model Chamfer, Swept 2D, Swept 3D, Revolved, Lofted, Ruled, Coons
 - **33 interactive visuals**, shown next to each parameter, plus real Mastercam 2025 dialog screenshots (`img/mc2025/`). The first 19: compensation side and type, stock to leave, depth cuts, the five linking heights (animated), lead in/out, multi passes, tabs, stepover, engagement and chip thinning, roll around corners, facing overlaps, drill cycles, helix entry, thread milling direction, drill tip comp, chamfer tip offset, ramping, break through
 - **3D previews** of each toolpath (three.js) — drag to rotate

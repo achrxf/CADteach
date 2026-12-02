@@ -103,5 +103,482 @@
   "mat": "C45 steel",
   "level": "expert",
   "test": true
+ },
+ "part24": {
+  "name": "Bicycle chainring 34T",
+  "level": "intermediate",
+  "mat": "Al 7075-T6",
+  "blurb": "A 34-tooth chainring: the toothed outside, a five-arm spider with curved windows, five bolt holes and a stepped centre.",
+  "test": false,
+  "tier": null,
+  "op": null
+ },
+ "part25": {
+  "name": "Drone motor arm",
+  "level": "intermediate",
+  "mat": "Al 7075-T6",
+  "blurb": "A tapered arm: motor pad with its hole pattern at one end, frame holes at the other, triangular lightening windows in between.",
+  "test": false,
+  "tier": null,
+  "op": null
+ },
+ "part26": {
+  "name": "CPU heat sink",
+  "level": "intermediate",
+  "mat": "Al 6063-T5",
+  "blurb": "A finned block: thirteen 3 mm slots leave twelve fins, a pocket under the fan, and four counterbored screw holes in the base.",
+  "test": false,
+  "tier": null,
+  "op": null
+ },
+ "part27": {
+  "name": "Gear-shift gate plate",
+  "level": "intermediate",
+  "mat": "Al 6061-T6",
+  "blurb": "The H-pattern gate of a sequential shifter: a 10 mm channel through the plate, counterbored holes and the gear numbers engraved.",
+  "test": false,
+  "tier": null,
+  "op": null
+ },
+ "part16": {
+  "name": "Bottle opener",
+  "level": "beginner",
+  "mat": "Al 6061-T6",
+  "blurb": "A 6 mm plate with a round head and a straight handle: profile it, cut the opener mouth, drill the key-ring hole and engrave the handle.",
+  "test": false,
+  "tier": null,
+  "op": null
+ },
+ "part17": {
+  "name": "Combination spanner 13",
+  "level": "beginner",
+  "mat": "C45 steel",
+  "blurb": "A 13 mm spanner blank: open jaw at one end, a hex ring at the other and a lightening slot in the handle.",
+  "test": false,
+  "tier": null,
+  "op": null
+ },
+ "part18": {
+  "name": "Phone stand",
+  "level": "beginner",
+  "mat": "Al 6061-T6",
+  "blurb": "A trapezoid plate with an angled slot the phone sits in, a cable cut-out and four shallow pockets for rubber feet.",
+  "test": false,
+  "tier": null,
+  "op": null
+ },
+ "part19": {
+  "name": "Pulley disc",
+  "level": "beginner",
+  "mat": "Al 6082-T6",
+  "blurb": "A round \u00d880 disc: bore and keyway for the shaft, six lightening holes and a spot face round the hub.",
+  "test": false,
+  "tier": null,
+  "op": null
+ },
+ "part20": {
+  "name": "Hex coupling nut",
+  "level": "beginner",
+  "mat": "C45 steel",
+  "blurb": "A hexagon 36 A/F, 25 tall: profile the flats, thread mill an M16, counterbore the top and engrave the size.",
+  "test": false,
+  "tier": null,
+  "op": null
+ },
+ "part21": {
+  "name": "Compass rose coaster",
+  "level": "beginner",
+  "mat": "POM (acetal)",
+  "blurb": "A \u00d8100 disc with an 8-point star pocket, a ring groove round it and four drain holes.",
+  "test": false,
+  "tier": null,
+  "op": null
+ },
+ "part22": {
+  "name": "Cable comb",
+  "level": "beginner",
+  "mat": "Al 6061-T6",
+  "blurb": "A 10 mm bar with eight open slots that hold cables, two counterbored mounting holes and chamfered ends.",
+  "test": false,
+  "tier": null,
+  "op": null
+ },
+ "part23": {
+  "name": "Dog tag",
+  "level": "beginner",
+  "mat": "Al 6061-T6",
+  "blurb": "A 4 mm tag with a notch, a chain hole and a name engraved in a shallow recessed panel.",
+  "test": false,
+  "tier": null,
+  "op": null
+ },
+ "part28": {
+  "name": "Spur gear 24T m4",
+  "level": "advanced",
+  "mat": "C45 steel",
+  "blurb": "A 24-tooth spur gear: the teeth, a bore with keyway, a recessed web and four lightening holes.",
+  "test": false,
+  "tier": null,
+  "op": null
+ },
+ "part29": {
+  "name": "Fir-tree test coupon",
+  "level": "advanced",
+  "mat": "Ti-6Al-4V",
+  "blurb": "The root slot of a turbine blade on a test coupon: a three-lobe fir-tree cut through, dowel holes and a relief pocket.",
+  "test": false,
+  "tier": null,
+  "op": null
+ },
+ "part30": {
+  "name": "Lightened aircraft bracket",
+  "level": "advanced",
+  "mat": "Al 7075-T7351",
+  "blurb": "An L-shaped bracket: four drafted triangular pockets leave 2.5 mm ribs, two lug bores and a stepped flange.",
+  "test": false,
+  "tier": null,
+  "op": null
+ },
+ "part31": {
+  "name": "Pump volute",
+  "level": "advanced",
+  "mat": "Al 6061-T6",
+  "blurb": "A volute housing: a spiral channel that widens to a straight outlet, the shaft bore, an O-ring groove and the bolt circle.",
+  "test": false,
+  "tier": null,
+  "op": null
+ },
+ "part32": {
+  "name": "Rocker arm",
+  "level": "advanced",
+  "mat": "C45 steel",
+  "blurb": "A curved rocker arm: three bosses stand 12 mm above the arm, a pivot bore, a roller fork slot and a threaded adjuster.",
+  "test": false,
+  "tier": null,
+  "op": null
+ },
+ "part33": {
+  "name": "Robot arm link",
+  "level": "advanced",
+  "mat": "Al 7075-T6",
+  "blurb": "A dog-bone link: bearing seats at both ends, an X-braced centre pocket and an engraved name.",
+  "test": false,
+  "tier": null,
+  "op": null
+ },
+ "part34": {
+  "name": "Reaction-wheel mount",
+  "level": "expert",
+  "mat": "Al 7075-T7351",
+  "blurb": "A satellite mount: an isogrid of triangular pockets with 1.6 mm ribs and 4 mm floors, a centre boss and a bolt flange.",
+  "test": true,
+  "tier": null,
+  "op": null
+ },
+ "part35": {
+  "name": "Wing spar fitting",
+  "level": "expert",
+  "mat": "Ti-6Al-4V",
+  "blurb": "A spar fitting in titanium: two deep drafted pockets, a lug with an H7 bore, a stepped flange and a row of fastener holes.",
+  "test": false,
+  "tier": null,
+  "op": null
+ },
+ "part36": {
+  "name": "Mouse mould cavity",
+  "level": "expert",
+  "mat": "P20 steel (~30 HRC)",
+  "blurb": "An injection mould cavity for a computer mouse: a lofted cavity through three sections, a runner, guide bores and ejector holes.",
+  "test": false,
+  "tier": null,
+  "op": null
+ },
+ "part37": {
+  "name": "Compressor wheel backplate",
+  "level": "expert",
+  "mat": "Al 7075-T6",
+  "blurb": "A compressor backplate: a revolved hub dome, nine curved blade passages cut into the lowered face, a bore and balance holes.",
+  "test": true,
+  "tier": null,
+  "op": null
+ },
+ "part38": {
+  "name": "Labyrinth seal ring",
+  "level": "expert",
+  "mat": "Ti-6Al-4V",
+  "blurb": "A seal ring: a large inner bore, four concentric labyrinth grooves 2.5 wide and 6 deep, and a counterbored bolt circle.",
+  "test": false,
+  "tier": null,
+  "op": null
+ },
+ "part39": {
+  "name": "Topology-optimised bracket",
+  "level": "expert",
+  "mat": "Ti-6Al-4V",
+  "blurb": "A bracket shaped by optimisation software: an organic outline, organic windows through the web and two lug bores.",
+  "test": true,
+  "tier": null,
+  "op": null
+ },
+ "part40": {
+  "name": "Race car upright plate",
+  "level": "expert",
+  "mat": "Al 7075-T6",
+  "blurb": "A Formula Student upright plate: bearing bore with a circlip step, three drafted pockets, caliper bosses and the steering arm slot.",
+  "test": false,
+  "tier": null,
+  "op": null
+ },
+ "part41": {
+  "name": "Serial plate",
+  "level": "single",
+  "mat": "Al 6061-T6",
+  "blurb": "A name plate: engrave the part number and the serial, 0.3 deep, with a 60\u00b0 engraver.",
+  "test": false,
+  "tier": 1,
+  "op": "engrave"
+ },
+ "part42": {
+  "name": "Filled-letter badge",
+  "level": "single",
+  "mat": "Brass CuZn39Pb3",
+  "blurb": "Big filled letters: the engraver clears the inside of each letter (rough) and cleans the outline (finish), 0.8 deep.",
+  "test": false,
+  "tier": 2,
+  "op": "engrave"
+ },
+ "part43": {
+  "name": "Curved channel",
+  "level": "single",
+  "mat": "Al 6061-T6",
+  "blurb": "A channel between two wavy walls, 6 deep: Blend Mill passes morph from one wall to the other.",
+  "test": false,
+  "tier": 1,
+  "op": "blend-mill"
+ },
+ "part44": {
+  "name": "Tapering race",
+  "level": "single",
+  "mat": "Al 7075-T6",
+  "blurb": "A track that narrows from 34 to 12 wide while it bends: the passes must squeeze together, 10 deep.",
+  "test": false,
+  "tier": 2,
+  "op": "blend-mill"
+ },
+ "part45": {
+  "name": "Pocket plate for FBM",
+  "level": "single",
+  "mat": "Al 6082-T6",
+  "blurb": "Three pockets of different depths: let FBM Mill find them, then check what it wrote.",
+  "test": false,
+  "tier": 1,
+  "op": "fbm-mill"
+ },
+ "part46": {
+  "name": "Stepped block for FBM",
+  "level": "single",
+  "mat": "Al 6082-T6",
+  "blurb": "Open steps, an open pocket and a closed pocket with an island: harder for feature recognition.",
+  "test": false,
+  "tier": 2,
+  "op": "fbm-mill"
+ },
+ "part47": {
+  "name": "Mixed hole plate",
+  "level": "single",
+  "mat": "Al 6061-T6",
+  "blurb": "Holes of three sizes already drilled: chamfer all of them 0.5 \u00d7 45\u00b0 with one spot drill in one operation.",
+  "test": false,
+  "tier": 1,
+  "op": "chamfer-drill"
+ },
+ "part48": {
+  "name": "Countersunk cover",
+  "level": "single",
+  "mat": "Al 5083",
+  "blurb": "Countersinks for M4, M5 and M6 flat-head screws (90\u00b0): the depth changes with each size.",
+  "test": false,
+  "tier": 2,
+  "op": "chamfer-drill"
+ },
+ "part49": {
+  "name": "Deep hole block",
+  "level": "single",
+  "mat": "C45 steel",
+  "blurb": "Two \u00d88 holes 60 deep (7.5\u00d7D): slow entry, pecked middle, slow break-out.",
+  "test": false,
+  "tier": 1,
+  "op": "advanced-drill"
+ },
+ "part50": {
+  "name": "Cross-hole block",
+  "level": "single",
+  "mat": "Al 7075-T6",
+  "blurb": "A \u00d86 hole 50 deep that breaks through a slot halfway down: slow down at the crossing.",
+  "test": false,
+  "tier": 2,
+  "op": "advanced-drill"
+ },
+ "part51": {
+  "name": "M8 tapped plate",
+  "level": "single",
+  "mat": "Al 6082-T6",
+  "blurb": "Eight M8 \u00d7 16 holes: one process (spot, \u00d86.8 drill, chamfer, tap) applied to all of them.",
+  "test": false,
+  "tier": 1,
+  "op": "process-hole"
+ },
+ "part52": {
+  "name": "Three hole processes",
+  "level": "single",
+  "mat": "Al 6082-T6",
+  "blurb": "Three kinds of hole on one plate, each with its own process from the library: M6, M10 and \u00d88 H7.",
+  "test": false,
+  "tier": 2,
+  "op": "process-hole"
+ },
+ "part53": {
+  "name": "Hole cluster plate",
+  "level": "single",
+  "mat": "Al 6061-T6",
+  "blurb": "Fourteen holes in four sizes, blind and through: press Detect and see how FBM groups them.",
+  "test": false,
+  "tier": 1,
+  "op": "fbm-drill"
+ },
+ "part54": {
+  "name": "Counterbore plate",
+  "level": "single",
+  "mat": "C45 steel",
+  "blurb": "Counterbored M8 holes and blind dowel holes: FBM must recognise the counterbore as one hole.",
+  "test": false,
+  "tier": 2,
+  "op": "fbm-drill"
+ },
+ "part55": {
+  "name": "Chamfered block",
+  "level": "single",
+  "mat": "Al 6061-T6",
+  "blurb": "Break the outside top edge and the pocket rim 1 \u00d7 45\u00b0: pick the edges on the solid.",
+  "test": false,
+  "tier": 1,
+  "op": "model-chamfer"
+ },
+ "part56": {
+  "name": "Boss with chamfers at two levels",
+  "level": "single",
+  "mat": "Al 7075-T6",
+  "blurb": "Edges at two heights: the boss top, the plate top and the holes. One Model Chamfer, the tool tip offset keeps the floor clean.",
+  "test": false,
+  "tier": 2,
+  "op": "model-chamfer"
+ },
+ "part57": {
+  "name": "Rounded block",
+  "level": "single",
+  "mat": "Al 6061-T6",
+  "blurb": "An R5 round on the outside top edge: a \u00d88 ball sweeps the profile round the outline.",
+  "test": false,
+  "tier": 1,
+  "op": "swept-2d"
+ },
+ "part58": {
+  "name": "Pocket with a rounded rim",
+  "level": "single",
+  "mat": "Al 6061-T6",
+  "blurb": "An R4 round on the inside top edge of a pocket: same idea from the inside, watch the corners.",
+  "test": false,
+  "tier": 2,
+  "op": "swept-2d"
+ },
+ "part59": {
+  "name": "Wavy ball groove",
+  "level": "single",
+  "mat": "Al 6061-T6",
+  "blurb": "An R4 groove that wanders across the top: the ball follows the path, the profile stays the same.",
+  "test": false,
+  "tier": 1,
+  "op": "swept-3d"
+ },
+ "part60": {
+  "name": "Ramped ball groove",
+  "level": "single",
+  "mat": "Al 7075-T6",
+  "blurb": "An R5 groove that dives from the top face to 12 deep along an S curve: the path moves in Z too.",
+  "test": false,
+  "tier": 2,
+  "op": "swept-3d"
+ },
+ "part61": {
+  "name": "Spherical dish",
+  "level": "single",
+  "mat": "Al 6061-T6",
+  "blurb": "An SR30 dish 12 deep: Revolved spins the profile arc round the centre axis.",
+  "test": false,
+  "tier": 1,
+  "op": "revolved"
+ },
+ "part62": {
+  "name": "Domed boss",
+  "level": "single",
+  "mat": "Al 7075-T6",
+  "blurb": "A \u00d850 boss with a domed top standing 15 high: rough round it, then Revolved over the dome.",
+  "test": false,
+  "tier": 2,
+  "op": "revolved"
+ },
+ "part63": {
+  "name": "Square-to-round pocket",
+  "level": "single",
+  "mat": "Al 6061-T6",
+  "blurb": "A pocket that starts square at the top and ends round at the bottom, 15 deep.",
+  "test": false,
+  "tier": 1,
+  "op": "lofted"
+ },
+ "part64": {
+  "name": "Funnel through three sections",
+  "level": "single",
+  "mat": "Al 7075-T6",
+  "blurb": "An offset funnel: an ellipse at the top, a smaller ellipse halfway, a circle at 18 deep.",
+  "test": false,
+  "tier": 2,
+  "op": "lofted"
+ },
+ "part65": {
+  "name": "Tapered boss",
+  "level": "single",
+  "mat": "Al 6061-T6",
+  "blurb": "A boss 40 \u00d7 30 at the top, 56 \u00d7 46 at the bottom, 16 high: straight lines between two chains.",
+  "test": false,
+  "tier": 1,
+  "op": "ruled"
+ },
+ "part66": {
+  "name": "Twisted slot",
+  "level": "single",
+  "mat": "Al 7075-T6",
+  "blurb": "A slot whose top and bottom outlines are turned 20\u00b0 to each other: the walls twist.",
+  "test": false,
+  "tier": 2,
+  "op": "ruled"
+ },
+ "part67": {
+  "name": "Saddle face",
+  "level": "single",
+  "mat": "Al 6061-T6",
+  "blurb": "The whole top is a saddle: high on two corners, low on the other two. Four boundary curves, one patch.",
+  "test": false,
+  "tier": 1,
+  "op": "coons"
+ },
+ "part68": {
+  "name": "Blended ramp face",
+  "level": "single",
+  "mat": "Al 7075-T6",
+  "blurb": "A face that rises from 18 deep at one end to 4 deep at the other, with a crown across: blend it from its edges.",
+  "test": false,
+  "tier": 2,
+  "op": "coons"
  }
 }
