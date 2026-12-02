@@ -16,7 +16,7 @@ import * as stepParts from './views/stepparts.js';
 import { cadTabs } from './data/cad.js';
 import { selectGuides } from './data/select.js';
 
-export const APP_VERSION = '1.13.2';
+export const APP_VERSION = '1.14.0';
 
 // ---------- theme ----------
 const applyTheme = (th) => {

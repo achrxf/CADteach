@@ -5,6 +5,7 @@ import { plan as stepPlan } from './stepparts.js';
 import { models3d, opsInText } from '../data/practice3d.js';
 import { stepTops } from '../data/step-tops.js';
 import { partContext } from '../data/part-context.js';
+import { cutData } from '../data/cutting.js';
 import { html, raw, store, toast } from '../util.js';
 import { nm } from '../i18n.js';
 import { opById, groups, operations } from '../data/index.js';
@@ -89,7 +90,7 @@ const chips = (ops) => html`<span class="op-chips">${[...new Set(ops)].map((o) =
 const modelOf = (n) => models3d.find((m) => m.id === n);
 // the Speeds & feeds material for a material name (shop jobs carry theirs in part-context.js)
 const MAT_RULES = [[/Al-Li|2050|2198/i, 'al-li'], [/7075|2024|2618/, 'al-7075'], [/5083|5754/, 'al-5083'], [/^Al |606[13]|6082/, 'al'], [/Brass|CuZn/i, 'brass'],
-  [/POM|acetal/i, 'plastic'], [/Ti-6Al/, 'ti'], [/Inconel 718/, 'inconel'], [/P20|1\.2311/, 'tool-steel'], [/42CrMo4|31CrV3|Cr-?V/i, 'steel-alloy'],
+  [/POM|acetal/i, 'plastic'], [/Ti-6Al/, 'ti'], [/Inconel 718/, 'inconel'], [/P20|1\.231[12]/, 'tool-steel'], [/42CrMo4|31CrV3|Cr-?V/i, 'steel-alloy'],
   [/C45/, 'steel'], [/S355|S235/, 'steel-low'], [/30[34]|316/, 'stainless']];
 export const matIdOf = (p) => partContext[p.n]?.matId || (MAT_RULES.find(([re]) => re.test(p.mat)) || [null, 'al'])[1];
 const modelOps = (p) => { const m = modelOf(p.n); const ops = [...new Set(m.feats.flatMap((f) => opsInText(f[5])))]; return ops.length ? ops : [...new Set(stepPlan(p).map((s) => s.op))]; };
@@ -246,6 +247,8 @@ export function render(r) {
         <ol class="plan">${part.plan.map((s) => html`<li data-group="${groupOf(s.op)}"><a class="op-chip" href="#/op/${s.op}/${s.page}">${nm(opById[s.op])} › ${opById[s.op].pages.find((p) => p.id === s.page)?.name || ''}</a><p>${s.do}</p></li>`)}</ol>
       </details>
 
+      ${toolList(partTools(part), MAT_RULES.find(([re]) => re.test(part.material))?.[1] || 'al', machineMax(mach), { intro: `${mach.name}. ` })}
+
       <h2 class="section-title">Before you hit Post</h2>
       <ul class="checks">${part.checks.map((c) => html`<li>${c}</li>`)}</ul>
 
@@ -307,6 +310,74 @@ export function render(r) {
 }
 
 // ---------------------------------------------------------------- a job from a 3D model
+// ---------------------------------------------------------------------------
+// Tool list: every tool in the job, what it does, and starting cutting data for the part's material.
+// tools: [{ t: 'T1', str: 'Ø10 end mill', uses: [{ op, what }] }]
+const n0 = (v) => Math.round(v).toLocaleString('en-US');
+const f3 = (v) => String(+v.toFixed(3));
+const f1 = (v) => String(+v.toFixed(1));
+function toolList(tools, matId, maxRpm, { intro = '' } = {}) {
+  const cards = tools.map((tl) => {
+    const rows = [];
+    const seen = new Set();
+    for (const u of tl.uses.length ? tl.uses : [{ op: '', what: '' }]) {
+      const d = cutData(tl.str, u.op, u.what, matId, maxRpm);
+      if (seen.has(d.st)) { rows.find((r) => r.d.st === d.st).ops.add(u.op); continue; }
+      seen.add(d.st); rows.push({ d, ops: new Set([u.op].filter(Boolean)) });
+    }
+    const d0 = rows[0].d, t = d0.tool;
+    const spec = t.kind === 'face' ? `${d0.z} inserts` : t.kind === 'tap' ? `pitch ${f3(t.pitch || 0)}` : `${d0.z} flute${d0.z > 1 ? 's' : ''}`;
+    return html`<article class="tl-card" data-kind="${t.kind}">
+      <header><span class="tl-t">${tl.t}</span><div><h3>${tl.str}</h3><p class="muted">${d0.label} · ${spec}</p></div>
+        ${d0.calc ? html`<a class="tl-calc" href="${d0.calc}" title="Open these numbers in the Speeds &amp; feeds calculator">Tweak ›</a>` : ''}</header>
+      ${rows.map(({ d, ops }) => html`<div class="tl-use">
+        <p class="tl-job">${[...ops].map((o) => opById[o] ? html`<a class="op-chip" data-group="${groupOf(o)}" href="#/op/${o}">${nm(opById[o])}</a> ` : '')}<b>${d.job}</b></p>
+        <dl class="tl-data">
+          <div><dt>Vc</dt><dd>${n0(d.vc)}<small>m/min</small></dd></div>
+          <div class="${d.capped ? 'capped' : ''}"><dt>n</dt><dd>${n0(d.n)}<small>rpm${d.capped ? ' max' : ''}</small></dd></div>
+          ${d.fr ? html`<div><dt>f</dt><dd>${f3(d.fr)}<small>mm/rev</small></dd></div>` : html`<div><dt>fz</dt><dd>${f3(d.fz)}<small>mm</small></dd></div>`}
+          <div class="hl"><dt>F</dt><dd>${n0(d.F)}<small>mm/min</small></dd></div>
+          ${d.ap ? html`<div><dt>ap × ae</dt><dd>${f1(d.ap)} × ${f1(d.ae)}<small>mm</small></dd></div>` : ''}
+        </dl>
+        ${d.note ? html`<p class="tl-note">${d.note}</p>` : ''}
+      </div>`)}
+    </article>`;
+  });
+  const m = cutData('Ø10 end mill', '', '', matId, maxRpm).mat;
+  return html`<section class="tool-sheet">
+    <h2 class="section-title">Tool list</h2>
+    <p class="muted">${intro}Starting numbers for carbide in <b>${m.name}</b>, spindle capped at ${n0(maxRpm)} rpm. Chip thinning is already in the fz. Check them against the tool maker’s data, then tweak any milling tool in <a href="#/tools/feeds/${m.id}">Speeds &amp; feeds</a>.</p>
+    <div class="tl-grid">${cards}</div>
+  </section>`;
+}
+// The tools a model job uses, numbered in the order they first come up in the plan.
+function modelTools(steps) {
+  const out = [];
+  for (const st of steps) {
+    let tl = out.find((x) => x.str === st.tool);
+    if (!tl) out.push((tl = { t: `T${out.length + 1}`, str: st.tool, uses: [] }));
+    tl.uses.push({ op: st.op, what: st.what });
+  }
+  return out;
+}
+// The 2D jobs list their tools; the plan steps name them (T3…) or the toolpath gives them away.
+function partTools(part) {
+  const kindOps = { face: ['facing'], spot: ['drill'], drill: ['drill'], tap: ['drill'], reamer: ['drill'], thread: ['thread-mill'], chamfer: ['contour', 'drill'] };
+  return part.tools.map(([t, str]) => {
+    const uses = [];
+    const named = part.plan.filter((s) => new RegExp(`\\b${t}\\b`).test(s.do));
+    const kind = cutData(str, '', '', 'al').tool.kind;
+    const pick = named.length ? named : part.tools.length === 1 ? part.plan : part.plan.filter((s) => (kindOps[kind] || []).includes(s.op));
+    for (const s of pick) {
+      const what = kind === 'endmill' && s.op === 'contour' ? (/finish/i.test(s.do) ? 'profile finish' : 'profile') : '';
+      if (!uses.some((u) => u.op === s.op)) uses.push({ op: s.op, what });
+    }
+    return { t, str, uses };
+  });
+}
+const machineMax = (mach) => +(mach.spec.match(/([\d,]+) rpm/) || [0, '12000'])[1].replace(/,/g, '');
+const userMax = () => +store.get('feeds', {}).max || 12000;
+
 const STD_CHECKS = [
   'Import the STEP, check its units (mm) and that the top of the part is at Z0 on the WCS.',
   'Stock from the Stock Setup: bounding box plus the stock shown here.',
@@ -397,6 +468,8 @@ function modelPage(n) {
         <summary>Peek at our plan (${steps.length} steps)</summary>
         <ol class="plan">${steps.map((st) => html`<li data-group="${groupOf(st.op)}"><a class="op-chip" href="#/op/${st.op}">${nm(opById[st.op])}</a> <span class="muted">${st.tool}</span><p>${st.what}${st.note ? html` <span class="muted">${st.note}</span>` : ''}</p></li>`)}</ol>
       </details>
+
+      ${p.test ? html`<details class="plan-reveal tl-reveal"><summary>Tool list with cutting data (gives the plan away)</summary>${toolList(modelTools(steps), matIdOf(p), userMax())}</details>` : toolList(modelTools(steps), matIdOf(p), userMax())}
 
       <h2 class="section-title">Before you hit Post</h2>
       <ul class="checks">${STD_CHECKS.map((c) => html`<li>${c}</li>`)}</ul>

@@ -2,6 +2,12 @@
 
 Versions follow `MAJOR.MINOR.PATCH`: a new product area or app platform is a major version, new toolpaths or tools are minor, fixes and content corrections are patches.
 
+## 1.14.0 — 2026-12-02
+
+- Pages use the whole screen: the content now stretches with the window (about 4% margin each side) instead of stopping at 1240 px; running text still keeps a readable line length
+- Every practice part has a Tool list: each tool numbered in the order it's called, the toolpaths it runs, and starting Vc, rpm, fz (chip thinning included), feed, ap × ae for the part's real material, capped at the machine's spindle max. Drills, taps and reamers get feed per rev. "Tweak ›" opens the exact numbers in Speeds & feeds
+- Speeds & feeds takes a full tool in the address: #/tools/feeds/<material>/<Ø>/<flutes>/<ae %>/<ap>/<Vc>/<fz>
+
 ## 1.13.2 — 2026-12-02
 
 - The sidebar can hide: the panel button next to the logo (or the [ key) tucks it away and gives the page the full width; the Menu button at the top left (or [ again) brings it back. Remembered on this device; on phones and tablets nothing changes (they already use the top and bottom bars)

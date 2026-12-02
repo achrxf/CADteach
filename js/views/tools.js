@@ -2,10 +2,11 @@ import { html, raw, store, fmt, esc } from '../util.js';
 import { t } from '../i18n.js';
 import { ui } from '../icons.js';
 import { materials, materialGroups, gcodes, words } from '../data/reference.js';
+import { suggestedFz } from '../data/cutting.js';
 
 export function render(r) {
   const which = r.parts[1];
-  if (which === 'feeds') return feeds(r.parts[2]);
+  if (which === 'feeds') return feeds(r.parts[2], r.parts.slice(3));
   if (which === 'gcode') return gcode(r);
   return {
     title: t('tools'),
@@ -24,15 +25,20 @@ export function render(r) {
   };
 }
 
-// Chip load grows with tool diameter; the table gives fz for Ø10.
-const suggestedFz = (m, dMm) => m.fz * Math.pow(Math.min(Math.max((dMm || 10) / 10, 0.2), 2.5), 0.8);
 
 // ---------------------------------------------------------------------------
-function feeds(preset) {
+function feeds(preset, more = []) {
   const s = store.get('feeds', { unit: 'mm', mat: 'al', d: 10, z: 3, vc: 450, fz: 0.06, ae: 10, ap: 20, max: 12000 });
-  // #/tools/feeds/<material>: open on that material with its suggested speed and chip load (from a practice part)
+  // #/tools/feeds/<material>: open on that material with its suggested speed and chip load (from a practice part).
+  // #/tools/feeds/<material>/<Ø>/<flutes>/<ae %>/<ap>/<Vc>/<fz>: a tool from a practice part's tool list (metric).
   const pm = preset && materials.find((m) => m.id === preset);
-  if (pm && s.mat !== pm.id) {
+  const [d, z, ae, ap, vc, fz] = more.map(Number);
+  if (pm && d > 0 && z > 0) {
+    Object.assign(s, { unit: 'mm', mat: pm.id, d, z, ae: ae > 0 ? ae : s.ae, ap: ap > 0 ? ap : s.ap });
+    s.vc = vc > 0 ? vc : Math.round((pm.vc[0] + pm.vc[1]) / 2);
+    s.fz = fz > 0 ? fz : +suggestedFz(pm, d).toFixed(3);
+    store.set('feeds', s);
+  } else if (pm && s.mat !== pm.id) {
     s.mat = pm.id;
     const mid = (pm.vc[0] + pm.vc[1]) / 2, fzD = suggestedFz(pm, s.unit === 'mm' ? +s.d : +s.d * 25.4);
     if (s.unit === 'mm') { s.vc = Math.round(mid); s.fz = +fzD.toFixed(3); } else { s.vc = Math.round((mid * 3.2808) / 10) * 10; s.fz = +(fzD / 25.4).toFixed(4); }

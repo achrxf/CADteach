@@ -144,7 +144,9 @@ kbd { border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4p
 .tabbar { display: none; }
 
 .main { margin-left: var(--sidebar); min-height: 100dvh; }
-.content { padding: 32px 40px 80px; max-width: 1240px; }
+.content { padding: 32px max(24px, 4%) 80px; max-width: none; }
+/* the page fills the screen; running text keeps a readable line length */
+.content :is(p, li) { max-width: 82ch; }
 
 @media (max-width: 1023px) {
   .sidebar { display: none; }
@@ -1345,3 +1347,26 @@ body.side-hidden .content { padding-top: 64px; margin-inline: auto; }
   body.side-hidden .content { padding-top: 16px; }
 }
 @media (prefers-reduced-motion: reduce) { .sidebar, .main { transition: none; } }
+
+/* Tool list on the practice job pages */
+.tool-sheet { margin-top: 8px; }
+.tl-reveal > .tool-sheet { padding: 0 16px 16px; }
+.tl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 12px; margin-top: 12px; }
+.tl-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.tl-card header { display: flex; align-items: flex-start; gap: 10px; }
+.tl-card header > div { flex: 1; min-width: 0; }
+.tl-card h3 { margin: 0; font-size: var(--t-md, 1rem); font-family: 'Barlow Condensed', 'Barlow', sans-serif; font-weight: 600; letter-spacing: .01em; }
+.tl-card header p { margin: 2px 0 0; font-size: var(--t-sm); }
+.tl-t { flex: none; min-width: 38px; padding: 3px 6px; text-align: center; border-radius: 4px; background: var(--feed-soft); color: var(--feed); font: 600 var(--t-sm)/1.2 'Barlow Condensed', sans-serif; }
+.tl-calc { flex: none; font-size: var(--t-sm); white-space: nowrap; }
+.tl-use { border-top: 1px solid var(--line-soft); padding-top: 8px; }
+.tl-job { margin: 0 0 6px; font-size: var(--t-sm); display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.tl-data { display: grid; grid-template-columns: repeat(auto-fit, minmax(58px, 1fr)); gap: 6px; margin: 0; }
+.tl-data div { background: var(--line-soft); border-radius: 4px; padding: 4px 7px; min-width: 0; }
+.tl-data dt { font-size: var(--t-xs); color: var(--ink-2); }
+.tl-data dd { margin: 0; font: 600 1.05rem/1.25 'Barlow Condensed', sans-serif; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tl-data small { display: block; font: 400 var(--t-xs)/1.2 'Barlow', sans-serif; color: var(--ink-2); }
+.tl-data .hl { background: var(--feed-soft); }
+.tl-data .hl dd { color: var(--feed); }
+.tl-data .capped dd small { color: var(--rapid); }
+.tl-note { margin: 6px 0 0; font-size: var(--t-xs); color: var(--ink-2); }
