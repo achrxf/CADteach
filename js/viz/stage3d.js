@@ -221,7 +221,7 @@ export async function createStage(el, opts = {}) {
 
 // A carbide end mill you would recognise: chrome shank, coated flutes with a real helix, the tip at z = 0.
 // kind: 'flat' | 'ball' | 'chamfer' | 'drill'. Returns a Group.
-export function endMill(T, { R = 5, L = 60, flute = 22, kind = 'flat', z = 3, coat = 0x3a3d4a, shank = 0xd5dbe1 } = {}) {
+export function endMill(T, { R = 5, L = 60, flute = 22, kind = 'flat', z = 3, pitch = 0, coat = 0x3a3d4a, shank = 0xd5dbe1 } = {}) {
   const g = new T.Group();
   const shankMat = new T.MeshStandardMaterial({ color: shank, metalness: 0.95, roughness: 0.18 });
   const coatMat = new T.MeshStandardMaterial({ color: coat, metalness: 0.7, roughness: 0.32 });
@@ -242,6 +242,21 @@ export function endMill(T, { R = 5, L = 60, flute = 22, kind = 'flat', z = 3, co
       const pocket = new T.Mesh(new T.BoxGeometry(R * 0.26, R * 0.18, H - 2), bodyMat);
       pocket.position.set(Math.cos(a + 0.18) * R * 0.9, Math.sin(a + 0.18) * R * 0.9, H / 2 + 1);
       pocket.rotation.z = a + 0.18; pocket.scale.setScalar(0.98);
+    }
+    return g;
+  }
+  if (kind === 'thread') {
+    // single-profile thread mill: one 60° tooth at the tip, a slim neck so it clears the thread it
+    // has cut, then the shank; three gashes through the tooth so it reads as a cutter
+    const p = pitch || 2.5, toothH = p * 0.95, nR = R * 0.58, Rs = Math.min(R, 8), neckL = Math.max(14, L * 0.5);
+    const lathe = (pts, mat) => { const geo = new T.LatheGeometry(pts.map(([r, z]) => new T.Vector2(r, z)), 64); geo.rotateX(Math.PI / 2); g.add(new T.Mesh(geo, mat)); };
+    lathe([[0, 0], [R * 0.62, 0], [R, toothH * 0.5], [R * 0.62, toothH], [nR, toothH + 0.5], [nR, neckL], [Rs * 0.98, neckL + Math.max(1, Rs - nR)]], coatMat);
+    lathe([[Rs * 0.98, neckL + Math.max(1, Rs - nR)], [Rs, neckL + Math.max(1, Rs - nR) + 0.3], [Rs, L], [0, L]], shankMat);
+    const gashMat = new T.MeshStandardMaterial({ color: 0x15171a, metalness: 0.4, roughness: 0.6 });
+    for (let k = 0; k < 3; k++) {
+      const a = (k / 3) * Math.PI * 2, gash = new T.Mesh(new T.BoxGeometry(R * 0.5, 0.7, toothH + 0.2), gashMat);
+      gash.position.set(Math.cos(a) * R * 0.8, Math.sin(a) * R * 0.8, toothH / 2); gash.rotation.z = a;
+      g.add(gash);
     }
     return g;
   }

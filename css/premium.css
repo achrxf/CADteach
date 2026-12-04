@@ -620,3 +620,35 @@ body { transition: background-color .35s ease, color .35s ease; }
 .values dd { font-weight: 500; color: var(--ink); margin-top: 1px; }
 .values.single div { border-left: 3px solid var(--feed); }
 @media (max-width: 560px) { .values div + div { border-top: 1px solid var(--line-soft); } }
+
+/* backplot player: play / pause, restart, speed, on a solid pill (never a blur over the canvas) */
+.bp-ctl { position: absolute; right: 10px; bottom: 9px; z-index: 3; display: flex; gap: 2px; padding: 3px; border-radius: 999px;
+  background: color-mix(in srgb, var(--surface) 94%, transparent); border: 1px solid var(--hair); box-shadow: var(--sh-1); }
+.bp-btn { display: grid; place-items: center; min-width: 30px; height: 30px; padding: 0 6px; border: 0; border-radius: 999px; background: none;
+  color: var(--ink); font: 600 12px/1 var(--f-body); font-variant-numeric: tabular-nums; cursor: pointer;
+  transition: background-color .15s, transform .25s var(--spring); }
+.bp-btn svg { width: 15px; height: 15px; fill: currentColor; }
+.bp-btn:hover { background: color-mix(in srgb, var(--ink) 8%, transparent); }
+.bp-btn:active { transform: scale(.9); transition-duration: .06s; }
+.bp-btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.bp-btn[data-bp="play"] { background: var(--feed); color: #fff; }
+.bp-btn[data-bp="play"]:hover { background: var(--feed-2); }
+.bp-speed { min-width: 34px; color: var(--ink-2); }
+@media (pointer: coarse) { .bp-btn { min-width: 36px; height: 36px; } }
+
+/* what the backplot is showing, under the readout */
+.dro-note { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; padding-top: 7px; border-top: 1px solid var(--m-line);
+  font-family: var(--f-body); font-size: var(--t-xs); color: var(--m-ink-2); white-space: normal; }
+.dro-note small { color: var(--m-ink-3); font-size: inherit; }
+
+/* the cycle bar can be scrubbed: a taller invisible hit area, a knob while dragging */
+.dro-prog { position: relative; cursor: pointer; touch-action: none; overflow: visible; }
+.dro-prog::before { content: ""; position: absolute; inset: -9px 0; }
+.dro-prog i { border-radius: 3px; }
+.dro-prog { transition: transform .15s; }
+.dro-prog:hover, .dro-prog.is-drag { transform: scaleY(1.7); }
+/* the tool name is the point of the readout: its own line, never over the axes, shown on phones too */
+.dro-mode { min-width: 0; align-content: start; }
+.dro-tool { flex-basis: 100%; text-align: right; color: var(--m-ink-2); }
+@media (max-width: 560px) { .dro .dro-tool { display: block; text-align: left; } }
+.bp-btn svg[fill="none"] { fill: none; }

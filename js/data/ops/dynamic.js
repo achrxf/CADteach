@@ -432,7 +432,7 @@ export const dynamicContour = {
   fr: 'Contournage dynamique',
   group: 'dynamic',
   path: 'Toolpaths → 2D → Dynamic Contour (or Toolpath Type page of a dynamic toolpath)',
-  preview: 'contour',
+  preview: 'dynamic-contour',
   checked: true,
   summary: 'Strips wall stock with dynamic motion, small stepover and full depth, then finishes the wall in the same operation if you ask it to.',
   useFor: ['Heavy wall stock left by a roughing tool', 'Outside profiles in tough materials'],

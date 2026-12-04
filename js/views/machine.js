@@ -1,32 +1,10 @@
 // The "control screen" around a 3D preview: a DRO readout (X Y Z, feed, spindle) and the
 // current program block, fed by the preview's onTick callback.
 import { html } from '../util.js';
+import { backplot, STOCK_NOTE } from '../data/backplots.js';
 
-// Nominal feeds and speeds for each preview, so the readout looks like a real program.
-// mm/min and RPM, for the tool drawn in that preview.
-const nominal = {
-  facing: { f: 2400, s: 3800, t: 'T1  Ø50 face mill' },
-  contour: { f: 1500, s: 12000, t: 'T2  Ø10 end mill' },
-  pocket: { f: 1200, s: 12000, t: 'T2  Ø10 end mill' },
-  slot: { f: 800, s: 14000, t: 'T3  Ø8 end mill' },
-  dynamic: { f: 4200, s: 15000, t: 'T4  Ø10 HEM end mill' },
-  area: { f: 4200, s: 15000, t: 'T4  Ø10 HEM end mill' },
-  peel: { f: 3800, s: 15000, t: 'T4  Ø10 HEM end mill' },
-  drill: { f: 300, s: 2400, t: 'T5  Ø8.5 drill' },
-  circle: { f: 900, s: 12000, t: 'T6  Ø8 end mill' },
-  helix: { f: 700, s: 12000, t: 'T6  Ø8 end mill' },
-  thread: { f: 500, s: 9000, t: 'T7  M10 thread mill' },
-  'chamfer-drill': { f: 400, s: 6000, t: 'T11  Ø16 90° spot drill' },
-  engrave: { f: 600, s: 18000, t: 'T12  60° engraver' },
-  blend: { f: 1500, s: 12000, t: 'T2  Ø8 end mill' },
-  'model-chamfer': { f: 1200, s: 10000, t: 'T8  Ø6 90° chamfer mill' },
-  'swept-2d': { f: 2000, s: 14000, t: 'T9  Ø8 ball mill' },
-  'swept-3d': { f: 2000, s: 14000, t: 'T9  Ø8 ball mill' },
-  revolved: { f: 2200, s: 12000, t: 'T10  Ø10 ball mill' },
-  lofted: { f: 2200, s: 12000, t: 'T10  Ø10 ball mill' },
-  ruled: { f: 1800, s: 12000, t: 'T10  Ø10 ball mill' },
-  coons: { f: 2200, s: 12000, t: 'T10  Ø10 ball mill' },
-};
+// Tool, speeds and feeds for each backplot come from js/data/backplots.js (the 3D reads the same table).
+const nom = (kind) => { const b = backplot(kind); return { f: b.f, s: b.s, t: `T${b.t}  ${b.tool}`, note: b.note }; };
 
 const pad = (v) => {
   const n = Math.abs(v) < 0.0005 ? 0 : v;
@@ -34,7 +12,7 @@ const pad = (v) => {
 };
 
 export function droHtml(kind) {
-  const n = nominal[kind] || nominal.contour;
+  const n = nom(kind);
   return html`<div class="dro" data-dro aria-hidden="true">
     <div class="dro-axes">
       <span><b>X</b><output data-ax="x"> 0.000</output></span>
@@ -47,9 +25,10 @@ export function droHtml(kind) {
       <span class="dro-tool">${n.t}</span>
     </div>
     <div class="dro-block"><span class="dro-lamp"></span><code data-block>N10 G00 G90 G54</code></div>
+    <div class="dro-note"><span>${n.note}</span><small>${STOCK_NOTE}</small></div>
     <div class="dro-run">
-      <div class="dro-prog" title="Cycle"><i data-prog></i></div>
-      <span class="dro-stat"><b>Cycle</b><output data-time>0:00</output></span>
+      <div class="dro-prog" title="Drag to scrub through the cycle"><i data-prog></i></div>
+      <span class="dro-stat" title="Estimated at the programmed feed, rapids at 15 m/min"><b>Cycle</b><output data-time>0:00</output></span>
       <span class="dro-stat"><b>Removed</b><output data-vol>0.0</output><small>cm³</small></span>
       <span class="dro-stat dro-load"><b>Load</b><span class="dro-meter"><i data-load></i></span></span>
     </div>
@@ -58,7 +37,7 @@ export function droHtml(kind) {
 
 // Returns the onTick callback for mountPreview.
 export function droTicker(root, kind) {
-  const n = nominal[kind] || nominal.contour;
+  const n = nom(kind);
   const box = root.querySelector('[data-dro]');
   if (!box) return null;
   const ax = { x: box.querySelector('[data-ax="x"]'), y: box.querySelector('[data-ax="y"]'), z: box.querySelector('[data-ax="z"]') };
