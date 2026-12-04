@@ -2,6 +2,15 @@
 
 Versions follow `MAJOR.MINOR.PATCH`: a new product area or app platform is a major version, new toolpaths or tools are minor, fixes and content corrections are patches.
 
+## 1.21.0 — 2026-12-04
+
+- Dialog audit: every field visible in the Mastercam 2025 screenshots that had no explanation now has one (js/data/fields.js, merged by index.js) — about 90 new fields on top of the existing pages
+- Pocket type sub-fields: Facing (Overlap, Approach / Exit distance), Island facing (Overlap, Stock above islands), Remachining (remaining stock, clearance, tolerance, display stock), Open (Overlap, open pocket method); plus Tip comp, Roll cutter, Linearization tolerance, Maintain sharp corners, the entry Tolerance / Center on entry point / Follow boundary / Save skipped boundary / Ramp fields, and the finishing extras (Start at closest entity, Keep tool down, Override Feed Speed, Thin wall details)
+- Contour: Infinite look ahead, Maximum depth variance, 2D / 3D, Linearize helixes, remachining and oscillate fields, Linking extras (Only at start and end, associative heights, Arc fit maximum radius, Output feed move), Undercut, Lead In/Out entry/exit points and feed overrides, Multi Passes and Tabs extras
+- Tool page (Tool name, Head #, Force tool change, Comment / To batch), Arc Filter (filtering and Smoothing settings), Facing (Tip comp, General start location, Roll in…), Dynamic family (Conventional feed rate, Cut order optimization, Micro lift retract, Chain Options, Corner pretreatment, entry and depth extras), Drill (custom drill parameters, depth filters, depth calculator, check collisions…), Circle Mill, Helix Bore and Thread Mill extras
+- New pages on every toolpath, in Mastercam's order: Holder, Home / Ref. Points, Planes, Canned Text, Misc Values, Axis Control
+- Search finds all of them, in English and French (try "island facing overlap")
+
 ## 1.20.0 — 2026-12-04
 
 - Backplots show the work zero: G54 with X red, Y green, Z blue on the top centre of the block, and the raw block as a thin outline

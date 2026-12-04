@@ -25,7 +25,7 @@ export default {
           id: 'pocket-type',
           name: 'Pocket type',
           fr: 'Type de poche',
-          what: 'Standard, Facing, Island facing, Remachining or Open.',
+          what: 'Standard, Facing, Island facing, Remachining or Open. Each type except Standard brings its own fields onto this page: Facing — Overlap / Approach / Exit, Island facing — Overlap / Stock above islands, Remachining — remaining stock, Open — Overlap and the open method. They are explained further down this page.',
           when: 'Standard for most pockets. Open when one side runs off the part. Pick a type in the visual.',
           typical: 'Standard',
           mistakes: ['Standard on a pocket open on one side: the tool leaves a wall that should not be there.'],

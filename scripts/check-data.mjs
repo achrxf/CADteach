@@ -1,12 +1,13 @@
 // Sanity checks for the content: unique ids, links that resolve, visuals that exist.
 // Run: node scripts/check-data.mjs
-import { operations, opById, whatsNew } from '../js/data/index.js';
+import { operations, opById, whatsNew, fieldsMissing } from '../js/data/index.js';
 import { symptoms } from '../js/data/reference.js';
 import { hasViz } from '../js/viz/param-viz.js';
 import { backplots } from '../js/data/backplots.js';
 
 let errors = 0;
 const err = (m) => { console.error('✗ ' + m); errors++; };
+for (const k of fieldsMissing) err(`fields.js: no page ${k}`);
 const ids = new Set();
 let params = 0;
 for (const op of operations) {

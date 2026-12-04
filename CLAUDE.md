@@ -6,6 +6,7 @@ Static, no-build web app (ES modules + import map). Serve the repo root with any
 - Content lives in `js/data/`. Shared pages (Linking, Depth Cuts, Lead In/Out…) are in `common.js` — change them there, not per op.
 - Never copy text from the Mastercam help; write explanations ourselves. Mark uncertain field names in the text rather than guessing silently.
 - Content is written for Mastercam 2025; differences in 2018–2026 go in `js/data/versions.js` (checked by check-data).
+- Fields from the 2025 dialog audit live in `js/data/fields.js` (`addFields['op/page']` appended to that page — a shared page is extended once for every op using it; `sharedPages` Holder, Home / Ref. Points, Planes, Canned Text, Misc Values, Axis Control are inserted into every op with a Tool page). When the user finds a Mastercam field the app does not explain, add it there (or in the op file) and check `img/mc2025` screenshots for exact names. check-data fails if a key in fields.js points at no page.
 - Every param needs `name`, `fr`, `what`. `viz` must exist in `js/viz/param-viz.js`.
 - Before committing: `node scripts/check-data.mjs` (must pass) and `node scripts/build-sw.mjs`.
 - Release = bump `APP_VERSION` in `js/app.js`, add a CHANGELOG entry, tag `vX.Y.Z`.

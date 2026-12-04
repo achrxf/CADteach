@@ -5,6 +5,7 @@ import { dynamicMill, dynamicContour, peelMill, areaMill } from './ops/dynamic.j
 import { drill, circleMill, helixBore, threadMill } from './ops/holes.js';
 import { wireframeOps } from './ops/wireframe.js';
 import { chamferDrill, advancedDrill, processHole, fbmDrill, fbmMill, engrave, blendMill } from './ops/more.js';
+import { addFields, sharedPages } from './fields.js';
 
 // Content is written against Mastercam 2025. Differences in 2018–2026 live in versions.js
 // and are shown on each page when another version is picked.
@@ -26,6 +27,26 @@ export const groups = [
 ];
 
 export const operations = [facing, contour, pocket, slot, engrave, blendMill, fbmMill, dynamicMill, dynamicContour, areaMill, peelMill, drill, chamferDrill, advancedDrill, processHole, fbmDrill, circleMill, helixBore, threadMill, ...wireframeOps];
+
+// Merge the dialog-audit fields (fields.js): extra params onto their page (a shared page is extended
+// once, so every op using it gets the field), and the pages every toolpath has into each op with a Tool page.
+export const fieldsMissing = [];
+for (const [key, list] of Object.entries(addFields)) {
+  const [oid, pid] = key.split('/');
+  const pg = operations.find((o) => o.id === oid)?.pages.find((p) => p.id === pid);
+  if (!pg) { fieldsMissing.push(key); continue; }
+  for (const f of list) if (!pg.params.some((q) => q.id === f.id)) pg.params.push(f);
+}
+for (const op of operations) {
+  if (!op.pages.some((p) => p.id === 'tool')) continue;
+  for (const { after, before, page } of sharedPages) {
+    if (op.pages.some((p) => p.id === page.id)) continue;
+    const i = op.pages.findIndex((p) => p.id === (after || before));
+    if (i < 0) op.pages.push(page);
+    else op.pages.splice(after ? i + 1 : i, 0, page);
+  }
+}
+
 // Toolpaths that exist in Mastercam version V (from the 'added' / 'removed' entries in versions.js)
 export const opsIn = (V) => operations.filter((o) => opInVersion(o.id, V));
 
