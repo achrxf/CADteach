@@ -49,7 +49,20 @@ export async function mountStep(el, part, opts = {}) {
   geo.setIndex(new T.BufferAttribute(idx, 1));
   geo.computeVertexNormals();
   const R = part.ranges; // [start, count] per face, in triangles
-  R.forEach(([s, c]) => geo.addGroup(s * 3, c * 3, 0));
+  // faces with the same look are drawn together: a few draw calls instead of one per face
+  const faceMat = new Uint8Array(R.length);
+  const regroup = () => {
+    geo.clearGroups();
+    let start = 0, cur = faceMat[0];
+    for (let i = 1; i <= R.length; i++) {
+      if (i === R.length || faceMat[i] !== cur || R[i][0] !== R[i - 1][0] + R[i - 1][1]) {
+        const s0 = R[start][0], e = R[i - 1][0] + R[i - 1][1];
+        geo.addGroup(s0 * 3, (e - s0) * 3, cur);
+        if (i < R.length) { start = i; cur = faceMat[i]; }
+      }
+    }
+  };
+  regroup();
   mesh = new T.Mesh(geo, mats);
   scene.add(mesh);
   const edgeMat = new T.LineBasicMaterial({ transparent: true, opacity: 0.32, clippingPlanes: [clip] });
@@ -109,8 +122,9 @@ export async function mountStep(el, part, opts = {}) {
   const paint = () => {
     for (let i = 0; i < R.length; i++) {
       const f = faceFeat[i];
-      geo.groups[i].materialIndex = f >= 0 && sel.has(f) ? 1 : f >= 0 && f === hov ? 2 : 0;
+      faceMat[i] = f >= 0 && sel.has(f) ? 1 : f >= 0 && f === hov ? 2 : 0;
     }
+    regroup();
     st.invalidate();
   };
 
@@ -129,12 +143,12 @@ export async function mountStep(el, part, opts = {}) {
   const onMove = (e) => {
     if (e.pointerType !== 'mouse' || e.buttons) return;
     pending = { clientX: e.clientX, clientY: e.clientY };
-    if (hoverRaf) return;
-    hoverRaf = requestAnimationFrame(() => {
+    clearTimeout(hoverRaf);
+    hoverRaf = setTimeout(() => {
       hoverRaf = 0;
       const f = pick(pending);
       if (f !== hov) { hov = f; paint(); opts.onHover?.(f); renderer.domElement.style.cursor = f >= 0 ? 'pointer' : ''; }
-    });
+    }, 40);
   };
   const onLeave = () => { if (hov !== -1) { hov = -1; paint(); opts.onHover?.(-1); } };
   renderer.domElement.addEventListener('pointerdown', onDown);
@@ -148,6 +162,6 @@ export async function mountStep(el, part, opts = {}) {
     view(v) { curView = v; moved = false; controls.flyTo(() => place(v)); },
     section(d) { clip.constant = d == null ? 1e6 : -d; st.invalidate(); },
     stock(on) { stock.visible = on; st.invalidate(); },
-    dispose() { cancelAnimationFrame(hoverRaf); ro.disconnect(); st.dispose(); },
+    dispose() { clearTimeout(hoverRaf); ro.disconnect(); st.dispose(); },
   };
 }

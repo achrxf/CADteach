@@ -3,6 +3,7 @@
 // preview is shown so the rest of the site stays light.
 
 import { createStage, endMill, cssVar, reducedMotion, isDarkTheme, three } from './stage3d.js';
+import { createVerify, createChips, colletChuck, heightsFromObject, dilate } from './verify.js';
 let THREE = null;
 async function load() { THREE = await three(); }
 
@@ -88,7 +89,7 @@ const scenes = {
       if (y + step <= y1 + 0.01) b.rapid(STOCK.x + R + 10, y, cut + 2).rapid(-R - 10, y + step, cut + 2).feed(-R - 10, y + step, cut);
     }
     b.rapid(STOCK.x + R + 10, y1, SAFE);
-    return { toolR: R, toolH: 30, path: b.pts, part: (T) => box(T, STOCK.x, STOCK.y, cut) };
+    return { toolR: R, toolH: 30, tool: 'face', path: b.pts, part: (T) => box(T, STOCK.x, STOCK.y, cut) };
   },
   contour() {
     const R = 5, w = 70, h = 46, rc = 6, ztop = STOCK.z;
@@ -107,7 +108,7 @@ const scenes = {
     });
     b.rapid(cx - 10, cy - h / 2 - R - 10, SAFE);
     return {
-      toolR: R, toolH: 35, path: b.pts,
+      toolR: R, toolH: 35, path: b.pts, skin: 4,
       part: (T) => {
         const g = new T.Group();
         g.add(mesh(T, box(T, STOCK.x, STOCK.y, 0.01)));
@@ -488,17 +489,24 @@ export async function mountPreview(el, kind, { autoRotate = true, onTick = null 
   mats.stock = st.materials.glass(0x9fb4c8, { opacity: 0.07 });
   mats.stockEdge = new T.LineBasicMaterial({ transparent: true, opacity: 0.5 });
 
-  let part = sc.part(T);
-  if (part.isBufferGeometry) part = mesh(T, part);
-  part.traverse?.((o) => { if (o.isMesh) o.material = mats.part; });
-  scene.add(part);
-  const partEdges = [];
-  part.traverse?.((o) => { if (o.isMesh) { const e = new T.LineSegments(new T.EdgesGeometry(o.geometry, 25), mats.edge); e.position.copy(o.position); e.rotation.copy(o.rotation); e.scale.copy(o.scale); o.parent === scene ? scene.add(e) : o.parent.add(e); partEdges.push(e); } });
-  // stock as a ghost block
-  const sg = new T.BoxGeometry(STOCK.x, STOCK.y, STOCK.z).translate(STOCK.x / 2, STOCK.y / 2, STOCK.z / 2);
-  scene.add(new T.Mesh(sg, mats.stock));
-  scene.add(new T.LineSegments(new T.EdgesGeometry(sg), mats.stockEdge));
-  scene.add(st.contactShadow(new T.Box3(new T.Vector3(0, 0, 0), new T.Vector3(STOCK.x, STOCK.y, STOCK.z)), { opacity: 0.3, spread: 1.5 }));
+  // the stock is cut live (height field); some jobs start from an already-machined state
+  const coarse = matchMedia('(pointer: coarse)').matches;
+  const cell = coarse ? 0.8 : 0.6;
+  const vf = createVerify(T, { sx: STOCK.x, sy: STOCK.y, top: STOCK.z, cell });
+  const startMode = sc.tool === 'ball' ? 'finish' : ['model-chamfer', 'chamfer-drill', 'thread'].includes(kind) ? 'part' : sc.skin ? 'skin' : 'block';
+  if (startMode !== 'block') {
+    let part = sc.part(T);
+    if (part.isBufferGeometry) part = mesh(T, part);
+    const hs = heightsFromObject(T, st.renderer, part, { sx: STOCK.x, sy: STOCK.y, cell });
+    if (hs) { if (startMode === 'finish') for (let k = 0; k < hs.length; k++) hs[k] = Math.min(STOCK.z, hs[k] + 0.7); vf.setStart(startMode === 'skin' ? dilate(hs, { sx: STOCK.x, sy: STOCK.y, cell }, sc.skin) : hs); }
+    part.traverse?.((o) => o.geometry?.dispose?.());
+  }
+  scene.add(vf.mesh);
+  scene.add(st.contactShadow(new T.Box3(new T.Vector3(0, 0, 0), new T.Vector3(STOCK.x, STOCK.y, STOCK.z)), { opacity: 0.32, spread: 1.5 }));
+  const chips = createChips(T, { size: Math.max(1.1, sc.toolR * 0.22) });
+  scene.add(chips.points);
+  const cutKind = sc.tool === 'ball' ? 'ball' : sc.tool === 'chamfer' ? 'chamfer' : sc.tip ? 'drill' : 'flat';
+  const drawKind = sc.tool === 'face' ? 'face' : cutKind;
 
   // toolpath
   const P = sc.path;
@@ -511,14 +519,13 @@ export async function mountPreview(el, kind, { autoRotate = true, onTick = null 
   scene.add(full, rapid, trail);
 
   // tool
-  const tool = endMill(T, { R: sc.toolR, L: sc.toolH, flute: Math.min(sc.toolH * 0.55, sc.toolR * 4.4), kind: sc.tool === 'ball' ? 'ball' : sc.tool === 'chamfer' ? 'chamfer' : 'flat' });
+  const tool = endMill(T, { R: sc.toolR, L: sc.toolH, flute: Math.min(sc.toolH * 0.55, sc.toolR * 4.4), kind: drawKind, z: cutKind === 'drill' ? 2 : 3 });
+  if (kind !== 'facing') tool.add(colletChuck(T, { bore: Math.min(sc.toolR, 8), at: sc.toolH, scale: Math.max(0.7, Math.min(1.2, sc.toolR / 5)) }));
   scene.add(tool);
 
   const applyColors = () => {
     const dark = isDarkTheme();
-    mats.part.color.set(dark ? 0xaab4be : 0xc9d0d8);
-    mats.edge.color.set(dark ? 0xe8eef4 : 0x1d1d1f); mats.edge.opacity = dark ? 0.22 : 0.3;
-    mats.stockEdge.color.set(c('--ink-3')); mats.stockEdge.opacity = dark ? 0.45 : 0.55;
+    vf.setColors(dark ? [0.2, 0.215, 0.235] : [0.56, 0.58, 0.61], dark ? [0.52, 0.56, 0.61] : [0.93, 0.95, 0.97]);
     full.material.color.set(c('--feed')); trail.material.color.set(c('--feed')); rapid.material.color.set(c('--rapid'));
     st.invalidate();
   };
@@ -534,8 +541,28 @@ export async function mountPreview(el, kind, { autoRotate = true, onTick = null 
     if (!P[i][3]) feedIdx++;
     total += dur;
   }
-  let lastTick = 0;
-  const place = (t) => {
+  // walk the path from where we were to where we are, stamping the cutter every ~0.8 cell
+  let cutSeg = 0, cutF = 0, lastLoop = -1;
+  const cutTo = (si, f) => {
+    let got = 0;
+    while (cutSeg < si || (cutSeg === si && cutF < f)) {
+      const s = seg[cutSeg], to = cutSeg < si ? 1 : f;
+      if (!s.b[3] && Math.min(s.a[2], s.b[2]) < STOCK.z + 0.01) {
+        const len = Math.hypot(s.b[0] - s.a[0], s.b[1] - s.a[1], s.b[2] - s.a[2]);
+        const n = Math.max(1, Math.ceil((len * (to - cutF)) / (cell * 0.8)));
+        for (let k = 1; k <= n; k++) {
+          const u = cutF + ((to - cutF) * k) / n;
+          got += vf.cut(s.a[0] + (s.b[0] - s.a[0]) * u, s.a[1] + (s.b[1] - s.a[1]) * u, s.a[2] + (s.b[2] - s.a[2]) * u, sc.toolR, cutKind);
+        }
+      }
+      if (to >= 1) { cutSeg++; cutF = 0; if (cutSeg >= seg.length) break; } else cutF = to;
+    }
+    return got;
+  };
+  let lastTick = 0, loadF = 0;
+  const place = (t, dt = 0) => {
+    const loop = Math.floor(t / (total + 1.5));
+    if (loop !== lastLoop) { lastLoop = loop; vf.reset(); chips.clear(); cutSeg = 0; cutF = 0; }
     const tt = t % (total + 1.5);
     let lo = 0, hi = seg.length - 1;
     while (lo < hi) { const mid = (lo + hi) >> 1; if (seg[mid].start + seg[mid].dur <= tt) lo = mid + 1; else hi = mid; }
@@ -544,12 +571,17 @@ export async function mountPreview(el, kind, { autoRotate = true, onTick = null 
     tool.position.set(s.a[0] + (s.b[0] - s.a[0]) * f, s.a[1] + (s.b[1] - s.a[1]) * f, s.a[2] + (s.b[2] - s.a[2]) * f);
     tool.rotation.z -= 0.35; // the spindle turns
     trail.geometry.instanceCount = s.done;
+    const got = tt <= total ? cutTo(lo, f) : 0;
+    vf.flush();
+    loadF += ((dt > 0 ? Math.min(1, got / (dt * sc.toolR * sc.toolR * 30)) : 0) - loadF) * 0.15;
+    if (got > 0.05) chips.emit(tool.position.x, tool.position.y, tool.position.z + 0.5, sc.toolR, Math.min(3, 1 + Math.floor(got / 4)));
+    chips.step(dt);
     if (onTick) {
       const now = performance.now();
       if (now - lastTick > 70) {
         lastTick = now;
         const p = tool.position;
-        onTick({ x: p.x - cx, y: p.y - cy, z: p.z - STOCK.z, rapid: !!s.b[3], block: lo, to: [s.b[0] - cx, s.b[1] - cy, s.b[2] - STOCK.z], blocks: seg.length });
+        onTick({ x: p.x - cx, y: p.y - cy, z: p.z - STOCK.z, rapid: !!s.b[3], block: lo, to: [s.b[0] - cx, s.b[1] - cy, s.b[2] - STOCK.z], blocks: seg.length, prog: Math.min(1, tt / total), time: Math.min(tt, total), total, vol: vf.volume() / 1000, load: loadF });
       }
     }
   };
@@ -577,14 +609,15 @@ export async function mountPreview(el, kind, { autoRotate = true, onTick = null 
   if (animateTool) {
     st.animate((now, dt) => {
       if (auto) controls.rotate(dt * 0.12, 0);
-      place((now - t0) / 1000);
+      place((now - t0) / 1000, dt);
       return true;
     });
   } else {
     tool.position.set(P[0][0], P[0][1], P[0][2]); trail.geometry.instanceCount = feedSegs.length / 6;
+    cutTo(seg.length - 1, 1); vf.flush();
     onTick?.({ x: P[0][0] - cx, y: P[0][1] - cy, z: P[0][2] - STOCK.z, rapid: true, block: 0, to: [P[0][0] - cx, P[0][1] - cy, P[0][2] - STOCK.z], blocks: seg.length, still: true });
     st.invalidate();
   }
 
-  return () => st.dispose();
+  return () => { chips.dispose(); st.dispose(); };
 }

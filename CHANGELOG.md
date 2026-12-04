@@ -2,6 +2,14 @@
 
 Versions follow `MAJOR.MINOR.PATCH`: a new product area or app platform is a major version, new toolpaths or tools are minor, fixes and content corrections are patches.
 
+## 1.19.0 — 2026-12-04
+
+- Live material removal in every toolpath backplot (js/viz/verify.js): the stock is cut by the tool as it runs, raw stock stays dull, machined faces go bright; ball, chamfer and drill points cut their real shape. Chamfer and thread jobs start from the already-machined part, 3D finishing starts from a pre-roughed surface (so you see the scallops), Contour takes off a 4 mm skin
+- Chips fly off the cutter, the end mill sits in an ER collet chuck that turns with it, the face mill is a real shell mill with gold inserts
+- The DRO now shows cycle progress and time, material removed (cm³) and a spindle load meter
+- Practice parts: much less lag. Faces with the same look are drawn in one go (a few draw calls instead of hundreds), hover picking waits until the mouse rests, the axis marker updates once per frame without rebuilding, there's no blur layered over the 3D views or behind the sidebar, the drawing thumbnails lost their glow filters, each 3D view keeps a pixel budget on big screens, and the resolution governor now also watches frames while you turn the view
+- Parameter values (Typical, per material) shown as tinted tiles
+
 ## 1.18.0 — 2026-12-04
 
 - 3D rebuilt on one shared stage (js/viz/stage3d.js) for every view: home backplot, toolpath pages, practice parts, assemblies, How to select

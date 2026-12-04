@@ -47,6 +47,12 @@ export function droHtml(kind) {
       <span class="dro-tool">${n.t}</span>
     </div>
     <div class="dro-block"><span class="dro-lamp"></span><code data-block>N10 G00 G90 G54</code></div>
+    <div class="dro-run">
+      <div class="dro-prog" title="Cycle"><i data-prog></i></div>
+      <span class="dro-stat"><b>Cycle</b><output data-time>0:00</output></span>
+      <span class="dro-stat"><b>Removed</b><output data-vol>0.0</output><small>cm³</small></span>
+      <span class="dro-stat dro-load"><b>Load</b><span class="dro-meter"><i data-load></i></span></span>
+    </div>
   </div>`;
 }
 
@@ -59,7 +65,15 @@ export function droTicker(root, kind) {
   const fEl = box.querySelector('[data-f]');
   const bEl = box.querySelector('[data-block]');
   let lastBlock = -1, lastRapid = null;
+  const pEl = box.querySelector('[data-prog]'), tEl = box.querySelector('[data-time]'), vEl = box.querySelector('[data-vol]'), lEl = box.querySelector('[data-load]');
+  const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
   return (t) => {
+    if (t.prog != null) {
+      pEl.style.transform = `scaleX(${t.prog.toFixed(4)})`;
+      tEl.textContent = `${mmss(t.time)} / ${mmss(t.total)}`;
+      vEl.textContent = t.vol.toFixed(1);
+      lEl.style.transform = `scaleX(${Math.max(0.02, t.load || 0).toFixed(3)})`;
+    }
     ax.x.textContent = pad(t.x);
     ax.y.textContent = pad(t.y);
     ax.z.textContent = pad(t.z);

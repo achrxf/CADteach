@@ -187,7 +187,7 @@ function css() {
   const s = document.createElement('style');
   s.textContent = `
 .mcv-bar{position:absolute;right:8px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:2px;padding:4px;z-index:4;border-radius:12px;
-  background:color-mix(in srgb,var(--surface,#fff) 72%,transparent);-webkit-backdrop-filter:saturate(1.8) blur(14px);backdrop-filter:saturate(1.8) blur(14px);
+  background:color-mix(in srgb,var(--surface,#fff) 94%,transparent);
   border:1px solid var(--hair,rgba(0,0,0,.08));box-shadow:0 6px 20px -8px rgba(0,0,0,.25)}
 .mcv-bar button{width:30px;height:30px;display:grid;place-items:center;border:0;border-radius:8px;background:transparent;color:var(--ink-2,#424245);cursor:pointer;padding:0;transition:background-color .15s,color .15s,transform .3s cubic-bezier(.2,.9,.25,1)}
 .mcv-bar button:hover{background:color-mix(in srgb,var(--feed,#0071e3) 12%,transparent);color:var(--feed,#0071e3)}
@@ -195,10 +195,10 @@ function css() {
 .mcv-bar button[aria-pressed=true]{background:color-mix(in srgb,var(--feed,#0071e3) 16%,transparent);color:var(--feed,#0071e3)}
 .mcv-bar hr{border:0;border-top:1px solid var(--line,#d2d2d7);margin:2px 4px}
 .mcv-gn{position:absolute;left:10px;bottom:10px;pointer-events:none;z-index:3;display:flex;align-items:flex-end;gap:6px}
-.mcv-gn svg{overflow:visible;filter:drop-shadow(0 1px 1px rgba(0,0,0,.15))}
-.mcv-gn b{font:600 11px/1 "Barlow",system-ui,sans-serif;color:var(--ink-2,#424245);background:color-mix(in srgb,var(--surface,#fff) 75%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid var(--hair,rgba(0,0,0,.08));border-radius:999px;padding:4px 8px;letter-spacing:.01em}
+.mcv-gn svg{overflow:visible}
+.mcv-gn b{font:600 11px/1 "Barlow",system-ui,sans-serif;color:var(--ink-2,#424245);background:color-mix(in srgb,var(--surface,#fff) 92%,transparent);border:1px solid var(--hair,rgba(0,0,0,.08));border-radius:999px;padding:4px 8px;letter-spacing:.01em}
 .mcv-gn b:empty{display:none}
-.mcv-help{position:absolute;right:50px;top:50%;transform:translateY(-50%);background:color-mix(in srgb,var(--surface,#fff) 88%,transparent);-webkit-backdrop-filter:saturate(1.8) blur(16px);backdrop-filter:saturate(1.8) blur(16px);border:1px solid var(--hair,rgba(0,0,0,.08));border-radius:12px;padding:10px 12px;font:12px/1.55 "Barlow",system-ui,sans-serif;color:var(--ink,#1d1d1f);z-index:5;width:260px;box-shadow:0 18px 40px -16px rgba(0,0,0,.35);animation:mcv-in .35s cubic-bezier(.2,.9,.25,1)}
+.mcv-help{position:absolute;right:50px;top:50%;transform:translateY(-50%);background:var(--surface,#fff);border:1px solid var(--hair,rgba(0,0,0,.08));border-radius:12px;padding:10px 12px;font:12px/1.55 "Barlow",system-ui,sans-serif;color:var(--ink,#1d1d1f);z-index:5;width:260px;box-shadow:0 18px 40px -16px rgba(0,0,0,.35);animation:mcv-in .35s cubic-bezier(.2,.9,.25,1)}
 @keyframes mcv-in{from{opacity:0;transform:translateY(-50%) scale(.96)}}
 .mcv-help b{display:block;margin-bottom:3px}
 .mcv-help kbd{font:11px ui-monospace,monospace;background:var(--sunken,#f2f2f5);border:1px solid var(--line,#d2d2d7);border-radius:4px;padding:0 4px}
@@ -233,24 +233,31 @@ export function mcViewBar(T, host, nav, opts = {}) {
   host.append(bar);
 
   const gn = document.createElement('div'); gn.className = 'mcv-gn';
-  gn.innerHTML = '<svg width="52" height="52" viewBox="-26 -26 52 52"></svg><b></b>';
-  host.append(gn);
-  const gsvg = gn.querySelector('svg'), gname = gn.querySelector('b');
   const AX = [[1, 0, 0, '#ff3b30', 'X'], [0, 1, 0, '#34c759', 'Y'], [0, 0, 1, '#0a84ff', 'Z']];
-  const drawGnomon = () => {
-    const q = nav.camera.quaternion.clone().invert();
-    gsvg.innerHTML = AX.map(([x, y, z, c, l]) => {
-      const v = new T.Vector3(x, y, z).applyQuaternion(q); const ex = v.x * 18, ey = -v.y * 18;
-      return `<line x1="0" y1="0" x2="${ex.toFixed(1)}" y2="${ey.toFixed(1)}" stroke="${c}" stroke-width="2.2" stroke-linecap="round"/><text x="${(ex * 1.28).toFixed(1)}" y="${(ey * 1.28 + 3.5).toFixed(1)}" font-size="9" font-weight="700" fill="${c}" text-anchor="middle" font-family="ui-monospace,monospace">${l}</text>`;
-    }).join('');
-    gname.textContent = NAMES[nav.view] || '';
-    Object.entries(vb).forEach(([k, b]) => b.setAttribute('aria-pressed', String(nav.view === k)));
+  gn.innerHTML = `<svg width="52" height="52" viewBox="-26 -26 52 52">${AX.map(([, , , c, l]) => `<line x1="0" y1="0" stroke="${c}" stroke-width="2.2" stroke-linecap="round"/><text font-size="9" font-weight="700" fill="${c}" text-anchor="middle" font-family="ui-monospace,monospace">${l}</text>`).join('')}</svg><b></b>`;
+  host.append(gn);
+  const gname = gn.querySelector('b'), lines = gn.querySelectorAll('line'), texts = gn.querySelectorAll('text');
+  const q = new T.Quaternion(), v = new T.Vector3();
+  let gRaf = 0, lastName = null;
+  // the gnomon follows the camera at most once per frame, by moving its existing lines (no re-parsing)
+  const paintGnomon = () => {
+    gRaf = 0;
+    q.copy(nav.camera.quaternion).invert();
+    AX.forEach(([x, y, z], i) => {
+      v.set(x, y, z).applyQuaternion(q);
+      const ex = v.x * 18, ey = -v.y * 18;
+      lines[i].setAttribute('x2', ex.toFixed(1)); lines[i].setAttribute('y2', ey.toFixed(1));
+      texts[i].setAttribute('x', (ex * 1.28).toFixed(1)); texts[i].setAttribute('y', (ey * 1.28 + 3.5).toFixed(1));
+    });
+    const nm = NAMES[nav.view] || '';
+    if (nm !== lastName) { lastName = nm; gname.textContent = nm; Object.entries(vb).forEach(([k, b]) => b.setAttribute('aria-pressed', String(nav.view === k))); }
   };
+  const drawGnomon = () => { if (!gRaf) gRaf = requestAnimationFrame(paintGnomon); };
   nav.addEventListener('change', drawGnomon);
-  requestAnimationFrame(drawGnomon);
+  drawGnomon();
   return {
     refresh: drawGnomon,
     setShading(on) { shadeBtn?.setAttribute('aria-pressed', String(on)); },
-    dispose() { bar.remove(); gn.remove(); help?.remove(); },
+    dispose() { cancelAnimationFrame(gRaf); bar.remove(); gn.remove(); help?.remove(); },
   };
 }

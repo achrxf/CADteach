@@ -82,30 +82,38 @@ export async function createStage(el, opts = {}) {
     last = now;
     let more = false;
     for (const fn of [...anims]) { if (fn(now, dt)) more = true; else anims.delete(fn); }
+    const rendered = dirty || more;
+    streak = rendered && now - lastDraw < 40 ? streak + 1 : 0;
+    if (rendered) lastDraw = now;
     if (dirty || more) {
       opts.beforeRender?.();
       renderer.render(scene, camera);
       dirty = false;
       opts.afterRender?.();
     }
-    // governor: while something animates, watch the frame time; on a slow GPU drop the resolution a step
-    if (more) {
+    // governor: while frames come back to back (an animation, or the user turning the view), watch the
+    // frame time; on a slow GPU drop the resolution a step
+    if (rendered) busy = true;
+    if (more || (rendered && streak > 2)) {
       slow.push(dt); if (slow.length > 40) slow.shift();
       if (slow.length === 40) {
         const avg = slow.reduce((a, b) => a + b, 0) / 40;
         const floor = 0.75;
-        if (avg > 0.024 && pr > floor) { pr = Math.max(floor, pr - 0.25); renderer.setPixelRatio(pr); renderer.setSize(W, H, false); slow.length = 0; }
+        if (avg > 0.024 && pr > floor) { pr = Math.max(floor, pr - 0.25); renderer.setPixelRatio(budgetPR()); renderer.setSize(W, H, false); slow.length = 0; }
       }
-      kick();
+      if (more) kick();
     } else { last = 0; slow.length = 0; }
   }
-  const slow = [];
+  const slow = []; let streak = 0, lastDraw = 0, busy = false;
   const animate = (fn) => { anims.add(fn); kick(); return () => anims.delete(fn); };
 
   // ---- size
   let W = 1, H = 1;
+  // pixel budget: big views on 4K / wide screens would otherwise push 5-10 megapixels per frame
+  const budgetPR = () => Math.max(0.75, Math.min(pr, Math.sqrt((coarse ? 1.6e6 : 2.4e6) / Math.max(1, W * H))));
   const resize = () => {
     W = el.clientWidth || 400; H = el.clientHeight || 300;
+    renderer.setPixelRatio(budgetPR());
     renderer.setSize(W, H, false);
     camera.aspect = W / H; camera.updateProjectionMatrix();
     for (const m of lineMats) m.resolution.set(W, H);
@@ -217,6 +225,26 @@ export function endMill(T, { R = 5, L = 60, flute = 22, kind = 'flat', z = 3, co
   const g = new T.Group();
   const shankMat = new T.MeshStandardMaterial({ color: shank, metalness: 0.95, roughness: 0.18 });
   const coatMat = new T.MeshStandardMaterial({ color: coat, metalness: 0.7, roughness: 0.32 });
+  if (kind === 'face') {
+    // shell mill: a short body with insert pockets round the rim, a gold-coated insert in each, arbor on top
+    const bodyMat = new T.MeshStandardMaterial({ color: 0x4a5058, metalness: 0.8, roughness: 0.35 });
+    const insMat = new T.MeshStandardMaterial({ color: 0xc9a227, metalness: 0.85, roughness: 0.28 });
+    const H = Math.max(10, R * 0.45);
+    const body = new T.LatheGeometry([new T.Vector2(0, 1.2), new T.Vector2(R * 0.82, 1.2), new T.Vector2(R * 0.96, 3), new T.Vector2(R * 0.96, H), new T.Vector2(R * 0.55, H + 2), new T.Vector2(R * 0.42, H + 2), new T.Vector2(R * 0.42, H + 22), new T.Vector2(0, H + 22)], 72);
+    body.rotateX(Math.PI / 2); g.add(new T.Mesh(body, bodyMat));
+    const n = Math.max(4, Math.round(R / 5));
+    for (let k = 0; k < n; k++) {
+      const a = (k / n) * Math.PI * 2;
+      const ins = new T.Mesh(new T.BoxGeometry(R * 0.2, 1.6, 6), insMat);
+      ins.position.set(Math.cos(a) * (R - R * 0.1), Math.sin(a) * (R - R * 0.1), 3.4);
+      ins.rotation.z = a; ins.rotation.y = 0.18;
+      g.add(ins);
+      const pocket = new T.Mesh(new T.BoxGeometry(R * 0.26, R * 0.18, H - 2), bodyMat);
+      pocket.position.set(Math.cos(a + 0.18) * R * 0.9, Math.sin(a + 0.18) * R * 0.9, H / 2 + 1);
+      pocket.rotation.z = a + 0.18; pocket.scale.setScalar(0.98);
+    }
+    return g;
+  }
   // fluted body: radius dips into z grooves that twist up the tool (30° helix)
   const rings = 40, segs = 72, helix = Math.tan((30 * Math.PI) / 180) / R;
   const tipLen = kind === 'ball' ? R : kind === 'chamfer' ? R : kind === 'drill' ? R / Math.tan((70 * Math.PI) / 180) : 0;
