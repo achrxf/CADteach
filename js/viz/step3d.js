@@ -5,9 +5,9 @@
 //   const v = await mountStep(el, part, { onPick(featureIndex) {} });
 //   v.highlight(i) · v.hover(i) · v.view('iso'|'top'|'front') · v.section(depth|null) · v.stock(on) · v.dispose()
 
-import { McControls, mcViewBar } from './mcnav.js';
+import { createStage, cssVar, isDarkTheme, three } from './stage3d.js';
 let T = null;
-const css = (n, el) => getComputedStyle(el).getPropertyValue(n).trim() || '#888';
+const css = cssVar;
 const cache = new Map();
 
 async function loadMesh(part) {
@@ -26,23 +26,23 @@ async function loadMesh(part) {
 }
 
 export async function mountStep(el, part, opts = {}) {
-  if (!T) T = await import('three');
+  T = await three();
   const { pos, idx } = await loadMesh(part);
   const [X, Y, H] = part.size;
 
-  const renderer = new T.WebGLRenderer({ antialias: true, alpha: true });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-  renderer.localClippingEnabled = true;
-  el.append(renderer.domElement);
-  renderer.domElement.style.cssText = 'display:block;width:100%;height:100%;touch-action:pan-y;user-select:none';
-  const scene = new T.Scene();
-  scene.add(new T.HemisphereLight(0xe4edf5, 0x26313b, 1.7));
-  const sun = new T.DirectionalLight(0xffffff, 1.5); sun.position.set(-X, -Y * 2, H * 8 + 200); scene.add(sun);
-  const fill = new T.DirectionalLight(0xffffff, 0.55); fill.position.set(X * 2, Y, 80); scene.add(fill);
+  let shaded = true, mesh = null;
+  const st = await createStage(el, {
+    clipping: true, shadingButton: true,
+    fit: () => new T.Box3().setFromObject(mesh),
+    onShading: () => { shaded = !shaded; mats.forEach((m) => { m.wireframe = !shaded; }); st.bar.setShading(shaded); st.invalidate(); },
+    onTheme: () => applyColors(),
+  });
+  const { scene, camera, controls, renderer } = st;
 
   const clip = new T.Plane(new T.Vector3(0, 0, -1), 1e6);
-  const mk = (color, extra = {}) => new T.MeshStandardMaterial({ color, metalness: 0.4, roughness: 0.45, side: T.DoubleSide, clippingPlanes: [clip], polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1, ...extra });
-  const mats = [mk(css('--part', el)), mk(css('--feed', el), { emissive: css('--feed', el), emissiveIntensity: 0.25 }), mk(css('--rapid', el), { emissive: css('--rapid', el), emissiveIntensity: 0.2 })];
+  const base = { side: T.DoubleSide, clippingPlanes: [clip], polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 };
+  // part: machined metal; selected faces: feed blue; hovered: amber (both glow a little)
+  const mats = [st.materials.metal(0xc9d0d8, base), st.materials.satin(0x0071e3, { ...base, emissive: 0x0071e3, emissiveIntensity: 0.35 }), st.materials.satin(0xff9f0a, { ...base, emissive: 0xff9f0a, emissiveIntensity: 0.3 })];
 
   const geo = new T.BufferGeometry();
   geo.setAttribute('position', new T.BufferAttribute(pos, 3));
@@ -50,49 +50,60 @@ export async function mountStep(el, part, opts = {}) {
   geo.computeVertexNormals();
   const R = part.ranges; // [start, count] per face, in triangles
   R.forEach(([s, c]) => geo.addGroup(s * 3, c * 3, 0));
-  const mesh = new T.Mesh(geo, mats);
+  mesh = new T.Mesh(geo, mats);
   scene.add(mesh);
-  const edges = new T.LineSegments(new T.EdgesGeometry(geo, 28), new T.LineBasicMaterial({ color: 0x0b1319, transparent: true, opacity: 0.5, clippingPlanes: [clip] }));
+  const edgeMat = new T.LineBasicMaterial({ transparent: true, opacity: 0.32, clippingPlanes: [clip] });
+  const edges = new T.LineSegments(new T.EdgesGeometry(geo, 28), edgeMat);
   scene.add(edges);
+  scene.add(st.contactShadow(new T.Box3().setFromObject(mesh), { opacity: 0.28, spread: 1.4 }));
 
   // stock: the part's box plus 1 mm on the top and 2 mm round the sides; work zero at the centre of the top face
-  const st = new T.BoxGeometry(X + 4, Y + 4, H + 1); st.translate(0, 0, -H / 2 + 0.5);
-  const stock = new T.LineSegments(new T.EdgesGeometry(st), new T.LineBasicMaterial({ color: css('--rapid', el), transparent: true, opacity: 0.75 }));
+  const sg = new T.BoxGeometry(X + 4, Y + 4, H + 1); sg.translate(0, 0, -H / 2 + 0.5);
+  const stockMat = new T.LineBasicMaterial({ transparent: true, opacity: 0.8 });
+  const stock = new T.Group();
+  stock.add(new T.LineSegments(new T.EdgesGeometry(sg), stockMat), new T.Mesh(sg, st.materials.glass(0xff9f0a, { opacity: 0.06 })));
   stock.visible = false; scene.add(stock);
+  // work zero triad
   const triad = new T.Group();
-  for (const [d, c] of [[[1, 0, 0], 0xff6b5b], [[0, 1, 0], 0x5fd39a], [[0, 0, 1], 0x74a6ff]]) {
-    const L = Math.max(X, Y) * 0.14;
-    triad.add(new T.Line(new T.BufferGeometry().setFromPoints([new T.Vector3(0, 0, 0.2), new T.Vector3(d[0] * L, d[1] * L, d[2] * L + 0.2)]), new T.LineBasicMaterial({ color: c, depthTest: false })));
+  const L0 = Math.max(X, Y) * 0.14;
+  for (const [d, c] of [[[1, 0, 0], 0xff3b30], [[0, 1, 0], 0x34c759], [[0, 0, 1], 0x0a84ff]]) {
+    const l = st.fatLines([0, 0, 0.2, d[0] * L0, d[1] * L0, d[2] * L0 + 0.2], { color: c, width: 2.5, depthTest: false });
+    l.renderOrder = 5; triad.add(l);
   }
+  const dot = new T.Mesh(new T.SphereGeometry(Math.max(X, Y) * 0.012, 16, 8), new T.MeshBasicMaterial({ color: 0xffffff, depthTest: false }));
+  dot.renderOrder = 6; triad.add(dot);
   scene.add(triad);
+
+  const applyColors = () => {
+    const dark = isDarkTheme();
+    mats[0].color.set(dark ? 0xaab4be : 0xc9d0d8);
+    edgeMat.color.set(dark ? 0xeaf0f6 : 0x1d1d1f); edgeMat.opacity = dark ? 0.2 : 0.3;
+    stockMat.color.set(css('--rapid', el));
+    st.invalidate();
+  };
+  applyColors();
 
   // face index -> feature index
   const faceFeat = new Int32Array(R.length).fill(-1);
   part.features.forEach((f, k) => f.faces.forEach((i) => { faceFeat[i] = k; }));
   const triFace = (t) => { let lo = 0, hi = R.length - 1; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (R[m][0] <= t) lo = m; else hi = m - 1; } return lo; };
 
-  const camera = new T.PerspectiveCamera(32, 1, 1, 20000);
-  camera.up.set(0, 0, 1);
-  let shaded = true;
-  const controls = new McControls(T, camera, renderer.domElement, {
-    touchScroll: true,
-    fit: () => new T.Box3().setFromObject(mesh),
-    onShading: () => { shaded = !shaded; mats.forEach((m) => { m.wireframe = !shaded; }); bar.setShading(shaded); },
-  });
-  const bar = mcViewBar(T, el, controls, { shading: true });
   controls.target.set(0, 0, -H / 2);
   const rad = 0.5 * Math.hypot(X, Y, H);
   const dirs = { iso: [-0.55, -0.75, 0.62], top: [0, -0.0001, 1], front: [0, -1, 0.0001], right: [1, 0, 0.0001] };
-  const setView = (v) => {
+  const place = (v) => {
     const vf = (camera.fov * Math.PI) / 360, hf = Math.atan(Math.tan(vf) * camera.aspect);
-    const d = (rad / Math.sin(Math.min(vf, hf))) * 0.9;
+    const d = (rad / Math.sin(Math.min(vf, hf))) * 0.92;
     const [a, b, c] = dirs[v], l = Math.hypot(a, b, c);
     controls.target.set(0, 0, -H / 2);
     camera.position.set((a / l) * d, (b / l) * d, -H / 2 + (c / l) * d);
     controls.update();
   };
-  let curView = 'iso';
-
+  let curView = 'iso', moved = false;
+  controls.addEventListener('start', () => { moved = true; });
+  const ro = new ResizeObserver(() => { if (!moved) { place(curView); st.invalidate(); } });
+  ro.observe(el);
+  place(curView);
 
   let sel = new Set(), hov = -1;
   const paint = () => {
@@ -100,20 +111,12 @@ export async function mountStep(el, part, opts = {}) {
       const f = faceFeat[i];
       geo.groups[i].materialIndex = f >= 0 && sel.has(f) ? 1 : f >= 0 && f === hov ? 2 : 0;
     }
+    st.invalidate();
   };
 
-  const size = () => {
-    const w = el.clientWidth || 400, h = el.clientHeight || 300;
-    renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
-    if (!moved) setView(curView);
-  };
-  let moved = false;
-  controls.addEventListener('start', () => { moved = true; });
-  const ro = new ResizeObserver(size); ro.observe(el); size();
-
-  // picking: a tap without a drag picks the feature under the pointer
+  // picking: a tap without a drag picks the feature under the pointer; hover is checked once per frame at most
   const ray = new T.Raycaster(), ndc = new T.Vector2();
-  let down = null;
+  let down = null, pending = null, hoverRaf = 0;
   const pick = (e) => {
     const r = renderer.domElement.getBoundingClientRect();
     ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
@@ -123,27 +126,28 @@ export async function mountStep(el, part, opts = {}) {
   };
   const onDown = (e) => { down = [e.clientX, e.clientY]; };
   const onUp = (e) => { if (down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) < 5) opts.onPick?.(pick(e)); down = null; };
-  const onMove = (e) => { if (e.pointerType !== 'mouse' || e.buttons) return; const f = pick(e); if (f !== hov) { hov = f; paint(); opts.onHover?.(f); renderer.domElement.style.cursor = f >= 0 ? 'pointer' : ''; } };
+  const onMove = (e) => {
+    if (e.pointerType !== 'mouse' || e.buttons) return;
+    pending = { clientX: e.clientX, clientY: e.clientY };
+    if (hoverRaf) return;
+    hoverRaf = requestAnimationFrame(() => {
+      hoverRaf = 0;
+      const f = pick(pending);
+      if (f !== hov) { hov = f; paint(); opts.onHover?.(f); renderer.domElement.style.cursor = f >= 0 ? 'pointer' : ''; }
+    });
+  };
   const onLeave = () => { if (hov !== -1) { hov = -1; paint(); opts.onHover?.(-1); } };
   renderer.domElement.addEventListener('pointerdown', onDown);
   renderer.domElement.addEventListener('pointerup', onUp);
   renderer.domElement.addEventListener('pointermove', onMove);
   renderer.domElement.addEventListener('pointerleave', onLeave);
 
-  let raf = 0, alive = true;
-  const loop = () => { if (!alive) return; controls.update(); renderer.render(scene, camera); raf = requestAnimationFrame(loop); };
-  loop();
-
   return {
     highlight(i) { sel = new Set([].concat(i).filter((x) => x >= 0)); paint(); },
     hover(i) { hov = i; paint(); },
-    view(v) { curView = v; moved = false; setView(v); },
-    section(d) { clip.constant = d == null ? 1e6 : -d; },
-    stock(on) { stock.visible = on; },
-    dispose() {
-      alive = false; cancelAnimationFrame(raf); ro.disconnect(); controls.dispose(); bar.dispose();
-      geo.dispose(); edges.geometry.dispose(); st.dispose(); mats.forEach((m) => m.dispose());
-      renderer.dispose(); renderer.domElement.remove();
-    },
+    view(v) { curView = v; moved = false; controls.flyTo(() => place(v)); },
+    section(d) { clip.constant = d == null ? 1e6 : -d; st.invalidate(); },
+    stock(on) { stock.visible = on; st.invalidate(); },
+    dispose() { cancelAnimationFrame(hoverRaf); ro.disconnect(); st.dispose(); },
   };
 }

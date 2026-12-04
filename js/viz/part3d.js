@@ -2,36 +2,36 @@
 // (vise on parallels, or a vacuum table) on a machine table with T-slots.
 import { slabs } from '../practice-geom.js';
 
-import { McControls, mcViewBar } from './mcnav.js';
+import { createStage, isDarkTheme, three } from './stage3d.js';
 let T = null;
 const css = (n, el) => getComputedStyle(el).getPropertyValue(n).trim() || '#888';
 
 export async function mountPart(el, part, opts = {}) {
-  if (!T) T = await import('three');
-  const renderer = new T.WebGLRenderer({ antialias: true, alpha: true });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-  el.append(renderer.domElement);
-  renderer.domElement.style.cssText = 'display:block;width:100%;height:100%;touch-action:pan-y;user-select:none';
-  const scene = new T.Scene();
-  scene.add(new T.HemisphereLight(0xdfe9f3, 0x2a3540, 1.6));
-  const sun = new T.DirectionalLight(0xffffff, 1.6); sun.position.set(-120, -200, 260); scene.add(sun);
-  const fill = new T.DirectionalLight(0xffffff, 0.5); fill.position.set(200, 120, 80); scene.add(fill);
+  T = await three();
+  let shaded = true, partG = null;
+  const st = await createStage(el, {
+    shadingButton: true,
+    fit: () => new T.Box3().setFromObject(partG),
+    onShading: () => { shaded = !shaded; partG.traverse((o) => { if (o.isMesh) o.material.wireframe = !shaded; }); st.bar.setShading(shaded); st.invalidate(); },
+    onTheme: () => themeCols(),
+  });
+  const { scene, camera, controls } = st;
 
   const mats = {
-    part: new T.MeshStandardMaterial({ color: css('--part', el), metalness: 0.45, roughness: 0.42 }),
-    edge: new T.LineBasicMaterial({ color: 0x0b1319, transparent: true, opacity: 0.55 }),
+    part: new T.MeshStandardMaterial({ color: 0xc9d0d8, metalness: 0.6, roughness: 0.32 }),
+    edge: new T.LineBasicMaterial({ color: 0x0b1319, transparent: true, opacity: 0.4 }),
     stock: new T.LineBasicMaterial({ color: css('--rapid', el), transparent: true, opacity: 0.7 }),
     stockFill: new T.MeshBasicMaterial({ color: css('--rapid', el), transparent: true, opacity: 0.06, depthWrite: false }),
-    vise: new T.MeshStandardMaterial({ color: 0x3e5568, metalness: 0.3, roughness: 0.6 }),
-    jaw: new T.MeshStandardMaterial({ color: 0xa9b4bd, metalness: 0.75, roughness: 0.32 }),
-    table: new T.MeshStandardMaterial({ color: 0x343e47, metalness: 0.4, roughness: 0.7 }),
+    vise: new T.MeshStandardMaterial({ color: 0x1f2a36, metalness: 0.2, roughness: 0.6 }),
+    jaw: new T.MeshStandardMaterial({ color: 0x56616c, metalness: 0.7, roughness: 0.38 }),
+    table: new T.MeshStandardMaterial({ color: 0x15191d, metalness: 0.2, roughness: 0.7 }),
     slot: new T.MeshStandardMaterial({ color: 0x1b2229, metalness: 0.2, roughness: 0.9 }),
     board: new T.MeshStandardMaterial({ color: 0xb59a6d, metalness: 0, roughness: 0.9 }),
   };
   const box = (x0, x1, y0, y1, z0, z1, m) => { const g = new T.BoxGeometry(x1 - x0, y1 - y0, z1 - z0); g.translate((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); return new T.Mesh(g, m); };
 
   // part
-  const partG = new T.Group();
+  partG = new T.Group();
   // Edges: a ring (outline or hole) at a slab's top or bottom is a real edge only if the
   // neighbouring slab doesn't continue the same ring (otherwise walls would show fake layer lines).
   const sl = slabs(part);
@@ -123,40 +123,28 @@ export async function mountPart(el, part, opts = {}) {
   ax.renderOrder = 10;
   scene.add(ax);
 
+  const themeCols = () => {
+    const dark = isDarkTheme();
+    mats.part.color.set(dark ? 0xaab4be : 0xc9d0d8);
+    mats.edge.color.set(dark ? 0xffffff : 0x0b1319); mats.edge.opacity = dark ? 0.22 : 0.4;
+    st.invalidate();
+  };
+  themeCols();
   // camera
-  const camera = new T.PerspectiveCamera(30, 1, 1, 5000);
-  camera.up.set(0, 0, 1);
   const R = Math.hypot(S.x, S.y) * 0.5 + 45;
   const home = () => { camera.position.set(R * 1.15, -R * 1.9, R * 1.55); controls.target.set(0, -S.y * 0.08, z0 * 0.6); controls.update(); };
-  let shaded = true;
-  const controls = new McControls(T, camera, renderer.domElement, {
-    touchScroll: true,
-    fit: () => new T.Box3().setFromObject(partG),
-    onShading: () => { shaded = !shaded; partG.traverse((o) => { if (o.isMesh) o.material.wireframe = !shaded; }); bar.setShading(shaded); },
-  });
-  const bar = mcViewBar(T, el, controls, { shading: true });
   home();
-
-  const resize = () => { const w = el.clientWidth, h = el.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); };
-  const ro = new ResizeObserver(resize); ro.observe(el); resize();
-  let raf, run = true, visible = true;
-  const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; }); io.observe(el);
   const spin = opts.autoRotate !== false && !matchMedia('(prefers-reduced-motion: reduce)').matches;
   let auto = spin;
-  controls.addEventListener('start', () => { auto = false; }); controls.addEventListener('change', () => { auto = false; });
-  renderer.domElement.addEventListener('pointerdown', () => { auto = false; }, { once: true });
-  const frame = () => { if (!run) return; raf = requestAnimationFrame(frame); if (!visible) return; if (auto) controls.rotate(0.0025, 0); renderer.render(scene, camera); };
-  frame();
+  controls.addEventListener('start', () => { auto = false; });
+  st.renderer.domElement.addEventListener('pointerdown', () => { auto = false; }, { once: true });
+  if (spin) { const t0 = performance.now(); st.animate((now, dt) => { if (auto) controls.rotate(dt * 0.15 * Math.min(1, (14000 - (now - t0)) / 3000), 0); if (now - t0 > 14000) auto = false; return auto; }); }
 
   return {
-    show(what, on) { ({ stock: stockG, fixture: fx, part: partG })[what].visible = on; },
-    home,
+    show(what, on) { ({ stock: stockG, fixture: fx, part: partG })[what].visible = on; st.invalidate(); },
+    home() { controls.flyTo(home); },
     stl() { return toSTL(partG); },
-    dispose() {
-      run = false; cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); controls.dispose(); bar.dispose();
-      scene.traverse((o) => o.geometry?.dispose?.()); Object.values(mats).forEach((m) => m.dispose());
-      renderer.dispose(); renderer.domElement.remove();
-    },
+    dispose() { st.dispose();    },
   };
 }
 

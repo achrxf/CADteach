@@ -1,0 +1,253 @@
+// The one 3D stage every view in CADteach is built on (hero backplot, practice parts, assemblies,
+// how-to-select, 3D CAD panels). It gives them the same look and keeps them light:
+//
+//   • studio lighting: a soft room environment (image-based light) + ACES tone mapping, so metal reads as metal
+//   • drawing on demand: a frame is drawn only when something changed (camera, highlight, theme) or while an
+//     animation is running; nothing is drawn while the view is off-screen or the tab is hidden
+//   • pixel ratio capped (1.75 desktop, 2 phone), so big retina screens don't melt the GPU
+//   • helpers: fat toolpath lines, a soft contact shadow, a fluted end mill, spring camera moves for view changes
+//
+//   const st = await createStage(el, { fit: () => box3 });
+//   st.scene.add(...); st.invalidate(); st.animate((now, dt) => keepGoing); st.dispose();
+
+import { McControls, mcViewBar } from './mcnav.js';
+
+let T = null, Lines = null, Room = null;
+export async function three() {
+  if (!T) {
+    const [t, ls, lm, lg, room] = await Promise.all([
+      import('three'),
+      import('three/addons/lines/LineSegments2.js'),
+      import('three/addons/lines/LineMaterial.js'),
+      import('three/addons/lines/LineSegmentsGeometry.js'),
+      import('three/addons/environments/RoomEnvironment.js'),
+    ]);
+    T = t; Lines = { LineSegments2: ls.LineSegments2, LineMaterial: lm.LineMaterial, LineSegmentsGeometry: lg.LineSegmentsGeometry }; Room = room.RoomEnvironment;
+  }
+  return T;
+}
+
+export const cssVar = (n, el = document.documentElement) => getComputedStyle(el).getPropertyValue(n).trim() || '#888';
+export const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+export const isDarkTheme = () => {
+  const th = document.documentElement.dataset.theme;
+  return th === 'dark' || (th !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+};
+
+// critically damped spring, like iOS (damping 1, response ~0.45 s): position at time t (0..1 of the way)
+const springAt = (t, response = 0.45) => { const w = (2 * Math.PI) / response; return 1 - (1 + w * t) * Math.exp(-w * t); };
+
+export async function createStage(el, opts = {}) {
+  await three();
+  const coarse = matchMedia('(pointer: coarse)').matches;
+  const renderer = new T.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+  const maxPR = Math.min(window.devicePixelRatio || 1, coarse ? 2 : 1.75);
+  let pr = maxPR;
+  renderer.setPixelRatio(pr);
+  renderer.outputColorSpace = T.SRGBColorSpace;
+  renderer.toneMapping = T.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = opts.exposure ?? 1.05;
+  if (opts.clipping) renderer.localClippingEnabled = true;
+  el.append(renderer.domElement);
+  renderer.domElement.style.cssText = 'display:block;width:100%;height:100%;touch-action:pan-y;user-select:none;-webkit-user-select:none;outline:none';
+  renderer.domElement.classList.add('stage3d-canvas');
+
+  const scene = new T.Scene();
+  // studio light: a room environment for reflections, plus a key light for shape
+  const pmrem = new T.PMREMGenerator(renderer);
+  const envTex = pmrem.fromScene(new Room(), 0.035).texture;
+  pmrem.dispose();
+  scene.environment = envTex;
+  scene.environmentIntensity = opts.envIntensity ?? 0.85;
+  const key = new T.DirectionalLight(0xffffff, opts.keyLight ?? 1.6);
+  key.position.set(-1, -1.6, 2.4);
+  scene.add(key);
+  const rim = new T.DirectionalLight(0xbfd6ff, 0.45);
+  rim.position.set(1.4, 1.2, 0.6);
+  scene.add(rim);
+
+  const camera = new T.PerspectiveCamera(opts.fov ?? 30, 1, opts.near ?? 1, opts.far ?? 20000);
+  camera.up.set(0, 0, 1);
+
+  // ---- drawing on demand
+  let alive = true, dirty = true, raf = 0, visible = true, last = 0;
+  const anims = new Set();
+  const lineMats = new Set();
+  const kick = () => { if (!raf && alive && visible && !document.hidden) raf = requestAnimationFrame(tick); };
+  const invalidate = () => { dirty = true; kick(); };
+  function tick(now) {
+    raf = 0;
+    if (!alive) return;
+    const dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60;
+    last = now;
+    let more = false;
+    for (const fn of [...anims]) { if (fn(now, dt)) more = true; else anims.delete(fn); }
+    if (dirty || more) {
+      opts.beforeRender?.();
+      renderer.render(scene, camera);
+      dirty = false;
+      opts.afterRender?.();
+    }
+    // governor: while something animates, watch the frame time; on a slow GPU drop the resolution a step
+    if (more) {
+      slow.push(dt); if (slow.length > 40) slow.shift();
+      if (slow.length === 40) {
+        const avg = slow.reduce((a, b) => a + b, 0) / 40;
+        const floor = 0.75;
+        if (avg > 0.024 && pr > floor) { pr = Math.max(floor, pr - 0.25); renderer.setPixelRatio(pr); renderer.setSize(W, H, false); slow.length = 0; }
+      }
+      kick();
+    } else { last = 0; slow.length = 0; }
+  }
+  const slow = [];
+  const animate = (fn) => { anims.add(fn); kick(); return () => anims.delete(fn); };
+
+  // ---- size
+  let W = 1, H = 1;
+  const resize = () => {
+    W = el.clientWidth || 400; H = el.clientHeight || 300;
+    renderer.setSize(W, H, false);
+    camera.aspect = W / H; camera.updateProjectionMatrix();
+    for (const m of lineMats) m.resolution.set(W, H);
+    opts.onResize?.(W, H);
+    invalidate();
+  };
+  const ro = new ResizeObserver(resize); ro.observe(el);
+
+  // ---- pause off-screen / hidden tab
+  const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) invalidate(); }, { rootMargin: '100px' });
+  io.observe(el);
+  const onVis = () => { if (!document.hidden) invalidate(); };
+  document.addEventListener('visibilitychange', onVis);
+
+  // ---- navigation (Mastercam mouse) with spring-animated view changes
+  const controls = new McControls(T, camera, renderer.domElement, { touchScroll: opts.touchScroll ?? true, fit: opts.fit, onShading: opts.onShading });
+  controls.addEventListener('change', invalidate);
+  const fly = (fn) => {
+    const p0 = camera.position.clone(), t0 = controls.target.clone();
+    fn();
+    const p1 = camera.position.clone(), t1 = controls.target.clone();
+    if (reducedMotion() || p0.distanceToSquared(p1) < 1e-6) { invalidate(); return; }
+    // move along the sphere around the target, not through the part
+    const o0 = p0.clone().sub(t0), o1 = p1.clone().sub(t1), r0 = o0.length(), r1 = o1.length();
+    const q0 = new T.Quaternion(), q = new T.Quaternion().setFromUnitVectors(o0.clone().normalize(), o1.clone().normalize());
+    camera.position.copy(p0); controls.target.copy(t0); controls.update();
+    const start = performance.now();
+    animate((now) => {
+      const t = (now - start) / 1000, k = Math.min(1, t / 0.75), e = k >= 1 ? 1 : springAt(t);
+      const qq = q0.clone().slerp(q, e);
+      const off = o0.clone().normalize().applyQuaternion(qq).multiplyScalar(r0 + (r1 - r0) * e);
+      controls.target.lerpVectors(t0, t1, e);
+      camera.position.copy(controls.target).add(off);
+      controls.update();
+      return k < 1;
+    });
+  };
+  const rawSetView = controls.setView.bind(controls), rawFit = controls.fit.bind(controls);
+  controls.setView = (name) => fly(() => rawSetView(name));
+  controls.fit = (keepDir) => (keepDir === true ? rawFit(true) : fly(() => rawFit(false)));
+  controls.flyTo = (fn) => fly(fn);
+  controls.setViewNow = (name) => { rawSetView(name); invalidate(); };
+  controls.fitNow = () => { rawFit(false); invalidate(); };
+  const bar = opts.viewBar === false ? null : mcViewBar(T, el, controls, { shading: !!opts.shadingButton });
+
+  // ---- theme
+  const themeEnv = () => { scene.environmentIntensity = (opts.envIntensity ?? 0.75) * (isDarkTheme() ? 0.85 : 1); };
+  themeEnv();
+  const onTheme = () => { themeEnv(); opts.onTheme?.(); invalidate(); };
+  window.addEventListener('cadteach:theme', onTheme);
+  const mq = matchMedia('(prefers-color-scheme: dark)');
+  mq.addEventListener?.('change', onTheme);
+
+  // ---- helpers
+  // fat lines: segments [x0,y0,z0,x1,y1,z1,...], width in px
+  const fatLines = (segs, { color = 0x0071e3, width = 2, opacity = 1, dashed = false, dash = 3, gap = 2, depthTest = true } = {}) => {
+    const g = new Lines.LineSegmentsGeometry();
+    g.setPositions(segs.length ? segs : [0, 0, 0, 0, 0, 0]);
+    const m = new Lines.LineMaterial({ color, linewidth: width, transparent: opacity < 1, opacity, dashed, dashSize: dash, gapSize: gap, depthTest, worldUnits: false });
+    m.resolution.set(W, H);
+    lineMats.add(m);
+    const l = new Lines.LineSegments2(g, m);
+    if (dashed) l.computeLineDistances();
+    return l;
+  };
+  // soft contact shadow under a box (no shadow maps: one blurred texture on a plane)
+  let shadowTex = null;
+  const contactShadow = (box, { opacity = 0.32, spread = 1.45 } = {}) => {
+    if (!shadowTex) {
+      const c = document.createElement('canvas'); c.width = c.height = 128;
+      const g = c.getContext('2d'), gr = g.createRadialGradient(64, 64, 4, 64, 64, 64);
+      gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(0.45, 'rgba(0,0,0,.55)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+      shadowTex = new T.CanvasTexture(c);
+    }
+    const s = box.getSize(new T.Vector3()), cpos = box.getCenter(new T.Vector3());
+    const m = new T.Mesh(new T.PlaneGeometry(s.x * spread, s.y * spread), new T.MeshBasicMaterial({ map: shadowTex, transparent: true, opacity, depthWrite: false, toneMapped: false, color: 0x000000 }));
+    m.position.set(cpos.x, cpos.y, box.min.z - Math.max(0.05, s.z * 0.004));
+    m.renderOrder = -1;
+    return m;
+  };
+  // machined metal and other materials, theme-aware
+  const materials = {
+    metal: (color, extra = {}) => new T.MeshStandardMaterial({ color, metalness: 0.62, roughness: 0.34, ...extra }),
+    satin: (color, extra = {}) => new T.MeshStandardMaterial({ color, metalness: 0.25, roughness: 0.55, ...extra }),
+    glass: (color, extra = {}) => new T.MeshStandardMaterial({ color, metalness: 0, roughness: 0.15, transparent: true, opacity: 0.08, depthWrite: false, side: T.DoubleSide, ...extra }),
+  };
+
+  resize();
+
+  return {
+    T, renderer, scene, camera, controls, bar, el, invalidate, animate, fatLines, contactShadow, materials,
+    size: () => [W, H],
+    dispose() {
+      alive = false; cancelAnimationFrame(raf); anims.clear();
+      ro.disconnect(); io.disconnect(); document.removeEventListener('visibilitychange', onVis);
+      window.removeEventListener('cadteach:theme', onTheme); mq.removeEventListener?.('change', onTheme);
+      controls.dispose(); bar?.dispose();
+      scene.traverse((o) => { o.geometry?.dispose?.(); const m = o.material; (Array.isArray(m) ? m : m ? [m] : []).forEach((x) => { x.map?.dispose?.(); x.dispose?.(); }); });
+      envTex.dispose(); shadowTex?.dispose();
+      renderer.dispose(); renderer.domElement.remove();
+    },
+  };
+}
+
+// A carbide end mill you would recognise: chrome shank, coated flutes with a real helix, the tip at z = 0.
+// kind: 'flat' | 'ball' | 'chamfer' | 'drill'. Returns a Group.
+export function endMill(T, { R = 5, L = 60, flute = 22, kind = 'flat', z = 3, coat = 0x3a3d4a, shank = 0xd5dbe1 } = {}) {
+  const g = new T.Group();
+  const shankMat = new T.MeshStandardMaterial({ color: shank, metalness: 0.95, roughness: 0.18 });
+  const coatMat = new T.MeshStandardMaterial({ color: coat, metalness: 0.7, roughness: 0.32 });
+  // fluted body: radius dips into z grooves that twist up the tool (30° helix)
+  const rings = 40, segs = 72, helix = Math.tan((30 * Math.PI) / 180) / R;
+  const tipLen = kind === 'ball' ? R : kind === 'chamfer' ? R : kind === 'drill' ? R / Math.tan((70 * Math.PI) / 180) : 0;
+  const bodyLen = Math.max(0.5, flute - tipLen);
+  const pos = [], idx = [];
+  for (let i = 0; i <= rings; i++) {
+    const h = tipLen + (bodyLen * i) / rings;
+    for (let j = 0; j <= segs; j++) {
+      const a = (j / segs) * Math.PI * 2;
+      const ph = (a * z) - h * helix * z;
+      const groove = Math.pow(Math.max(0, Math.cos(ph)), 6);
+      const r = R * (1 - 0.2 * groove);
+      pos.push(r * Math.cos(a), r * Math.sin(a), h);
+    }
+  }
+  for (let i = 0; i < rings; i++) for (let j = 0; j < segs; j++) {
+    const a = i * (segs + 1) + j, b = a + segs + 1;
+    idx.push(a, a + 1, b, b, a + 1, b + 1);
+  }
+  const body = new T.BufferGeometry();
+  body.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
+  body.setIndex(idx); body.computeVertexNormals();
+  g.add(new T.Mesh(body, coatMat));
+  // tip
+  if (kind === 'ball') { const s = new T.SphereGeometry(R * 0.985, 48, 24, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2); s.rotateX(Math.PI / 2); s.translate(0, 0, R); g.add(new T.Mesh(s, coatMat)); }
+  else if (kind === 'chamfer' || kind === 'drill') { const c = new T.ConeGeometry(R * 0.985, tipLen, 48, 1, true); c.rotateX(-Math.PI / 2); c.translate(0, 0, tipLen / 2); g.add(new T.Mesh(c, coatMat)); }
+  else { const c = new T.CircleGeometry(R * 0.98, 48); c.rotateX(Math.PI); g.add(new T.Mesh(c, coatMat)); }
+  // neck chamfer + shank
+  const neck = new T.CylinderGeometry(R * 0.96, R * 0.82, R * 0.35, 48, 1, true); neck.rotateX(Math.PI / 2); neck.translate(0, 0, flute + R * 0.175);
+  g.add(new T.Mesh(neck, shankMat));
+  const sh = new T.CylinderGeometry(R, R, Math.max(1, L - flute - R * 0.35), 48); sh.rotateX(Math.PI / 2); sh.translate(0, 0, flute + R * 0.35 + (L - flute - R * 0.35) / 2);
+  g.add(new T.Mesh(sh, shankMat));
+  return g;
+}

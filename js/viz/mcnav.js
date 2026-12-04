@@ -186,18 +186,24 @@ function css() {
   if (cssDone || typeof document === 'undefined') return; cssDone = true;
   const s = document.createElement('style');
   s.textContent = `
-.mcv-bar{position:absolute;right:6px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:2px;background:rgba(246,247,249,.92);border:1px solid #b9c0c8;border-radius:6px;padding:3px;z-index:4;box-shadow:0 2px 8px rgba(20,30,40,.12)}
-.mcv-bar button{width:30px;height:30px;display:grid;place-items:center;border:0;border-radius:4px;background:transparent;color:#2b333b;cursor:pointer;padding:0}
-.mcv-bar button:hover{background:#dbe8fb;color:#123c78}
-.mcv-bar button[aria-pressed=true]{background:#2b333b;color:#fff}
-.mcv-bar hr{border:0;border-top:1px solid #cfd5db;margin:2px 3px}
-.mcv-gn{position:absolute;left:8px;bottom:8px;pointer-events:none;z-index:3;display:flex;align-items:flex-end;gap:6px}
-.mcv-gn svg{overflow:visible}
-.mcv-gn b{font:700 12px/1 "Barlow Condensed",system-ui,sans-serif;color:#1d232a;background:rgba(246,247,249,.88);border-radius:3px;padding:3px 5px;letter-spacing:.02em}
-.mcv-help{position:absolute;right:44px;top:50%;transform:translateY(-50%);background:rgba(255,255,255,.97);border:1px solid #b9c0c8;border-radius:6px;padding:8px 10px;font:12px/1.5 system-ui,sans-serif;color:#1d232a;z-index:5;width:250px;box-shadow:0 4px 14px rgba(20,30,40,.16)}
-.mcv-help b{display:block;margin-bottom:2px}
-.mcv-help kbd{font:11px ui-monospace,monospace;background:#eef1f4;border:1px solid #cfd5db;border-radius:3px;padding:0 3px}
-@media (max-width:600px){.mcv-bar{top:auto;bottom:6px;transform:none;flex-direction:row;padding:2px}.mcv-bar button{width:26px;height:26px}.mcv-bar button svg{width:16px;height:16px}.mcv-bar hr{border-top:0;border-left:1px solid #cfd5db;margin:3px 2px}.mcv-gn{bottom:40px}.mcv-help{right:6px;bottom:40px;top:auto;transform:none;width:min(240px,calc(100% - 12px))}}`;
+.mcv-bar{position:absolute;right:8px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:2px;padding:4px;z-index:4;border-radius:12px;
+  background:color-mix(in srgb,var(--surface,#fff) 72%,transparent);-webkit-backdrop-filter:saturate(1.8) blur(14px);backdrop-filter:saturate(1.8) blur(14px);
+  border:1px solid var(--hair,rgba(0,0,0,.08));box-shadow:0 6px 20px -8px rgba(0,0,0,.25)}
+.mcv-bar button{width:30px;height:30px;display:grid;place-items:center;border:0;border-radius:8px;background:transparent;color:var(--ink-2,#424245);cursor:pointer;padding:0;transition:background-color .15s,color .15s,transform .3s cubic-bezier(.2,.9,.25,1)}
+.mcv-bar button:hover{background:color-mix(in srgb,var(--feed,#0071e3) 12%,transparent);color:var(--feed,#0071e3)}
+.mcv-bar button:active{transform:scale(.92);transition-duration:.06s}
+.mcv-bar button[aria-pressed=true]{background:color-mix(in srgb,var(--feed,#0071e3) 16%,transparent);color:var(--feed,#0071e3)}
+.mcv-bar hr{border:0;border-top:1px solid var(--line,#d2d2d7);margin:2px 4px}
+.mcv-gn{position:absolute;left:10px;bottom:10px;pointer-events:none;z-index:3;display:flex;align-items:flex-end;gap:6px}
+.mcv-gn svg{overflow:visible;filter:drop-shadow(0 1px 1px rgba(0,0,0,.15))}
+.mcv-gn b{font:600 11px/1 "Barlow",system-ui,sans-serif;color:var(--ink-2,#424245);background:color-mix(in srgb,var(--surface,#fff) 75%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid var(--hair,rgba(0,0,0,.08));border-radius:999px;padding:4px 8px;letter-spacing:.01em}
+.mcv-gn b:empty{display:none}
+.mcv-help{position:absolute;right:50px;top:50%;transform:translateY(-50%);background:color-mix(in srgb,var(--surface,#fff) 88%,transparent);-webkit-backdrop-filter:saturate(1.8) blur(16px);backdrop-filter:saturate(1.8) blur(16px);border:1px solid var(--hair,rgba(0,0,0,.08));border-radius:12px;padding:10px 12px;font:12px/1.55 "Barlow",system-ui,sans-serif;color:var(--ink,#1d1d1f);z-index:5;width:260px;box-shadow:0 18px 40px -16px rgba(0,0,0,.35);animation:mcv-in .35s cubic-bezier(.2,.9,.25,1)}
+@keyframes mcv-in{from{opacity:0;transform:translateY(-50%) scale(.96)}}
+.mcv-help b{display:block;margin-bottom:3px}
+.mcv-help kbd{font:11px ui-monospace,monospace;background:var(--sunken,#f2f2f5);border:1px solid var(--line,#d2d2d7);border-radius:4px;padding:0 4px}
+@media (max-width:600px){.mcv-bar{top:auto;bottom:8px;transform:none;flex-direction:row;padding:3px}.mcv-bar button{width:28px;height:28px}.mcv-bar button svg{width:16px;height:16px}.mcv-bar hr{border-top:0;border-left:1px solid var(--line,#d2d2d7);margin:4px 2px}.mcv-gn{bottom:46px}.mcv-help{right:8px;bottom:46px;top:auto;transform:none;width:min(250px,calc(100% - 16px));animation:none}}
+@media (prefers-reduced-transparency:reduce){.mcv-bar,.mcv-gn b,.mcv-help{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--surface,#fff)}}`;
   document.head.append(s);
 }
 
@@ -230,7 +236,7 @@ export function mcViewBar(T, host, nav, opts = {}) {
   gn.innerHTML = '<svg width="52" height="52" viewBox="-26 -26 52 52"></svg><b></b>';
   host.append(gn);
   const gsvg = gn.querySelector('svg'), gname = gn.querySelector('b');
-  const AX = [[1, 0, 0, '#d62828', 'X'], [0, 1, 0, '#2a9d47', 'Y'], [0, 0, 1, '#1d4ed8', 'Z']];
+  const AX = [[1, 0, 0, '#ff3b30', 'X'], [0, 1, 0, '#34c759', 'Y'], [0, 0, 1, '#0a84ff', 'Z']];
   const drawGnomon = () => {
     const q = nav.camera.quaternion.clone().invert();
     gsvg.innerHTML = AX.map(([x, y, z, c, l]) => {

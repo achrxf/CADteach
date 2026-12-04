@@ -2,13 +2,9 @@
 // and a tool running along it. Three.js is loaded lazily the first time a
 // preview is shown so the rest of the site stays light.
 
+import { createStage, endMill, cssVar, reducedMotion, isDarkTheme, three } from './stage3d.js';
 let THREE = null;
-import { McControls } from './mcnav.js';
-async function load() {
-  if (!THREE) {
-    THREE = await import('three');
-  }
-}
+async function load() { THREE = await three(); }
 
 const css = (name, el = document.documentElement) => getComputedStyle(el).getPropertyValue(name).trim() || '#888';
 const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -471,86 +467,62 @@ let partMat = null;
 function mesh(T, geo) { return new T.Mesh(geo, partMat); }
 
 // ---------------------------------------------------------------------------
+// The backplot: machined part, ghost stock, the toolpath in fat lines (faint full path, bright trail,
+// dashed amber rapids), a real end mill running along it, a soft shadow under it all.
+let introDone = false;
 export async function mountPreview(el, kind, { autoRotate = true, onTick = null } = {}) {
   await load();
   const T = THREE;
   const make = scenes[kind] || scenes.contour;
   const sc = make();
+  const fitBox = () => new T.Box3(new T.Vector3(cx - 66, cy - 46, -8), new T.Vector3(cx + 66, cy + 46, 40));
+  const st = await createStage(el, { fit: fitBox, onTheme: () => applyColors(), exposure: 1.0, viewBar: false });
+  const { scene, camera, controls } = st;
+  const c = (n) => cssVar(n, el);
 
-  const renderer = new T.WebGLRenderer({ antialias: true, alpha: true });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-  el.append(renderer.domElement);
-  renderer.domElement.style.cssText = 'display:block;width:100%;height:100%;touch-action:pan-y;user-select:none;-webkit-user-select:none';
-
-  const scene = new T.Scene();
-  const camera = new T.PerspectiveCamera(32, 1, 1, 2000);
-  camera.up.set(0, 0, 1);
-  camera.position.set(cx + 105, cy - 135, 115);
-  // Mastercam navigation; on touch one finger still scrolls the page, two fingers turn the model.
-  const controls = new McControls(T, camera, renderer.domElement, { touchScroll: true, fit: () => new T.Box3(new T.Vector3(cx - 70, cy - 50, -10), new T.Vector3(cx + 70, cy + 50, 40)) });
-  controls.target.set(cx, cy, 8); controls.update();
-  let auto = autoRotate && !reduceMotion();
-  controls.addEventListener('start', () => { auto = false; }); controls.addEventListener('change', () => { auto = false; });
-
-  scene.add(new T.HemisphereLight(0xffffff, 0x445566, 1.6));
-  const sun = new T.DirectionalLight(0xffffff, 1.8);
-  sun.position.set(80, -120, 200);
-  scene.add(sun);
-
-  const disposables = [];
+  // materials
   const mats = {};
-  // Colours come from the tokens in scope of the stage, so a dark machine panel can re-tint the scene.
-  const applyColors = () => {
-    const c = (n) => css(n, el);
-    mats.part.color.set(c('--part'));
-    mats.edge.color.set(c('--ink-3'));
-    mats.trail.color.set(c('--feed'));
-    mats.full.color.set(c('--feed'));
-    mats.rapid.color.set(c('--rapid'));
-    mats.tool.color.set(c('--ink-2'));
-  };
-  mats.part = new T.MeshStandardMaterial({ metalness: 0.35, roughness: 0.55 });
+  mats.part = st.materials.metal(0xc5ccd4, { roughness: 0.3, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
   partMat = mats.part;
-  mats.edge = new T.LineBasicMaterial({ transparent: true, opacity: 0.6 });
-  mats.full = new T.LineBasicMaterial({ transparent: true, opacity: 0.55 });
-  mats.trail = new T.LineBasicMaterial();
-  mats.rapid = new T.LineDashedMaterial({ dashSize: 2.5, gapSize: 2 });
-  mats.tool = new T.MeshStandardMaterial({ metalness: 0.7, roughness: 0.3 });
-  applyColors();
+  mats.edge = new T.LineBasicMaterial({ transparent: true, opacity: 0.35 });
+  mats.stock = st.materials.glass(0x9fb4c8, { opacity: 0.07 });
+  mats.stockEdge = new T.LineBasicMaterial({ transparent: true, opacity: 0.5 });
 
   let part = sc.part(T);
   if (part.isBufferGeometry) part = mesh(T, part);
+  part.traverse?.((o) => { if (o.isMesh) o.material = mats.part; });
   scene.add(part);
-  // stock outline
-  const stockEdges = new T.LineSegments(new T.EdgesGeometry(new T.BoxGeometry(STOCK.x, STOCK.y, STOCK.z).translate(STOCK.x / 2, STOCK.y / 2, STOCK.z / 2)), mats.edge);
-  scene.add(stockEdges);
+  const partEdges = [];
+  part.traverse?.((o) => { if (o.isMesh) { const e = new T.LineSegments(new T.EdgesGeometry(o.geometry, 25), mats.edge); e.position.copy(o.position); e.rotation.copy(o.rotation); e.scale.copy(o.scale); o.parent === scene ? scene.add(e) : o.parent.add(e); partEdges.push(e); } });
+  // stock as a ghost block
+  const sg = new T.BoxGeometry(STOCK.x, STOCK.y, STOCK.z).translate(STOCK.x / 2, STOCK.y / 2, STOCK.z / 2);
+  scene.add(new T.Mesh(sg, mats.stock));
+  scene.add(new T.LineSegments(new T.EdgesGeometry(sg), mats.stockEdge));
+  scene.add(st.contactShadow(new T.Box3(new T.Vector3(0, 0, 0), new T.Vector3(STOCK.x, STOCK.y, STOCK.z)), { opacity: 0.3, spread: 1.5 }));
 
-  // toolpath: full (faint feed), rapids (dashed amber), trail (bright feed, grows)
+  // toolpath
   const P = sc.path;
   const feedSegs = [], rapidSegs = [];
   for (let i = 1; i < P.length; i++) (P[i][3] ? rapidSegs : feedSegs).push(P[i - 1][0], P[i - 1][1], P[i - 1][2], P[i][0], P[i][1], P[i][2]);
-  const segGeo = (arr) => { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(arr, 3)); return g; };
-  const full = new T.LineSegments(segGeo(feedSegs), mats.full);
-  const rapid = new T.LineSegments(segGeo(rapidSegs), mats.rapid);
-  rapid.computeLineDistances();
-  scene.add(full, rapid);
-  const trailGeo = segGeo(feedSegs);
-  const trail = new T.LineSegments(trailGeo, mats.trail);
-  trailGeo.setDrawRange(0, 0);
-  scene.add(trail);
+  const full = st.fatLines(feedSegs, { width: 1.4, opacity: 0.4 });
+  const rapid = st.fatLines(rapidSegs, { width: 1.6, dashed: true, dash: 2.5, gap: 2 });
+  const trail = st.fatLines(feedSegs, { width: 2.8 });
+  trail.geometry.instanceCount = 0;
+  scene.add(full, rapid, trail);
 
   // tool
-  // The tool's origin is its tip, so path points are tip positions.
-  const tool = new T.Group();
-  const cyl = (r, h, z0) => { const g = new T.CylinderGeometry(r, r, h, 32); g.rotateX(Math.PI / 2); g.translate(0, 0, z0 + h / 2); return new T.Mesh(g, mats.tool); };
-  if (sc.tool === 'ball') {
-    const sg = new T.SphereGeometry(sc.toolR, 32, 16); sg.translate(0, 0, sc.toolR);
-    tool.add(new T.Mesh(sg, mats.tool), cyl(sc.toolR, sc.toolH - sc.toolR, sc.toolR));
-  } else if (sc.tool === 'chamfer') {
-    const cg = new T.ConeGeometry(sc.toolR, sc.toolR, 32); cg.rotateX(-Math.PI / 2); cg.translate(0, 0, sc.toolR / 2);
-    tool.add(new T.Mesh(cg, mats.tool), cyl(sc.toolR, sc.toolH - sc.toolR, sc.toolR));
-  } else tool.add(cyl(sc.toolR, sc.toolH, 0));
+  const tool = endMill(T, { R: sc.toolR, L: sc.toolH, flute: Math.min(sc.toolH * 0.55, sc.toolR * 4.4), kind: sc.tool === 'ball' ? 'ball' : sc.tool === 'chamfer' ? 'chamfer' : 'flat' });
   scene.add(tool);
+
+  const applyColors = () => {
+    const dark = isDarkTheme();
+    mats.part.color.set(dark ? 0xaab4be : 0xc9d0d8);
+    mats.edge.color.set(dark ? 0xe8eef4 : 0x1d1d1f); mats.edge.opacity = dark ? 0.22 : 0.3;
+    mats.stockEdge.color.set(c('--ink-3')); mats.stockEdge.opacity = dark ? 0.45 : 0.55;
+    full.material.color.set(c('--feed')); trail.material.color.set(c('--feed')); rapid.material.color.set(c('--rapid'));
+    st.invalidate();
+  };
+  applyColors();
 
   // timing along path (rapids 4× faster)
   const seg = [];
@@ -562,24 +534,7 @@ export async function mountPreview(el, kind, { autoRotate = true, onTick = null 
     if (!P[i][3]) feedIdx++;
     total += dur;
   }
-
-  const resize = () => {
-    const w = el.clientWidth, h = el.clientHeight;
-    if (!w || !h) return;
-    renderer.setSize(w, h, false);
-    camera.aspect = w / h;
-    camera.updateProjectionMatrix();
-  };
-  const ro = new ResizeObserver(resize);
-  ro.observe(el);
-  resize();
-
-  let visible = true;
-  const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; });
-  io.observe(el);
-
-  const animateTool = !reduceMotion();
-  let raf, t0 = performance.now(), running = true;
+  let lastTick = 0;
   const place = (t) => {
     const tt = t % (total + 1.5);
     let lo = 0, hi = seg.length - 1;
@@ -587,9 +542,8 @@ export async function mountPreview(el, kind, { autoRotate = true, onTick = null 
     const s = seg[lo];
     const f = Math.min(1, Math.max(0, (tt - s.start) / s.dur));
     tool.position.set(s.a[0] + (s.b[0] - s.a[0]) * f, s.a[1] + (s.b[1] - s.a[1]) * f, s.a[2] + (s.b[2] - s.a[2]) * f);
-    // trail: all feed segments before this one
-    trailGeo.setDrawRange(0, s.done * 2);
-    // Readout for the DRO: X/Y from the stock centre, Z from the stock top (like a part zero).
+    tool.rotation.z -= 0.35; // the spindle turns
+    trail.geometry.instanceCount = s.done;
     if (onTick) {
       const now = performance.now();
       if (now - lastTick > 70) {
@@ -599,35 +553,38 @@ export async function mountPreview(el, kind, { autoRotate = true, onTick = null 
       }
     }
   };
-  let lastTick = 0;
-  const frame = () => {
-    if (!running) return;
-    raf = requestAnimationFrame(frame);
-    if (!visible) return;
-    if (auto) controls.rotate(0.0025, 0);
-    controls.update();
-    if (animateTool) place((performance.now() - t0) / 1000);
-    renderer.render(scene, camera);
-  };
-  if (!animateTool) {
-    tool.position.set(P[0][0], P[0][1], P[0][2]); trailGeo.setDrawRange(0, feedSegs.length);
-    onTick?.({ x: P[0][0] - cx, y: P[0][1] - cy, z: P[0][2] - STOCK.z, rapid: true, block: 0, to: [P[0][0] - cx, P[0][1] - cy, P[0][2] - STOCK.z], blocks: seg.length, still: true });
+
+  // camera: an easy iso, with a one-time fly-in the first time the app shows a backplot
+  controls.target.set(cx, cy, 8);
+  const home = () => { camera.position.set(cx + 105, cy - 135, 115); controls.target.set(cx, cy, 8); controls.update(); };
+  home();
+  const motion = !reducedMotion();
+  let auto = autoRotate && motion;
+  controls.addEventListener('start', () => { auto = false; });
+  if (motion && !introDone) {
+    introDone = true;
+    const t0 = performance.now(), from = new T.Vector3(cx + 190, cy - 40, 60), to = camera.position.clone();
+    camera.position.copy(from); controls.update();
+    st.animate((now) => {
+      const t = (now - t0) / 1000, w = (2 * Math.PI) / 0.9, e = t >= 1.4 ? 1 : 1 - (1 + w * t) * Math.exp(-w * t);
+      camera.position.lerpVectors(from, to, e); controls.update();
+      return t < 1.4;
+    });
   }
-  frame();
 
-  const onTheme = () => applyColors();
-  window.addEventListener('cadteach:theme', onTheme);
+  const animateTool = motion;
+  const t0 = performance.now();
+  if (animateTool) {
+    st.animate((now, dt) => {
+      if (auto) controls.rotate(dt * 0.12, 0);
+      place((now - t0) / 1000);
+      return true;
+    });
+  } else {
+    tool.position.set(P[0][0], P[0][1], P[0][2]); trail.geometry.instanceCount = feedSegs.length / 6;
+    onTick?.({ x: P[0][0] - cx, y: P[0][1] - cy, z: P[0][2] - STOCK.z, rapid: true, block: 0, to: [P[0][0] - cx, P[0][1] - cy, P[0][2] - STOCK.z], blocks: seg.length, still: true });
+    st.invalidate();
+  }
 
-  return () => {
-    running = false;
-    cancelAnimationFrame(raf);
-    ro.disconnect();
-    io.disconnect();
-    window.removeEventListener('cadteach:theme', onTheme);
-    controls.dispose();
-    scene.traverse((o) => { o.geometry?.dispose?.(); });
-    Object.values(mats).forEach((m) => m.dispose());
-    renderer.dispose();
-    renderer.domElement.remove();
-  };
+  return () => st.dispose();
 }

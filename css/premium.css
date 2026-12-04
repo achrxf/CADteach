@@ -218,7 +218,7 @@ input[type='checkbox'], input[type='radio'] { accent-color: var(--feed); }
   border-radius: 12px; border: 1px solid var(--m-line); background: var(--m-screen);
   box-shadow: inset 0 1px 3px rgb(0 0 0 / .08), var(--sh-1);
 }
-.screen .hero-stage, .screen .op-stage, .asm-stage {
+.screen .hero-stage, .screen .op-stage, .asm-stage, .part-stage, .sel3d-stage {
   background:
     linear-gradient(var(--m-grid) 1px, transparent 1px) 0 0 / 22px 22px,
     linear-gradient(90deg, var(--m-grid) 1px, transparent 1px) 0 0 / 22px 22px,
@@ -521,3 +521,81 @@ body { transition: background-color .35s ease, color .35s ease; }
 /* theme change cross-fades instead of flashing (View Transitions, where supported) */
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .35s; animation-timing-function: ease; }
 @media (prefers-reduced-motion: reduce) { ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .15s; } }
+
+/* 3D stages: hints and legends float as small glass pills */
+.stage-hint, .stage-legend { z-index: 3; }
+.stage-hint { left: 10px; top: 10px; padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 500; color: var(--ink-2);
+  background: color-mix(in srgb, var(--surface) 72%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border: 1px solid var(--hair); }
+.stage-legend { padding: 3px 10px; font-size: 11.5px; border-radius: 999px; background: color-mix(in srgb, var(--surface) 72%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border: 1px solid var(--hair); }
+.stage3d-canvas { animation: stage-in .6s ease-out both; }
+@keyframes stage-in { from { opacity: 0; } }
+
+/* the How-to-select window copies Mastercam's own graphics window (grey gradient), so its overlays stay light in both themes */
+.mc-3d { --surface: #ffffff; --ink: #1d1d1f; --ink-2: #424245; --ink-3: #6e6e73; --line: #d2d2d7; --hair: rgb(0 0 0 / .1); --feed: #0071e3; --sunken: #f2f2f5;
+  background: linear-gradient(#8f9cab, #eef1f4 78%); }
+.mc-hint3d { left: 50%; right: auto; bottom: auto; top: 10px; transform: translateX(-50%); max-width: calc(100% - 120px); text-align: center;
+  border-radius: 999px !important; padding: 4px 12px !important; background: rgb(255 255 255 / .8) !important; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: 0 2px 10px -4px rgb(0 0 0 / .25); }
+.mc-hint3d { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* =====================================================================
+   v1.18 — 2D drawings: drafting well, machined stock, steel tools, glowing toolpaths
+   ===================================================================== */
+:root {
+  --vz-well-a: #fbfcfe; --vz-well-b: #f1f4f8; --vz-grid: rgb(0 60 140 / .05);
+  --vz-s0: #dfe4ea; --vz-s1: #c3cbd4; --vz-hatch: rgb(29 29 31 / .12);
+  --vz-t0: #8b96a1; --vz-t1: #f3f5f7; --vz-t2: #d2d8de; --vz-t3: #7c8792; --vz-edge: #3a4550;
+  --vz-glow: rgb(0 113 227 / .28);
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) {
+  --vz-well-a: #161b22; --vz-well-b: #0e1217; --vz-grid: rgb(255 255 255 / .04);
+  --vz-s0: #4a535d; --vz-s1: #333a42; --vz-hatch: rgb(255 255 255 / .1);
+  --vz-t0: #3f4750; --vz-t1: #aeb7c0; --vz-t2: #7d8792; --vz-t3: #353c44; --vz-edge: #c9d1d9;
+  --vz-glow: rgb(64 156 255 / .45);
+} }
+:root[data-theme='dark'] {
+  --vz-well-a: #161b22; --vz-well-b: #0e1217; --vz-grid: rgb(255 255 255 / .04);
+  --vz-s0: #4a535d; --vz-s1: #333a42; --vz-hatch: rgb(255 255 255 / .1);
+  --vz-t0: #3f4750; --vz-t1: #aeb7c0; --vz-t2: #7d8792; --vz-t3: #353c44; --vz-edge: #c9d1d9;
+  --vz-glow: rgb(64 156 255 / .45);
+}
+.vz-t0 { stop-color: var(--vz-t0); } .vz-t1 { stop-color: var(--vz-t1); } .vz-t2 { stop-color: var(--vz-t2); } .vz-t3 { stop-color: var(--vz-t3); }
+.vz-s0 { stop-color: var(--vz-s0); } .vz-s1 { stop-color: var(--vz-s1); }
+
+.viz { border-radius: var(--r-lg); border: 1px solid var(--hair); box-shadow: var(--sh-1); }
+.viz-head { padding: 14px 16px 0; }
+.viz-head h4 { font: 600 1.05rem/1.2 var(--f-head); letter-spacing: .005em; }
+.viz-hint { padding: 2px 9px; border-radius: 999px; background: var(--feed-soft); font-size: 11px; }
+.viz svg {
+  width: calc(100% - 20px); margin: 10px 10px 6px; border-radius: 12px;
+  background:
+    linear-gradient(var(--vz-grid) 1px, transparent 1px) 0 0 / 20px 20px,
+    linear-gradient(90deg, var(--vz-grid) 1px, transparent 1px) 0 0 / 20px 20px,
+    radial-gradient(ellipse at 50% 30%, var(--vz-well-a), var(--vz-well-b));
+  box-shadow: inset 0 0 0 1px var(--hair);
+}
+.viz svg.drag-x:hover, .viz svg.tap-seg:hover { background-color: transparent; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--feed) 35%, var(--hair)); }
+.viz-controls { padding: 6px 16px 16px; }
+.viz-caption { padding: 0 16px 16px; line-height: 1.55; }
+.viz svg.viz-swap > * { animation: vz-swap .32s ease-out both; }
+@keyframes vz-swap { from { opacity: .35; } }
+
+/* material: a machined block with a light hatch, air stays clear */
+.v-part { fill: url(#vz-stock); }
+.v-hatch { stroke: var(--vz-hatch); stroke-width: 1; }
+.v-air, .v-air-c { fill: var(--vz-well-a); }
+.v-stock-light { fill: color-mix(in srgb, var(--vz-s0) 55%, transparent); }
+.v-stock { fill: color-mix(in srgb, var(--rapid) 18%, transparent); stroke: var(--rapid); }
+/* tools are steel, not white blobs */
+.v-tool { fill: url(#vz-tool); stroke: var(--vz-edge); stroke-width: 1.2; }
+.v-tool-ghost { fill: url(#vz-tool); fill-opacity: .4; stroke: var(--vz-edge); stroke-opacity: .55; stroke-width: 1.1; stroke-dasharray: 4 3; }
+.v-tool-bad { fill: var(--mistake-soft); stroke: var(--mistake); }
+/* toolpaths: rounded, with a soft glow; rapids amber dashes */
+.v-feed, .v-feed-c, .v-feed-rect { stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 3px var(--vz-glow)); }
+.v-feed { stroke-width: 2.6; }
+.v-rapid { stroke-width: 1.8; stroke-linecap: round; stroke-dasharray: 5 5; }
+.v-engage { stroke-width: 5; filter: drop-shadow(0 0 4px color-mix(in srgb, var(--rapid) 60%, transparent)); }
+.v-chain { stroke: var(--ink-2); stroke-width: 1.3; }
+/* labels sit on a halo of the well, not the card */
+.v-label, .v-label-strong, .v-label-plane, .v-label-num, .v-label-bad { stroke: var(--vz-well-a); }
+.v-label-strong { font-weight: 650; }
+@media (prefers-reduced-motion: reduce) { .viz svg.viz-swap > * { animation: none; } }

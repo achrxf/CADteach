@@ -2,9 +2,9 @@
 // with the tool on it. Shares its timeline with the 2D drawing (setProgress 0..1).
 //   const v = await mount3d(el, { solid, moves, tool, chains }); v.setProgress(t); v.setChains(list); v.dispose();
 
-import { McControls, mcViewBar } from './mcnav.js';
+import { createStage, cssVar, isDarkTheme, three, endMill } from './stage3d.js';
 let T = null;
-const FEED = 0x1f5fd6, RAPID = 0xe0a800;
+const FEED = 0x0071e3, RAPID = 0xe08a00;
 
 function shapeFrom(pts, T) {
   const s = new T.Shape(); pts.forEach(([x, y], i) => (i ? s.lineTo(x, -y) : s.moveTo(x, -y))); s.closePath(); return s;
@@ -12,8 +12,9 @@ function shapeFrom(pts, T) {
 
 function buildSolid(solid, T) {
   const g = new T.Group();
-  const mat = new T.MeshStandardMaterial({ color: 0xc3c8ce, metalness: 0.25, roughness: 0.55, side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
-  const edgeMat = new T.LineBasicMaterial({ color: 0x20262d });
+  const mat = new T.MeshStandardMaterial({ color: 0xc9d0d8, metalness: 0.55, roughness: 0.36, side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
+  const edgeMat = new T.LineBasicMaterial({ color: 0x20262d, transparent: true, opacity: 0.45 });
+  g.userData.mat = mat; g.userData.edgeMat = edgeMat;
   const add = (geo) => { g.add(new T.Mesh(geo, mat)); g.add(new T.LineSegments(new T.EdgesGeometry(geo, 30), edgeMat)); };
   if (solid.kind === 'layers') {
     for (const L of solid.layers) {
@@ -38,37 +39,37 @@ function buildSolid(solid, T) {
 }
 
 function toolMesh(tool, T) {
-  const g = new T.Group(), mat = new T.MeshStandardMaterial({ color: 0xe6e9ec, metalness: 0.7, roughness: 0.3, transparent: true, opacity: 0.9 });
   const r = tool.r, H = Math.max(40, r * 6);
-  const cyl = (rad, h, z0) => { const c = new T.CylinderGeometry(rad, rad, h, 32); c.rotateX(Math.PI / 2); c.translate(0, 0, z0 + h / 2); return new T.Mesh(c, mat); };
-  if (tool.type === 'ball') { const s = new T.SphereGeometry(r, 24, 12); s.translate(0, 0, r); g.add(new T.Mesh(s, mat), cyl(r, H - r, r)); }
-  else if (tool.type === 'chamfer') { const c = new T.ConeGeometry(r, r, 32); c.rotateX(-Math.PI / 2); c.translate(0, 0, r / 2); g.add(new T.Mesh(c, mat), cyl(r, H - r, r)); }
-  else if (tool.type === 'drill') { const c = new T.ConeGeometry(r, r * 0.6, 32); c.rotateX(-Math.PI / 2); c.translate(0, 0, r * 0.3); g.add(new T.Mesh(c, mat), cyl(r, H, r * 0.6)); }
-  else g.add(cyl(r, tool.type === 'face' ? 14 : H, 0));
-  if (tool.type === 'face') g.add(cyl(r * 0.4, 50, 14));
+  const kind = tool.type === 'ball' ? 'ball' : tool.type === 'chamfer' ? 'chamfer' : tool.type === 'drill' ? 'drill' : 'flat';
+  const g = endMill(T, { R: r, L: tool.type === 'face' ? 18 : H, flute: tool.type === 'face' ? 8 : Math.min(H * 0.5, r * 4.5), kind, z: tool.type === 'drill' ? 2 : 3 });
+  g.traverse((o) => { if (o.isMesh) { o.material.transparent = true; o.material.opacity = 0.92; } });
   return g;
 }
 
 export async function mount3d(el, data) {
-  if (!T) T = await import('three');
-  const renderer = new T.WebGLRenderer({ antialias: true, alpha: true });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-  el.append(renderer.domElement);
-  renderer.domElement.style.cssText = 'display:block;width:100%;height:100%;touch-action:none;user-select:none';
-  const scene = new T.Scene();
-  scene.add(new T.HemisphereLight(0xffffff, 0x6b7785, 1.6));
-  const sun = new T.DirectionalLight(0xffffff, 1.4); sun.position.set(-200, -300, 500); scene.add(sun);
-  const solid = buildSolid(data.solid, T); scene.add(solid);
+  T = await three();
+  let shaded = true, solid = null;
+  const st = await createStage(el, {
+    touchScroll: false, shadingButton: true,
+    fit: () => new T.Box3().setFromObject(solid),
+    onShading: () => { shaded = !shaded; solid.traverse((o) => { if (o.isMesh) o.material.wireframe = !shaded; }); st.bar.setShading(shaded); st.invalidate(); },
+    onTheme: () => { themeCols(); redraw(); },
+  });
+  const { scene, camera, controls, renderer } = st;
+  const bar = st.bar;
+  solid = buildSolid(data.solid, T); scene.add(solid);
 
   const box = new T.Box3().setFromObject(solid);
+  scene.add(st.contactShadow(box, { opacity: 0.26, spread: 1.4 }));
+  let INK = 0x19222c;
+  const themeCols = () => {
+    const dark = false; // this window copies Mastercam's light graphics window in both themes
+    INK = 0x19222c;
+    solid.userData.mat.color.set(dark ? 0xaab4be : 0xc9d0d8);
+    solid.userData.edgeMat.color.set(dark ? 0xffffff : 0x20262d); solid.userData.edgeMat.opacity = dark ? 0.25 : 0.45;
+  };
+  themeCols();
   const c = box.getCenter(new T.Vector3()), size = box.getSize(new T.Vector3()).length();
-  const camera = new T.PerspectiveCamera(32, 1, 1, 20000); camera.up.set(0, 0, 1);
-  let shaded = true;
-  const controls = new McControls(T, camera, renderer.domElement, {
-    fit: () => new T.Box3().setFromObject(solid),
-    onShading: () => { shaded = !shaded; solid.traverse((o) => { if (o.isMesh) o.material.wireframe = !shaded; }); bar.setShading(shaded); },
-  });
-  const bar = mcViewBar(T, el, controls, { shading: true });
   const dir = new T.Vector3(...(data.view === 'oblique' ? [0.35, -1, 0.75] : [-0.55, -0.95, 0.9])).normalize();
   camera.position.copy(c).add(dir.multiplyScalar(size * 1.35)); controls.target.copy(c); controls.update();
 
@@ -79,7 +80,7 @@ export async function mount3d(el, data) {
   const entGroup = new T.Group(), deco = new T.Group(); scene.add(entGroup, deco);
   for (const [id, pts] of Object.entries(ents)) {
     const v = pts.map((p) => new T.Vector3(...p)); if (data.closed?.[id]) v.push(v[0].clone());
-    const line = new T.Line(new T.BufferGeometry().setFromPoints(v), new T.LineBasicMaterial({ color: 0x19222c, transparent: true, depthTest: false }));
+    const line = new T.Line(new T.BufferGeometry().setFromPoints(v), new T.LineBasicMaterial({ color: INK, transparent: true, depthTest: false }));
     line.renderOrder = 3; line.userData.id = id; entGroup.add(line);
     objs[id] = { line, v };
   }
@@ -91,7 +92,7 @@ export async function mount3d(el, data) {
     deco.traverse((o) => { o.geometry?.dispose(); o.material?.dispose?.(); }); deco.clear();
     for (const [id, o] of Object.entries(objs)) {
       const p = state.picked.get(id);
-      const col = state.done ? 0x5b6570 : p ? data.roleCols[p.role] : state.hint.has(id) ? 0x1e9e5a : id === state.hover ? 0xf2a300 : 0x19222c;
+      const col = state.done ? 0x8e98a3 : p ? data.roleCols[p.role] : state.hint.has(id) ? 0x1e9e5a : id === state.hover ? 0xf2a300 : INK;
       o.line.material.color.set(col); o.line.material.opacity = state.done ? 0.45 : 1;
       if (state.done || !(p || id === state.hover || state.hint.has(id))) continue;
       const path = new T.CurvePath();
@@ -109,6 +110,7 @@ export async function mount3d(el, data) {
         cone.quaternion.setFromUnitVectors(Y, d); cone.position.copy(a).addScaledVector(d, h * 1.1); cone.renderOrder = 5; deco.add(cone);
       }
     }
+    st.invalidate();
   }
   redraw();
 
@@ -135,11 +137,17 @@ export async function mount3d(el, data) {
     if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5 || state.done) { down = null; return; }
     down = null; data.onPick?.(pickAt(e));
   });
+  let hovRaf = 0, hovEv = null;
   el2.addEventListener('pointermove', (e) => {
     if (e.buttons || state.done) return;
-    const h = pickAt(e), id = h ? h.id : null;
-    el2.style.cursor = id ? 'pointer' : '';
-    if (id !== state.hover) { state.hover = id; redraw(); data.onHover?.(id); }
+    hovEv = { clientX: e.clientX, clientY: e.clientY };
+    if (hovRaf) return;
+    hovRaf = requestAnimationFrame(() => {
+      hovRaf = 0;
+      const h = pickAt(hovEv), id = h ? h.id : null;
+      el2.style.cursor = id ? 'pointer' : '';
+      if (id !== state.hover) { state.hover = id; redraw(); data.onHover?.(id); }
+    });
   });
 
   // toolpath: one line-segment list, coloured per move, revealed with drawRange
@@ -153,12 +161,11 @@ export async function mount3d(el, data) {
       cum.push(cum.at(-1) + Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) / (m.rapid ? 4 : 1));
     }
   }
-  const pathGeo = new T.BufferGeometry();
-  pathGeo.setAttribute('position', new T.Float32BufferAttribute(segs, 3));
-  pathGeo.setAttribute('color', new T.Float32BufferAttribute(cols, 3));
-  const path = new T.LineSegments(pathGeo, new T.LineBasicMaterial({ vertexColors: true, depthTest: false, transparent: true, opacity: 0.95 }));
+  const path = st.fatLines(segs, { width: 2.4, depthTest: false, opacity: 0.98 });
+  if (cols.length) { path.geometry.setColors(cols); path.material.vertexColors = true; path.material.color.set(0xffffff); path.material.needsUpdate = true; }
   path.renderOrder = 2; // toolpaths show through the part, as in a backplot
   scene.add(path);
+  const pathGeo = { setDrawRange: (_a, n) => { path.geometry.instanceCount = Math.floor(n / 2); } };
   const tool = data.tool ? toolMesh(data.tool, T) : null;
   if (tool) { tool.visible = false; scene.add(tool); }
   const total = cum.at(-1) || 1;
@@ -172,21 +179,18 @@ export async function mount3d(el, data) {
       const k = Math.min(i, cum.length - 2), u = Math.min(1, (L - cum[k]) / ((cum[k + 1] - cum[k]) || 1));
       const a = segs.slice(k * 6, k * 6 + 3), b = segs.slice(k * 6 + 3, k * 6 + 6);
       if (a.length === 3) tool.position.set(a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u);
+      tool.rotation.z = -t * 120;
     }
+    st.invalidate();
   };
   setProgress(data.moves && data.moves.length ? 0 : 0);
   pathGeo.setDrawRange(0, data.moves && data.moves.length ? 0 : 0);
 
-  const sizeIt = () => { const w = el.clientWidth || 400, h = el.clientHeight || 260; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); };
-  const ro = new ResizeObserver(sizeIt); ro.observe(el); sizeIt();
-  if (data.view !== 'oblique') controls.setView('iso'); else controls.fit();
-  let raf = 0, alive = true;
-  const loop = () => { if (!alive) return; controls.update(); renderer.render(scene, camera); raf = requestAnimationFrame(loop); };
-  loop();
+  if (data.view !== 'oblique') controls.setViewNow('iso'); else controls.fitNow();
   return {
     setProgress,
     setState(st) { state = { ...state, ...st }; redraw(); },
     view(v) { controls.setView(v); },
-    dispose() { alive = false; cancelAnimationFrame(raf); ro.disconnect(); controls.dispose(); bar.dispose(); scene.traverse((o) => { o.geometry?.dispose(); [].concat(o.material || []).forEach((m) => m.dispose()); }); renderer.dispose(); renderer.domElement.remove(); },
+    dispose() { cancelAnimationFrame(hovRaf); deco.clear(); st.dispose(); },
   };
 }

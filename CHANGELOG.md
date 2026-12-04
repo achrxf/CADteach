@@ -2,6 +2,17 @@
 
 Versions follow `MAJOR.MINOR.PATCH`: a new product area or app platform is a major version, new toolpaths or tools are minor, fixes and content corrections are patches.
 
+## 1.18.0 — 2026-12-04
+
+- 3D rebuilt on one shared stage (js/viz/stage3d.js) for every view: home backplot, toolpath pages, practice parts, assemblies, How to select
+  - Studio lighting (room environment + ACES tone mapping): parts read as machined metal, with a soft contact shadow under them
+  - A real fluted carbide end mill (coated flutes, chrome shank) that spins as it runs the path; ball, chamfer and drill tips too
+  - Toolpaths in proper thick lines: faint full path, bright trail, dashed amber rapids; selected features glow blue, hovered ones amber
+  - Spring camera moves for Top / Front / Right / Iso / Fit, a one-time fly-in on the home backplot, a spring explode in "Where it goes"
+  - Frosted, theme-aware view toolbar, gnomon and hints; 3D backgrounds follow light and dark
+- Much less lag: views draw only when something changes (they used to redraw 60 times a second forever), stop when off-screen or the tab is hidden, cap the pixel ratio, drop resolution on a slow GPU, and hover picking runs at most once per frame. The turntable eases to a stop after a few seconds
+- 2D drawings: a drafting-grid well, machined-stock gradient with a light hatch, steel-gradient tools, rounded glowing toolpaths, cross-fade when you switch an option
+
 ## 1.17.0 — 2026-12-04
 
 - Apple-style colours and materials, and the same design in light and dark

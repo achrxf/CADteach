@@ -886,12 +886,17 @@ export function mountViz(kindFull, el) {
   const dragY = spec.dragY ? spec.controls.find((c) => c.key === spec.dragY) : ranges[1];
   const tapSeg = !dragX && segs[0];
   const hint = dragX ? `Drag the drawing ← → to change ${dragX.label.toLowerCase()}${dragY ? ` (↑ ↓ ${dragY.label.toLowerCase()} with a mouse)` : ''}` : tapSeg ? `Tap the drawing to switch ${tapSeg.label.toLowerCase()}` : '';
+  sharedDefs();
   el.innerHTML = `<figure class="viz" style="margin:0"><div class="viz-head"><h4>${esc(spec.title)}</h4>${hint ? `<span class="viz-hint" aria-hidden="true">${dragX ? '⇔ drag the drawing' : 'tap the drawing'}</span>` : ''}</div><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(spec.title)}${hint ? '. ' + esc(hint) : ''}" class="${dragX ? 'drag-x' : tapSeg ? 'tap-seg' : ''}" ${hint ? `title="${esc(hint)}"` : ''}></svg><div class="viz-controls">${controlsHtml}</div><figcaption class="viz-caption" aria-live="polite"></figcaption></figure>`;
   const svg = el.querySelector('svg');
   const cap = el.querySelector('figcaption');
-  const update = () => {
+  let first = true;
+  const update = (soft) => {
     stop();
     svg.innerHTML = spec.draw.call(spec, state);
+    // a discrete change (a button) cross-fades; a drag updates live
+    if (soft && !first && !matchMedia('(prefers-reduced-motion: reduce)').matches) { svg.classList.remove('viz-swap'); void svg.getBoundingClientRect(); svg.classList.add('viz-swap'); }
+    first = false;
     cap.innerHTML = spec.caption ? spec.caption.call(spec, state) : '';
     cap.hidden = !spec.caption;
     for (const c of spec.controls) {
@@ -909,7 +914,7 @@ export function mountViz(kindFull, el) {
   }, { signal: ac.signal });
   el.addEventListener('click', (e) => {
     const b = e.target.closest('button[data-val]');
-    if (b) { state[b.dataset.key] = b.dataset.val; update(); }
+    if (b) { state[b.dataset.key] = b.dataset.val; update(true); }
   }, { signal: ac.signal });
   // pointer handling on the drawing
   const snap = (c, v) => { v = Math.min(c.max, Math.max(c.min, v)); v = Math.round((v - c.min) / c.step) * c.step + c.min; return +v.toFixed(6); };
@@ -938,7 +943,7 @@ export function mountViz(kindFull, el) {
     if (drag && !drag.moved && tapSeg) {
       const opts = tapSeg.options.map((o) => o[0]);
       state[tapSeg.key] = opts[(opts.indexOf(state[tapSeg.key]) + 1) % opts.length];
-      update();
+      update(true);
     }
     drag = null; svg.classList.remove('dragging');
   };
@@ -946,6 +951,19 @@ export function mountViz(kindFull, el) {
   svg.addEventListener('pointercancel', () => { drag = null; svg.classList.remove('dragging'); }, { signal: ac.signal });
   update();
   return () => { stop(); ac.abort(); };
+}
+
+// Gradients shared by every drawing (tool steel, stock block); added once to the page.
+function sharedDefs() {
+  if (document.getElementById('viz-defs')) return;
+  const d = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  d.id = 'viz-defs'; d.setAttribute('aria-hidden', 'true'); d.setAttribute('width', '0'); d.setAttribute('height', '0');
+  d.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden';
+  d.innerHTML = `<defs>
+    <linearGradient id="vz-tool" x1="0" x2="1" y1="0" y2="0"><stop offset="0" class="vz-t0"/><stop offset=".38" class="vz-t1"/><stop offset=".62" class="vz-t2"/><stop offset="1" class="vz-t3"/></linearGradient>
+    <linearGradient id="vz-stock" x1="0" x2="0" y1="0" y2="1"><stop offset="0" class="vz-s0"/><stop offset="1" class="vz-s1"/></linearGradient>
+  </defs>`;
+  document.body.append(d);
 }
 
 function fmtVal(v, c) {
