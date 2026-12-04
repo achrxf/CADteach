@@ -953,7 +953,7 @@
     4,
     -4,
     -0.5,
-    "\u201cACHRAF\u201d in the panel",
+    "\u201cCADTEACH\u201d in the panel",
     "Engrave (V tool) \u2014 from the panel floor"
    ]
   ],
@@ -961,7 +961,7 @@
    "name": "Dog tag",
    "level": "beginner",
    "mat": "Stainless 304",
-   "blurb": "A stainless tag on a ball chain: a notch, a chain hole and your name engraved in a recessed panel.",
+   "blurb": "A stainless tag on a ball chain: a notch, a chain hole and CADTEACH engraved in a recessed panel. Swap in your own name once it runs.",
    "test": false,
    "tier": null,
    "op": null

@@ -97,12 +97,12 @@ outside(p, sk_rrect(120, 30, 5), 10, 'Contour — Ø10 end mill', (0, -15, -5))
 p.cut('8 × open slots 6.4 wide, round bottom', 'Slot Mill (Ø6) — or Contour, open chain', [cut_from(sk_slot(x, 1.2, x, 20, 6.4), 0, 11) for x in range(-42, 43, 12)], at=(0, 4, -5))
 p.cut('2 × Ø5.5 through, c’bore Ø10 × 5.5', 'Drill + Circle Mill', holes([(-52, -8), (52, -8)], 5.5, 11) + [cut_from(sk_circle(10, x, -8), 0, 5.5) for x in (-52, 52)], kind='hole')
 
-p = job(23, 'Dog tag', 'beginner', 'Stainless 304', 'A stainless tag on a ball chain: a notch, a chain hole and your name engraved in a recessed panel.')
+p = job(23, 'Dog tag', 'beginner', 'Stainless 304', 'A stainless tag on a ball chain: a notch, a chain hole and CADTEACH engraved in a recessed panel. Swap in your own name once it runs.')
 pts = [(-30, -18), (30, -18), (30, 12), (24, 18), (-24, 18), (-30, 12)]
 outside(p, sk_poly(pts, 4), 4, 'Contour — Ø6 end mill + tabs', (30, 0, -2), tabs=True)
 p.cut('Chain hole Ø5', 'Drill', holes([(-22, 10)], 5, 5), kind='hole')
 p.cut('Recessed panel 40 × 18, 0.5 deep', 'Pocket — Ø6 end mill, finish pass', cut_from(sk_rrect(40, 18, 3, 4, -4), 0, 0.5))
-p.cut('“ACHRAF” in the panel', 'Engrave (V tool) — from the panel floor', text_cut('ACHRAF', 6, 4, -4, 0.3, -0.5), at=(4, -4, -0.5))
+p.cut('“CADTEACH” in the panel', 'Engrave (V tool) — from the panel floor', text_cut('CADTEACH', 5, 4, -4, 0.3, -0.5), at=(4, -4, -0.5))
 
 # ------------------------------------------------------------------ intermediate
 p = job(24, 'Bicycle chainring 34T', 'intermediate', 'Al 7075-T6', 'Bolts to a bike crank: 34 teeth, a five-arm spider with curved windows and five bolt holes. Get the tooth roots right or the chain jumps.')

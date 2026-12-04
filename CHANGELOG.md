@@ -2,6 +2,10 @@
 
 Versions follow `MAJOR.MINOR.PATCH`: a new product area or app platform is a major version, new toolpaths or tools are minor, fixes and content corrections are patches.
 
+## 1.14.1 — 2026-12-04
+
+- Dog tag practice job: the engraving now reads CADTEACH instead of a personal name, so it makes sense for everyone (model, STEP, drawing and write-up updated)
+
 ## 1.14.0 — 2026-12-02
 
 - Pages use the whole screen: the content now stretches with the window (about 4% margin each side) instead of stopping at 1240 px; running text still keeps a readable line length

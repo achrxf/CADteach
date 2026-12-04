@@ -25,7 +25,7 @@ BLURBS = {
  20: 'Joins two M16 threaded rods: profile the hexagon, thread-mill the M16, counterbore the top and engrave the size on a flat.',
  21: 'A Ø100 coaster in acetal: an 8-point star pocket, a ring groove to catch the drips and four drain holes.',
  22: 'Screws under your desk and keeps eight cables in line: open slots and counterbored mounting holes. Ten minutes on the machine, a tidy desk for years.',
- 23: 'A stainless tag on a ball chain: a notch, a chain hole and your name engraved in a recessed panel.',
+ 23: 'A stainless tag on a ball chain: a notch, a chain hole and CADTEACH engraved in a recessed panel. Swap in your own name once it runs.',
  24: 'Bolts to a bike crank: 34 teeth, a five-arm spider with curved windows and five bolt holes. Get the tooth roots right or the chain jumps.',
  25: 'Holds a motor out at the end of a racing drone: the motor pad and its hole pattern, frame holes and triangular lightening windows. Light, stiff, crash-proof.',
  26: 'Pulls the heat out of a CPU: eight slots leave the fins, a seat for the fan on top, counterbored screw holes underneath.',

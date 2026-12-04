@@ -25,7 +25,7 @@ export const models3dGen = [{"id":16,"file":"models/part16.json","name":"Part 16
 ["C",-52.0,-8.0,0,"2 × Ø5.5 through, c’bore Ø10 × 5.5","Drill + Circle Mill"]]},{"id":23,"file":"models/part23.json","name":"Part 23 — Dog tag","mat":"Stainless 304","size":"60 × 36 × 4","stock":[65,41,7,3],"ops":6,"test":false,"feats":[["A",30,0,-2,"Outside profile, through (leave tabs)","Contour — Ø6 end mill + tabs"],
 ["B",-22.0,10.0,0,"Chain hole Ø5","Drill"],
 ["C",4.0,-4.0,-0.5,"Recessed panel 40 × 18, 0.5 deep","Pocket — Ø6 end mill, finish pass"],
-["D",4,-4,-0.5,"“ACHRAF” in the panel","Engrave (V tool) — from the panel floor"]]},{"id":24,"file":"models/part24.json","name":"Part 24 — Bicycle chainring 34T","mat":"Al 7075-T6","size":"Ø147.5 × 6","stock":[153,153,9,3],"ops":9,"test":false,"feats":[["A",74,0,-3,"Outside profile","Contour — Ø3 end mill in the tooth roots (R1.6), 2 depth cuts"],
+["D",4,-4,-0.5,"“CADTEACH” in the panel","Engrave (V tool) — from the panel floor"]]},{"id":24,"file":"models/part24.json","name":"Part 24 — Bicycle chainring 34T","mat":"Al 7075-T6","size":"Ø147.5 × 6","stock":[153,153,9,3],"ops":9,"test":false,"feats":[["A",74,0,-3,"Outside profile","Contour — Ø3 end mill in the tooth roots (R1.6), 2 depth cuts"],
 ["B",32,23,-3,"5 × spider windows, through","Dynamic Mill (Ø6) + Contour finish"],
 ["C",55.0,0.0,0,"5 × Ø10.5 bolt holes on PCD 110","Drill + Circle Mill (chamfer both sides)"],
 ["D",0.0,0.0,0,"Centre Ø40, through","Helix Bore + Contour"],
