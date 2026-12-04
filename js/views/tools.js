@@ -3,6 +3,7 @@ import { t } from '../i18n.js';
 import { ui } from '../icons.js';
 import { materials, materialGroups, gcodes, words } from '../data/reference.js';
 import { suggestedFz } from '../data/cutting.js';
+import { xCard } from './home.js';
 
 export function render(r) {
   const which = r.parts[1];
@@ -12,20 +13,74 @@ export function render(r) {
     title: t('tools'),
     html: html`<h1 class="page-title">${t('tools')}</h1>
       <p class="lede">The sums you do between the CAM station and the machine, done for you.</p>
-      <div class="strip" style="margin-top:20px">
-        <a href="#/tools/feeds"><h3>${t('feeds')}</h3><p>RPM, feed, chip thinning and metal removal rate. Metric or inch.</p></a>
-        <a href="#/tooling"><h3>All things tools</h3><p>Every Mastercam tool type, field by field, with standards, holders, inserts and cutting data.</p></a>
-        <a href="#/tools/gcode"><h3>${t('gcode')}</h3><p>Paste posted code and read what every line does, with warnings for risky blocks.</p></a>
-        <a href="#/fix"><h3>${t('fix')}</h3><p>Symptom → cause → parameter.</p></a>
-        <a href="#/glossary"><h3>${t('glossary')}</h3><p>EN / FR shop vocabulary.</p></a>
-        <a href="#/quiz"><h3>Test yourself</h3><p>Quizzes on every toolpath: problems at the machine, picking the toolpath, the fields.</p></a>
-        <a href="#/cad"><h3>Design (CAD)</h3><p>Every ribbon tab explained, with the real panels.</p></a>
-        <a href="#/versions"><h3>Versions 2018–2026</h3><p>What changed in each Mastercam release, and what is different in yours.</p></a>
-        <a href="#/saved"><h3>${t('saved')}</h3><p>Your bookmarks and notes, with export and import.</p></a>
+      <div class="x-grid" style="margin-top:22px">
+        ${xCard('#/tools/feeds', ui.calc, t('feeds'), 'RPM, feed, chip thinning and metal removal rate, metric or inch, with the cut drawn live.')}
+        ${xCard('#/tooling', ui.endmill, 'All things tools', 'Every Mastercam tool type, field by field, with standards, holders, inserts and cutting data.')}
+        ${xCard('#/tools/gcode', ui.gcode, t('gcode'), 'Paste posted code and read what every line does, with warnings for risky blocks.')}
+        ${xCard('#/fix', ui.fix, t('fix'), 'Symptom, cause, the field that fixes it.')}
+        ${xCard('#/quiz', ui.check, 'Test yourself', 'Quizzes on every toolpath: problems at the machine, picking the toolpath, the fields.')}
+        ${xCard('#/glossary', ui.book, t('glossary'), 'EN / FR shop vocabulary with drawings.')}
+        ${xCard('#/cad', ui.part, 'Design (CAD)', 'Every ribbon tab explained, with the real panels.')}
+        ${xCard('#/versions', ui.versions, 'Versions 2018–2026', 'What changed in each Mastercam release, and what is different in yours.')}
+        ${xCard('#/saved', ui.saved, t('saved'), 'Your bookmarks and notes, with export and import.')}
       </div>`,
   };
 }
 
+
+// Top view of the cut: the tool runs +X along the wall (climb, M03), material below,
+// engaged arc in blue and the chip each tooth takes in amber.
+function cutSvg(r, factor, engage) {
+  const W = 360, H = 236, R = 66, cx = 140, cy = 96;
+  const f = (n) => n.toFixed(1);
+  const ae = Math.max(0.5, r * 2 * R), wallY = cy + R - ae;
+  const t1 = Math.asin(Math.max(-1, Math.min(1, (wallY - cy) / R)));
+  const a1 = [cx + R * Math.cos(t1), cy + R * Math.sin(t1)], a2 = [cx + R * Math.cos(Math.PI - t1), cy + R * Math.sin(Math.PI - t1)];
+  const big = Math.PI - 2 * t1 > Math.PI ? 1 : 0;
+  const sh = 14;
+  const chip = `M${f(a1[0])},${f(a1[1])} A${R},${R} 0 ${big} 1 ${f(a2[0])},${f(a2[1])} L${f(a2[0] - sh)},${f(a2[1])} A${R},${R} 0 ${big} 0 ${f(a1[0] - sh)},${f(a1[1])} Z`;
+  return `<svg class="tool-svg fv-cut" viewBox="0 0 ${W} ${H}" role="img" aria-label="Tool engagement ${Math.round(engage)} degrees">
+    <path class="fv-stock" d="M10,${cy + R} H${cx} V${f(wallY)} H${W - 10} V${H - 8} H10 Z"/>
+    <path class="fv-wall" d="M10,${cy + R} H${cx}"/>
+    <circle class="fv-tool" cx="${cx}" cy="${cy}" r="${R}"/>
+    <path class="fv-chip" d="${chip}"/>
+    <path class="fv-arc" d="M${f(a1[0])},${f(a1[1])} A${R},${R} 0 ${big} 1 ${f(a2[0])},${f(a2[1])}"/>
+    <path class="fv-spin" d="M${cx},${cy - 24} A24,24 0 1 1 ${cx - 22},${cy - 9}"/><path class="fv-spin" d="M${cx - 22},${cy - 9} l1,-7 M${cx - 22},${cy - 9} l6,3"/>
+    <path class="fv-feed" d="M${cx - 34},14 h68 l-8,-5 M${cx + 34},14 l-8,5"/>
+    <text class="fv-lab" x="${cx + 42}" y="18">feed</text>
+    <g class="td-dim"><path d="M${cx + R + 16},${f(wallY)} V${cy + R} M${cx + R + 11},${f(wallY)} h10 M${cx + R + 11},${cy + R} h10"/><text x="${cx + R + 24}" y="${f((wallY + cy + R) / 2 + 4)}">ae ${Math.round(r * 100)}%</text></g>
+    <text class="fv-big" x="${W - 14}" y="44" text-anchor="end">${Math.round(engage)}°</text>
+    <text class="fv-lab" x="${W - 14}" y="62" text-anchor="end">engaged</text>
+    <text class="fv-lab" x="${W - 14}" y="78" text-anchor="end">chip ${(1 / factor).toFixed(2)}× fz</text>
+  </svg>`;
+}
+// Spindle gauge: needle at the rpm you run, ghost at what the material wants, red past the machine max.
+function gaugeSvg(rpm, ideal, max, feed, metric) {
+  const W = 360, H = 236, cx = 180, cy = 142, R = 112;
+  const top = Math.max(max || 0, ideal, rpm) * 1.15 || 1000;
+  const ang = (v) => Math.PI + Math.min(1, v / top) * Math.PI;
+  const pt = (v, rr = R) => [cx + rr * Math.cos(ang(v)), cy + rr * Math.sin(ang(v))];
+  const f = (n) => n.toFixed(1);
+  const arc = (v0, v1, rr, cls) => { const a = pt(v0, rr), b = pt(v1, rr); return `<path class="${cls}" d="M${f(a[0])},${f(a[1])} A${rr},${rr} 0 0 1 ${f(b[0])},${f(b[1])}"/>`; };
+  const ticks = [];
+  for (let i = 0; i <= 10; i++) { const v = (top * i) / 10, a = pt(v, R + 4), b = pt(v, R - (i % 5 ? 6 : 12)); ticks.push(`<line class="fv-tick" x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(b[0])}" y2="${f(b[1])}"/>`); }
+  const nd = pt(rpm, R - 22), gh = pt(ideal, R - 22);
+  const k = (v) => (v >= 10000 ? (v / 1000).toFixed(v >= 100000 ? 0 : 1) + 'k' : Math.round(v).toLocaleString('en-US'));
+  return `<svg class="tool-svg fv-gauge" viewBox="0 0 ${W} ${H}" role="img" aria-label="Spindle ${Math.round(rpm)} rpm">
+    ${arc(0, top, R, 'fv-track')}
+    ${arc(0, Math.min(rpm, top), R, 'fv-val')}
+    ${max > 0 && max < top ? arc(max, top, R, 'fv-red') : ''}
+    ${ticks.join('')}
+    <text class="fv-lab" x="${f(pt(0, R + 16)[0])}" y="${cy + 16}" text-anchor="middle">0</text>
+    <text class="fv-lab" x="${f(pt(top, R + 16)[0])}" y="${cy + 16}" text-anchor="middle">${k(top)}</text>
+    ${max > 0 ? `<text class="fv-lab fv-maxlab" x="${f(pt(max, R + 18)[0])}" y="${f(pt(max, R + 18)[1])}" text-anchor="middle">max ${k(max)}</text>` : ''}
+    ${Math.abs(ideal - rpm) > 1 ? `<line class="fv-ghost" x1="${cx}" y1="${cy}" x2="${f(gh[0])}" y2="${f(gh[1])}"/>` : ''}
+    <line class="fv-needle" x1="${cx}" y1="${cy}" x2="${f(nd[0])}" y2="${f(nd[1])}"/>
+    <circle class="fv-hub" cx="${cx}" cy="${cy}" r="7"/>
+    <text class="fv-big" x="${cx}" y="${cy + 46}" text-anchor="middle">${Math.round(rpm).toLocaleString('en-US')} <tspan class="fv-unit">rpm</tspan></text>
+    <text class="fv-lab" x="${cx}" y="${cy + 68}" text-anchor="middle">feed ${Math.round(feed).toLocaleString('en-US')} ${metric ? 'mm/min' : 'IPM'}${Math.abs(ideal - rpm) > 1 ? ` · material wants ${Math.round(ideal).toLocaleString('en-US')}` : ''}</text>
+  </svg>`;
+}
 
 // ---------------------------------------------------------------------------
 function feeds(preset, more = []) {
@@ -74,6 +129,10 @@ function feeds(preset, more = []) {
         </form>
         <div>
           <div class="results" id="feeds-out" aria-live="polite"></div>
+          <div class="feeds-viz">
+            <figure class="panel"><div id="feeds-cut"></div><figcaption>Top view: the tool runs along the wall (climb, M03). Blue is the edge in the cut, amber the chip each tooth takes.</figcaption></figure>
+            <figure class="panel"><div id="feeds-gauge"></div><figcaption>Spindle: where you are against what the material wants and what the machine can do.</figcaption></figure>
+          </div>
           <div class="calc-notes" id="feeds-notes"></div>
         </div>
       </div>`,
@@ -126,6 +185,8 @@ function feeds(preset, more = []) {
           if ((mat.iso === 'S' || mat.iso === 'M' || mat.iso === 'H') && r <= 0.2) notes.push('<b>Light radial cut:</b> at small stepover (dynamic / HEM) most tool makers allow a higher Vc in this material — often +20–50% over the slotting value. Check the catalog\u2019s HEM table before raising it.');
         }
         root.querySelector('#feeds-notes').innerHTML = notes.map((n) => `<p>${n}</p>`).join('');
+        root.querySelector('#feeds-cut').innerHTML = cutSvg(r, factor, engage);
+        root.querySelector('#feeds-gauge').innerHTML = gaugeSvg(rpm, metric ? (vc * 1000) / (Math.PI * D) : (vc * 12) / (Math.PI * D), max, feed, metric);
         store.set('feeds', s);
       };
       const allOpts = form.elements.mat.innerHTML;

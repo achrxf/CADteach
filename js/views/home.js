@@ -1,6 +1,6 @@
 import { html, raw, store } from '../util.js';
 import { t, nm } from '../i18n.js';
-import { opIcons } from '../icons.js';
+import { opIcons, ui } from '../icons.js';
 import { operations as allOps, groups, opsIn } from '../data/index.js';
 import { symptoms } from '../data/reference.js';
 import { droHtml, droTicker } from './machine.js';
@@ -9,6 +9,10 @@ import { parts } from '../data/practice.js';
 import { stepParts } from '../data/step-parts.js';
 
 const firstSentence = (s) => (s.match(/^.*?[.!?](\s|$)/) || [s])[0].trim();
+
+// one card style for every "go somewhere" link in the app
+export const xCard = (href, icon, title, text, group = '') => html`<a class="x-card" href="${href}" ${group ? raw(`data-group="${group}"`) : ''}>
+  <span class="x-ic">${raw(icon)}</span><span class="x-t"><b>${title}</b><span>${text}</span></span><span class="x-go" aria-hidden="true">${raw(ui.chev)}</span></a>`;
 
 export function render() {
   const version = store.get('version', '2025');
@@ -51,10 +55,11 @@ export function render() {
         </div>
       </section>
 
-      <div class="doors">
-        <a href="#/op/contour" data-group="standard"><strong>Learn the toolpaths</strong><span>All ${operations.length}, page by page like the real dialog</span></a>
-        <a href="#/practice" data-group="dynamic"><strong>Practice parts</strong><span>${stepParts.length + parts.filter((p) => p.level === 'single').length} real parts to program, from a bottle opener to a turbine disc</span></a>
-        <a href="#/cad" data-group="holes"><strong>Design (CAD)</strong><span>Every ribbon tab, and your first part drawn from nothing</span></a>
+      <div class="x-grid doors-x">
+        ${xCard('#/op/contour', ui.learn, 'Learn the toolpaths', `All ${operations.length}, page by page like the real dialog`, 'standard')}
+        ${xCard('#/practice', ui.part, 'Practice parts', `${stepParts.length + parts.filter((p) => p.level === 'single').length} real parts to program, from a bottle opener to a turbine disc`, 'dynamic')}
+        ${xCard('#/tooling', ui.endmill, 'All things tools', 'Every tool type, field by field, with standards and cutting data', 'holes')}
+        ${xCard('#/cad', ui.book, 'Design (CAD)', 'Every ribbon tab, and your first part drawn from nothing', 'surface')}
       </div>
 
       ${recent.length
@@ -107,13 +112,13 @@ export function render() {
       </div>
 
       <h2 class="section-title">On the machine</h2>
-      <div class="strip">
-        <a href="#/cad"><h3>Design (CAD)</h3><p>Wireframe, Transform, Solids, Model Prep, Drafting: the drawing side of Mastercam, tab by tab.</p></a>
-        <a href="#/practice"><h3>Practice parts</h3><p>${stepParts.length + parts.filter((p) => p.level === 'single').length} parts to program yourself: shop jobs from Beginner to Expert and a small part for every toolpath, each with its STEP model, drawing and suggested program.</p></a>
-        <a href="#/fix"><h3>${t('fix')}</h3><p>Chatter, marks, oversize walls, broken tools — find the parameter behind it.</p></a>
-        <a href="#/tools/feeds"><h3>${t('feeds')}</h3><p>RPM, feed and chip thinning for dynamic stepovers.</p></a>
-        <a href="#/tools/gcode"><h3>${t('gcode')}</h3><p>Paste a Fanuc or Haas program, read it line by line.</p></a>
-        <a href="#/glossary"><h3>${t('glossary')}</h3><p>English and French shop terms side by side.</p></a>
+      <div class="x-grid">
+        ${xCard('#/fix', ui.fix, t('fix'), 'Chatter, marks, oversize walls, broken tools: find the field behind it.')}
+        ${xCard('#/tools/feeds', ui.calc, t('feeds'), 'RPM, feed and chip thinning for dynamic stepovers, with the engagement drawn live.')}
+        ${xCard('#/tools/gcode', ui.gcode, t('gcode'), 'Paste a Fanuc or Haas program, read it line by line.')}
+        ${xCard('#/quiz', ui.check, 'Test yourself', 'Eight questions per toolpath. Your best score stays on this device.')}
+        ${xCard('#/glossary', ui.book, t('glossary'), 'English and French shop terms side by side, with drawings you can play with.')}
+        ${xCard('#/versions', ui.versions, 'Versions 2018–2026', 'What changed in each release, and what is different in yours.')}
       </div>
     `,
     mount(root) {

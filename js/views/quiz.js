@@ -1,7 +1,8 @@
 // "Test yourself": 8 questions built from a toolpath's own content.
 import { html, raw, store } from '../util.js';
 import { nm } from '../i18n.js';
-import { opById, operations, opsIn } from '../data/index.js';
+import { opById, operations, opsIn, groups } from '../data/index.js';
+import { opIcons } from '../icons.js';
 import { saveScore, bestScore } from './progress.js';
 import { symptoms } from '../data/reference.js';
 import { parts } from '../data/practice.js';
@@ -99,7 +100,22 @@ export function render(r) {
     return {
       title: 'Test yourself',
       html: html`<h1 class="page-title">Test yourself</h1><p class="lede">Pick a toolpath, get eight questions: trouble at the machine, which toolpath for which job, what the fields really do. Nobody’s watching, and your best score stays on this device.</p>
-        <div class="quiz-pick">${opsIn(store.get('version', '2025')).map((o) => { const b = bestScore(o.id); return html`<a href="#/quiz/${o.id}" data-group="${o.group}"><strong>${nm(o)}</strong>${b ? html`<span class="quiz-badge ${b.score === b.of ? 'perfect' : ''}">best ${b.score}/${b.of}</span>` : html`<span class="muted">Not tried yet</span>`}</a>`; })}</div>`,
+        ${(() => {
+          const ops = opsIn(store.get('version', '2025'));
+          const done = ops.filter((o) => bestScore(o.id)).length, perfect = ops.filter((o) => { const b = bestScore(o.id); return b && b.score === b.of; }).length;
+          const ring = (k) => { const c = 2 * Math.PI * 15; return raw(`<svg class="q-ring" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" class="q-ring-bg"/>${k > 0 ? `<circle cx="18" cy="18" r="15" class="q-ring-fg" stroke-dasharray="${(c * k).toFixed(1)} ${c.toFixed(1)}"/>` : ''}</svg>`); };
+          return html`<div class="q-sum">
+            <div><b data-count>${done}</b><span>of ${ops.length} toolpaths tried</span></div>
+            <div><b data-count>${perfect}</b><span>perfect scores</span></div>
+            <div class="q-sum-bar"><i style="width:${(done / ops.length) * 100}%"></i></div>
+          </div>
+          ${groups.filter((g) => ops.some((o) => o.group === g.id)).map((g) => html`<h2 class="section-title">${nm(g)}</h2>
+            <div class="quiz-pick">${ops.filter((o) => o.group === g.id).map((o) => { const b = bestScore(o.id); const k = b ? b.score / b.of : 0; return html`<a href="#/quiz/${o.id}" data-group="${o.group}" class="${b && b.score === b.of ? 'perfect' : ''}">
+              <span class="q-ic">${raw(opIcons[o.id] || '')}</span>
+              <span class="q-t"><strong>${nm(o)}</strong>${b ? html`<small>Best ${b.score}/${b.of}${b.score === b.of ? ' · perfect' : ''}</small>` : html`<small>Not tried yet · 8 questions</small>`}</span>
+              <span class="q-score">${ring(k)}<em>${b ? Math.round(k * 100) + '%' : '–'}</em></span>
+            </a>`; })}</div>`)}`;
+        })()}`,
     };
   }
   return {

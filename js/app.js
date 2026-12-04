@@ -17,7 +17,7 @@ import * as stepParts from './views/stepparts.js';
 import { cadTabs } from './data/cad.js';
 import { selectGuides } from './data/select.js';
 
-export const APP_VERSION = '1.15.0';
+export const APP_VERSION = '1.16.0';
 
 // ---------- theme ----------
 const applyTheme = (th) => {
@@ -58,7 +58,9 @@ function render() {
   const out = view.render(r);
   content.innerHTML = String(out.html);
   document.title = out.title ? `${out.title} — CADteach` : 'CADteach — Mastercam explained';
-  cleanup = out.mount?.(content, r) || (() => {});
+  const pageCleanup = out.mount?.(content, r) || (() => {});
+  const fxCleanup = enhance(content);
+  cleanup = () => { pageCleanup(); fxCleanup(); };
   lastKey = key;
   lastPage = r.parts[2];
   renderNav(r);
@@ -74,6 +76,47 @@ function render() {
 }
 let lastPage = null;
 let prevOp = null;
+
+// ---------- motion & interaction applied to every page ----------
+const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const GRIDS = '.tt-grid, .strip, .quiz-pick, .part-grid, .tl-grid, .rule-grid, .coat-grid, .x-grid, .fix-list, .gl-grid, .home-cards, .op-grid';
+function enhance(root) {
+  // page enters with a short rise
+  root.classList.remove('page-in'); void root.offsetWidth; root.classList.add('page-in');
+  setTimeout(() => root.classList.remove('page-in'), 700);
+  if (reduced()) return () => {};
+  // card grids cascade in as they come into view
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
+  root.querySelectorAll(GRIDS).forEach((g) => {
+    if (g.children.length < 3) return;
+    [...g.children].forEach((c, i) => c.style.setProperty('--i', Math.min(i, 14)));
+    g.classList.add('reveal-grid');
+    io.observe(g);
+  });
+  // big numbers count up the first time they show
+  const io2 = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { countUp(e.target); io2.unobserve(e.target); } }));
+  root.querySelectorAll('.counters dd, [data-count]').forEach((el) => { if (/^\s*[\d,.]+\s*$/.test(el.textContent)) io2.observe(el); });
+  return () => { io.disconnect(); io2.disconnect(); };
+}
+function countUp(el) {
+  const txt = el.textContent.trim(), to = parseFloat(txt.replace(/,/g, '')), dec = (txt.split('.')[1] || '').length;
+  if (!Number.isFinite(to) || to === 0) return;
+  const t0 = performance.now(), dur = 700;
+  const step = (t) => {
+    const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+    el.textContent = (to * e).toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+    if (k < 1) requestAnimationFrame(step); else el.textContent = txt;
+  };
+  requestAnimationFrame(step);
+}
+// cursor spotlight on cards (one listener for the whole app)
+document.addEventListener('pointermove', (e) => {
+  const c = e.target.closest?.('.tt-card, .strip a, .quiz-pick a, .x-card, .fix-card, .part-grid > *, .gl-card');
+  if (!c) return;
+  const b = c.getBoundingClientRect();
+  c.style.setProperty('--mx', `${e.clientX - b.left}px`);
+  c.style.setProperty('--my', `${e.clientY - b.top}px`);
+}, { passive: true });
 
 function focusParam(id, again = true) {
   const el = document.getElementById('p-' + id);

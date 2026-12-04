@@ -2,6 +2,19 @@
 
 Versions follow `MAJOR.MINOR.PATCH`: a new product area or app platform is a major version, new toolpaths or tools are minor, fixes and content corrections are patches.
 
+## 1.16.0 — 2026-12-04
+
+- New look across the whole app (css/premium.css on top of app.css)
+  - Calmer page: the blue drafting grid is gone; there's a faint dot grid at the top of each page and a soft light from the top corner
+  - Real depth: white cards with soft shadows, larger radii, one button system (blue primary, green cycle start, quiet ghost), focus rings, hover lift with a cursor spotlight on every card
+  - The sidebar is a dark machine panel in both themes, with a glowing marker on the current page; frosted top bar and tab bar on phones
+  - Pages rise in on open, card grids cascade in as they scroll into view, counters count up. All of it switches off with reduced motion
+- Fix a problem: area tiles with icons and counts, a search box, and a two-pane layout (problems on the left, causes on the right as numbered steps with links to the exact field); on phones the causes open under the card
+- Test yourself: grouped by family with toolpath icons, a score ring on every card and your overall progress at the top
+- Glossary: searchable cards, A–Z jump bar, English-first or French-first, and the drawings open right inside the card
+- Speeds & feeds: a live top view of the cut (engaged arc and chip) and a spindle gauge showing the rpm you run against what the material wants and the machine max
+- Practice parts: drawings shown on small control screens; Home and Tools pages use icon cards
+
 ## 1.15.0 — 2026-12-04
 
 - New section: All things tools (#/tooling), in the menu under Speeds & feeds and on the Tools page

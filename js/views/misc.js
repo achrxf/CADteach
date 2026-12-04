@@ -14,23 +14,55 @@ export function render(r) {
 
 function glossaryView() {
   const sorted = [...glossary].sort((a, b) => a.en.localeCompare(b.en));
+  const letters = [...new Set(sorted.map((g) => g.en[0].toUpperCase()))];
+  let frFirst = store.get('glossFr', false);
+  const card = (g) => html`<article class="gl-card${g.viz ? ' has-viz' : ''}" id="${g.en}" data-l="${g.en[0].toUpperCase()}">
+    <header><h3 data-en>${frFirst ? g.fr : g.en}</h3><span class="gl-alt" data-alt>${frFirst ? g.en : g.fr}</span></header>
+    <p>${g.def}</p>
+    ${g.viz ? html`<button type="button" class="gl-show" data-viz="${g.viz}" aria-expanded="false"><span class="gl-play" aria-hidden="true"></span>Show it</button><div class="gl-viz" hidden></div>` : ''}
+  </article>`;
   return {
     title: t('glossary'),
     html: html`<h1 class="page-title">${t('glossary')}</h1>
-      <p class="lede">The words you hear round the machines, in English and in French, the way people at the machine actually use them.</p>
-      <p class="muted gloss-tip">Hit ▸ Show it on a word for a little drawing you can play with.</p>
-      <dl class="gloss">${sorted.map((g) => html`<div class="gloss-row" id="${g.en}"><dt><div>${g.en}<span class="fr">${g.fr}</span></div></dt><dd><div>${g.def}</div>${g.viz ? html`<details class="gloss-viz" data-viz="${g.viz}"><summary>▸ Show it</summary><div class="gloss-viz-body"></div></details>` : ''}</dd></div>`)}</dl>`,
+      <p class="lede">The words you hear round the machines, in English and in French, the way people at the machine actually use them. ${glossary.filter((g) => g.viz).length} of them come with a drawing you can play with.</p>
+      <div class="gl-bar">
+        <input class="input" type="search" placeholder="Find a word, in English or French…" aria-label="Find a word" data-q>
+        <div class="seg" role="group" aria-label="Language first"><button type="button" data-lang="en" aria-pressed="${String(!frFirst)}">English first</button><button type="button" data-lang="fr" aria-pressed="${String(frFirst)}">Français d’abord</button></div>
+      </div>
+      <nav class="gl-az" aria-label="Jump to a letter">${letters.map((l) => html`<a href="#/glossary#gl-${l}" data-jump="${l}">${l}</a>`)}</nav>
+      <div class="gl-grid" data-grid>${sorted.map(card)}</div>
+      <p class="muted" data-none hidden>No word like that yet.</p>`,
     mount(root) {
       const stops = new Map();
-      const onToggle = (e) => {
-        const d = e.target;
-        if (!d.matches?.('details.gloss-viz')) return;
-        if (d.open && !stops.has(d)) stops.set(d, mountViz(d.dataset.viz, d.querySelector('.gloss-viz-body')));
-        if (!d.open && stops.has(d)) { stops.get(d)(); stops.delete(d); d.querySelector('.gloss-viz-body').innerHTML = ''; }
+      const grid = root.querySelector('[data-grid]');
+      const close = (b) => { const box = b.nextElementSibling; stops.get(b)?.(); stops.delete(b); box.innerHTML = ''; box.hidden = true; b.setAttribute('aria-expanded', 'false'); b.lastChild.textContent = 'Show it'; b.closest('.gl-card').classList.remove('open'); };
+      const onClick = (e) => {
+        const b = e.target.closest('.gl-show');
+        if (b) {
+          if (stops.has(b)) { close(b); return; }
+          const box = b.nextElementSibling; box.hidden = false;
+          b.closest('.gl-card').classList.add('open');
+          stops.set(b, mountViz(b.dataset.viz, box) || (() => {}));
+          b.setAttribute('aria-expanded', 'true'); b.lastChild.textContent = 'Hide';
+          return;
+        }
+        const j = e.target.closest('[data-jump]');
+        if (j) { e.preventDefault(); grid.querySelector(`[data-l="${j.dataset.jump}"]:not([hidden])`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+        const lg = e.target.closest('[data-lang]');
+        if (lg) {
+          frFirst = lg.dataset.lang === 'fr'; store.set('glossFr', frFirst);
+          root.querySelectorAll('[data-lang]').forEach((x) => x.setAttribute('aria-pressed', String(x === lg)));
+          grid.querySelectorAll('.gl-card').forEach((c) => { const g = glossary.find((x) => x.en === c.id); c.querySelector('[data-en]').textContent = frFirst ? g.fr : g.en; c.querySelector('[data-alt]').textContent = frFirst ? g.en : g.fr; });
+        }
       };
-      root.addEventListener('toggle', onToggle, true);
-      // open the term from the address (#/glossary, then the term id), drawing included
-      return () => { root.removeEventListener('toggle', onToggle, true); stops.forEach((f) => f()); };
+      root.addEventListener('click', onClick);
+      root.querySelector('[data-q]').addEventListener('input', (e) => {
+        const w = e.target.value.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+        let n = 0;
+        grid.querySelectorAll('.gl-card').forEach((c) => { const ok = !w || c.textContent.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').includes(w); c.hidden = !ok; if (ok) n++; });
+        root.querySelector('[data-none]').hidden = n > 0;
+      });
+      return () => { root.removeEventListener('click', onClick); stops.forEach((f) => f()); };
     },
   };
 }
