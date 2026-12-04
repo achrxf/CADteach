@@ -2,6 +2,15 @@
 
 Versions follow `MAJOR.MINOR.PATCH`: a new product area or app platform is a major version, new toolpaths or tools are minor, fixes and content corrections are patches.
 
+## 1.15.0 — 2026-12-04
+
+- New section: All things tools (#/tooling), in the menu under Speeds & feeds and on the Tools page
+  - 20 Mastercam tool types (flat, bull, ball, chamfer, spot, centre drill, drill, tap, reamer, boring bar, counterbore, countersink, face mill, slot/disc, dovetail, lollipop, tapered, engraving, thread mill, corner rounding), each with a to-scale drawing that redraws as you type, dimensioned with the Mastercam field names
+  - Standard sizes (DIN 6527, DIN 6537, DIN 338, DIN 371/376, DIN 333…) one click away, and "What to type in Mastercam": the three Define Tool pages filled in, with speed, feed, plunge, retract and coolant for the part material, tool material and machine max rpm you pick
+  - Cutting data for every job the tool does, and the same job across steel, stainless, cast iron, aluminium, titanium, Inconel, hardened steel and plastics
+  - Reference shelf: building a tool and its holder (gauge length, stick-out), threads and tap drills with a thread profile, screw holes (ISO 273, DIN 974-1, ISO 10642) with sections, ISO 286 fits with tolerance bands, holders/tapers/ER collets with a deflection chart, an ISO 1832 insert-code decoder, tool materials and coatings, a cutting-data table and rules of thumb
+- Speeds & feeds helper knows every tool type and HSS / HSS-Co as well as carbide
+
 ## 1.14.1 — 2026-12-04
 
 - Dog tag practice job: the engraving now reads CADTEACH instead of a personal name, so it makes sense for everyone (model, STEP, drawing and write-up updated)

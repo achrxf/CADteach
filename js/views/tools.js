@@ -14,6 +14,7 @@ export function render(r) {
       <p class="lede">The sums you do between the CAM station and the machine, done for you.</p>
       <div class="strip" style="margin-top:20px">
         <a href="#/tools/feeds"><h3>${t('feeds')}</h3><p>RPM, feed, chip thinning and metal removal rate. Metric or inch.</p></a>
+        <a href="#/tooling"><h3>All things tools</h3><p>Every Mastercam tool type, field by field, with standards, holders, inserts and cutting data.</p></a>
         <a href="#/tools/gcode"><h3>${t('gcode')}</h3><p>Paste posted code and read what every line does, with warnings for risky blocks.</p></a>
         <a href="#/fix"><h3>${t('fix')}</h3><p>Symptom → cause → parameter.</p></a>
         <a href="#/glossary"><h3>${t('glossary')}</h3><p>EN / FR shop vocabulary.</p></a>

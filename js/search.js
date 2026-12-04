@@ -3,6 +3,7 @@ import { operations } from './data/index.js';
 import { symptoms, glossary, gcodes } from './data/reference.js';
 import { cadTabs } from './data/cad.js';
 import { parts } from './data/practice.js';
+import { toolingSearch } from './views/tooling.js';
 
 const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 
@@ -40,6 +41,7 @@ function build() {
     { kind: 'Tool', title: 'Speeds & feeds calculator', alt: 'Vitesses et avances', text: 'rpm feed chip thinning chip load vc sfm mrr', href: '#/tools/feeds', w: 2 },
     { kind: 'Tool', title: 'G-code explainer', alt: 'Lecteur de code G', text: 'fanuc haas program explain nc', href: '#/tools/gcode', w: 2 },
   );
+  items.push(...toolingSearch());
   for (const it of items) {
     it._k = norm(it.kind);
     it._t = norm(it.title);

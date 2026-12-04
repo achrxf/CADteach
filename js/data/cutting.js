@@ -33,7 +33,7 @@ export function parseTool(s) {
   return { D, kind, flutes: ins || fl, hem: /HEM/.test(s), pitch };
 }
 
-const LABEL = { tap: 'Machine tap', reamer: 'Reamer', face: 'Face mill', spot: 'Spot drill', thread: 'Thread mill', engrave: 'Engraving tool', chamfer: 'Chamfer mill', round: 'Corner-rounding tool', ball: 'Ball mill', drill: 'Drill', endmill: 'End mill' };
+const LABEL = { bore: 'Boring bar', counterbore: 'Counterbore', center: 'Centre drill', disc: 'Slot mill (disc)', dovetail: 'Dovetail mill', lollipop: 'Lollipop mill', taper: 'Tapered mill', tap: 'Machine tap', reamer: 'Reamer', face: 'Face mill', spot: 'Spot drill', thread: 'Thread mill', engrave: 'Engraving tool', chamfer: 'Chamfer mill', round: 'Corner-rounding tool', ball: 'Ball mill', drill: 'Drill', endmill: 'End mill' };
 const soft = (m) => m.iso === 'N' || m.iso === 'O';
 
 // The job a tool does in one step, from the toolpath and the step text.
@@ -51,19 +51,26 @@ export function strategy(op, what = '', kind = 'endmill') {
 }
 
 const STRAT = {
+  bore: 'Boring', counterbore: 'Counterboring', center: 'Centre drilling', disc: 'Side slotting', dovetail: 'Dovetail / undercut', lollipop: 'Undercut finishing', taper: 'Taper wall finish',
   tap: 'Rigid tapping', reamer: 'Reaming', face: 'Facing', dynamic: 'Dynamic roughing', finish: 'Wall finish', slot: 'Slotting', helix: 'Helical interpolation', pocket: 'Pocket roughing',
   profile: 'Profile in depth cuts', ball: '3D finishing', drill: 'Drilling', spot: 'Spot / centre', engrave: 'Engraving', chamfer: 'Chamfering', thread: 'Thread milling', round: 'Edge rounding',
 };
 
+// Tool material: the numbers above are for solid carbide; HSS runs much slower.
+export const TOOL_MATS = { carbide: { name: 'Solid carbide', vc: 1, fz: 1 }, hssco: { name: 'HSS-Co (M42 / HSS-E)', vc: 0.4, fz: 0.85 }, hss: { name: 'HSS', vc: 0.3, fz: 0.8 } };
+
 // Cutting data for one tool doing one job in one material. maxRpm caps the spindle.
+// toolStr is a tool string, or an object { D, kind, flutes, pitch } (the tool pages).
+// opts: { st } forces the job, { toolMat } is a TOOL_MATS key (carbide by default).
 // Returns metric numbers: vc m/min (the one you get after the cap), n rpm, fz mm (to program, with thinning),
 // F mm/min, ap and ae mm, aeP % of Ø, and for drills fr mm/rev.
-export function cutData(toolStr, op, what, matId, maxRpm = 12000) {
+export function cutData(toolStr, op, what, matId, maxRpm = 12000, opts = {}) {
   const m = materials.find((x) => x.id === matId) || materials[0];
-  const t = parseTool(toolStr);
-  const st = strategy(op, what, t.kind);
+  const t = typeof toolStr === 'string' ? parseTool(toolStr) : { D: 10, kind: 'endmill', flutes: 0, hem: false, pitch: 0, ...toolStr };
+  const st = opts.st || strategy(op, what, t.kind);
+  const tm = TOOL_MATS[opts.toolMat] || TOOL_MATS.carbide;
   const D = t.D, mid = (m.vc[0] + m.vc[1]) / 2;
-  let z = t.flutes || (t.kind === 'face' ? Math.max(3, Math.round(D / 10)) : t.kind === 'tap' ? 1 : t.kind === 'reamer' ? 6 : t.kind === 'ball' || t.kind === 'drill' || t.kind === 'spot' || t.kind === 'engrave' ? 2 : t.kind === 'thread' || t.kind === 'chamfer' || t.kind === 'round' ? 3 : soft(m) ? 3 : 4);
+  let z = t.flutes || (t.kind === 'face' ? Math.max(3, Math.round(D / 10)) : t.kind === 'tap' ? 1 : t.kind === 'reamer' ? 6 : t.kind === 'bore' ? 1 : t.kind === 'disc' ? Math.max(6, Math.round(D / 5)) : t.kind === 'counterbore' || t.kind === 'center' ? (t.kind === 'center' ? 2 : 3) : t.kind === 'dovetail' || t.kind === 'taper' ? 4 : t.kind === 'lollipop' ? 2 : t.kind === 'ball' || t.kind === 'drill' || t.kind === 'spot' || t.kind === 'engrave' ? 2 : t.kind === 'thread' || t.kind === 'chamfer' || t.kind === 'round' ? 3 : soft(m) ? 3 : 4);
   let vc = mid, fz = suggestedFz(m, D), aeP = 50, ap = 0.5 * D, fr = 0, note = '';
   switch (st) {
     case 'face': fz = Math.min(0.2, 2 * m.fz); aeP = 70; ap = 1; note = 'Insert cutter, one pass over the top'; break;
@@ -77,6 +84,13 @@ export function cutData(toolStr, op, what, matId, maxRpm = 12000) {
     case 'chamfer': case 'round': fz *= 0.5; aeP = 10; ap = 0.1 * D; note = 'Light pass, tool tip below the edge'; break;
     case 'engrave': fz = Math.max(0.005, m.fz * 0.25); aeP = 100; ap = 0.2; note = 'Tip is tiny: the spindle runs at max'; break;
     case 'thread': vc = mid * 0.7; fz *= 0.5; aeP = 10; ap = 0; note = 'Radial passes, climb, from the bottom up'; break;
+    case 'bore': vc = mid * 0.9; fr = 0.08; fz = fr; aeP = 100; ap = 0.25; note = 'ap is the radial stock per side; last pass 0.1–0.2 for size'; break;
+    case 'counterbore': vc = mid * 0.4; fr = Math.min(0.25, 0.01 * D); fz = fr / z; aeP = 100; ap = 0; note = 'Pilot in the clearance hole, dwell at the bottom for a clean floor'; break;
+    case 'center': vc = Math.min(m.vc[1], mid * 0.4); fr = Math.min(0.12, 0.015 * D); fz = fr / 2; aeP = 100; ap = 0; note = 'Only the 60° cone goes in: the pilot is fragile'; break;
+    case 'disc': fz *= 0.6; aeP = Math.min(100, (0.2 * D) / D * 100); ap = 0; note = 'ae = slot depth into the wall; ap = disc thickness, one pass'; break;
+    case 'dovetail': fz *= 0.5; aeP = 8; ap = 0; note = 'Rough the slot first with an end mill, then light side passes'; break;
+    case 'lollipop': vc = Math.min(m.vc[1], mid * 1.1); fz *= 0.5; aeP = 5; ap = 0.05 * D; note = 'Thin neck: light stepover, no plunging'; break;
+    case 'taper': vc = Math.min(m.vc[1], mid * 1.05); fz *= 0.7; aeP = 5; ap = 2 * D; note = 'Finish the draft wall in one go, ae is the stock left'; break;
     case 'tap':
       vc = { N: 20, P: 12, M: 8, K: 12, S: 5, H: 4, O: 15 }[m.iso] || 10;
       fr = t.pitch || 1; fz = fr; aeP = 100; ap = 0; note = `Rigid tap: feed = rpm × pitch ${t.pitch || '(check it)'}`; break;
@@ -95,17 +109,19 @@ export function cutData(toolStr, op, what, matId, maxRpm = 12000) {
       break;
     }
   }
+  vc *= tm.vc;
+  if (st !== 'tap') { fz *= tm.fz; fr *= tm.fz; }
   let n = (vc * 1000) / (Math.PI * D);
   const capped = maxRpm > 0 && n > maxRpm;
   if (capped) n = maxRpm;
   const vcReal = (Math.PI * D * n) / 1000;
   const fzBase = fz;
-  const perRev = st === 'drill' || st === 'spot' || st === 'tap' || st === 'reamer';
+  const perRev = ['drill', 'spot', 'tap', 'reamer', 'bore', 'counterbore', 'center'].includes(st);
   const fzProg = perRev ? fz : fz * thinning(aeP / 100);
-  const F = st === 'tap' ? n * fr : st === 'reamer' ? n * fr : n * z * fzProg;
+  const F = perRev ? n * fr : n * z * fzProg;
   return {
     tool: t, label: LABEL[t.kind], st, job: STRAT[st], z, vc: vcReal, vcSet: vc, n, capped, fz: fzProg, fzBase, F,
     ap, ae: (aeP / 100) * D, aeP, fr, note, mat: m,
-    calc: perRev || t.kind === 'engrave' ? '' : `#/tools/feeds/${m.id}/${+D.toFixed(2)}/${z}/${+aeP.toFixed(1)}/${+ap.toFixed(2)}/${Math.round(vc)}/${+fzBase.toFixed(4)}`,
+    calc: perRev || t.kind === 'engrave' || opts.toolMat && opts.toolMat !== 'carbide' ? '' : `#/tools/feeds/${m.id}/${+D.toFixed(2)}/${z}/${+aeP.toFixed(1)}/${+ap.toFixed(2)}/${Math.round(vc)}/${+fzBase.toFixed(4)}`,
   };
 }

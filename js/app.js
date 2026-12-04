@@ -7,6 +7,7 @@ import * as home from './views/home.js';
 import * as opView from './views/op.js';
 import * as fix from './views/fix.js';
 import * as tools from './views/tools.js';
+import * as tooling from './views/tooling.js';
 import * as misc from './views/misc.js';
 import * as quiz from './views/quiz.js';
 import * as practice from './views/practice.js';
@@ -16,7 +17,7 @@ import * as stepParts from './views/stepparts.js';
 import { cadTabs } from './data/cad.js';
 import { selectGuides } from './data/select.js';
 
-export const APP_VERSION = '1.14.1';
+export const APP_VERSION = '1.15.0';
 
 // ---------- theme ----------
 const applyTheme = (th) => {
@@ -37,7 +38,7 @@ function parse() {
 }
 
 const routes = {
-  '': home, learn: home, op: opView, fix, tools, glossary: misc, saved: misc, about: misc, quiz, practice, cad, versions: versionsView, myparts: stepParts,
+  '': home, learn: home, op: opView, fix, tools, tooling, glossary: misc, saved: misc, about: misc, quiz, practice, cad, versions: versionsView, myparts: stepParts,
 };
 
 let cleanup = () => {};
@@ -182,6 +183,7 @@ function renderNav(r) {
       <a href="#/" ${cur(!top || top === 'learn')}>${raw(ui.learn)}${t('learn')}</a>
       <a href="#/fix" ${cur(top === 'fix')}>${raw(ui.fix)}${t('fix')}</a>
       <a href="#/tools/feeds" ${cur(top === 'tools' && opId === 'feeds')}>${raw(ui.calc)}${t('feeds')}</a>
+      <a href="#/tooling" ${cur(top === 'tooling')}>${raw(ui.endmill)}All things tools</a>
       <a href="#/tools/gcode" ${cur(top === 'tools' && opId === 'gcode')}>${raw(ui.gcode)}${t('gcode')}</a>
       <a href="#/practice" ${cur(top === 'practice' || top === 'myparts')}>${raw(ui.part)}Practice parts</a>
       <a href="#/cad" ${cur(top === 'cad')}>${raw(ui.book)}Design (CAD)</a>
@@ -210,7 +212,7 @@ function renderNav(r) {
   }
   document.querySelectorAll('.tabbar [data-tab]').forEach((a) => {
     const tab = a.dataset.tab;
-    const on = tab === 'practice' ? top === 'practice' || top === 'myparts' : tab === 'learn' ? !top || top === 'learn' || top === 'op' || top === 'glossary' || top === 'quiz' || top === 'cad' : tab === 'tools' ? top === 'tools' || top === 'saved' : top === tab;
+    const on = tab === 'practice' ? top === 'practice' || top === 'myparts' : tab === 'learn' ? !top || top === 'learn' || top === 'op' || top === 'glossary' || top === 'quiz' || top === 'cad' : tab === 'tools' ? top === 'tools' || top === 'tooling' || top === 'saved' : top === tab;
     if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   });
 }

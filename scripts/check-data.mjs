@@ -86,4 +86,20 @@ for (const c of changes) {
 console.log(`${changes.length} version changes 2018–2026`);
 console.log(`${parts.length} practice parts, ${cadCmds} CAD functions`);
 console.log(`${operations.length} operations, ${params} parameters, ${symptoms.length} symptoms`);
+
+// All things tools
+{
+  const { toolTypes, FIELDS } = await import('../js/data/tooling.js');
+  const DRAWS = ['flat', 'bull', 'ball', 'chamfer', 'csink', 'engrave', 'spot', 'drill', 'center', 'tap', 'reamer', 'cbore', 'face', 'disc', 'dovetail', 'lollipop', 'taper', 'thread', 'radius', 'bore'];
+  const tids = new Set();
+  for (const t of toolTypes) {
+    if (tids.has(t.id)) err(`tooling: duplicate ${t.id}`); tids.add(t.id);
+    for (const k of ['name', 'mc', 'fr', 'what', 'kind', 'st', 'draw']) if (!t[k]) err(`tooling ${t.id}: missing ${k}`);
+    if (!DRAWS.includes(t.draw)) err(`tooling ${t.id}: unknown drawing ${t.draw}`);
+    for (const o of t.ops) if (!opById[o]) err(`tooling ${t.id}: unknown op ${o}`);
+    for (const k of t.fields) { if (!FIELDS[k]) err(`tooling ${t.id}: unknown field ${k}`); if (t.def[k] == null) err(`tooling ${t.id}: no default for ${k}`); }
+    for (const [lab, v] of t.presets) for (const k of t.fields) if (v[k] == null && !['Ls', 'Dsh'].includes(k)) err(`tooling ${t.id}: preset ${lab} has no ${k}`);
+  }
+  console.log(`${toolTypes.length} tool types`);
+}
 if (errors) { console.error(`${errors} problem(s)`); process.exit(1); } else console.log('✓ content checks passed');
