@@ -17,7 +17,7 @@ import * as stepParts from './views/stepparts.js';
 import { cadTabs } from './data/cad.js';
 import { selectGuides } from './data/select.js';
 
-export const APP_VERSION = '1.16.0';
+export const APP_VERSION = '1.17.0';
 
 // ---------- theme ----------
 const applyTheme = (th) => {
@@ -269,8 +269,9 @@ function bind() {
     if (e.target.closest('[data-theme-toggle]')) {
       theme = isDark() ? 'light' : 'dark';
       store.set('theme', theme);
-      applyTheme(theme);
-      updateThemeButtons();
+      const swap = () => { applyTheme(theme); updateThemeButtons(); };
+      // cross-fade the whole page rather than flashing from dark to light
+      if (document.startViewTransition) document.startViewTransition(swap); else swap();
     }
     if (e.target.closest('[data-lang-toggle]')) {
       setLang(getLang() === 'fr' ? 'en' : 'fr');

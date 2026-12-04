@@ -2,6 +2,17 @@
 
 Versions follow `MAJOR.MINOR.PATCH`: a new product area or app platform is a major version, new toolpaths or tools are minor, fixes and content corrections are patches.
 
+## 1.17.0 — 2026-12-04
+
+- Apple-style colours and materials, and the same design in light and dark
+  - One token set per theme built on Apple's system colours: #f5f5f7 page and white cards in light, black page and #1c1c1e cards in dark, Apple blue for actions and focus, system green / orange / red / purple for status and toolpath families
+  - Everything follows the theme now: the sidebar is a frosted material in both modes (it was always dark), the hero and toolpath "machine" panels, the 3D screens, the DRO, the quiz screens and the practice drawing wells are light in light mode and dark in dark mode
+  - Flat pill buttons and segmented controls that press down the moment you touch them
+  - Spring motion (critically damped, like iOS) for page entry, cards and buttons; cross-fades only when reduced motion is on
+  - Switching theme cross-fades the whole page instead of flashing
+  - Size-specific tracking on titles, larger corner radii, a soft edge under the sticky toolpath tabs instead of a hard line
+  - Respects reduced transparency (solid bars, no blur) and increased contrast (stronger borders)
+
 ## 1.16.0 — 2026-12-04
 
 - New look across the whole app (css/premium.css on top of app.css)
