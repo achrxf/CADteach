@@ -650,5 +650,5 @@ body { transition: background-color .35s ease, color .35s ease; }
 /* the tool name is the point of the readout: its own line, never over the axes, shown on phones too */
 .dro-mode { min-width: 0; align-content: start; }
 .dro-tool { flex-basis: 100%; text-align: right; color: var(--m-ink-2); }
-@media (max-width: 560px) { .dro .dro-tool { display: block; text-align: left; } }
+@media (max-width: 640px) { .dro .dro-tool { display: block; text-align: left; } }
 .bp-btn svg[fill="none"] { fill: none; }

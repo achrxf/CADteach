@@ -2,6 +2,13 @@
 
 Versions follow `MAJOR.MINOR.PATCH`: a new product area or app platform is a major version, new toolpaths or tools are minor, fixes and content corrections are patches.
 
+## 1.20.0 — 2026-12-04
+
+- Backplots show the work zero: G54 with X red, Y green, Z blue on the top centre of the block, and the raw block as a thin outline
+- A small player on every backplot: play / pause, restart, speed (1×, 2×, 4×, ½×); press and drag the DRO cycle bar to scrub. Reduced motion opens on the finished part, paused
+- The tool drawn, the tool in the DRO and the cycle time now come from one table (js/data/backplots.js); the cycle time is estimated at the programmed feed with rapids at 15 m/min. A line under the readout says what the job is
+- Toolpaths rebuilt where they were wrong: Dynamic Mill (open channel, trochoidal loops that stop on the walls, entered from outside), Area Mill (helix then morph spiral), Peel Mill (trochoidal open slot), Dynamic Contour (2 mm slices at full depth), Helix Bore (Ø16 in Ø24 through, no core left), Thread Mill (M20 × 2.5 with a real thread-mill shape, the thread appears on the wall), Circle Mill (tangent arc onto the finish pass), Model Chamfer and Chamfer Drill (start sharp, the chamfer is cut), Engrave (0.8 deep so it shows)
+
 ## 1.19.0 — 2026-12-04
 
 - Live material removal in every toolpath backplot (js/viz/verify.js): the stock is cut by the tool as it runs, raw stock stays dull, machined faces go bright; ball, chamfer and drill points cut their real shape. Chamfer and thread jobs start from the already-machined part, 3D finishing starts from a pre-roughed surface (so you see the scallops), Contour takes off a 4 mm skin

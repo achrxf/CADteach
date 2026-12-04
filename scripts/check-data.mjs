@@ -3,12 +3,15 @@
 import { operations, opById, whatsNew } from '../js/data/index.js';
 import { symptoms } from '../js/data/reference.js';
 import { hasViz } from '../js/viz/param-viz.js';
+import { backplots } from '../js/data/backplots.js';
 
 let errors = 0;
 const err = (m) => { console.error('✗ ' + m); errors++; };
 const ids = new Set();
 let params = 0;
 for (const op of operations) {
+  if (op.preview && !backplots[op.preview]) err(`${op.id}: preview '${op.preview}' has no tool in js/data/backplots.js`);
+  for (const sub of op.sub || []) if (sub.preview && !backplots[sub.preview]) err(`${sub.id}: preview '${sub.preview}' has no tool in js/data/backplots.js`);
   if (ids.has(op.id)) err(`duplicate op id ${op.id}`);
   ids.add(op.id);
   for (const k of ['name', 'fr', 'group', 'summary', 'useFor', 'avoid', 'chaining', 'preview']) if (!op[k]) err(`${op.id}: missing ${k}`);
