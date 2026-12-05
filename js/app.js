@@ -14,10 +14,11 @@ import * as practice from './views/practice.js';
 import * as cad from './views/cad.js';
 import * as versionsView from './views/versions.js';
 import * as stepParts from './views/stepparts.js';
+import * as dialogsView from './views/dialogs.js';
 import { cadTabs } from './data/cad.js';
 import { selectGuides } from './data/select.js';
 
-export const APP_VERSION = '1.21.0';
+export const APP_VERSION = '1.22.0';
 
 // ---------- theme ----------
 const applyTheme = (th) => {
@@ -38,7 +39,7 @@ function parse() {
 }
 
 const routes = {
-  '': home, learn: home, op: opView, fix, tools, tooling, glossary: misc, saved: misc, about: misc, quiz, practice, cad, versions: versionsView, myparts: stepParts,
+  '': home, learn: home, op: opView, fix, tools, tooling, glossary: misc, saved: misc, about: misc, quiz, practice, cad, versions: versionsView, myparts: stepParts, dialogs: dialogsView,
 };
 
 let cleanup = () => {};
@@ -224,6 +225,7 @@ function renderNav(r) {
   nav.innerHTML = String(html`
     <div class="nav-section">
       <a href="#/" ${cur(!top || top === 'learn')}>${raw(ui.learn)}${t('learn')}</a>
+      <a href="#/dialogs" ${cur(top === 'dialogs')}>${raw(ui.dialog)}Mastercam dialogs</a>
       <a href="#/fix" ${cur(top === 'fix')}>${raw(ui.fix)}${t('fix')}</a>
       <a href="#/tools/feeds" ${cur(top === 'tools' && opId === 'feeds')}>${raw(ui.calc)}${t('feeds')}</a>
       <a href="#/tooling" ${cur(top === 'tooling')}>${raw(ui.endmill)}All things tools</a>
@@ -255,7 +257,7 @@ function renderNav(r) {
   }
   document.querySelectorAll('.tabbar [data-tab]').forEach((a) => {
     const tab = a.dataset.tab;
-    const on = tab === 'practice' ? top === 'practice' || top === 'myparts' : tab === 'learn' ? !top || top === 'learn' || top === 'op' || top === 'glossary' || top === 'quiz' || top === 'cad' : tab === 'tools' ? top === 'tools' || top === 'tooling' || top === 'saved' : top === tab;
+    const on = tab === 'practice' ? top === 'practice' || top === 'myparts' : tab === 'learn' ? !top || top === 'learn' || top === 'op' || top === 'dialogs' || top === 'glossary' || top === 'quiz' || top === 'cad' : tab === 'tools' ? top === 'tools' || top === 'tooling' || top === 'saved' : top === tab;
     if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   });
 }

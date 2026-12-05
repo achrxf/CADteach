@@ -4,6 +4,7 @@ import { symptoms, glossary, gcodes } from './data/reference.js';
 import { cadTabs } from './data/cad.js';
 import { parts } from './data/practice.js';
 import { toolingSearch } from './views/tooling.js';
+import { dialogIndex } from './views/dialogs.js';
 
 const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 
@@ -42,6 +43,9 @@ function build() {
     { kind: 'Tool', title: 'G-code explainer', alt: 'Lecteur de code G', text: 'fanuc haas program explain nc', href: '#/tools/gcode', w: 2 },
   );
   items.push(...toolingSearch());
+  // every field of every Mastercam dialog, so what you read on screen finds its explanation
+  for (const f of dialogIndex()) items.push({ kind: f.kind, title: f.title, alt: '', text: f.text, snip: f.snip, href: f.href, w: 2.2 });
+  items.push({ kind: 'Mastercam dialogs', title: 'Mastercam dialogs', alt: 'Fenêtres Mastercam', text: 'window dialog screenshot every field click hover', href: '#/dialogs', w: 2 });
   for (const it of items) {
     it._k = norm(it.kind);
     it._t = norm(it.title);

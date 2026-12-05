@@ -51,5 +51,6 @@ export const ui = {
   part: s('<path d="M4 8l8-4 8 4v8l-8 4-8-4z"/><path d="M4 8l8 4 8-4M12 12v8"/><circle cx="12" cy="8" r="1.6"/>'),
   versions: s('<path d="M4 12h16"/><circle cx="6" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="18" cy="12" r="2.6"/><path d="M6 7v3M12 7v3M18 6v3.4" opacity=".5"/>'),
   endmill: s('<path d="M9 3h6v8H9z"/><path d="M9 11l-1 9h8l-1-9"/><path d="M8.6 14.5l6.8-1.6M8.3 17.5l7.4-1.7" opacity=".6"/>'),
+  dialog: s('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 8h18M8 8v12"/><path d="M11 12h6M11 15.5h4" opacity=".6"/>'),
   calc: s('<circle cx="12" cy="12" r="8"/><path d="M12 12l4-3M12 4v2M20 12h-2M12 20v-2M4 12h2"/>'),
 };

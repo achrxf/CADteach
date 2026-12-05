@@ -2,6 +2,16 @@
 
 Versions follow `MAJOR.MINOR.PATCH`: a new product area or app platform is a major version, new toolpaths or tools are minor, fixes and content corrections are patches.
 
+## 1.22.0 — 2026-12-05
+
+- New: Mastercam dialogs (#/dialogs). Every 2D toolpath window from Mastercam 2025 (28 toolpaths, 153 pages), captured from the real software, page by page with Mastercam's own page tree
+- Every field on those pictures is clickable: point at it (tap on a phone) and a panel says what it does, what to do at the machine, the typical value and the classic mistake — 2,000+ boxes, 317 explanations
+- Pages with several modes have a switch above the picture, exactly as Mastercam changes the page: Pocket type, Contour type, Facing method, Entry (off / ramp / helix), Drill cycle, Engrave rough / finish
+- Fields that share one box now have their own line too (each peck, chip-break, circle-mill, helix-bore, thread-mill, wireframe and lead sub-field), with the group text under it
+- Search finds every field of every window by the words on your screen: "island facing overlap" opens Pocket › Cut Parameters › Island facing with Overlap lit up
+- Every guide page has a "The Mastercam window" button that opens the same page of the real dialog
+- Works offline (the captures are precached), phone to desktop, light and dark
+
 ## 1.21.0 — 2026-12-04
 
 - Dialog audit: every field visible in the Mastercam 2025 screenshots that had no explanation now has one (js/data/fields.js, merged by index.js) — 103 new fields plus 6 new pages

@@ -1,0 +1,364 @@
+// Mastercam dialogs: #/dialogs (every 2D toolpath window) and #/dialogs/<id>?p=<page>&v=<variant>&f=<field>.
+// Each page is the real Mastercam 2025 capture with every field clickable (hover on desktop, tap on touch):
+// the boxes come from js/data/dialog-spots.js (scripts/dialogs/build.py), the text from dialog-fields.js.
+import { html, raw, esc } from '../util.js';
+import { ui } from '../icons.js';
+import { opById } from '../data/index.js';
+import { DIALOGS, VARIANTS, dialogById } from '../data/dialogs.js';
+import { SPOTS } from '../data/dialog-spots.js';
+import { FIELDS } from '../data/dialog-fields.js';
+import { EACH } from '../data/dialog-each.js';
+
+const GROUPS = ['Milling', 'Hole making', 'Manual'];
+const GROUP_BLURB = {
+  Milling: 'Contour, pocket, dynamic, face, slot, engrave, FBM and the wireframe toolpaths.',
+  'Hole making': 'Drill, circle mill, helix bore, thread mill, FBM drill, auto drill and start holes.',
+  Manual: 'Manual entry and point: the toolpaths you write by hand.',
+};
+const slug = (s) => s.toLowerCase().replace(/›/g, ' ').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+// The page key behind a tree row, with its variant ('' = none): pocket/cut + island-facing → pocket/cut@island-facing
+export const spotKey = (pk, v) => (VARIANTS[pk] ? (v ? `${pk}@${v}` : pk) : pk);
+const firstVariant = (pk) => (VARIANTS[pk] ? VARIANTS[pk].options.find(([, v]) => SPOTS[spotKey(pk, v)])?.[1] ?? '' : '');
+
+// The label to show for a hotspot: the exact label Mastercam prints there when we know it.
+// Some labels in dialog-fields.js are OCR spellings kept so the matcher finds the box: never show those.
+const OCR_SPELLING = /dearance|^Ostop$|^Bld o|rough ster$|^Gouae|^Oclimb|^OConv|^Cyde$|^Clockw$|^Counte$|^First-peck|^Retrack|^Rigid$/;
+const clean = (l) => /^[A-Z0-9*#]/.test(l) && l.length >= 3 && !/[@]/.test(l) && !OCR_SPELLING.test(l);
+const labelOf = (fid, li) => {
+  const f = FIELDS[fid];
+  const l = (f.l[li ?? 0] ?? f.l[0]).replace(/:$/, '');
+  if (clean(l)) return l;
+  // nearest clean label of the same field (longest shared start), else the field's name
+  const k = l.toLowerCase();
+  let best = f.l[0], n = 0;
+  for (const c of f.l) {
+    if (!clean(c)) continue;
+    let i = 0; const cl = c.toLowerCase();
+    while (i < k.length && i < cl.length && k[i] === cl[i]) i++;
+    if (i > n) { n = i; best = c; }
+  }
+  return n >= 3 ? best : f.l[0];
+};
+
+// the other real labels one explanation covers (OCR spellings and fragments left out)
+const key6 = (x) => x.toLowerCase().replace(/[^a-z0-9#]/g, '');
+function alsoLabels(fid, li) {
+  const me = labelOf(fid, li), kept = [key6(me)], out = [];
+  for (const x of FIELDS[fid].l) {
+    if (!/^[A-Z][a-z]/.test(x) || /[:@]/.test(x) || x.length < 4 || OCR_SPELLING.test(x)) continue;
+    const k = key6(x);
+    if (kept.some((o) => o === k || (o.slice(0, 6) === k.slice(0, 6) && Math.abs(o.length - k.length) <= 2))) continue;
+    kept.push(k); out.push(x);
+  }
+  // drop a label that is just the start or the end of a longer one ("Use clearance only at")
+  const all = [me, ...out].map(key6);
+  return out.filter((x) => {
+    if (/\s(at|the|of|to|and|for|in|on|is|than|when)$/i.test(x)) return false;
+    const k = key6(x);
+    return !all.some((o) => o !== k && k.length > 12 && o.startsWith(k));
+  }).slice(0, 8);
+}
+
+// app guide page for a dialog page (best match, else the op's first page)
+const GUIDE_PAGE = {
+  type: null, tool: 'tool', holder: 'holder', cut: 'cut', roughing: 'roughing', entry: 'entry-motion', finishing: 'finishing',
+  lead: 'lead-in-out', 'finish-lead': 'lead-in-out', depth: 'depth-cuts', multi: 'multi-passes', tabs: 'tabs', 'tab-cutoff': 'tab-cutoff',
+  linking: 'linking', home: 'home', 'arc-filter': 'arc-filter', planes: 'planes', coolant: 'coolant', 'canned-text': 'canned-text',
+  'misc-values': 'misc-values', 'rotary-axis': 'axis-control', 'axis-combination': 'axis-control', 'chain-options': 'chain-options',
+  stock: 'stock-page', corner: 'corner-pretreatment', 'finish-passes': 'finish-passes', 'hole-def': 'hole-definition',
+};
+function guideLink(d, pk) {
+  const op = d.op && opById[d.op];
+  if (!op) return null;
+  const want = GUIDE_PAGE[pk.split('/')[1]?.replace(/@.*/, '')] || (pk.endsWith('/cut') && op.pages.some((p) => p.id === 'cycle') ? 'cycle' : null);
+  const page = want && op.pages.find((p) => p.id === want);
+  return { href: `#/op/${op.id}${page ? '/' + page.id : ''}`, text: page ? `${op.name} guide › ${page.name.replace(/ \(names? to check\)/, '')}` : `${op.name} guide` };
+}
+
+// ───────── index
+export function render(r) {
+  const d = dialogById[r.parts[1]];
+  if (!r.parts[1]) return index();
+  if (!d) return { title: 'Not found', html: html`<p class="empty">No such dialog. <a href="#/dialogs">All Mastercam dialogs</a></p>` };
+  return dialogPage(d, r);
+}
+
+const pagesOf = (d) => d.tree.filter(([, pk]) => pk);
+const fieldCount = (d) => new Set(pagesOf(d).flatMap(([, pk]) => (VARIANTS[pk] ? VARIANTS[pk].options.map(([, v]) => spotKey(pk, v)) : [pk])).flatMap((k) => (SPOTS[k]?.s || []).map((s) => s[0]))).size;
+
+function index() {
+  const allPages = new Set(Object.keys(SPOTS)).size;
+  const allFields = new Set(Object.values(SPOTS).flatMap((p) => p.s.map((s) => s[0]))).size;
+  return {
+    title: 'Mastercam dialogs',
+    html: html`
+      <header class="dlg-hero">
+        <h1 class="page-title">Mastercam dialogs</h1>
+        <p class="lede">Every 2D toolpath window from Mastercam 2025, page by page, as you see it on your screen. Point at a field (tap it on a phone) and it tells you what it does, when to change it and what people get wrong.</p>
+        <dl class="counters dlg-counters"><div><dt>Toolpath windows</dt><dd>${DIALOGS.length}</dd></div><div><dt>Pages</dt><dd>${allPages}</dd></div><div><dt>Fields explained</dt><dd>${allFields}</dd></div></dl>
+        <div class="dlg-find">
+          <label for="dlg-q" class="visually-hidden">Find a field</label>
+          <span class="dlg-find-ic" aria-hidden="true">${raw(ui.search)}</span>
+          <input class="input" id="dlg-q" type="search" placeholder="Type what you see in Mastercam, e.g. island facing overlap" autocomplete="off" spellcheck="false">
+          <ul class="dlg-hits" id="dlg-hits" role="list" hidden></ul>
+        </div>
+      </header>
+      ${GROUPS.map((g) => html`
+        <section class="dlg-group" aria-labelledby="dg-${slug(g)}">
+          <h2 id="dg-${slug(g)}">${g}</h2>
+          <p class="muted">${GROUP_BLURB[g]}</p>
+          <div class="x-grid dlg-grid">
+            ${DIALOGS.filter((d) => d.group === g).map((d) => html`<a class="x-card" href="#/dialogs/${d.id}">
+              <span class="x-ic">${raw(ui.dialog)}</span>
+              <span class="x-t"><b>${d.name}</b><span>${pagesOf(d).length} pages, ${fieldCount(d)} fields</span></span>
+              <span class="x-go" aria-hidden="true">${raw(ui.chev)}</span></a>`)}
+          </div>
+        </section>`)}
+    `,
+    mount(root) {
+      const q = root.querySelector('#dlg-q'), out = root.querySelector('#dlg-hits');
+      const run = () => {
+        const hits = findFields(q.value, 14);
+        out.hidden = !q.value.trim();
+        out.innerHTML = hits.length
+          ? hits.map((h) => `<li><a href="${h.href}"><b>${esc(h.title)}</b><span>${esc(h.where)}</span></a></li>`).join('')
+          : `<li class="dlg-none">Nothing with that name yet. Try fewer words, or search the whole app with <kbd>/</kbd>.</li>`;
+      };
+      q.addEventListener('input', run);
+      return () => q.removeEventListener('input', run);
+    },
+  };
+}
+
+// ───────── one dialog
+function dialogPage(d, r) {
+  const rows = d.tree;
+  const want = r.query.get('p');
+  let row = rows.find(([l, pk]) => pk && slug(l) === want) || rows.find(([, pk]) => pk && pk.endsWith('/cut')) || rows.find(([, pk]) => pk);
+  const op = d.op && opById[d.op];
+  return {
+    title: `${d.name} dialog`,
+    keepFocus: false,
+    html: html`
+      <div class="crumbs"><a href="#/dialogs">Mastercam dialogs</a> › ${d.group}</div>
+      <header class="dlg-head">
+        <h1 class="page-title">${d.name}</h1>
+        <p class="lede">${d.blurb || 'The Mastercam 2025 window. Point at any field to read what it does; tap on a phone.'}</p>
+        <p class="dlg-links">${op ? html`<a class="btn ghost" href="#/op/${op.id}">${raw(ui.learn)} ${op.name} guide</a>` : ''}
+          <a class="btn ghost" href="#/dialogs">${raw(ui.dialog)} All dialogs</a></p>
+      </header>
+      <div class="dlg" data-dlg="${d.id}">
+        <nav class="dlg-tree" aria-label="${d.name} pages">
+          <label class="dlg-tree-pick"><span class="visually-hidden">Page</span>
+            <select class="select" data-pick>${rows.map(([l, pk, dep]) => html`<option value="${slug(l)}" ${pk ? '' : raw('disabled')} ${row[0] === l ? raw('selected') : ''}>${' '.repeat(dep)}${l}</option>`)}</select>
+          </label>
+          <ul class="dlg-tree-list" role="list">
+            ${rows.map(([l, pk, dep]) => html`<li style="--dep:${dep}">${pk
+              ? html`<button type="button" data-page="${slug(l)}" ${row[0] === l ? raw('aria-current="page"') : ''}><i aria-hidden="true"></i>${l}</button>`
+              : html`<span class="dlg-off" title="Not captured yet"><i aria-hidden="true"></i>${l}</span>`}</li>`)}
+          </ul>
+        </nav>
+        <div class="dlg-stage">
+          <div class="dlg-bar">
+            <div class="dlg-vars" data-vars></div>
+            <label class="dlg-show"><input type="checkbox" data-show checked> Show fields</label>
+          </div>
+          <div class="dlg-scroll"><div class="dlg-shot show" data-shot></div></div>
+          <details class="dlg-list" open><summary>Every field on this page</summary><div class="dlg-chips" data-chips></div></details>
+        </div>
+        <aside class="dlg-panel" data-panel aria-live="polite"></aside>
+      </div>
+    `,
+    mount(root) { return mountDialog(root, d, row, r.query.get('v'), r.query.get('f')); },
+  };
+}
+
+function mountDialog(root, d, row, v0, f0) {
+  const $ = (s) => root.querySelector(s);
+  const shot = $('[data-shot]'), panel = $('[data-panel]'), chips = $('[data-chips]'), vars = $('[data-vars]');
+  const fine = matchMedia('(hover: hover) and (pointer: fine)');
+  let pk = row[1], variant = VARIANTS[pk] ? (v0 ?? firstVariant(pk)) : '', pinned = null, label = row[0];
+
+  const url = () => {
+    const q = new URLSearchParams({ p: slug(label) });
+    if (variant) q.set('v', variant);
+    if (pinned) q.set('f', pinned.fid);
+    history.replaceState(null, '', `#/dialogs/${d.id}?${q}`);
+  };
+
+  const empty = () => {
+    const g = guideLink(d, pk);
+    panel.classList.remove('open');
+    panel.innerHTML = `<div class="dlg-hint"><span class="dlg-hint-ic" aria-hidden="true">${ui.dialog}</span>
+      <p><b>${esc(label)}</b></p><p class="muted">${fine.matches ? 'Point at a field to read it, click to keep it here.' : 'Tap a field on the picture, or pick one from the list under it.'}</p>
+      ${g ? `<p><a href="${g.href}">${esc(g.text)}</a></p>` : ''}</div>`;
+  };
+
+  const show = (fid, li, keep, idx) => {
+    const f = FIELDS[fid];
+    if (!f) return;
+    const g = guideLink(d, pk), one = EACH[fid]?.[labelOf(fid, li)];
+    panel.innerHTML = `
+      <button class="icon-btn dlg-x" type="button" data-close aria-label="Close">×</button>
+      <p class="dlg-where">${esc(d.name)} › ${esc(label)}${variant ? ' · ' + esc(VARIANTS[pk].options.find(([, v]) => v === variant)?.[0] || '') : ''}</p>
+      <h2>${esc(labelOf(fid, li))}</h2>
+      ${(() => { const also = alsoLabels(fid, li); return also.length ? `<p class="dlg-also"><span class="dlg-also-l">${one ? 'Same group' : 'Also covers'}</span>${also.map((x) => `<span>${esc(x)}</span>`).join('')}</p>` : ''; })()}
+      ${one ? `<p class="dlg-what">${esc(one)}</p><div class="dlg-row grp"><b>The whole group</b><p>${esc(f.w)}</p></div>` : `<p class="dlg-what">${esc(f.w)}</p>`}
+      ${f.t ? `<div class="dlg-row tip"><b>At the machine</b><p>${esc(f.t)}</p></div>` : ''}
+      ${f.v ? `<div class="dlg-row typ"><b>Typical</b><p>${esc(f.v)}</p></div>` : ''}
+      ${f.m ? `<div class="dlg-row bad"><b>Classic mistake</b><p>${esc(f.m)}</p></div>` : ''}
+      ${g ? `<p class="dlg-more"><a href="${g.href}">${esc(g.text)} ${ui.chev}</a></p>` : ''}`;
+    panel.classList.add('open');
+    if (idx == null) idx = shot.querySelector(`.dlg-spot[data-f="${fid}"][data-li="${li}"]`)?.dataset.i ?? shot.querySelector(`.dlg-spot[data-f="${fid}"]`)?.dataset.i;
+    shot.querySelectorAll('.dlg-spot').forEach((b) => { const me = b.dataset.i === String(idx); b.classList.toggle('on', me); b.classList.toggle('sib', !me && b.dataset.f === fid); });
+    chips.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.f === fid)));
+    if (keep) { pinned = { fid, li, idx }; url(); }
+  };
+
+  const drawVariants = () => {
+    const V = VARIANTS[pk];
+    vars.innerHTML = V ? `<span class="dlg-vars-l">${esc(V.label)}</span><div class="seg" role="group" aria-label="${esc(V.label)}">${V.options
+      .filter(([, v]) => SPOTS[spotKey(pk, v)])
+      .map(([n, v]) => `<button type="button" data-v="${esc(v)}" aria-pressed="${v === variant}">${esc(n)}</button>`).join('')}</div>` : '';
+  };
+
+  const draw = () => {
+    const S = SPOTS[spotKey(pk, variant)];
+    drawVariants();
+    if (!S) { shot.innerHTML = '<p class="empty">This page is not captured yet.</p>'; chips.innerHTML = ''; empty(); return; }
+    shot.style.setProperty('--ar', `${S.w} / ${S.h}`);
+    shot.style.maxWidth = `${S.w}px`;
+    shot.innerHTML = `<img src="${S.img}" width="${S.w}" height="${S.h}" alt="Mastercam 2025 ${esc(d.name)} dialog, ${esc(label)} page" decoding="async">` +
+      S.s.map(([fid, x, y, w, h, li], i) => `<button type="button" class="dlg-spot" data-f="${fid}" data-li="${li ?? 0}" data-i="${i}"
+        style="left:${(x / S.w) * 100}%;top:${(y / S.h) * 100}%;width:${(w / S.w) * 100}%;height:${(h / S.h) * 100}%"
+        aria-label="${esc(labelOf(fid, li))}"></button>`).join('');
+    // one chip per field, in reading order
+    const seen = new Set();
+    chips.innerHTML = S.s.filter(([fid]) => !seen.has(fid) && seen.add(fid))
+      .map(([fid, , , , , li]) => `<button type="button" class="chip" data-f="${fid}" data-li="${li ?? 0}" aria-pressed="false">${esc(labelOf(fid, li))}</button>`).join('');
+    pinned = null;
+    empty();
+  };
+
+  const goPage = (s) => {
+    const r2 = d.tree.find(([l, p]) => p && slug(l) === s);
+    if (!r2) return;
+    label = r2[0]; pk = r2[1]; variant = firstVariant(pk);
+    root.querySelectorAll('[data-page]').forEach((b) => (b.dataset.page === s ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')));
+    const sel = root.querySelector('[data-pick]'); if (sel) sel.value = s;
+    draw(); url();
+  };
+
+  // events
+  const onClick = (e) => {
+    const t = e.target;
+    const pg = t.closest('[data-page]');
+    if (pg) { goPage(pg.dataset.page); return; }
+    const vb = t.closest('[data-v]');
+    if (vb) { variant = vb.dataset.v; draw(); url(); return; }
+    const sp = t.closest('.dlg-spot, .dlg-chips [data-f]');
+    if (sp) {
+      show(sp.dataset.f, +sp.dataset.li, true, sp.classList.contains('chip') ? null : sp.dataset.i);
+      if (sp.classList.contains('chip')) shot.querySelector(`.dlg-spot[data-f="${sp.dataset.f}"]`)?.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      return;
+    }
+    if (t.closest('[data-close]')) { pinned = null; shot.querySelectorAll('.dlg-spot.on, .dlg-spot.sib').forEach((b) => b.classList.remove('on', 'sib')); empty(); url(); }
+  };
+  const onChange = (e) => {
+    if (e.target.matches('[data-pick]')) goPage(e.target.value);
+    if (e.target.matches('[data-show]')) shot.classList.toggle('show', e.target.checked);
+  };
+  // hover preview on mouse; settle back on the pinned field when the pointer leaves the picture
+  let hoverT = 0;
+  const onOver = (e) => {
+    if (!fine.matches) return;
+    const sp = e.target.closest?.('.dlg-spot');
+    if (!sp) return;
+    clearTimeout(hoverT);
+    hoverT = setTimeout(() => show(sp.dataset.f, +sp.dataset.li, false, sp.dataset.i), 40);
+  };
+  const onLeave = () => { clearTimeout(hoverT); if (!fine.matches) return; if (pinned) show(pinned.fid, pinned.li, false, pinned.idx); else { shot.querySelectorAll('.dlg-spot.on, .dlg-spot.sib').forEach((b) => b.classList.remove('on', 'sib')); empty(); } };
+  const onKey = (e) => { if (e.key === 'Escape' && panel.classList.contains('open')) { pinned = null; shot.querySelectorAll('.dlg-spot.on, .dlg-spot.sib').forEach((b) => b.classList.remove('on', 'sib')); empty(); url(); } };
+
+  root.addEventListener('click', onClick);
+  root.addEventListener('change', onChange);
+  shot.addEventListener('pointerover', onOver);
+  shot.addEventListener('pointerleave', onLeave);
+  addEventListener('keydown', onKey);
+
+  if (v0 && VARIANTS[pk] && !SPOTS[spotKey(pk, v0)]) variant = firstVariant(pk);
+  draw();
+  if (f0 && FIELDS[f0]) {
+    const sp = shot.querySelector(`.dlg-spot[data-f="${CSS.escape(f0)}"]`);
+    show(f0, sp ? +sp.dataset.li : 0, true);
+    if (sp) setTimeout(() => sp.scrollIntoView({ block: 'center' }), 60);
+  }
+  return () => {
+    clearTimeout(hoverT);
+    removeEventListener('keydown', onKey);
+    root.removeEventListener('click', onClick);
+    root.removeEventListener('change', onChange);
+  };
+}
+
+// ───────── search over every field of every dialog (also used by the app search)
+let FIDX = null;
+export function dialogIndex() {
+  if (FIDX) return FIDX;
+  const used = {}; // page key → dialogs using it
+  for (const d of DIALOGS) for (const [, pk] of d.tree) if (pk) (used[pk] ||= []).push(d);
+  const items = [], seen = new Set();
+  for (const d of DIALOGS) for (const [l, pk] of d.tree) {
+    if (!pk) continue;
+    const keys = VARIANTS[pk] ? VARIANTS[pk].options.map(([n, v]) => [spotKey(pk, v), v, n]) : [[pk, '', '']];
+    for (const [k, v, vn] of keys) {
+      const S = SPOTS[k];
+      if (!S) continue;
+      const shared = used[pk].length > 1;
+      for (const [fid, , , , , li] of S.s) {
+        const key = (shared ? pk : d.id + pk) + '@' + v + '|' + fid + '|' + (li ?? 0);
+        if (seen.has(key)) continue;
+        seen.add(key);
+        const f = FIELDS[fid], title = labelOf(fid, li), one = EACH[fid]?.[title];
+        const q = new URLSearchParams({ p: slug(l) }); if (v) q.set('v', v); q.set('f', fid);
+        items.push({
+          title, fid, text: f.l.join(' ') + ' ' + (one || '') + ' ' + f.w + ' ' + (f.t || ''), snip: one || f.w,
+          where: (shared ? `${l}` : `${d.name} › ${l}`) + (vn ? ` (${vn})` : ''),
+          kind: (shared ? 'Mastercam dialog' : `${d.name} dialog`) + ` › ${l}${vn ? ` (${vn})` : ''}`,
+          href: `#/dialogs/${d.id}?${q}`,
+        });
+      }
+    }
+  }
+  return (FIDX = items);
+}
+
+const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+function findFields(q, limit) {
+  const tk = norm(q).split(/\s+/).filter(Boolean);
+  if (!tk.length) return [];
+  const out = [];
+  for (const it of dialogIndex()) {
+    const t = norm(it.title), w = norm(it.where), x = norm(it.text);
+    let sc = 0;
+    for (const k of tk) {
+      const s = t.includes(k) ? (t.startsWith(k) ? 12 : 9) : w.includes(k) ? 5 : x.includes(k) ? 1.5 : 0;
+      if (!s) { sc = 0; break; }
+      sc += s;
+    }
+    if (sc) out.push({ ...it, sc });
+  }
+  const seen = new Set();
+  return out.sort((a, b) => b.sc - a.sc).filter((h) => { const k = h.title + h.where; return !seen.has(k) && seen.add(k); }).slice(0, limit);
+}
+
+// From a guide page to the same page of the Mastercam window (used by the op pages).
+export const dialogFor = (opId) => DIALOGS.find((d) => d.op === opId) || null;
+export function dialogQuery(opId, pageId) {
+  const d = dialogFor(opId);
+  if (!d) return '';
+  const row = d.tree.find(([, pk]) => pk && GUIDE_PAGE[pk.split('/')[1]] === pageId)
+    || (pageId === 'cycle' && d.tree.find(([, pk]) => pk && pk.endsWith('/cut')));
+  return row ? `?p=${slug(row[0])}` : '';
+}

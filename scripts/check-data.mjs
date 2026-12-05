@@ -106,4 +106,32 @@ console.log(`${operations.length} operations, ${params} parameters, ${symptoms.l
   }
   console.log(`${toolTypes.length} tool types`);
 }
+// Mastercam dialogs: every hotspot has text, every page in a dialog tree has a capture, images exist
+{
+  const { DIALOGS, VARIANTS } = await import('../js/data/dialogs.js');
+  const { SPOTS } = await import('../js/data/dialog-spots.js');
+  const { FIELDS: DF } = await import('../js/data/dialog-fields.js');
+  const { EACH } = await import('../js/data/dialog-each.js');
+  const ids = new Set();
+  for (const d of DIALOGS) {
+    if (ids.has(d.id)) err(`dialogs: duplicate ${d.id}`); ids.add(d.id);
+    if (d.op && !opById[d.op]) err(`dialog ${d.id}: unknown op ${d.op}`);
+    const labs = new Set();
+    for (const [l, pk] of d.tree) {
+      const sl = l.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+      if (labs.has(sl)) err(`dialog ${d.id}: two pages named ${l}`); labs.add(sl);
+      if (!pk) continue;
+      const keys = VARIANTS[pk] ? VARIANTS[pk].options.map(([, v]) => (v ? `${pk}@${v}` : pk)) : [pk];
+      if (!keys.some((k) => SPOTS[k])) err(`dialog ${d.id}: page ${l} (${pk}) has no capture`);
+    }
+  }
+  let n = 0;
+  for (const [k, p] of Object.entries(SPOTS)) {
+    if (!existsSync(new URL('../' + p.img, import.meta.url))) err(`dialog spots ${k}: missing image ${p.img}`);
+    for (const [fid, , , , , li] of p.s) { n++; if (!DF[fid]) err(`dialog spots ${k}: unknown field ${fid}`); else if (li != null && !DF[fid].l[li]) err(`dialog spots ${k}: ${fid} has no label ${li}`); }
+  }
+  for (const [id, f] of Object.entries(DF)) if (!f.w) err(`dialog field ${id}: no explanation`);
+  for (const [id, m] of Object.entries(EACH)) for (const l of Object.keys(m)) if (!DF[id]?.l.includes(l)) err(`dialog-each ${id}: label ${l} is not a label of that field`);
+  console.log(`${DIALOGS.length} dialogs, ${Object.keys(SPOTS).length} pages, ${n} hotspots, ${Object.keys(DF).length} field texts`);
+}
 if (errors) { console.error(`${errors} problem(s)`); process.exit(1); } else console.log('✓ content checks passed');
