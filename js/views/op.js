@@ -8,6 +8,7 @@ import { markVisited, opProgress, bestScore } from './progress.js';
 import { statusIn, opDiff, BASE_VERSION } from '../data/versions.js';
 import { vnotes, vhistory } from './vnotes.js';
 import { selectGuides } from '../data/select.js';
+import { dialogFor, dialogQuery } from './dialogs.js';
 
 
 
@@ -114,6 +115,7 @@ export function render(r) {
               ${opMissing ? html`<p class="vnote vnote-missing op-missing"><b>Not in Mastercam ${version}.</b> ${opMissing.missing ? html`${op.name} arrived in ${opMissing.missing.v}. ${opMissing.missing.before || ''}` : html`Removed in ${opMissing.gone.v}.`} The page stays here so you know what it is.</p>` : ''}
               <div class="head-actions">
                 ${guide ? html`<a class="btn btn-select" href="#/op/${op.id}/select">▶ How to select</a>` : ''}
+                ${dialogFor(op.id) ? html`<a class="btn ghost btn-dialog" href="#/dialogs/${dialogFor(op.id).id}${dialogQuery(op.id, page.id)}">${raw(ui.dialog)} The Mastercam window</a>` : ''}
                 <a class="btn btn-cycle" href="#/quiz/${op.id}"><span class="cycle-dot" aria-hidden="true"></span>Test yourself${best ? html` <span class="quiz-badge ${best.score === best.of ? 'perfect' : ''}">best ${best.score}/${best.of}</span>` : ''}</a>
                 <button class="btn ghost" type="button" data-bookmark="${opKey}" aria-pressed="${!!bookmarks[opKey]}">${raw(bookmarks[opKey] ? ui.savedFill : ui.saved)} ${bookmarks[opKey] ? t('bookmarked') : t('bookmark')}</button>
               </div>
