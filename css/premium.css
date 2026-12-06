@@ -823,3 +823,5 @@ body { transition: background-color .35s ease, color .35s ease; }
 .bp-vars button { border: 1px solid var(--m-line, var(--line)); background: var(--m-chip); color: var(--m-ink-2); border-radius: 999px; padding: 4px 11px; font: inherit; font-size: var(--t-xs); cursor: pointer; min-height: 28px; transition: background-color .2s, color .2s, border-color .2s; }
 .bp-vars button:hover { border-color: var(--feed); color: var(--m-ink); }
 .bp-vars button[aria-pressed='true'] { background: var(--feed); border-color: var(--feed); color: #fff; }
+.dlg-panel .dlg-viz { margin: 12px -6px 4px; }
+.dlg-panel .dlg-viz-hint { font-size: var(--t-xs); margin: 10px 0 0; }

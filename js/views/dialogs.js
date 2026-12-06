@@ -8,6 +8,7 @@ import { DIALOGS, VARIANTS, dialogById } from '../data/dialogs.js';
 import { SPOTS } from '../data/dialog-spots.js';
 import { FIELDS } from '../data/dialog-fields.js';
 import { EACH } from '../data/dialog-each.js';
+import { mountViz, hasViz } from '../viz/param-viz.js';
 
 const GROUPS = ['Milling', 'Hole making', 'Manual'];
 const GROUP_BLURB = {
@@ -23,7 +24,7 @@ const firstVariant = (pk) => (VARIANTS[pk] ? VARIANTS[pk].options.find(([, v]) =
 
 // The label to show for a hotspot: the exact label Mastercam prints there when we know it.
 // Some labels in dialog-fields.js are OCR spellings kept so the matcher finds the box: never show those.
-const OCR_SPELLING = /dearance|^Ostop$|^Bld o|rough ster$|^Gouae|^Oclimb|^OConv|^Cyde$|^Clockw$|^Counte$|^First-peck|^Retrack|^Rigid$/;
+const OCR_SPELLING = /^Stock t CO$|dearance|^Ostop$|^Bld o|rough ster$|^Gouae|^Oclimb|^OConv|^Cyde$|^Clockw$|^Counte$|^First-peck|^Retrack|^Rigid$/;
 const clean = (l) => /^[A-Z0-9*#]/.test(l) && l.length >= 3 && !/[@]/.test(l) && !OCR_SPELLING.test(l);
 const labelOf = (fid, li) => {
   const f = FIELDS[fid];
@@ -62,10 +63,16 @@ function alsoLabels(fid, li) {
 
 // the guide card on the same page that explains this field, when there is one
 const pn = (x) => String(x).toLowerCase().replace(/\(.*?\)/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+function paramFor(fid, li, params) {
+  const labels = [labelOf(fid, li), ...FIELDS[fid].l].map(pn).filter((l) => l.length > 2);
+  const names = params.map((q) => [q, pn(q.name), pn(q.name.split(/ — | \/ /)[0])]);
+  return names.find(([, n, h]) => labels.includes(n) || labels.includes(h))?.[0]
+    || names.find(([, n]) => labels.some((l) => l.length > 5 && (n.startsWith(l) || l.startsWith(n))))?.[0]
+    || names.find(([, n]) => labels.some((l) => l.length >= 8 && (' ' + n + ' ').includes(' ' + l + ' ')))?.[0] || null;
+}
 function paramLink(fid, li, params) {
-  const labels = [labelOf(fid, li), ...FIELDS[fid].l].map(pn);
-  const p = params.find((q) => labels.includes(pn(q.name))) || params.find((q) => labels.some((l) => l.length > 5 && (pn(q.name).startsWith(l) || l.startsWith(pn(q.name)))));
-  return p ? { href: p.href, text: `More on ${p.name.replace(/ \(names? to check\)/, '')} below` } : null;
+  const p = paramFor(fid, li, params);
+  return p ? { href: p.href, text: `More on ${p.name.replace(/ \(names? to check\)/, '')}${p.here ? ' below' : ' in the guide'}`, viz: p.viz } : null;
 }
 
 // app guide page for a dialog page (best match, else the op's first page)
@@ -210,7 +217,10 @@ function mountDialog(root, d, row, v0, f0, opts = {}) {
     history.replaceState(null, '', `${opts.base || '#/dialogs/' + d.id}?${q}`);
   };
 
+  let vizStop = null;
+  const stopViz = () => { try { vizStop?.(); } catch { /* already gone */ } vizStop = null; };
   const empty = () => {
+    stopViz();
     const g = opts.params ? null : guideLink(d, pk);
     panel.classList.remove('open');
     panel.innerHTML = `<div class="dlg-hint"><span class="dlg-hint-ic" aria-hidden="true">${ui.dialog}</span>
@@ -221,7 +231,7 @@ function mountDialog(root, d, row, v0, f0, opts = {}) {
   const show = (fid, li, keep, idx) => {
     const f = FIELDS[fid];
     if (!f) return;
-    const g = opts.params ? paramLink(fid, li, opts.params) : guideLink(d, pk), one = EACH[fid]?.[labelOf(fid, li)];
+    const g = (opts.params && paramLink(fid, li, opts.params)) || guideLink(d, pk), one = EACH[fid]?.[labelOf(fid, li)];
     panel.innerHTML = `
       <button class="icon-btn dlg-x" type="button" data-close aria-label="Close">×</button>
       <p class="dlg-where">${esc(d.name)} › ${esc(label)}${variant ? ' · ' + esc(VARIANTS[pk].options.find(([, v]) => v === variant)?.[0] || '') : ''}</p>
@@ -231,7 +241,9 @@ function mountDialog(root, d, row, v0, f0, opts = {}) {
       ${f.t ? `<div class="dlg-row tip"><b>At the machine</b><p>${esc(f.t)}</p></div>` : ''}
       ${f.v ? `<div class="dlg-row typ"><b>Typical</b><p>${esc(f.v)}</p></div>` : ''}
       ${f.m ? `<div class="dlg-row bad"><b>Classic mistake</b><p>${esc(f.m)}</p></div>` : ''}
+      ${g?.viz && hasViz(g.viz) ? (keep ? `<div class="dlg-viz param-viz" data-viz="${esc(g.viz)}"></div>` : `<p class="dlg-viz-hint muted">Click the field to see it drawn.</p>`) : ''}
       ${g ? `<p class="dlg-more"><a href="${g.href}">${esc(g.text)} ${ui.chev}</a></p>` : ''}`;
+    stopViz(); const vz = panel.querySelector('.dlg-viz'); if (vz) vizStop = mountViz(vz.dataset.viz, vz);
     panel.classList.add('open');
     if (idx == null) idx = shot.querySelector(`.dlg-spot[data-f="${fid}"][data-li="${li}"]`)?.dataset.i ?? shot.querySelector(`.dlg-spot[data-f="${fid}"]`)?.dataset.i;
     shot.querySelectorAll('.dlg-spot').forEach((b) => { const me = b.dataset.i === String(idx); b.classList.toggle('on', me); b.classList.toggle('sib', !me && b.dataset.f === fid); });
@@ -318,7 +330,7 @@ function mountDialog(root, d, row, v0, f0, opts = {}) {
     if (sp) setTimeout(() => sp.scrollIntoView({ block: 'center' }), 60);
   }
   return () => {
-    clearTimeout(hoverT);
+    clearTimeout(hoverT); stopViz();
     removeEventListener('keydown', onKey);
     root.removeEventListener('click', onClick);
     root.removeEventListener('change', onChange);
