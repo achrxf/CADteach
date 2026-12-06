@@ -89,12 +89,12 @@ const scenes = {
     const R = 25, top = STOCK.z, cut = top - 1;
     const b = builder();
     const y0 = -R * 0.6, y1 = STOCK.y + R * 0.6, step = (y1 - y0) / Math.ceil((y1 - y0) / (R * 1.4));
-    b.rapid(-R - 10, y0, SAFE).rapid(-R - 10, y0, cut + 2).feed(-R - 10, y0, cut);
+    b.rapid(-R - 4, y0, SAFE).rapid(-R - 4, y0, cut + 2).feed(-R - 4, y0, cut);
     for (let y = y0; y <= y1 + 0.01; y += step) {
-      b.feed(-R - 10, y, cut).feed(STOCK.x + R + 10, y, cut);
-      if (y + step <= y1 + 0.01) b.rapid(STOCK.x + R + 10, y, cut + 2).rapid(-R - 10, y + step, cut + 2).feed(-R - 10, y + step, cut);
+      b.feed(-R - 4, y, cut).feed(STOCK.x + R + 4, y, cut);
+      if (y + step <= y1 + 0.01) b.rapid(STOCK.x + R + 4, y, cut + 2).rapid(-R - 4, y + step, cut + 2).feed(-R - 4, y + step, cut);
     }
-    b.rapid(STOCK.x + R + 10, y1, SAFE);
+    b.rapid(STOCK.x + R + 4, y1, SAFE);
     return { toolR: R, toolH: 30, draw: 'face', path: b.pts, part: (T) => box(T, STOCK.x, STOCK.y, cut) };
   },
   contour() {
@@ -243,7 +243,7 @@ const scenes = {
     const R = 25, cut = STOCK.z - 1;
     const b = builder();
     const y0 = -R * 0.6, y1 = STOCK.y + R * 0.6, step = (y1 - y0) / Math.ceil((y1 - y0) / (R * 1.4));
-    const xa = -R - 10, xb = STOCK.x + R + 10;
+    const xa = -R - 4, xb = STOCK.x + R + 4;
     b.rapid(xa, y0, SAFE).rapid(xa, y0, cut + 2).feed(xa, y0, cut);
     let k = 0;
     for (let y = y0; y <= y1 + 0.01; y += step, k++) {
