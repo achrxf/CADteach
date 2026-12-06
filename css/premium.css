@@ -685,6 +685,7 @@ body { transition: background-color .35s ease, color .35s ease; }
 .dlg-tree-list button[aria-current='page'] { background: var(--feed); color: #fff; }
 .dlg-tree-list button[aria-current='page'] i { opacity: 1; }
 .dlg-off { cursor: default; opacity: .45; }
+.dlg-tree-list .dlg-node { font-weight: 600; color: var(--ink); }
 
 .dlg-stage { min-width: 0; }
 .dlg-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; min-height: 34px; }

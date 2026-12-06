@@ -70,7 +70,7 @@ export const DIALOGS = [
     ['Setup', 'fbm-mill/setup', 0], ['Feature detection', 'fbm-mill/detection', 1], ['Facing tools', 'fbm-mill/facing-tools', 1], ['Roughing tools', 'fbm-mill/roughing-tools', 1],
     ['Restmill tools', 'fbm-mill/restmill-tools', 1], ['Finish tools', 'fbm-mill/finish-tools', 1], ['Cut Parameters', null, 0], ['Facing', 'fbm-mill/facing', 1],
     ['Roughing', 'fbm-mill/roughing', 1], ['Restmill', 'fbm-mill/restmill', 1], ['Floor finish', 'fbm-mill/floor-finish', 1], ['Wall finish', 'fbm-mill/wall-finish', 1],
-    ['Hole milling', 'fbm-mill/hole-milling', 1], ['Circle Mill', 'fbm-mill/circle-mill', 2], ['Helix Bore', 'fbm-mill/circle-mill', 2],
+    ['Hole milling', 'fbm-mill/hole-milling', 1], ['Circle Mill', 'fbm-mill/circle-mill', 2], ['Helix Bore', 'fbm-mill/helix-bore', 2],
     ['Linking Parameters', 'fbm-mill/linking', 0], ['Additional settings', null, 0], ['Coolant', 'common/coolant', 1], ['Axis Combination', 'common/axis-combination', 1],
     ['Misc Values', 'common/misc-values', 1], ['Features', 'fbm-mill/features', 0]] },
   { id: 'swept-2d', name: 'Swept 2D', group: 'Milling', op: 'swept-2d', kind: 'tabs', tree: [['Toolpath parameters (tab)', 'wire/toolpath', 0], ['Coolant… (window)', 'tabbed/coolant', 1], ['Misc values… (window)', 'tabbed/misc-values', 1], ['Home pos… (window)', 'tabbed/home', 1], ['Rotary axis… (window)', 'tabbed/rotary-axis', 1], ['Planes… (window)', 'tabbed/planes', 1], ['Canned text… (window)', 'tabbed/canned-text', 1], ['Swept 2D Parameters (tab)', 'swept2d/params', 0]] },

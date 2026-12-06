@@ -182,12 +182,12 @@ export function dialogWidget(d, opts = {}) {
       <div class="dlg ${tree ? '' : 'dlg-compact'}" data-dlg="${d.id}">
         ${tree ? html`<nav class="dlg-tree" aria-label="${d.name} pages">
           <label class="dlg-tree-pick"><span class="visually-hidden">Page</span>
-            <select class="select" data-pick>${rows.map(([l, pk, dep]) => html`<option value="${slug(l)}" ${pk ? '' : raw('disabled')} ${row[0] === l ? raw('selected') : ''}>${' '.repeat(dep)}${l}</option>`)}</select>
+            <select class="select" data-pick>${rows.filter(([, pk]) => pk).map(([l, pk, dep]) => html`<option value="${slug(l)}" ${row[0] === l ? raw('selected') : ''}>${' '.repeat(dep)}${l}</option>`)}</select>
           </label>
           <ul class="dlg-tree-list" role="list">
             ${rows.map(([l, pk, dep]) => html`<li style="--dep:${dep}">${pk
               ? html`<button type="button" data-page="${slug(l)}" ${row[0] === l ? raw('aria-current="page"') : ''}><i aria-hidden="true"></i>${l}</button>`
-              : html`<span class="dlg-off" title="Not captured yet"><i aria-hidden="true"></i>${l}</span>`}</li>`)}
+              : html`<button type="button" class="dlg-node" data-page="${slug((rows.slice(rows.findIndex((r) => r[0] === l)).find((r) => r[1]) || [''])[0])}" title="Group: opens its first page, as in Mastercam"><i aria-hidden="true"></i>${l}</button>`}</li>`)}
           </ul>
         </nav>` : ''}
         <div class="dlg-stage">
@@ -280,7 +280,7 @@ function mountDialog(root, d, row, v0, f0, opts = {}) {
     const r2 = d.tree.find(([l, p]) => p && slug(l) === s);
     if (!r2) return;
     label = r2[0]; pk = r2[1]; variant = firstVariant(pk);
-    root.querySelectorAll('[data-page]').forEach((b) => (b.dataset.page === s ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')));
+    root.querySelectorAll('[data-page]').forEach((b) => (b.dataset.page === s && !b.classList.contains('dlg-node') ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')));
     const sel = root.querySelector('[data-pick]'); if (sel) sel.value = s;
     draw(); url();
   };
