@@ -14,7 +14,7 @@ Versions follow `MAJOR.MINOR.PATCH`: a new product area or app platform is a maj
   - Advanced Drill: no Coolant or Canned Text page in Mastercam; Cut Parameters is the segment table (peck types None / Full Segment / Chip Break / Top of Stock) and Hole Segments is its own page
   - Real names for Tool Projection (Holder), Blend Mill stepover, Chamfer Drill settings, Model Chamfer offsets, FBM pages; dropdown values for cut order, micro lift retract, sync option, sorting
   - FBM Mill's Helix Bore page captured; group nodes in the FBM tree open their first page like in Mastercam
-- Backplots: Advanced Drill, Process Hole, FBM Drill and FBM Mill have their own jobs; Facing, Pocket, Contour and Drill let you switch the backplot between options (Zigzag, island, 2D chamfer, Ramp, Chip break G73, Drill G81, thread mill Top to bottom)
+- Backplots: Advanced Drill, Process Hole, FBM Drill and FBM Mill have their own jobs; Facing, Pocket, Contour and Drill let you switch the backplot between options (Zigzag, island, 2D chamfer, Ramp, Chip break G73, Drill G81, thread mill Top to bottom, helix bore finish up)
 
 ## 1.22.0 — 2026-12-05
 
