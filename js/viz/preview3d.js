@@ -280,13 +280,19 @@ const scenes = {
     const R = 5, w = 64, h = 40, rc = 6, depth = 12, zf = STOCK.z - depth, ri = 8, so = 6;
     const b = builder();
     const ex = cx - 22, ey = cy;
+    const ax = w / 2 - R, ay = h / 2 - R, r0 = Math.max(0.5, rc - R);
+    const sdf = (x, y) => { const qx = Math.abs(x) - (ax - r0), qy = Math.abs(y) - (ay - r0); return Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - r0; };
+    const edge = (th) => { let lo = 0, hi = ax + ay; for (let k = 0; k < 26; k++) { const m = (lo + hi) / 2; if (sdf(m * Math.cos(th), m * Math.sin(th)) < 0) lo = m; else hi = m; } return lo; };
     b.rapid(ex, ey, SAFE).rapid(ex, ey, STOCK.z + 2);
     let zp = STOCK.z;
     for (const z of [STOCK.z - 6, zf]) {
       b.feedPts(helixPts(ex, ey, 2.5, zp + 0.5, z, 1.2));
-      b.feedPts(circlePts(cx, cy, ri + R + so, z, true, 48, Math.PI));
-      b.feedPts(circlePts(cx, cy, ri + R, z, true, 48, Math.PI));
-      for (let o = 2; o >= 0; o--) b.feedPts(rrPoints(cx, cy, w - 2 * R - 2 * o * so, h - 2 * R - 2 * o * so, Math.max(0.5, rc - R), z, true));
+      // rings that morph from round the island out to the wall, so nothing is ever cut into the island
+      for (const t of [0, 0.34, 0.67, 1]) {
+        const ring = [];
+        for (let i = 0; i <= 96; i++) { const th = Math.PI + (i / 96) * Math.PI * 2, e = (ri + R) + (edge(th) - (ri + R)) * t; ring.push([cx + e * Math.cos(th), cy + e * Math.sin(th), z]); }
+        b.feedPts(ring);
+      }
       b.rapid(cx, cy - h / 2 + R, z + 1).rapid(ex, ey, z + 1);
       zp = z;
     }

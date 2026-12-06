@@ -24,7 +24,7 @@ export const backplots = {
   'drill-g73': { t: 6, tool: 'Ø8 carbide drill, 140°', dia: 8, s: 6000, f: 1200, note: 'Chip Break (G73): back 0.5 every 3 mm, never out of the hole' },
   'facing-zigzag': { t: 1, tool: 'Ø50 face mill, 5 inserts', dia: 50, s: 3800, f: 2400, note: 'Zigzag at Z-1: cuts both ways, loops round outside the part between passes' },
   'pocket-zigzag': { t: 2, tool: 'Ø10 flat end mill, 3 fl', dia: 10, s: 12000, f: 2200, note: 'Same pocket, Zigzag roughing at 0°, one finish lap round the wall per depth' },
-  'pocket-island': { t: 2, tool: 'Ø10 flat end mill, 3 fl', dia: 10, s: 12000, f: 2200, note: 'Pocket 64 × 40 × 12 round a Ø16 island: offsets in from the wall, a lap round the island' },
+  'pocket-island': { t: 2, tool: 'Ø10 flat end mill, 3 fl', dia: 10, s: 12000, f: 2200, note: 'Pocket 64 × 40 × 12 round a Ø16 island: laps that grow from the island out to the wall' },
   'contour-ramp': { t: 2, tool: 'Ø10 flat end mill, 3 fl', dia: 10, s: 12000, f: 2200, note: 'Contour type Ramp: spirals down the boss 3 mm a lap, then one lap flat at the floor' },
   'thread-down': { t: 8, tool: 'Ø14 thread mill, 2.5 pitch', dia: 14, s: 6000, f: 450, note: 'Same M20 × 2.5 cut Top to bottom: CW down the hole, conventional with M03' },
   'helix-up': { t: 7, tool: 'Ø16 flat end mill, 3 fl', dia: 16, s: 9000, f: 1600, note: 'Same Ø24 bore: rough helix down leaving 0.5, finish helix up at size' },
