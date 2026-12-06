@@ -172,7 +172,7 @@ const alongDist = F('along', 'Along cut distance', 'Distance de passe le long',
   'The step along each pass: how far apart the points of the path are along the shape. Smaller = truer shape, longer program.',
   'Close to the across distance on curved shapes; it can be bigger where the shape is straight along.',
   'Same as the across distance', ['Big along distance on a tight curve: the ball cuts flats between the points.'], 'wf-tolerance');
-const method = F('cut-method', 'Cutting method — Zigzag / One way', 'Méthode — Zigzag / Unidirectionnel',
+const method = F('cut-method', 'Cutting method — Zigzag / One way (Lofted also: Circular, 5 axis - zigzag, 5 axis - one way)', 'Méthode — Zigzag / Unidirectionnel',
   'Zigzag cuts on the way there and back with a short step between passes. One way always cuts the same direction and goes back at the rapid depth.',
   'Zigzag for speed; One way when every pass must climb, or for the best finish.', 'Zigzag', ['One way with the rapid depth set high: half of the cycle time is air.'], 'wf-method');
 const stock = F('stock', 'Stock to leave', 'Surépaisseur',
@@ -181,16 +181,16 @@ const stock = F('stock', 'Stock to leave', 'Surépaisseur',
 const rapid = F('rapid-depth', 'Rapid depth (absolute)', 'Hauteur de rapide (absolue)',
   'The Z the tool rapids at between passes and at the start and end. These toolpaths have no Clearance / Retract / Feed plane: just this one height, absolute. The Z of the cut comes from the wireframe.',
   'A few mm above the highest point of the shape and of any clamp near it.', '5 mm above the top', ['Rapid depth below the top of the stock or a clamp: the tool rapids through it between passes.'], 'linking');
-const comp = F('compensation', 'Compensation in computer — Left / Right', 'Correction dans l’ordinateur',
+const comp = F('compensation', 'Compensation in computer — Off / Left / Right', 'Correction dans l’ordinateur',
   'Which side of the chains Mastercam puts the tool: the wireframe is the part shape, the tool sits on the material side of it. Off runs the tool on the wireframe itself.',
   'Look at the chain arrow and pick the side where the part is not.', 'Left or Right, never Off for finishing',
   ['Wrong side: the ball cuts into the shape by one radius. Check the backplot from the side or run Verify.'], 'wf-comp');
 const tipComp = F('tip-comp', 'Tip compensation — Tip / Center', 'Compensation de pointe',
   'Which point of the tool the path is written for: Tip (the bottom) or Center (the centre of the ball). It changes the Z numbers in the program, not the shape cut.',
   'Tip, unless your shop measures ball mills to the centre.', 'Tip', ['Tool length measured to the centre on the presetter with Tip here: the shape is cut too deep by one radius.']);
-const sync = F('sync', 'Sync option — by Entity / by Branch / by Point / None…', 'Synchronisation',
+const sync = F('sync', 'Sync option — None / by Entity / by Branch / by Node / by Point / Manual / Manual/Density', 'Synchronisation',
   'How Mastercam matches points on the chains when it builds the shape: entity to entity, at branch points, at points you put on them, or by length. It decides where the straight lines or sections join, so it decides if the shape twists.',
-  'by Entity when both chains have the same number of entities; otherwise by Point and put points at the matching corners. (Other choices in the list: to check.)', 'by Entity',
+  'by Entity when both chains have the same number of entities; otherwise by Point (put points at the matching places) or Manual, where you click the matching points yourself. Manual/Density also lets you set how many lines go between them.', 'by Entity',
   ['by Entity with a different number of entities on each chain: the shape twists.']);
 const ballTool2 = ballTool;
 
