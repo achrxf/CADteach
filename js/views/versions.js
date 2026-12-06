@@ -29,7 +29,7 @@ const matrix = [
   ['Planes and Levels managers as trees', { v: '2026' }, '#/cad/basics/levels'],
 ];
 
-const where = (c) => {
+export const where = (c) => {
   if (c.cad) return cadWhere[c.cad] ? { label: 'CAD › ' + cadWhere[c.cad].name, href: `#/cad/${cadWhere[c.cad].tab}/${c.cad}` } : { label: 'CAD', href: '' };
   if (!c.op) return { label: 'General', href: '' };
   const ids = c.op === '*' ? ['contour'] : [].concat(c.op);
@@ -38,7 +38,7 @@ const where = (c) => {
   const name = c.op === '*' ? 'All toolpaths' : ids.length > 1 ? ids.map((i) => opById[i]?.name || i).join(', ') : op?.name;
   return { label: name + (page ? ' › ' + page.name : ''), href: page ? `#/op/${op.id}/${page.id}${c.param ? '/' + c.param : ''}` : op ? `#/op/${op.id}` : '' };
 };
-const area = (c) => (c.cad ? 'CAD' : !c.op ? 'General' : [].concat(c.op).every((o) => ['drill', 'circle-mill', 'helix-bore', 'thread-mill'].includes(o)) ? 'Holes' : 'Toolpaths');
+export const area = (c) => (c.cad ? 'CAD' : !c.op ? 'General' : [].concat(c.op).every((o) => ['drill', 'circle-mill', 'helix-bore', 'thread-mill'].includes(o)) ? 'Holes' : 'Toolpaths');
 
 const item = (c) => {
   const w = where(c);
@@ -137,7 +137,7 @@ export function render(r) {
         const b = e.target.closest('[data-set-version]');
         if (!b) return;
         store.set('version', b.dataset.setVersion);
-        document.querySelectorAll('#ver-side, #ver-top').forEach((s) => { s.value = b.dataset.setVersion; });
+        window.dispatchEvent(new CustomEvent('cadteach:version'));
         toast(`Mastercam ${b.dataset.setVersion} set as your version`);
         location.hash = `#/versions/${b.dataset.setVersion}?from=${b.dataset.setVersion}&to=${BASE_VERSION}`;
       };

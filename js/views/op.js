@@ -8,7 +8,7 @@ import { markVisited, opProgress, bestScore } from './progress.js';
 import { statusIn, opDiff, BASE_VERSION } from '../data/versions.js';
 import { vnotes, vhistory } from './vnotes.js';
 import { selectGuides } from '../data/select.js';
-import { dialogFor, dialogQuery } from './dialogs.js';
+import { dialogFor, dialogQuery, dialogRow, dialogWidget, pageSlug } from './dialogs.js';
 
 
 
@@ -20,7 +20,16 @@ export function render(r) {
   if (!op) return { title: 'Not found', html: html`<p class="empty">No operation called “${opId}”. <a href="#/">Back to all operations</a></p>` };
   const guide = selectGuides[op.id];
   const isSel = pageId === 'select' && !!guide;
-  const page = isSel ? { id: 'select', name: 'How to select', params: [] } : op.pages.find((p) => p.id === pageId) || op.pages[defaultPageIndex(op)];
+  const dlg = dialogFor(op.id);
+  const isWin = pageId === 'window' && !!dlg;
+  const page = isSel ? { id: 'select', name: 'How to select', params: [] } : isWin ? { id: 'window', name: 'Mastercam window', params: [] }
+    : op.pages.find((p) => p.id === pageId) || op.pages[defaultPageIndex(op)];
+  // the real Mastercam window: whole tree on its own tab, just this page's window on a guide page
+  const win = isWin ? dialogWidget(dlg, { p: r.query.get('p'), v: r.query.get('v'), f: r.query.get('f'), base: `#/op/${op.id}/window` })
+    : !isSel && dlg && dialogRow(op.id, page.id) ? dialogWidget(dlg, {
+      p: pageSlug(dialogRow(op.id, page.id)[0]), v: r.query.get('v'), f: r.query.get('f'), tree: false, base: `#/op/${op.id}/${page.id}`,
+      params: page.params.map((q) => ({ name: q.name, href: `#/op/${op.id}/${page.id}/${q.id}` })),
+    }) : null;
   const group = groups.find((g) => g.id === op.group);
   const bookmarks = store.get('bookmarks', {});
   const notes = store.get('notes', {});
@@ -115,7 +124,7 @@ export function render(r) {
               ${opMissing ? html`<p class="vnote vnote-missing op-missing"><b>Not in Mastercam ${version}.</b> ${opMissing.missing ? html`${op.name} arrived in ${opMissing.missing.v}. ${opMissing.missing.before || ''}` : html`Removed in ${opMissing.gone.v}.`} The page stays here so you know what it is.</p>` : ''}
               <div class="head-actions">
                 ${guide ? html`<a class="btn btn-select" href="#/op/${op.id}/select">▶ How to select</a>` : ''}
-                ${dialogFor(op.id) ? html`<a class="btn ghost btn-dialog" href="#/dialogs/${dialogFor(op.id).id}${dialogQuery(op.id, page.id)}">${raw(ui.dialog)} The Mastercam window</a>` : ''}
+                ${dlg ? html`<a class="btn ghost btn-dialog" href="#/op/${op.id}/window${isSel || isWin ? '' : dialogQuery(op.id, page.id)}">${raw(ui.dialog)} Mastercam window</a>` : ''}
                 <a class="btn btn-cycle" href="#/quiz/${op.id}"><span class="cycle-dot" aria-hidden="true"></span>Test yourself${best ? html` <span class="quiz-badge ${best.score === best.of ? 'perfect' : ''}">best ${best.score}/${best.of}</span>` : ''}</a>
                 <button class="btn ghost" type="button" data-bookmark="${opKey}" aria-pressed="${!!bookmarks[opKey]}">${raw(bookmarks[opKey] ? ui.savedFill : ui.saved)} ${bookmarks[opKey] ? t('bookmarked') : t('bookmark')}</button>
               </div>
@@ -146,19 +155,26 @@ export function render(r) {
       <nav class="page-tabs" aria-label="Parameter pages">
         <span class="tabs-op">${nm(op)}</span>
         ${guide ? html`<a href="#/op/${op.id}/select" class="tab-select" ${isSel ? raw('aria-current="page"') : ''}>▶ How to select</a>` : ''}
+        ${dlg ? html`<a href="#/op/${op.id}/window" class="tab-window" ${isWin ? raw('aria-current="page"') : ''}>${raw(ui.dialog)} Mastercam window</a>` : ''}
         ${op.pages.map((p) => { const ps = statusIn({ op: op.id, page: p.id }, V); return html`<a href="#/op/${op.id}/${p.id}" class="${ps.missing ? 'v-missing' : ''}" ${p.id === page.id ? raw('aria-current="page"') : ''} ${ps.missing ? raw(`title="Not in Mastercam ${V}: added in ${ps.missing.v}"`) : ''}>${String(nm(p)).replace(/ \(names? to check\)/, '')}${ps.missing ? html`<span class="v-tag">${ps.missing.v}+</span>` : p.isNew ? ' ●' : ''}</a>`; })}
       </nav>
 
-      ${isSel ? selectBody(op, guide) : html`<div class="page-body">
-        <div class="page-intro ${page.shot ? 'with-shot' : ''}">
+      ${isSel ? selectBody(op, guide) : isWin ? windowBody(op, dlg, win) : html`<div class="page-body">
+        <div class="page-intro ${page.shot && !win ? 'with-shot' : ''}">
           <div>
             <h2>${nm(page)} ${page.isNew ? html`<span class="pill new">${t('newIn')} ${page.isNew}</span>` : ''}</h2>
             ${vnotes(statusIn({ op: op.id, page: page.id }, V), V)}
             ${page.intro ? html`<p>${page.intro}</p>` : ''}
             ${op.checked && page.shot ? html`<p class="checked-note">${raw(ui.check)} Field names checked against Mastercam 2025</p>` : ''}
           </div>
-          ${page.shot ? html`<figure class="page-shot">${shotImg(page.shot, `${page.name} page in Mastercam 2025`)}<figcaption>This page in Mastercam 2025${V !== '2025' ? ` (yours, ${V}, may differ)` : ''} · tap to enlarge</figcaption></figure>` : ''}
+          ${page.shot && !win ? html`<figure class="page-shot">${shotImg(page.shot, `${page.name} page in Mastercam 2025`)}<figcaption>This page in Mastercam 2025${V !== '2025' ? ` (yours, ${V}, may differ)` : ''} · tap to enlarge</figcaption></figure>` : ''}
         </div>
+        ${win ? html`<section class="win-embed" aria-label="${page.name} in the Mastercam window">
+          <div class="win-embed-head"><h3>${raw(ui.dialog)} ${dialogRow(op.id, page.id)[0]} in Mastercam 2025</h3>
+            <span class="muted">Point at a field (tap on a phone) to read it.${V !== '2025' ? ` Yours (${V}) may differ.` : ''}</span>
+            <a href="#/op/${op.id}/window${dialogQuery(op.id, page.id)}">All pages of the window ›</a></div>
+          ${win.html}
+        </section>` : ''}
         <div class="params">${page.params.map(param)}</div>
         <div class="verify-bar">
           ${isVerified
@@ -181,6 +197,7 @@ export function render(r) {
       if (simEl) setTimeout(() => { const t = root.querySelector('.sel-page'); if (t && t.getBoundingClientRect().top > innerHeight * 0.5) t.scrollIntoView({ block: 'start' }); }, 60);
       if (simEl) import('../viz/select-sim.js').then(async (m) => { const { scenes } = await import('../data/select.js'); if (root.contains(simEl)) cleanups.push(m.mountSelect(simEl, guide, scenes[guide.scene], { opId: op.id, sceneId: guide.scene })); });
       cleanups.push(() => { io.disconnect(); vizStops.forEach((f) => f()); });
+      if (win) cleanups.push(win.mount(root));
       const lightbox = root.querySelector('.lightbox');
 
       // 3D preview (lazy)
@@ -291,10 +308,20 @@ function selectBody(op, g) {
   </div>`;
 }
 
+function windowBody(op, d, win) {
+  return html`<div class="page-body win-page">
+    <div class="page-intro"><div>
+      <h2>The ${d.name} window</h2>
+      <p>The real Mastercam 2025 window, every page in Mastercam's order. Point at a field (tap on a phone) and it tells you what it does, what to do at the machine and the usual mistake. Pages whose content changes with a dropdown have a switch above the picture.</p>
+    </div></div>
+    ${win.html}
+  </div>`;
+}
+
 function versionBox(op, V) {
   const diff = opDiff(op.id, V);
-  if (V === BASE_VERSION) return html`<p class="vbox-ok">Written for Mastercam 2025. <a href="#/versions">Using another version?</a></p>`;
-  if (!diff.length) return html`<p class="vbox-ok">No known differences on this toolpath between Mastercam ${V} and 2025. <a href="#/versions">All versions</a></p>`;
+  if (V === BASE_VERSION) return html`<p class="vbox-ok">Written for Mastercam 2025. <button type="button" class="link-btn" id="ver-inline" data-ver-open>Using another version?</button></p>`;
+  if (!diff.length) return html`<p class="vbox-ok">No known differences on this toolpath between Mastercam ${V} and 2025. <button type="button" class="link-btn" id="ver-inline" data-ver-open>Change version</button></p>`;
   const newer = +V > +BASE_VERSION;
   const link = (c) => (c.page && op.pages.some((p) => p.id === c.page) ? `#/op/${op.id}/${c.page}${c.param ? '/' + c.param : ''}` : '');
   return html`<details class="vbox" ${diff.length <= 3 ? raw('open') : ''}>
