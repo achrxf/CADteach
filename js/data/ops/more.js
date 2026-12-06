@@ -28,9 +28,9 @@ export const chamferDrill = {
       params: [
         {
           id: 'size',
-          name: 'Chamfer by Width / by Depth (name to check)',
+          name: 'Chamfer Settings — Width / Depth, Dwell, Maintain CS / Maintain FPT',
           fr: 'Chanfrein par largeur / par profondeur',
-          what: 'Width: the size of the chamfer measured on the face, from the hole edge out. Depth: how far down the chamfer goes. Mastercam turns either into a tool depth from the hole diameter and the tool angle.',
+          what: 'Width: the size of the chamfer measured on the face, from the hole edge out. Depth: how far down the chamfer goes. Mastercam turns either into a tool depth from the hole diameter and the tool angle. Dwell is the pause at the bottom. Maintain CS raises the RPM because the cone cuts on a smaller diameter than the tool; Maintain FPT keeps the chip load right at that diameter.',
           when: 'Width when the drawing says "0.5 × 45°". Depth when it gives a countersink depth.',
           typical: '0.3–1 mm width on deburr chamfers',
           mistakes: ['Wrong point angle in the tool (90° spot drill drawn as 118°): every chamfer comes out the wrong size.', 'Arcs drawn at the tap drill size instead of the thread size: the chamfer is too small on tapped holes.'],
@@ -265,9 +265,9 @@ export const fbmDrill = {
   pages: [
     {
       id: 'setup',
-      name: 'Setup / Hole detection (names to check)',
+      name: 'Setup and Hole detection',
       fr: 'Configuration / Détection',
-      intro: 'Which solid, which planes, which holes count.',
+      intro: 'In the FBM Drill window: the Setup page (automatic hole detection, grouping, sorting, subprograms, extra geometry) and the Hole detection page (which holes count).',
       params: [
         {
           id: 'detect',
@@ -292,7 +292,7 @@ export const fbmDrill = {
     },
     {
       id: 'strategy',
-      name: 'Spot / Pre-drill / Finish (names to check)',
+      name: 'Hole mapping, Deep holes, Spot drilling, Pre-drilling',
       fr: 'Pointage / Pré-perçage / Finition',
       intro: 'What FBM writes for each hole.',
       params: [
@@ -362,7 +362,7 @@ export const fbmMill = {
   pages: [
     {
       id: 'setup',
-      name: 'Setup / Features (names to check)',
+      name: 'Setup and Feature detection',
       fr: 'Configuration / Formes',
       intro: 'What counts as a feature.',
       params: [
@@ -611,21 +611,30 @@ export const blendMill = {
       params: [
         {
           id: 'stepover',
-          name: 'Across: stepover (name to check)',
-          fr: 'Pas latéral',
-          what: 'How far apart the passes are, going from chain 1 to chain 2. Each pass is a blend of the two chains.',
+          name: 'Max. stepover (% and distance), First pass feed',
+          fr: 'Pas latéral maxi',
+          what: 'How far apart the passes are, as % of the tool or as a distance (the two boxes are linked). Each pass is a blend of the two chains. First pass feed slows the first pass, which cuts with the full tool, as % of the feed.',
           when: 'Same rules as a pocket stepover.',
-          typical: '50–65 % of the diameter',
+          typical: '25–50 % of the diameter, first pass 50–100 %',
           mistakes: [],
           viz: 'stepover',
         },
         {
           id: 'along',
-          name: 'Along: step / tolerance (name to check)',
-          fr: 'Pas longitudinal',
-          what: 'How finely each pass follows the chains (point spacing).',
-          when: 'Smaller on tight curves.',
-          typical: '',
+          name: 'Across / Along — Distance, % of stepover',
+          fr: 'En travers / Le long',
+          what: 'Across: the passes run from one chain to the other, stepping along the channel. Along: the passes follow the chains, stepping from one to the other. Distance and % of stepover set the step for the Across choice (greyed out with Along, which uses Max. stepover). Which way each choice runs: check on the backplot (to check).',
+          when: 'Along for a long channel (few long passes); Across for a short wide band.',
+          typical: 'Across',
+          mistakes: [],
+        },
+        {
+          id: 'extend',
+          name: 'Extend Entry / Extend Exit — Additional entry / exit distance',
+          fr: 'Prolonger l’entrée / la sortie',
+          what: 'Starts each pass this much before the chains and ends it this much after, so the tool enters and leaves in air instead of on the part.',
+          when: 'Open channels that run off the part: extend by the tool radius + 1 mm.',
+          typical: 'Off; on for open ends',
           mistakes: [],
         },
         {
