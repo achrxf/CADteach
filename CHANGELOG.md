@@ -2,6 +2,16 @@
 
 Versions follow `MAJOR.MINOR.PATCH`: a new product area or app platform is a major version, new toolpaths or tools are minor, fixes and content corrections are patches.
 
+## 2.0.0 — 2026-12-06
+
+- New product: **3D Mill**. Pick it in the Product menu of the sidebar (opening a 3D toolpath switches it for you). 20 toolpaths in three groups:
+  - 3D roughing: OptiRough and Area Roughing
+  - 3D finishing: Waterline, Scallop, Horizontal Area, Raster, Pencil, Spiral, Radial, Hybrid, Project, Equal Scallop and Blend
+  - Classic surface toolpaths: Pocket, Parallel, Project and Plunge roughing, Multisurface Pocket, Contour and Flowline finishing (the old tabbed windows you still meet in old programs)
+- Every 3D toolpath has its guide (Model Geometry, Toolpath Control, Stock / rest material, Cut Parameters, Steep / Shallow, Linking, Entry Motion or First/Last Leads, Arc Filter / Tolerance, Toolpath Fillet…) and its real Mastercam 2025 window, captured from the software: 60 new pages, every field clickable
+- Backplots that cut a mould core or a dome live: deep stepdowns and stepups, Z levels on the steep walls only, constant-scallop rings, raster, spiral, radial spokes, pencil passes in the corners, plunge roughing
+- Four new interactive drawings: which slopes a Steep / Shallow range cuts, 3D stepover vs flat stepover on a slope (with the cusp height), stepdowns and stepups on a curved wall, and where the tool stops on a containment boundary
+
 ## 1.23.0 — 2026-12-06
 
 - The Mastercam windows now live inside each toolpath: a "Mastercam window" tab with the whole page tree, and on every guide page the window of that page, right under the intro. Click a field: its explanation, its drawing from the guide (when there is one) and a link to its card. The other windows (Auto Drill, Start Hole, Manual Entry, Point) sit under "Other windows" in the menu

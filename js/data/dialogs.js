@@ -35,6 +35,23 @@ const hstTail = (extra = []) => [
   ['Misc Values', 'common/misc-values', 0], ['Axis Control', 'common/rotary-axis', 0], ['Axis Combination', 'common/axis-combination', 1], ['Rotary Axis Control', 'common/rotary-axis', 1],
 ];
 
+// 3D High Speed toolpaths: one window for all of them (the type is switched on Toolpath Type).
+const hst3dTail = (finish) => [
+  ['Linking Parameters', finish ? 'hst3d/finish-linking' : 'hst3d/linking', 0], [finish ? 'First/Last Leads' : 'Entry Motion', finish ? 'hst3d/first-last' : 'hst3d/entry', 1], ['Home / Ref. Points', 'common/home', 1],
+  ['Arc Filter / Tolerance', 'hst3d/arc-filter', 0], ['Toolpath Fillet', 'hst3d/fillet', 1], ['Planes', 'common/planes', 0], ['Coolant', 'common/coolant', 0], ['Canned Text', 'common/canned-text', 0],
+  ['Misc Values', 'common/misc-values', 0], ['Axis Control', 'common/rotary-axis', 0], ['Axis Combination', 'common/axis-combination', 1], ['Rotary Axis Control', 'common/rotary-axis', 1],
+];
+const hst3d = (id, name, op, type, control, cut, { finish = true, trochoidal = false, steep } = {}) => ({ id, name, group: '3D Mill', op, kind: 'tree', tree: [
+  ['Toolpath Type', type, 0], ['Model Geometry', 'hst3d/model', 0], ['Toolpath Control', control, 0], ['Tool', 'common/tool', 0], ['Holder', 'common/holder', 0],
+  ['Stock', 'hst3d/stock', 0], ['Cut Parameters', cut, 0], ...(trochoidal ? [['Trochoidal motion', 'arearough/trochoidal', 1]] : []),
+  ['Steep / Shallow', steep || (finish ? 'hst3d/steep' : 'hst3d/zdepth'), 1], ...hst3dTail(finish)] });
+// Classic surface toolpaths: tabbed windows, opened after the surface selection.
+const tabBtns = [['Coolant… (window)', 'tabbed/coolant', 1], ['Misc values… (window)', 'tabbed/misc-values', 1], ['Home pos… (window)', 'tabbed/home', 1], ['Rotary axis… (window)', 'tabbed/rotary-axis', 1], ['Planes… (window)', 'tabbed/planes', 1], ['Canned text… (window)', 'tabbed/canned-text', 1]];
+const roughWins = [['Cut depths… (window)', 'legacy/cut-depths', 1], ['Gap settings… (window)', 'legacy/gap', 1], ['Advanced settings… (window)', 'legacy/advanced', 1]];
+const legacy = (id, name, op, { boss = false, surface = 'legacy/surface', tabs }) => ({ id, name, group: '3D Mill', op, kind: 'tabs', tree: [
+  ['Toolpath/surface selection (window)', 'legacy/selection', 0], ...(boss ? [['Select Boss/Cavity (window)', 'legacy/boss-cavity', 0]] : []),
+  ['Toolpath parameters (tab)', 'legacy/toolpath', 0], ...tabBtns, ['Surface parameters (tab)', surface, 0], ...tabs] });
+
 export const DIALOGS = [
   // ───── Milling
   { id: 'contour', name: 'Contour', group: 'Milling', op: 'contour', kind: 'tree', tree: [
@@ -101,6 +118,27 @@ export const DIALOGS = [
     tree: [['Tool Parameters (tab)', 'auto-drill/tool', 0], ['Depths, Group and Library (tab)', 'auto-drill/depths', 0], ['Custom Drill Parameters (tab)', 'auto-drill/custom', 0], ['Pre-drilling (tab)', 'auto-drill/pre-drill', 0]] },
   { id: 'start-hole', name: 'Start Hole', group: 'Hole making', op: null, kind: 'tabs', blurb: 'Reads your milling ops and drills a start hole wherever they plunge. Needs at least one milling op in the file.',
     tree: [['Drill Start Holes', 'start-hole/main', 0]] },
+  // ───── 3D Mill
+  hst3d('optirough', 'OptiRough', 'optirough', 'optirough/type', 'optirough/control', 'optirough/cut', { finish: false }),
+  hst3d('area-roughing', 'Area Roughing', 'area-roughing', 'arearough/type', 'arearough/control', 'arearough/cut', { finish: false, trochoidal: true }),
+  hst3d('waterline', 'Waterline', 'waterline', 'waterline/type', 'hst3d/finish-control', 'waterline/cut'),
+  hst3d('scallop', 'Scallop', 'scallop', 'scallop/type', 'scallop/control', 'scallop/cut'),
+  hst3d('horizontal-area', 'Horizontal Area', 'horizontal-area', 'horizontal/type', 'horizontal/control', 'horizontal/cut', { finish: false, trochoidal: true }),
+  hst3d('raster', 'Raster', 'raster', 'raster/type', 'raster/control', 'raster/cut'),
+  hst3d('pencil', 'Pencil', 'pencil', 'pencil/type', 'raster/control', 'pencil/cut'),
+  hst3d('spiral', 'Spiral', 'spiral', 'spiral/type', 'raster/control', 'spiral/cut'),
+  hst3d('radial', 'Radial', 'radial', 'radial/type', 'raster/control', 'radial/cut'),
+  hst3d('hybrid', 'Hybrid', 'hybrid', 'hybrid/type', 'raster/control', 'hybrid/cut'),
+  hst3d('project-3d', 'Project', 'project-3d', 'project/type', 'raster/control', 'project/cut'),
+  hst3d('equal-scallop', 'Equal Scallop', 'equal-scallop', 'eqscallop/type', 'raster/control', 'eqscallop/cut'),
+  hst3d('blend-3d', 'Blend (3D)', 'blend-3d', 'blend3d/type', 'blend3d/control', 'blend3d/cut'),
+  legacy('surf-rough-pocket', 'Surface Rough Pocket', 'surf-rough-pocket', { tabs: [['Rough parameters (tab)', 'srpocket/rough', 0], ...roughWins, ['Pocket parameters (tab)', 'srpocket/pocket', 0]] }),
+  legacy('surf-rough-parallel', 'Surface Rough Parallel', 'surf-rough-parallel', { boss: true, tabs: [['Rough parallel parameters (tab)', 'srparallel/rough', 0], ...roughWins] }),
+  legacy('surf-rough-project', 'Surface Rough Project', 'surf-rough-project', { boss: true, tabs: [['Rough project parameters (tab)', 'srproject/rough', 0], ...roughWins] }),
+  legacy('surf-rough-plunge', 'Surface Rough Plunge', 'surf-rough-plunge', { boss: true, tabs: [['Rough plunge parameters (tab)', 'srplunge/rough', 0], ...roughWins] }),
+  legacy('multisurface-pocket', 'Multisurface Rough Pocket', 'multisurface-pocket', { tabs: [['Rough parameters (tab)', 'srpocket/rough', 0], ...roughWins, ['Pocket parameters (tab)', 'msurf/pocket', 0]] }),
+  legacy('surf-finish-contour', 'Surface Finish Contour', 'surf-finish-contour', { surface: 'legacy/surface-finish', tabs: [['Finish contour parameters (tab)', 'sfcontour/finish', 0], ...roughWins] }),
+  legacy('surf-flowline', 'Surface Finish Flowline', 'surf-flowline', { surface: 'legacy/surface-finish', tabs: [['Finish flowline parameters (tab)', 'sfflowline/finish', 0], ['Gap settings… (window)', 'legacy/gap', 1], ['Advanced settings… (window)', 'legacy/advanced', 1]] }),
   // ───── Manual
   { id: 'manual-entry', name: 'Manual Entry', group: 'Manual', op: null, kind: 'tabs', blurb: 'Your own lines in the program at this point: a probing call, an M-code the post does not know, a note.',
     tree: [['Manual Entry', 'manual-entry/main', 0]] },

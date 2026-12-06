@@ -82,6 +82,7 @@ export function createVerify(T, { x0 = 0, y0 = 0, sx, sy, top, bottom = 0, cell 
     if (kind === 'ball') return R - Math.sqrt(Math.max(0, R * R - r * r));
     if (kind === 'chamfer') return Math.max(0, r - R * 0.12); // 90° with a small flat
     if (kind === 'drill') return r * 0.36; // 140° point
+    if (kind === 'bull') { const rc = R * 0.2, d = r - (R - rc); return d > 0 ? rc - Math.sqrt(Math.max(0, rc * rc - d * d)) : 0; } // corner radius 20 % of R
     return 0;
   };
   let removed = 0;

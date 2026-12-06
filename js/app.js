@@ -1,7 +1,7 @@
 import { html, raw, $, store, toast } from './util.js';
 import { t, nm, getLang, setLang } from './i18n.js';
 import { ui, opIcons } from './icons.js';
-import { operations, groups, versions, products, opById, defaultPageIndex, opsIn } from './data/index.js';
+import { operations, groups, versions, products, opById, defaultPageIndex, opsIn, productOf } from './data/index.js';
 import { versionList, changes as vchanges, BASE_VERSION } from './data/versions.js';
 import { where as vwhere } from './views/versions.js';
 import { openSearch } from './views/palette.js';
@@ -22,7 +22,7 @@ import { DIALOGS } from './data/dialogs.js';
 import { cadTabs } from './data/cad.js';
 import { selectGuides } from './data/select.js';
 
-export const APP_VERSION = '1.23.0';
+export const APP_VERSION = '2.0.0';
 
 // ---------- theme ----------
 const applyTheme = (th) => {
@@ -220,7 +220,7 @@ function renderShell() {
       <div class="version-picker">
         <div><label for="ver-side">${t('version')}</label>${versionSelect('ver-side')}</div>
         <div><label for="prod-side">${t('product')}</label>
-          <select class="select" id="prod-side">${products.map((p) => html`<option ${p.status !== 'content' ? raw('disabled') : ''}>${p.name}${p.status !== 'content' ? ' (soon)' : ''}</option>`)}</select>
+          <select class="select" id="prod-side" data-product>${products.map((p) => html`<option value="${p.id}" ${p.status !== 'content' ? raw('disabled') : ''}>${p.name}${p.status !== 'content' ? ' (soon)' : ''}</option>`)}</select>
         </div>
       </div>
       <button class="search-trigger" type="button" data-search>${raw(ui.search)}<span>${t('search')}</span><kbd>/</kbd></button>
@@ -271,6 +271,11 @@ function renderNav(r) {
   const cur = (cond) => (cond ? raw('aria-current="page"') : '');
   const nav = $('#nav');
   const fold = store.get('navFold', {});
+  // the product picked in the sidebar decides which toolpaths are listed; opening a toolpath of the other one switches it
+  let product = store.get('product', 'mill-2d');
+  if (top === 'op' && opById[opId] && productOf(opById[opId]) !== product) { product = productOf(opById[opId]); store.set('product', product); }
+  const sel = document.getElementById('prod-side');
+  if (sel) sel.value = product;
   nav.innerHTML = String(html`
     <div class="nav-section">
       <a href="#/" ${cur(!top || top === 'learn')}>${raw(ui.learn)}${t('learn')}</a>
@@ -284,7 +289,7 @@ function renderNav(r) {
       <a href="#/glossary" ${cur(top === 'glossary')}>${raw(ui.book)}${t('glossary')}</a>
       <a href="#/saved" ${cur(top === 'saved')}>${raw(ui.saved)}${t('saved')}</a>
     </div>
-    ${groups.filter((g) => opsIn(store.get('version', '2025')).some((o) => o.group === g.id)).map((g) => {
+    ${groups.filter((g) => g.product === product && opsIn(store.get('version', '2025')).some((o) => o.group === g.id)).map((g) => {
       const ops = opsIn(store.get('version', '2025')).filter((o) => o.group === g.id);
       // a group folds away; the group of the open toolpath always stays open
       const open = !fold[g.id] || (top === 'op' && ops.some((o) => o.id === opId));
@@ -366,6 +371,19 @@ function bind() {
       const bs = [...verPop.querySelectorAll('[data-ver]')], i = bs.indexOf(e.target.closest('[data-ver]'));
       bs[(i + (e.key === 'ArrowRight' ? 1 : -1) + bs.length) % bs.length]?.focus();
     }
+  });
+  document.addEventListener('change', (e) => {
+    if (!e.target.matches('[data-product]')) return;
+    store.set('product', e.target.value);
+    const p = products.find((x) => x.id === e.target.value);
+    toast(`${p ? p.name : ''} toolpaths in the menu`);
+    // leaving a toolpath of the other product: go to its first toolpath
+    const [top, opId] = (location.hash.replace(/^#\/?/, '') || '').split('/');
+    if (top === 'op' && opById[opId] && productOf(opById[opId]) !== e.target.value) {
+      const first = operations.find((o) => productOf(o) === e.target.value);
+      if (first) { location.hash = `#/op/${first.id}`; return; }
+    }
+    lastKey = ''; render();
   });
   window.addEventListener('cadteach:version', () => { const v = store.get('version', '2025'); document.querySelectorAll('[data-ver-open] b').forEach((b) => { b.textContent = v; }); lastKey = ''; render(); });
   window.addEventListener('resize', closeVersion);
