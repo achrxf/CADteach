@@ -108,6 +108,8 @@ for d in spec['dialogs']:
             for _, v in spec['variants'][k]['options']: keys.add(k + ('@' + v if v else ''))
         else: keys.add(k)
 SPOTS, missing, unmatched = {}, [], {}
+# pages where OCR joined two columns into one phrase: boxes that start left of x0 end at x1 at most
+CLAMP = {'fbm-mill/helix-bore': (300, 440)}
 # boxes OCR cannot find (empty lists, three-letter radio buttons): [field, x, y, w, h] in cropped-image pixels
 MANUAL = {
     'fbm-mill/features': [['fbm-features', 0, 0, 654, 430]],
@@ -155,7 +157,7 @@ for key in sorted(keys):
     res = []
     for fid, x, y, w, h, cy, li in spots:
         right = x + w
-        nxt = min([o[1] for o in spots if abs(o[5] - cy) < h * 0.8 and o[1] > x + w] or [x + w + 300 * s])
+        nxt = min([o[1] for o in spots if (abs(o[5] - cy) < h * 0.8 or (o[2] < y + h + 6 * s and o[2] + o[4] > y - 6 * s)) and o[1] > x + w] or [x + w + 300 * s])
         # chain along the row: each value box must start close to the right edge so far (never jump a column)
         row = sorted((v for v in vals if abs(v['y'] + v['h'] / 2 - cy) < max(h, v['h']) * 0.8 and x + w < v['x'] < min(nxt, x + w + 260 * s)), key=lambda v: v['x'])
         for v in row:
@@ -181,6 +183,10 @@ for key in sorted(keys):
         if m:
             x1_ = max(m[1] + m[3], r[1] + r[3]); y1_ = max(m[2] + m[4], r[2] + r[4]); m[1] = min(m[1], r[1]); m[2] = min(m[2], r[2]); m[3] = x1_ - m[1]; m[4] = y1_ - m[2]
         else: merged.append(r)
+    if key in CLAMP:
+        c0, c1 = CLAMP[key]
+        for q in merged:
+            if q[1] < c0 and q[1] + q[3] > c1: q[3] = c1 - q[1]
     # manual boxes go first, so the smaller OCR boxes stay on top of them
     merged = [list(m) + [0] for m in MANUAL.get(key, [])] + merged
     SPOTS[key] = {'img': 'img/mc2025/dlg/' + fn, 'w': x1 - x0, 'h': y1 - y0, 's': merged}
