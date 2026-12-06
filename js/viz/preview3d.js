@@ -417,6 +417,20 @@ const scenes = {
     b.feed(cx, cy, zf).rapid(cx, cy, SAFE);
     return { toolR: R, toolH: 45, path: b.pts, part: (T) => blockWith(T, (s) => s.holes.push(circleHole(T, cx, cy, hr)), STOCK.z) };
   },
+  'helix-up'() {
+    // Helix Bore with a finish pass: rough helix down leaving 0.5 on the wall, a circle at the bottom,
+    // then the finish helix climbs back up at size (Helix upwardly), so chips fall away from the wall.
+    const R = 8, hr = 12, rf = hr - R, rr = rf - 0.5, zf = -1;
+    const b = builder();
+    b.rapid(cx + rr, cy, SAFE).rapid(cx + rr, cy, STOCK.z + 1);
+    b.feedPts(helixPts(cx, cy, rr, STOCK.z + 1, zf, 3));
+    b.feedPts(circlePts(cx, cy, rr, zf, true, 48, angleOf(b.pts.at(-1), cx, cy)));
+    const a = angleOf(b.pts.at(-1), cx, cy);
+    b.feed(cx + rf * Math.cos(a), cy + rf * Math.sin(a), zf);
+    const up = helixPts(cx, cy, rf, zf, STOCK.z + 1, 3).map(([x, y, z]) => { const t = Math.atan2(y - cy, x - cx) + a; return [cx + rf * Math.cos(t), cy + rf * Math.sin(t), z]; });
+    b.feedPts(up).feed(cx, cy, STOCK.z + 1).rapid(cx, cy, SAFE);
+    return { toolR: R, toolH: 45, feed: 60, path: b.pts, part: (T) => blockWith(T, (s) => s.holes.push(circleHole(T, cx, cy, hr)), STOCK.z) };
+  },
   thread() {
     // M20 × 2.5 in a Ø17.5 drilled hole, 18 deep. Ø14 single-profile thread mill: down the centre,
     // arc out to the major diameter, then climb CCW one pitch per turn (right-hand, climb cut).
