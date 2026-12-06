@@ -448,4 +448,8 @@ alias('wire-common', [['Compensation', 'Compensation in computer'], ['in compute
 def('fbm-helix', ['Disable pre-drilling', 'Rough pitch', 'Number of rough passes', 'Rough pass stepover', 'Long tool rough pass stepover', 'Feedrate at final depth', 'Finish pitch', 'Finish stepover', 'Long tool finish stepover', 'Feedrate', 'Spindle speed (RPM)', 'Output arc moves for helixes', 'Tolerance', 'Compensation'],
   'The Helix Bore settings FBM uses on round features when Hole milling is set to Helix bore: pitch and number of rough passes, stepover (and a lighter one for long tools), the finish pass, and feed / RPM of the finish as % of the tool values. Output arc moves writes the helix as G2/G3 with Z instead of many short lines.',
   'Pitch 1–3 mm in aluminium, less in steel; keep the finish on.', '', { on: ['fbm-mill/helix-bore'] });
+alias('fbm-helix', [['Rough', 'Rough pitch']]);
+def('fbm-entry-exit', ['Entry / Exit', 'Start angle', 'Entry/exit arc sweep', 'Start at center', 'Perpendicular entry', 'Overlap'], 'How the tool comes onto and leaves the bore wall: the angle where it starts, how much of a circle the arc covers, from the centre or square to the wall, and how far it goes past the start before leaving (overlap, % of the tool).', 'Start at centre, 90° sweep, small overlap so there is no mark.', '', { on: ['fbm-mill/helix-bore'] });
+alias('tool-list', [['Tool Number Assembly Name', 'Tool Number'], ['Tool Number Assembly N', 'Tool Number'], ['Default Hol', 'Holder Name']]);
+def('hst-finish-method', ['Cutting method'], 'Climb or conventional for the finish passes along the walls.', 'Climb.', 'Climb', { on: ['hst/finish-passes', 'dyncontour/finishing'] });
 export const FIELDS = F;
