@@ -7,7 +7,7 @@
 export const STOCK_NOTE = 'Block 100 × 70 × 25, 6061 · G54 X0 Y0 centre, Z0 top';
 
 export const backplots = {
-  facing: { t: 1, tool: 'Ø50 face mill, 5 inserts', dia: 50, s: 3800, f: 2400, note: 'One pass at Z-1, 70 % stepover, the tool runs off both ends' },
+  facing: { t: 1, tool: 'Ø50 face mill, 5 inserts', dia: 50, s: 3800, f: 2400, note: 'One way at Z-1, 70 % stepover, the tool clears both ends by 4 mm' },
   contour: { t: 2, tool: 'Ø10 flat end mill, 3 fl', dia: 10, s: 12000, f: 2200, note: 'Finish a boss left 4 mm over: 3 depth cuts, climb, arc in and out' },
   'dynamic-contour': { t: 4, tool: 'Ø10 HEM end mill, 5 fl', dia: 10, s: 15000, f: 4500, note: 'Takes 8 mm off the walls in 2 mm slices at full depth' },
   pocket: { t: 2, tool: 'Ø10 flat end mill, 3 fl', dia: 10, s: 12000, f: 2200, note: 'Closed pocket 64 × 40 × 12: helix entry, offset cuts, 2 depth cuts' },
