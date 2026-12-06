@@ -360,7 +360,7 @@ export function dialogIndex() {
         items.push({
           title, fid, text: f.l.join(' ') + ' ' + (one || '') + ' ' + f.w + ' ' + (f.t || ''), snip: one || f.w,
           where: (shared ? `${l}` : `${d.name} › ${l}`) + (vn ? ` (${vn})` : ''),
-          kind: (shared ? 'Mastercam dialog' : `${d.name} dialog`) + ` › ${l}${vn ? ` (${vn})` : ''}`,
+          kind: (shared ? 'Mastercam window' : `${d.name} window`) + ` › ${l}${vn ? ` (${vn})` : ''}`,
           href: `${windowHref(d)}?${q}`,
         });
       }
