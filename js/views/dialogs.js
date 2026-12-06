@@ -60,6 +60,14 @@ function alsoLabels(fid, li) {
   }).slice(0, 8);
 }
 
+// the guide card on the same page that explains this field, when there is one
+const pn = (x) => String(x).toLowerCase().replace(/\(.*?\)/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+function paramLink(fid, li, params) {
+  const labels = [labelOf(fid, li), ...FIELDS[fid].l].map(pn);
+  const p = params.find((q) => labels.includes(pn(q.name))) || params.find((q) => labels.some((l) => l.length > 5 && (pn(q.name).startsWith(l) || l.startsWith(pn(q.name)))));
+  return p ? { href: p.href, text: `More on ${p.name.replace(/ \(names? to check\)/, '')} below` } : null;
+}
+
 // app guide page for a dialog page (best match, else the op's first page)
 const GUIDE_PAGE = {
   type: null, tool: 'tool', holder: 'holder', cut: 'cut', roughing: 'roughing', entry: 'entry-motion', finishing: 'finishing',
@@ -76,6 +84,8 @@ function guideLink(d, pk) {
   return { href: `#/op/${op.id}${page ? '/' + page.id : ''}`, text: page ? `${op.name} guide › ${page.name.replace(/ \(names? to check\)/, '')}` : `${op.name} guide` };
 }
 
+export const windowHref = (d) => (d.op && opById[d.op] ? `#/op/${d.op}/window` : `#/dialogs/${d.id}`);
+
 // ───────── index
 export function render(r) {
   const d = dialogById[r.parts[1]];
@@ -91,11 +101,11 @@ function index() {
   const allPages = new Set(Object.keys(SPOTS)).size;
   const allFields = new Set(Object.values(SPOTS).flatMap((p) => p.s.map((s) => s[0]))).size;
   return {
-    title: 'Mastercam dialogs',
+    title: 'Mastercam windows',
     html: html`
       <header class="dlg-hero">
-        <h1 class="page-title">Mastercam dialogs</h1>
-        <p class="lede">Every 2D toolpath window from Mastercam 2025, page by page, as you see it on your screen. Point at a field (tap it on a phone) and it tells you what it does, when to change it and what people get wrong.</p>
+        <h1 class="page-title">Mastercam windows</h1>
+        <p class="lede">Every 2D toolpath window from Mastercam 2025, page by page, as you see it on your screen. Each one also lives in its toolpath guide, under the Mastercam window tab. Point at a field (tap it on a phone) and it tells you what it does, when to change it and what people get wrong.</p>
         <dl class="counters dlg-counters"><div><dt>Toolpath windows</dt><dd>${DIALOGS.length}</dd></div><div><dt>Pages</dt><dd>${allPages}</dd></div><div><dt>Fields explained</dt><dd>${allFields}</dd></div></dl>
         <div class="dlg-find">
           <label for="dlg-q" class="visually-hidden">Find a field</label>
@@ -109,7 +119,7 @@ function index() {
           <h2 id="dg-${slug(g)}">${g}</h2>
           <p class="muted">${GROUP_BLURB[g]}</p>
           <div class="x-grid dlg-grid">
-            ${DIALOGS.filter((d) => d.group === g).map((d) => html`<a class="x-card" href="#/dialogs/${d.id}">
+            ${DIALOGS.filter((d) => d.group === g).map((d) => html`<a class="x-card" href="${windowHref(d)}">
               <span class="x-ic">${raw(ui.dialog)}</span>
               <span class="x-t"><b>${d.name}</b><span>${pagesOf(d).length} pages, ${fieldCount(d)} fields</span></span>
               <span class="x-go" aria-hidden="true">${raw(ui.chev)}</span></a>`)}
@@ -131,25 +141,39 @@ function index() {
   };
 }
 
-// ───────── one dialog
+// ───────── one dialog: toolpaths open inside their guide (#/op/<op>/window); the few windows with no guide stay here
 function dialogPage(d, r) {
-  const rows = d.tree;
-  const want = r.query.get('p');
-  let row = rows.find(([l, pk]) => pk && slug(l) === want) || rows.find(([, pk]) => pk && pk.endsWith('/cut')) || rows.find(([, pk]) => pk);
-  const op = d.op && opById[d.op];
+  if (d.op && opById[d.op]) {
+    const q = r.query.toString();
+    setTimeout(() => location.replace(`#/op/${d.op}/window${q ? '?' + q : ''}`), 0);
+    return { title: d.name, html: html`<p class="empty">Opening the ${d.name} window…</p>` };
+  }
+  const w = dialogWidget(d, { p: r.query.get('p'), v: r.query.get('v'), f: r.query.get('f'), base: `#/dialogs/${d.id}` });
   return {
-    title: `${d.name} dialog`,
-    keepFocus: false,
+    title: `${d.name} window`,
     html: html`
-      <div class="crumbs"><a href="#/dialogs">Mastercam dialogs</a> › ${d.group}</div>
+      <div class="crumbs"><a href="#/dialogs">Mastercam windows</a> › ${d.group}</div>
       <header class="dlg-head">
         <h1 class="page-title">${d.name}</h1>
         <p class="lede">${d.blurb || 'The Mastercam 2025 window. Point at any field to read what it does; tap on a phone.'}</p>
-        <p class="dlg-links">${op ? html`<a class="btn ghost" href="#/op/${op.id}">${raw(ui.learn)} ${op.name} guide</a>` : ''}
-          <a class="btn ghost" href="#/dialogs">${raw(ui.dialog)} All dialogs</a></p>
       </header>
-      <div class="dlg" data-dlg="${d.id}">
-        <nav class="dlg-tree" aria-label="${d.name} pages">
+      ${w.html}`,
+    mount: w.mount,
+  };
+}
+
+// The interactive window: page tree (optional), variant switch, the capture with its boxes, the explanation panel.
+// opts: p (page slug), v (variant), f (field), base (hash the URL is kept on), tree (show the page tree),
+// only (page keys to allow, for a guide page showing just its own page), params (op page params, to link "read more below").
+export function dialogWidget(d, opts = {}) {
+  const rows = d.tree;
+  const tree = opts.tree !== false;
+  let row = rows.find(([l, pk]) => pk && slug(l) === opts.p) || rows.find(([, pk]) => pk && pk.endsWith('/cut')) || rows.find(([, pk]) => pk);
+  return {
+    row,
+    html: html`
+      <div class="dlg ${tree ? '' : 'dlg-compact'}" data-dlg="${d.id}">
+        ${tree ? html`<nav class="dlg-tree" aria-label="${d.name} pages">
           <label class="dlg-tree-pick"><span class="visually-hidden">Page</span>
             <select class="select" data-pick>${rows.map(([l, pk, dep]) => html`<option value="${slug(l)}" ${pk ? '' : raw('disabled')} ${row[0] === l ? raw('selected') : ''}>${' '.repeat(dep)}${l}</option>`)}</select>
           </label>
@@ -158,23 +182,22 @@ function dialogPage(d, r) {
               ? html`<button type="button" data-page="${slug(l)}" ${row[0] === l ? raw('aria-current="page"') : ''}><i aria-hidden="true"></i>${l}</button>`
               : html`<span class="dlg-off" title="Not captured yet"><i aria-hidden="true"></i>${l}</span>`}</li>`)}
           </ul>
-        </nav>
+        </nav>` : ''}
         <div class="dlg-stage">
           <div class="dlg-bar">
             <div class="dlg-vars" data-vars></div>
             <label class="dlg-show"><input type="checkbox" data-show checked> Show fields</label>
           </div>
           <div class="dlg-scroll"><div class="dlg-shot show" data-shot></div></div>
-          <details class="dlg-list" open><summary>Every field on this page</summary><div class="dlg-chips" data-chips></div></details>
+          <details class="dlg-list" ${tree ? raw('open') : ''}><summary>Every field on this page</summary><div class="dlg-chips" data-chips></div></details>
         </div>
         <aside class="dlg-panel" data-panel aria-live="polite"></aside>
-      </div>
-    `,
-    mount(root) { return mountDialog(root, d, row, r.query.get('v'), r.query.get('f')); },
+      </div>`,
+    mount: (root) => mountDialog(root.querySelector(`.dlg[data-dlg="${d.id}"]`) || root, d, row, opts.v, opts.f, opts),
   };
 }
 
-function mountDialog(root, d, row, v0, f0) {
+function mountDialog(root, d, row, v0, f0, opts = {}) {
   const $ = (s) => root.querySelector(s);
   const shot = $('[data-shot]'), panel = $('[data-panel]'), chips = $('[data-chips]'), vars = $('[data-vars]');
   const fine = matchMedia('(hover: hover) and (pointer: fine)');
@@ -184,11 +207,11 @@ function mountDialog(root, d, row, v0, f0) {
     const q = new URLSearchParams({ p: slug(label) });
     if (variant) q.set('v', variant);
     if (pinned) q.set('f', pinned.fid);
-    history.replaceState(null, '', `#/dialogs/${d.id}?${q}`);
+    history.replaceState(null, '', `${opts.base || '#/dialogs/' + d.id}?${q}`);
   };
 
   const empty = () => {
-    const g = guideLink(d, pk);
+    const g = opts.params ? null : guideLink(d, pk);
     panel.classList.remove('open');
     panel.innerHTML = `<div class="dlg-hint"><span class="dlg-hint-ic" aria-hidden="true">${ui.dialog}</span>
       <p><b>${esc(label)}</b></p><p class="muted">${fine.matches ? 'Point at a field to read it, click to keep it here.' : 'Tap a field on the picture, or pick one from the list under it.'}</p>
@@ -198,7 +221,7 @@ function mountDialog(root, d, row, v0, f0) {
   const show = (fid, li, keep, idx) => {
     const f = FIELDS[fid];
     if (!f) return;
-    const g = guideLink(d, pk), one = EACH[fid]?.[labelOf(fid, li)];
+    const g = opts.params ? paramLink(fid, li, opts.params) : guideLink(d, pk), one = EACH[fid]?.[labelOf(fid, li)];
     panel.innerHTML = `
       <button class="icon-btn dlg-x" type="button" data-close aria-label="Close">×</button>
       <p class="dlg-where">${esc(d.name)} › ${esc(label)}${variant ? ' · ' + esc(VARIANTS[pk].options.find(([, v]) => v === variant)?.[0] || '') : ''}</p>
@@ -326,7 +349,7 @@ export function dialogIndex() {
           title, fid, text: f.l.join(' ') + ' ' + (one || '') + ' ' + f.w + ' ' + (f.t || ''), snip: one || f.w,
           where: (shared ? `${l}` : `${d.name} › ${l}`) + (vn ? ` (${vn})` : ''),
           kind: (shared ? 'Mastercam dialog' : `${d.name} dialog`) + ` › ${l}${vn ? ` (${vn})` : ''}`,
-          href: `#/dialogs/${d.id}?${q}`,
+          href: `${windowHref(d)}?${q}`,
         });
       }
     }
@@ -355,10 +378,23 @@ function findFields(q, limit) {
 
 // From a guide page to the same page of the Mastercam window (used by the op pages).
 export const dialogFor = (opId) => DIALOGS.find((d) => d.op === opId) || null;
-export function dialogQuery(opId, pageId) {
+// guide page id → the dialog page suffixes that show it (when the names differ)
+const ROW_ALIAS = {
+  tool: ['toolpath'], cut: ['params', 'engraving'], linking: ['linking-nodepth', 'linking-mill'], 'contour-wall': ['wall'],
+  'rough-finish': ['rough-finish'], trochoidal: ['trochoidal'], setup: ['setup'], finishing: ['floor-finish'], strategy: ['mapping'],
+  tools: ['tools'], segments: ['hole-segments'], 'depth-cuts': ['depth-cuts'],
+};
+export function dialogRow(opId, pageId) {
   const d = dialogFor(opId);
-  if (!d) return '';
-  const row = d.tree.find(([, pk]) => pk && GUIDE_PAGE[pk.split('/')[1]] === pageId)
-    || (pageId === 'cycle' && d.tree.find(([, pk]) => pk && pk.endsWith('/cut')));
+  if (!d) return null;
+  const suf = (pk) => pk.split('/')[1];
+  return d.tree.find(([, pk]) => pk && GUIDE_PAGE[suf(pk)] === pageId)
+    || d.tree.find(([, pk]) => pk && (ROW_ALIAS[pageId] || []).includes(suf(pk)))
+    || d.tree.find(([, pk]) => pk && suf(pk) === pageId)
+    || (pageId === 'cycle' && d.tree.find(([, pk]) => pk && pk.endsWith('/cut'))) || null;
+}
+export function dialogQuery(opId, pageId) {
+  const row = dialogRow(opId, pageId);
   return row ? `?p=${slug(row[0])}` : '';
 }
+export const pageSlug = slug;

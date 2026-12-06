@@ -2,6 +2,8 @@ import { html, raw, $, store, toast } from './util.js';
 import { t, nm, getLang, setLang } from './i18n.js';
 import { ui, opIcons } from './icons.js';
 import { operations, groups, versions, products, opById, defaultPageIndex, opsIn } from './data/index.js';
+import { versionList, changes as vchanges, BASE_VERSION } from './data/versions.js';
+import { where as vwhere } from './views/versions.js';
 import { openSearch } from './views/palette.js';
 import * as home from './views/home.js';
 import * as opView from './views/op.js';
@@ -15,6 +17,8 @@ import * as cad from './views/cad.js';
 import * as versionsView from './views/versions.js';
 import * as stepParts from './views/stepparts.js';
 import * as dialogsView from './views/dialogs.js';
+import { dialogFor } from './views/dialogs.js';
+import { DIALOGS } from './data/dialogs.js';
 import { cadTabs } from './data/cad.js';
 import { selectGuides } from './data/select.js';
 
@@ -137,11 +141,55 @@ function focusParam(id, again = true) {
 }
 
 // ---------- shell ----------
+// The version picker: one button, and a panel with the versions on a line and what each one changed.
+// (This is the Versions page in small; its full comparison stays at #/versions.)
 function versionSelect(id) {
   const v = store.get('version', '2025');
-  return html`<select class="select" id="${id}" aria-label="${t('version')}">
-    ${versions.map((x) => html`<option value="${x.id}" ${x.id === v ? raw('selected') : ''} ${x.status !== 'content' ? raw('disabled') : ''}>${x.id}${x.status !== 'content' ? ' (soon)' : ''}</option>`)}
-  </select>`;
+  return html`<button type="button" class="ver-btn" id="${id}" data-ver-open aria-haspopup="dialog" aria-expanded="false" aria-label="${t('version')}: Mastercam ${v}. Change version or see what changed">
+    <span class="ver-btn-l">Mastercam</span><b>${v}</b>${raw(ui.chev)}</button>`;
+}
+function versionPanel() {
+  const v = store.get('version', '2025');
+  const info = versionList.find((x) => x.id === v);
+  const list = vchanges.filter((c) => c.v === v);
+  const kind = { added: 'New', changed: 'Changed', removed: 'Removed', info: 'Better' };
+  return html`<div class="ver-pop" role="dialog" aria-label="Mastercam version">
+    <div class="ver-pop-head"><b>Your Mastercam version</b><button type="button" class="icon-btn" data-ver-close aria-label="Close">×</button></div>
+    <div class="ver-line" role="radiogroup" aria-label="Versions">
+      ${versionList.map((x) => html`<button type="button" role="radio" aria-checked="${x.id === v}" data-ver="${x.id}" class="${x.id === BASE_VERSION ? 'base' : ''}">
+        <i aria-hidden="true"></i><span>${x.id}</span></button>`)}
+    </div>
+    <p class="ver-note">${v === BASE_VERSION ? 'The guide is written for this one.' : `The guide is written for ${BASE_VERSION}; pages mark what is missing or different in ${v}.`} ${info.note}</p>
+    ${list.length ? html`<h3>New in ${v} <span class="muted">${list.length}</span></h3>
+      <ul class="ver-list">${list.slice(0, 6).map((c) => { const w = vwhere(c); return html`<li><span class="vc-type vc-${c.type}">${kind[c.type]}</span><span>${w.href ? html`<a href="${w.href}">${c.text}</a>` : c.text}</span></li>`; })}</ul>` : ''}
+    <a class="btn ghost ver-all" href="#/versions/${v}">Every change, 2018 to 2026 ${raw(ui.chev)}</a>
+  </div>`;
+}
+let verPop = null;
+function closeVersion() {
+  if (!verPop) return;
+  verPop.remove(); verPop = null;
+  document.querySelectorAll('[data-ver-open]').forEach((b) => b.setAttribute('aria-expanded', 'false'));
+}
+function openVersion(btn) {
+  closeVersion();
+  const wrap = document.createElement('div');
+  wrap.innerHTML = String(versionPanel());
+  verPop = wrap.firstElementChild;
+  document.body.append(verPop);
+  btn.setAttribute('aria-expanded', 'true');
+  const r = btn.getBoundingClientRect();
+  if (innerWidth >= 1024) { verPop.style.left = `${Math.max(8, r.left)}px`; verPop.style.top = `${r.bottom + 8}px`; }
+  else verPop.classList.add('sheet');
+  verPop._from = btn;
+  verPop.querySelector('[aria-checked="true"]')?.focus();
+}
+function setVersion(v) {
+  store.set('version', v);
+  document.querySelectorAll('[data-ver-open] b').forEach((b) => { b.textContent = v; });
+  toast(`Mastercam ${v}${v === '2025' ? '' : ' — differences from 2025 are marked'}`);
+  lastKey = '';
+  render();
 }
 
 // sidebar panel icon (a window with its left column)
@@ -222,29 +270,42 @@ function renderNav(r) {
   const [top, opId, pageId] = r.parts;
   const cur = (cond) => (cond ? raw('aria-current="page"') : '');
   const nav = $('#nav');
+  const fold = store.get('navFold', {});
   nav.innerHTML = String(html`
     <div class="nav-section">
       <a href="#/" ${cur(!top || top === 'learn')}>${raw(ui.learn)}${t('learn')}</a>
-      <a href="#/dialogs" ${cur(top === 'dialogs')}>${raw(ui.dialog)}Mastercam dialogs</a>
       <a href="#/fix" ${cur(top === 'fix')}>${raw(ui.fix)}${t('fix')}</a>
       <a href="#/tools/feeds" ${cur(top === 'tools' && opId === 'feeds')}>${raw(ui.calc)}${t('feeds')}</a>
       <a href="#/tooling" ${cur(top === 'tooling')}>${raw(ui.endmill)}All things tools</a>
       <a href="#/tools/gcode" ${cur(top === 'tools' && opId === 'gcode')}>${raw(ui.gcode)}${t('gcode')}</a>
       <a href="#/practice" ${cur(top === 'practice' || top === 'myparts')}>${raw(ui.part)}Practice parts</a>
       <a href="#/cad" ${cur(top === 'cad')}>${raw(ui.book)}Design (CAD)</a>
-      <a href="#/versions" ${cur(top === 'versions')}>${raw(ui.versions)}Versions 2018–2026</a>
       <a href="#/quiz" ${cur(top === 'quiz')}>${raw(ui.check)}Test yourself</a>
       <a href="#/glossary" ${cur(top === 'glossary')}>${raw(ui.book)}${t('glossary')}</a>
       <a href="#/saved" ${cur(top === 'saved')}>${raw(ui.saved)}${t('saved')}</a>
     </div>
-    ${groups.filter((g) => opsIn(store.get('version', '2025')).some((o) => o.group === g.id)).map(
-      (g) => html`<div class="nav-section" data-group="${g.id}"><div class="nav-heading">${nm(g)}</div>
-        ${opsIn(store.get('version', '2025')).filter((o) => o.group === g.id).map((o) => html`
+    ${groups.filter((g) => opsIn(store.get('version', '2025')).some((o) => o.group === g.id)).map((g) => {
+      const ops = opsIn(store.get('version', '2025')).filter((o) => o.group === g.id);
+      // a group folds away; the group of the open toolpath always stays open
+      const open = !fold[g.id] || (top === 'op' && ops.some((o) => o.id === opId));
+      return html`<div class="nav-section nav-fold" data-group="${g.id}">
+        <button type="button" class="nav-heading nav-fold-btn" data-fold="${g.id}" aria-expanded="${open}">${raw(ui.chev)}<span>${nm(g)}</span><span class="nav-count">${ops.length}</span></button>
+        <div class="nav-fold-body" ${open ? '' : raw('inert')}><div>
+        ${ops.map((o) => html`
           <a href="#/op/${o.id}" ${cur(top === 'op' && opId === o.id)}><span class="op-icon">${raw(opIcons[o.id] || '')}</span>${nm(o)}</a>
-          ${top === 'op' && opId === o.id ? html`<div class="sub">${selectGuides[o.id] ? html`<a class="sub-select" href="#/op/${o.id}/select" ${cur(pageId === 'select')}>▶ How to select</a>` : ''}${o.pages.map((p, i) => html`<a href="#/op/${o.id}/${p.id}" ${cur(pageId !== 'select' && (pageId || o.pages[defaultPageIndex(o)].id) === p.id)}>${String(nm(p)).replace(/ \(names? to check\)/, '')}</a>`)}</div>` : ''}
+          ${top === 'op' && opId === o.id ? html`<div class="sub">${selectGuides[o.id] ? html`<a class="sub-select" href="#/op/${o.id}/select" ${cur(pageId === 'select')}>▶ How to select</a>` : ''}${dialogFor(o.id) ? html`<a class="sub-window" href="#/op/${o.id}/window" ${cur(pageId === 'window')}>${raw(ui.dialog)} Mastercam window</a>` : ''}${o.pages.map((p, i) => html`<a href="#/op/${o.id}/${p.id}" ${cur(pageId !== 'select' && pageId !== 'window' && (pageId || o.pages[defaultPageIndex(o)].id) === p.id)}>${String(nm(p)).replace(/ \(names? to check\)/, '')}</a>`)}</div>` : ''}
         `)}
-      </div>`,
-    )}
+        ${g.id === 'holes' ? DIALOGS.filter((d) => !d.op && d.group === 'Hole making').map((d) => html`<a href="#/dialogs/${d.id}" ${cur(top === 'dialogs' && opId === d.id)}><span class="op-icon">${raw(ui.dialog)}</span>${d.name}</a>`) : ''}
+        </div></div>
+      </div>`;
+    })}
+    <div class="nav-section nav-fold" data-group="windows">
+      <button type="button" class="nav-heading nav-fold-btn" data-fold="windows" aria-expanded="${!fold.windows || top === 'dialogs'}">${raw(ui.chev)}<span>Other windows</span><span class="nav-count">${DIALOGS.filter((d) => !d.op && d.group !== 'Hole making').length + 1}</span></button>
+      <div class="nav-fold-body" ${!fold.windows || top === 'dialogs' ? '' : raw('inert')}><div>
+        <a href="#/dialogs" ${cur(top === 'dialogs' && !opId)}><span class="op-icon">${raw(ui.dialog)}</span>All Mastercam windows</a>
+        ${DIALOGS.filter((d) => !d.op && d.group !== 'Hole making').map((d) => html`<a href="#/dialogs/${d.id}" ${cur(top === 'dialogs' && opId === d.id)}><span class="op-icon">${raw(ui.dialog)}</span>${d.name}</a>`)}
+      </div></div>
+    </div>
     <div class="nav-section" data-group="dynamic"><div class="nav-heading">Design (CAD)</div>
       <a href="#/cad" ${cur(top === 'cad' && !opId)}><span class="op-icon">${raw(ui.part)}</span>Overview</a>
       ${cadTabs.map((t) => html`<a href="#/cad/${t.id}" ${cur(top === 'cad' && opId === t.id)}><span class="op-icon">${raw(ui.chev)}</span>${t.name}</a>`)}
@@ -267,6 +328,14 @@ function bind() {
   document.addEventListener('click', (e) => {
     if (e.target.closest('[data-search]')) { e.preventDefault(); openSearch(); }
     if (e.target.closest('[data-side-toggle]')) toggleSide();
+    const fb = e.target.closest('[data-fold]');
+    if (fb) {
+      const f = store.get('navFold', {}), open = fb.getAttribute('aria-expanded') === 'true';
+      f[fb.dataset.fold] = open;
+      store.set('navFold', f);
+      fb.setAttribute('aria-expanded', String(!open));
+      fb.nextElementSibling.toggleAttribute('inert', open);
+    }
     if (e.target.closest('[data-text-size]')) { store.set('bigText', !store.get('bigText', false)); applyTextSize(); }
     if (e.target.closest('[data-theme-toggle]')) {
       theme = isDark() ? 'light' : 'dark';
@@ -282,15 +351,24 @@ function bind() {
       render();
     }
   });
-  document.addEventListener('change', (e) => {
-    if (e.target.matches('#ver-side, #ver-top')) {
-      store.set('version', e.target.value);
-      document.querySelectorAll('#ver-side, #ver-top').forEach((s) => { s.value = e.target.value; });
-      toast(`Mastercam ${e.target.value}${e.target.value === '2025' ? '' : ' — differences from 2025 are marked'}`);
-      lastKey = '';
-      render();
+  document.addEventListener('click', (e) => {
+    const ob = e.target.closest('[data-ver-open]');
+    if (ob) { if (verPop && verPop._from === ob) closeVersion(); else openVersion(ob); return; }
+    const vb = e.target.closest('.ver-pop [data-ver]');
+    if (vb) { const v = vb.dataset.ver, from = verPop._from; setVersion(v); openVersion(document.getElementById(from.id) || from); return; }
+    if (e.target.closest('[data-ver-close]') || e.target.closest('.ver-pop a')) { closeVersion(); return; }
+    if (verPop && !e.target.closest('.ver-pop')) closeVersion();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (!verPop) return;
+    if (e.key === 'Escape') { const b = verPop._from; closeVersion(); b?.focus(); }
+    if ((e.key === 'ArrowRight' || e.key === 'ArrowLeft') && e.target.closest('.ver-line')) {
+      const bs = [...verPop.querySelectorAll('[data-ver]')], i = bs.indexOf(e.target.closest('[data-ver]'));
+      bs[(i + (e.key === 'ArrowRight' ? 1 : -1) + bs.length) % bs.length]?.focus();
     }
   });
+  window.addEventListener('cadteach:version', () => { const v = store.get('version', '2025'); document.querySelectorAll('[data-ver-open] b').forEach((b) => { b.textContent = v; }); lastKey = ''; render(); });
+  window.addEventListener('resize', closeVersion);
   document.addEventListener('keydown', (e) => {
     const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName) || document.activeElement?.isContentEditable;
     if (e.key === '[' && !typing && !e.ctrlKey && !e.metaKey && !e.altKey && matchMedia('(min-width: 1024px)').matches) { e.preventDefault(); toggleSide(); }
