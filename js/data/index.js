@@ -6,6 +6,7 @@ import { drill, circleMill, helixBore, threadMill } from './ops/holes.js';
 import { wireframeOps } from './ops/wireframe.js';
 import { chamferDrill, advancedDrill, processHole, fbmDrill, fbmMill, engrave, blendMill } from './ops/more.js';
 import { addFields, sharedPages } from './fields.js';
+import { mill3dOps, LEGACY_3D } from './ops/mill3d.js';
 
 // Content is written against Mastercam 2025. Differences in 2018–2026 live in versions.js
 // and are shown on each page when another version is picked.
@@ -14,19 +15,23 @@ export const versions = versionList.map((v) => ({ id: v.id, name: 'Mastercam ' +
 
 export const products = [
   { id: 'mill-2d', name: '2D Mill', status: 'content' },
-  { id: 'mill-3d', name: '3D Mill', status: 'planned' },
+  { id: 'mill-3d', name: '3D Mill', status: 'content' },
   { id: 'multiaxis', name: 'Multiaxis', status: 'planned' },
   { id: 'lathe', name: 'Lathe', status: 'planned' },
 ];
 
 export const groups = [
-  { id: 'standard', name: 'Standard 2D', fr: '2D standard', blurb: 'The everyday ones: faces, walls, pockets and slots.' },
-  { id: 'dynamic', name: 'Dynamic (high-speed)', fr: 'Dynamique (UGV)', blurb: 'Light stepover, full flute, constant load. Rough fast without breaking tools.' },
-  { id: 'holes', name: 'Holes & threads', fr: 'Trous et filetages', blurb: 'Drill it, mill it, thread it: every way to make a hole.' },
-  { id: 'surface', name: '3D shapes from the 2D tab', fr: 'Formes 3D depuis l’onglet 2D', blurb: 'Rounds, coves, domes and freeform faces from the 2D tab: a ball or a chamfer mill, no surfaces needed.' },
+  { id: 'standard', product: 'mill-2d', name: 'Standard 2D', fr: '2D standard', blurb: 'The everyday ones: faces, walls, pockets and slots.' },
+  { id: 'dynamic', product: 'mill-2d', name: 'Dynamic (high-speed)', fr: 'Dynamique (UGV)', blurb: 'Light stepover, full flute, constant load. Rough fast without breaking tools.' },
+  { id: 'holes', product: 'mill-2d', name: 'Holes & threads', fr: 'Trous et filetages', blurb: 'Drill it, mill it, thread it: every way to make a hole.' },
+  { id: 'surface', product: 'mill-2d', name: '3D shapes from the 2D tab', fr: 'Formes 3D depuis l’onglet 2D', blurb: 'Rounds, coves, domes and freeform faces from the 2D tab: a ball or a chamfer mill, no surfaces needed.' },
+  { id: '3d-rough', product: 'mill-3d', name: '3D roughing', fr: 'Ébauche 3D', blurb: 'Take the block down to a 3D shape, leaving an even skin for the finishers.' },
+  { id: '3d-finish', product: 'mill-3d', name: '3D finishing', fr: 'Finition 3D', blurb: 'The 3D High Speed finishers: walls, flats, corners and round shapes, each with its own pass pattern.' },
+  { id: '3d-classic', product: 'mill-3d', name: 'Classic surface toolpaths', fr: 'Parcours surfaces classiques', blurb: 'The older Surface Rough / Finish windows that still sit in the 3D gallery. You will meet them in old programs.' },
 ];
+export const productOf = (o) => groups.find((g) => g.id === o?.group)?.product || 'mill-2d';
 
-export const operations = [facing, contour, pocket, slot, engrave, blendMill, fbmMill, dynamicMill, dynamicContour, areaMill, peelMill, drill, chamferDrill, advancedDrill, processHole, fbmDrill, circleMill, helixBore, threadMill, ...wireframeOps];
+export const operations = [facing, contour, pocket, slot, engrave, blendMill, fbmMill, dynamicMill, dynamicContour, areaMill, peelMill, drill, chamferDrill, advancedDrill, processHole, fbmDrill, circleMill, helixBore, threadMill, ...wireframeOps, ...mill3dOps];
 
 // Merge the dialog-audit fields (fields.js): extra params onto their page (a shared page is extended
 // once, so every op using it gets the field), and the pages every toolpath has into each op with a Tool page.
@@ -49,7 +54,7 @@ for (const op of operations) {
 
 // Engrave and the wireframe toolpaths still use the old tabbed window: no Holder page, and Home, Planes,
 // Coolant, Canned text, Misc values and Rotary axis are buttons on the Toolpath parameters tab that open a small window.
-export const TABBED = ['engrave', 'swept-2d', 'swept-3d', 'revolved', 'lofted', 'ruled'];
+export const TABBED = ['engrave', 'swept-2d', 'swept-3d', 'revolved', 'lofted', 'ruled', ...LEGACY_3D];
 const BUTTON = { home: 'Home pos…', planes: 'Planes…', coolant: 'Coolant…', 'canned-text': 'Canned text…', 'misc-values': 'Misc values…', 'axis-control': 'Rotary axis…' };
 for (const op of operations) {
   if (!TABBED.includes(op.id)) continue;
@@ -85,7 +90,7 @@ export const whatsNew = {
 export const roadmap = [
   { v: '1.x', text: 'Report-a-mistake button on every parameter; French interface and explanations' },
   { v: '2.0', text: 'STEP part viewer with hole/pocket recognition and machining tips' },
-  { v: '2.x', text: '3D Mill toolpaths (OptiRough, Waterline, Scallop…) and Mastercam 2026 differences' },
+  { v: '2.x', text: 'Multiaxis and Lathe toolpaths, and Mastercam 2026 differences' },
   { v: '3.0', text: 'Arabic interface, Android/iOS app from the same code (PWA → store)' },
   { v: 'Later', text: 'Other software: Vericut, CATIA V5 Machining, TopSolid' },
 ];

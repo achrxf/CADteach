@@ -5,6 +5,7 @@
 import { createStage, endMill, cssVar, reducedMotion, isDarkTheme, three } from './stage3d.js';
 import { createVerify, createChips, colletChuck, heightsFromObject, dilate } from './verify.js';
 import { backplot } from '../data/backplots.js';
+import { scenes3d } from './scenes3d.js';
 let THREE = null;
 async function load() { THREE = await three(); }
 
@@ -799,6 +800,9 @@ function workZero(T, st) {
   lab.position.set(-7, -7, 2.5); g.add(lab);
   return g;
 }
+
+// the 3D Mill toolpaths (mould core and dome), built from the same helpers
+Object.assign(scenes, scenes3d({ builder, hfTip, heightField, mesh, rrPoints, STOCK, SAFE }));
 
 export async function mountPreview(el, kind, { autoRotate = true, onTick = null } = {}) {
   await load();

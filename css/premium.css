@@ -826,3 +826,11 @@ body { transition: background-color .35s ease, color .35s ease; }
 .bp-vars button[aria-pressed='true'] { background: var(--feed); border-color: var(--feed); color: #fff; }
 .dlg-panel .dlg-viz { margin: 12px -6px 4px; }
 .dlg-panel .dlg-viz-hint { font-size: var(--t-xs); margin: 10px 0 0; }
+
+/* 3D Mill toolpath families: roughing pink, finishing indigo, the classic surface toolpaths brown */
+:root { --g-3r: #c41e5a; --g-3f: #5150d0; --g-3c: #8a6a3b; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --g-3r: #ff375f; --g-3f: #7d7aff; --g-3c: #c4a074; } }
+:root[data-theme='dark'] { --g-3r: #ff375f; --g-3f: #7d7aff; --g-3c: #c4a074; }
+[data-group='3d-rough'] { --g: var(--g-3r); --gd: var(--g-3r); }
+[data-group='3d-finish'] { --g: var(--g-3f); --gd: var(--g-3f); }
+[data-group='3d-classic'] { --g: var(--g-3c); --gd: var(--g-3c); }

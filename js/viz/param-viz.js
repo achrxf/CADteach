@@ -11,6 +11,7 @@ import { addExtraSpecs } from './specs-extra.js';
 import { addParamSpecs2 } from './specs-params2.js';
 import { addCadSpecs2 } from './specs-cad2.js';
 import { addWireSpecs } from './specs-wire.js';
+import { add3dSpecs } from './specs-3d.js';
 
 const W = 420;
 const H = 250;
@@ -856,6 +857,7 @@ addExtraSpecs(specs, { W, H, ln, pl, ci, rc, tx, pa, arrowHead, hatch });
 addParamSpecs2(specs, { W, H, ln, pl, ci, rc, tx, pa, arrowHead, hatch });
 addCadSpecs2(specs, { W, H, ln, pl, ci, rc, tx, pa, arrowHead, hatch });
 addWireSpecs(specs, { W, H, ln, pl, ci, rc, tx, pa, arrowHead, hatch });
+add3dSpecs(specs, { W, H, ln, pl, ci, rc, tx, pa, arrowHead, hatch });
 
 const vizTitles0 = Object.fromEntries(Object.entries(specs).map(([k, v]) => [k, v.title]));
 export const vizTitles = new Proxy(vizTitles0, { get: (o, k) => o[String(k).split('?')[0]] });

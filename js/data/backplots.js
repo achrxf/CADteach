@@ -41,6 +41,27 @@ export const backplots = {
   lofted: { t: 13, tool: 'Ø10 ball mill', dia: 10, s: 12000, f: 2200, note: 'Finish a lofted surface, zigzag along X, 0.7 left' },
   ruled: { t: 13, tool: 'Ø10 ball mill', dia: 10, s: 12000, f: 1800, note: 'Finish a ruled surface, zigzag along Y, 0.7 left' },
   coons: { t: 13, tool: 'Ø10 ball mill', dia: 10, s: 12000, f: 2200, note: 'Finish a Coons patch, zigzag along X, 0.7 left' },
+  // ───── 3D Mill: a mould core (52 × 32 boss, top Z-5, floor Z-20, smooth 62° walls) or a Ø56 dome, in 6061
+  optirough: { t: 20, tool: 'Ø10 R2 bull nose, 4 fl', dia: 10, s: 14000, f: 4200, note: 'Two deep 8 mm stepdowns from outside in, then stepups clean the steps off the walls. 0.5 left' },
+  'area-rough': { t: 20, tool: 'Ø10 R2 bull nose, 4 fl', dia: 10, s: 12000, f: 2600, note: 'Offsets out from the core every 4 mm in Z, 45 % stepover. 0.5 left' },
+  'surf-rough-pocket': { t: 21, tool: 'Ø10 flat end mill, 3 fl', dia: 10, s: 12000, f: 2200, note: 'Classic Surface Rough Pocket: Z slices, parallel spiral out from the core. 0.5 left' },
+  'surf-rough-parallel': { t: 21, tool: 'Ø10 flat end mill, 3 fl', dia: 10, s: 12000, f: 2200, note: 'Classic Rough Parallel: zigzag along X in 4 Z slices, lifting over the core' },
+  'multisurface-pocket': { t: 21, tool: 'Ø10 flat end mill, 3 fl', dia: 10, s: 12000, f: 2200, note: 'Multisurface Pocket: zigzag along Y in Z slices round the core' },
+  'surf-rough-project': { t: 21, tool: 'Ø10 flat end mill, 3 fl', dia: 10, s: 12000, f: 2200, note: 'Classic Rough Project: a zigzag dropped onto the core, 3 slices' },
+  'surf-rough-plunge': { t: 22, tool: 'Ø10 plunge-capable end mill', dia: 10, s: 8000, f: 600, note: 'Classic Rough Plunge: straight down every 8 mm, 0.5 over the surface' },
+  waterline: { t: 23, tool: 'Ø8 ball mill, 2 fl', dia: 8, s: 16000, f: 2400, note: 'Z levels 1 mm apart down the steep walls only. 0.7 left by roughing' },
+  'surf-finish-contour': { t: 23, tool: 'Ø8 ball mill, 2 fl', dia: 8, s: 16000, f: 2400, note: 'Classic Finish Contour: Z levels 1.5 mm apart, ramping level to level' },
+  scallop: { t: 24, tool: 'Ø6 ball mill, 2 fl', dia: 6, s: 18000, f: 2600, note: 'Rings round the core, same 3D spacing on the walls and the flats' },
+  'equal-scallop': { t: 24, tool: 'Ø6 ball mill, 2 fl', dia: 6, s: 18000, f: 2600, note: 'Offsets from the outside in, constant scallop height over the whole part' },
+  'horizontal-area': { t: 20, tool: 'Ø10 R2 bull nose, 4 fl', dia: 10, s: 12000, f: 2600, note: 'Only the flats: the top of the core, then the floor round it' },
+  raster: { t: 23, tool: 'Ø8 ball mill, 2 fl', dia: 8, s: 16000, f: 2800, note: 'Zigzag along X, 3 mm stepover, over the whole core' },
+  pencil: { t: 25, tool: 'Ø6 ball mill, 2 fl', dia: 6, s: 18000, f: 1500, note: 'Along the foot of the walls: one centre pass and an offset each side' },
+  hybrid: { t: 23, tool: 'Ø8 ball mill, 2 fl', dia: 8, s: 16000, f: 2400, note: 'Z levels on the steep wall, 3D rings on the top and the floor' },
+  'project-3d': { t: 26, tool: 'Ø3 ball mill, 2 fl', dia: 3, s: 24000, f: 900, note: 'Three wavy curves dropped onto the finished core, 0.6 deep' },
+  'blend-3d': { t: 24, tool: 'Ø6 ball mill, 2 fl', dia: 6, s: 18000, f: 2600, note: 'Passes morph from a front curve to a back curve over the core' },
+  spiral: { t: 23, tool: 'Ø8 ball mill, 2 fl', dia: 8, s: 16000, f: 2600, note: 'One spiral out from the top of a Ø56 dome, 2.4 mm a turn' },
+  radial: { t: 23, tool: 'Ø8 ball mill, 2 fl', dia: 8, s: 16000, f: 2600, note: 'Spokes every 10° from the centre of the dome, in and out' },
+  flowline: { t: 23, tool: 'Ø8 ball mill, 2 fl', dia: 8, s: 16000, f: 2600, note: 'Classic Flowline: passes follow the dome surface, 2.6 apart' },
 };
 
 export const backplot = (kind) => backplots[kind] || backplots.contour;

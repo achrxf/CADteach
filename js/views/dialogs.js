@@ -10,7 +10,7 @@ import { FIELDS } from '../data/dialog-fields.js';
 import { EACH } from '../data/dialog-each.js';
 import { mountViz, hasViz } from '../viz/param-viz.js';
 
-const GROUPS = ['Milling', 'Hole making', 'Manual'];
+const GROUPS = ['Milling', 'Hole making', '3D Mill', 'Manual'];
 const GROUP_BLURB = {
   Milling: 'Contour, pocket, dynamic, face, slot, engrave, FBM and the wireframe toolpaths.',
   'Hole making': 'Drill, circle mill, helix bore, thread mill, FBM drill, auto drill and start holes.',
@@ -82,12 +82,15 @@ const GUIDE_PAGE = {
   linking: 'linking', home: 'home', 'arc-filter': 'arc-filter', planes: 'planes', coolant: 'coolant', 'canned-text': 'canned-text',
   'misc-values': 'misc-values', 'rotary-axis': 'axis-control', 'axis-combination': 'axis-control', 'chain-options': 'chain-options',
   stock: 'stock-page', corner: 'corner-pretreatment', 'finish-passes': 'finish-passes', 'hole-def': 'hole-definition',
+  // 3D Mill pages whose capture key differs from the guide page id
+  'finish-control': 'control', zdepth: 'steep', 'finish-linking': 'linking', rough: 'cut', finish: 'cut', 'surface-finish': 'surface',
 };
 function guideLink(d, pk) {
   const op = d.op && opById[d.op];
   if (!op) return null;
   const want = GUIDE_PAGE[pk.split('/')[1]?.replace(/@.*/, '')] || (pk.endsWith('/cut') && op.pages.some((p) => p.id === 'cycle') ? 'cycle' : null);
-  const page = want && op.pages.find((p) => p.id === want);
+  const suffix = pk.split('/')[1]?.replace(/@.*/, '');
+  const page = (want && op.pages.find((p) => p.id === want)) || op.pages.find((p) => p.id === suffix);
   return { href: `#/op/${op.id}${page ? '/' + page.id : ''}`, text: page ? `${op.name} guide › ${page.name.replace(/ \(names? to check\)/, '')}` : `${op.name} guide` };
 }
 
@@ -392,7 +395,7 @@ function findFields(q, limit) {
 export const dialogFor = (opId) => DIALOGS.find((d) => d.op === opId) || null;
 // guide page id → the dialog page suffixes that show it (when the names differ)
 const ROW_ALIAS = {
-  tool: ['toolpath'], cut: ['params', 'engraving'], 'rough-finish': ['rough-finish'], linking: ['linking-nodepth', 'linking-mill', 'engraving', 'params'], 'contour-wall': ['wall'],
+  tool: ['toolpath'], cut: ['params', 'engraving', 'rough', 'finish'], control: ['finish-control'], steep: ['zdepth'], surface: ['surface-finish'], 'rough-finish': ['rough-finish'], linking: ['linking-nodepth', 'linking-mill', 'engraving', 'params', 'finish-linking'], 'contour-wall': ['wall'],
   trochoidal: ['trochoidal'], setup: ['setup'], finishing: ['floor-finish'], strategy: ['mapping'],
   tools: ['tools'], 'depth-cuts': ['depth-cuts'],
 };
