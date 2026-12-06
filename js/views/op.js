@@ -26,10 +26,13 @@ export function render(r) {
   const page = isSel ? { id: 'select', name: 'How to select', params: [] } : isWin ? { id: 'window', name: 'Mastercam window', params: [] }
     : op.pages.find((p) => p.id === pageId) || op.pages[defaultPageIndex(op)];
   // the real Mastercam window: whole tree on its own tab, just this page's window on a guide page
-  const win = isWin ? dialogWidget(dlg, { p: r.query.get('p'), v: r.query.get('v'), f: r.query.get('f'), base: `#/op/${op.id}/window` })
+  // every param of the toolpath, this page's first: a field in the window links to its card and shows its drawing
+  const allParams = [...(isWin || isSel ? [] : page.params.map((q) => ({ name: q.name, viz: q.viz, here: true, href: `#/op/${op.id}/${page.id}/${q.id}` }))),
+    ...op.pages.filter((p) => p !== page).flatMap((p) => p.params.map((q) => ({ name: q.name, viz: q.viz, href: `#/op/${op.id}/${p.id}/${q.id}` })))];
+  const win = isWin ? dialogWidget(dlg, { p: r.query.get('p'), v: r.query.get('v'), f: r.query.get('f'), base: `#/op/${op.id}/window`, params: allParams })
     : !isSel && dlg && dialogRow(op.id, page.id) ? dialogWidget(dlg, {
       p: pageSlug(dialogRow(op.id, page.id)[0]), v: r.query.get('v'), f: r.query.get('f'), tree: false, base: `#/op/${op.id}/${page.id}`,
-      params: page.params.map((q) => ({ name: q.name, href: `#/op/${op.id}/${page.id}/${q.id}` })),
+      params: allParams,
     }) : null;
   const group = groups.find((g) => g.id === op.group);
   const bookmarks = store.get('bookmarks', {});
