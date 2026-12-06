@@ -26,6 +26,7 @@ export const backplots = {
   'pocket-zigzag': { t: 2, tool: 'Ø10 flat end mill, 3 fl', dia: 10, s: 12000, f: 2200, note: 'Same pocket, Zigzag roughing at 0°, one finish lap round the wall per depth' },
   'pocket-island': { t: 2, tool: 'Ø10 flat end mill, 3 fl', dia: 10, s: 12000, f: 2200, note: 'Pocket 64 × 40 × 12 round a Ø16 island: offsets in from the wall, a lap round the island' },
   'contour-ramp': { t: 2, tool: 'Ø10 flat end mill, 3 fl', dia: 10, s: 12000, f: 2200, note: 'Contour type Ramp: spirals down the boss 3 mm a lap, then one lap flat at the floor' },
+  'thread-down': { t: 8, tool: 'Ø14 thread mill, 2.5 pitch', dia: 14, s: 6000, f: 450, note: 'Same M20 × 2.5 cut Top to bottom: CW down the hole, conventional with M03' },
   circle: { t: 2, tool: 'Ø10 flat end mill, 3 fl', dia: 10, s: 12000, f: 1600, note: 'Bore Ø30 × 14: helix down, rough circle, arc in to the finish pass' },
   helix: { t: 7, tool: 'Ø16 flat end mill, 3 fl', dia: 16, s: 9000, f: 1600, note: 'Bore Ø24 through: helix down, one full circle at the bottom' },
   thread: { t: 8, tool: 'Ø14 thread mill, 2.5 pitch', dia: 14, s: 6000, f: 450, note: 'M20 × 2.5 in a Ø17.5 drilled hole, 18 deep, climbing from the bottom' },
@@ -48,5 +49,6 @@ export const backplotVariants = {
   facing: [['One way', 'facing'], ['Zigzag', 'facing-zigzag']],
   pocket: [['Standard, offset', 'pocket'], ['Zigzag roughing', 'pocket-zigzag'], ['With an island', 'pocket-island']],
   contour: [['2D', 'contour'], ['2D chamfer', 'model-chamfer'], ['Ramp', 'contour-ramp']],
+  'thread-mill': [['Bottom to top (climb)', 'thread'], ['Top to bottom', 'thread-down']],
   drill: [['Peck (G83)', 'drill'], ['Chip break (G73)', 'drill-g73'], ['Drill (G81)', 'drill-g81']],
 };
