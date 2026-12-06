@@ -112,6 +112,7 @@ SPOTS, missing, unmatched = {}, [], {}
 MANUAL = {
     'fbm-mill/features': [['fbm-features', 0, 0, 654, 430]],
     'pocket/entry@off': [['entry-type', 12, 4, 160, 18]],
+    'tabbed/misc-values': [['misc-values', 22, 60, 470, 468], ['misc-values', 508, 60, 470, 468]],
     'common/tool': [['spindle-speed', 445, 296, 160, 20], ['cs', 445, 320, 160, 18], ['rctf', 301, 272, 120, 20]],
 }
 for key in sorted(keys):
@@ -180,7 +181,8 @@ for key in sorted(keys):
         if m:
             x1_ = max(m[1] + m[3], r[1] + r[3]); y1_ = max(m[2] + m[4], r[2] + r[4]); m[1] = min(m[1], r[1]); m[2] = min(m[2], r[2]); m[3] = x1_ - m[1]; m[4] = y1_ - m[2]
         else: merged.append(r)
-    merged += [list(m) + [0] for m in MANUAL.get(key, []) if not any(q[0] == m[0] for q in merged)]
+    # manual boxes go first, so the smaller OCR boxes stay on top of them
+    merged = [list(m) + [0] for m in MANUAL.get(key, [])] + merged
     SPOTS[key] = {'img': 'img/mc2025/dlg/' + fn, 'w': x1 - x0, 'h': y1 - y0, 's': merged}
 
 with open(os.path.join(ROOT, 'js/data/dialog-spots.js'), 'w') as f:
