@@ -16,6 +16,16 @@ export const backplots = {
   peel: { t: 5, tool: 'Ø8 HEM end mill, 5 fl', dia: 8, s: 15000, f: 3600, note: 'Open slot 16 wide × 10 deep, trochoidal loops at full depth' },
   dynamic: { t: 4, tool: 'Ø10 HEM end mill, 5 fl', dia: 10, s: 15000, f: 4500, note: 'Open channel 50 wide × 18 deep, entered from outside the part' },
   drill: { t: 6, tool: 'Ø8 carbide drill, 140°', dia: 8, s: 6000, f: 1200, note: 'Peck drill (G83), 6 holes Ø8 × 20 deep, 7 mm pecks' },
+  'adv-drill': { t: 6, tool: 'Ø8 carbide drill, 140°', dia: 8, s: 6000, f: 900, note: '2 holes Ø8 through in segments: straight entry, pecks back to the segment top, slow break-out' },
+  'fbm-drill': { t: 14, tool: 'Ø6.8 carbide drill, 140°', dia: 6.8, s: 7000, f: 1100, note: 'Holes FBM found on the solid: bolt circle of 6 + 2 dowels, G81, shortest order' },
+  'process-hole': { t: 14, tool: 'Ø6.8 carbide drill, 140°', dia: 6.8, s: 7000, f: 1100, note: 'Step 1 of an M8 recipe on 4 holes: tap drill Ø6.8 × 16, chip break (G73)' },
+  'fbm-mill': { t: 3, tool: 'Ø8 flat end mill, 3 fl', dia: 8, s: 14000, f: 1500, note: 'Two pockets FBM found on the solid, each roughed: helix, offsets, deep one in 2 cuts' },
+  'drill-g81': { t: 6, tool: 'Ø8 carbide drill, 140°', dia: 8, s: 6000, f: 1200, note: 'Drill/Counterbore (G81): 6 holes Ø8 × 20 straight down, rapid out' },
+  'drill-g73': { t: 6, tool: 'Ø8 carbide drill, 140°', dia: 8, s: 6000, f: 1200, note: 'Chip Break (G73): back 0.5 every 3 mm, never out of the hole' },
+  'facing-zigzag': { t: 1, tool: 'Ø50 face mill, 5 inserts', dia: 50, s: 3800, f: 2400, note: 'Zigzag at Z-1: cuts both ways, loops round outside the part between passes' },
+  'pocket-zigzag': { t: 2, tool: 'Ø10 flat end mill, 3 fl', dia: 10, s: 12000, f: 2200, note: 'Same pocket, Zigzag roughing at 0°, one finish lap round the wall per depth' },
+  'pocket-island': { t: 2, tool: 'Ø10 flat end mill, 3 fl', dia: 10, s: 12000, f: 2200, note: 'Pocket 64 × 40 × 12 round a Ø16 island: offsets in from the wall, a lap round the island' },
+  'contour-ramp': { t: 2, tool: 'Ø10 flat end mill, 3 fl', dia: 10, s: 12000, f: 2200, note: 'Contour type Ramp: spirals down the boss 3 mm a lap, then one lap flat at the floor' },
   circle: { t: 2, tool: 'Ø10 flat end mill, 3 fl', dia: 10, s: 12000, f: 1600, note: 'Bore Ø30 × 14: helix down, rough circle, arc in to the finish pass' },
   helix: { t: 7, tool: 'Ø16 flat end mill, 3 fl', dia: 16, s: 9000, f: 1600, note: 'Bore Ø24 through: helix down, one full circle at the bottom' },
   thread: { t: 8, tool: 'Ø14 thread mill, 2.5 pitch', dia: 14, s: 6000, f: 450, note: 'M20 × 2.5 in a Ø17.5 drilled hole, 18 deep, climbing from the bottom' },
@@ -32,3 +42,11 @@ export const backplots = {
 };
 
 export const backplot = (kind) => backplots[kind] || backplots.contour;
+
+// Backplots you can switch between on a toolpath page, one per Mastercam option worth seeing.
+export const backplotVariants = {
+  facing: [['One way', 'facing'], ['Zigzag', 'facing-zigzag']],
+  pocket: [['Standard, offset', 'pocket'], ['Zigzag roughing', 'pocket-zigzag'], ['With an island', 'pocket-island']],
+  contour: [['2D', 'contour'], ['2D chamfer', 'model-chamfer'], ['Ramp', 'contour-ramp']],
+  drill: [['Peck (G83)', 'drill'], ['Chip break (G73)', 'drill-g73'], ['Drill (G81)', 'drill-g81']],
+};

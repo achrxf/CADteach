@@ -235,22 +235,162 @@ const scenes = {
       },
     };
   },
-  drill() {
-    const holes = [];
-    for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) holes.push([25 + i * 25, 22 + j * 26]);
-    const r = 4, depth = 20, Rz = STOCK.z + 3;
+  drill() { return drillCycle('peck'); },
+  'drill-g81'() { return drillCycle('g81'); },
+  'drill-g73'() { return drillCycle('g73'); },
+  'facing-zigzag'() {
+    // Zigzag: cuts on the way there and on the way back, stepping over outside the part.
+    const R = 25, cut = STOCK.z - 1;
+    const b = builder();
+    const y0 = -R * 0.6, y1 = STOCK.y + R * 0.6, step = (y1 - y0) / Math.ceil((y1 - y0) / (R * 1.4));
+    const xa = -R - 10, xb = STOCK.x + R + 10;
+    b.rapid(xa, y0, SAFE).rapid(xa, y0, cut + 2).feed(xa, y0, cut);
+    let k = 0;
+    for (let y = y0; y <= y1 + 0.01; y += step, k++) {
+      const [from, to] = k % 2 ? [xb, xa] : [xa, xb];
+      b.feed(from, y, cut).feed(to, y, cut);
+      if (y + step <= y1 + 0.01) { const dir = to > cx ? 1 : -1; for (let i = 1; i <= 10; i++) { const a = -Math.PI / 2 + (i / 10) * Math.PI; b.feed(to + dir * (step / 2) * Math.cos(a), y + step / 2 + (step / 2) * Math.sin(a), cut); } }
+    }
+    const last = b.pts.at(-1); b.rapid(last[0], last[1], SAFE);
+    return { toolR: R, toolH: 30, draw: 'face', path: b.pts, part: (T) => box(T, STOCK.x, STOCK.y, cut) };
+  },
+  'pocket-zigzag'() {
+    // Pocket with the Zigzag roughing pattern: straight lines back and forth at 0°, then one finish pass
+    // round the wall at each depth.
+    const R = 5, w = 64, h = 40, rc = 6, depth = 12, zf = STOCK.z - depth, so = 6;
+    const b = builder();
+    const xa = cx - w / 2 + R + 1, xb = cx + w / 2 - R - 1, ya = cy - h / 2 + R + 1, yb = cy + h / 2 - R - 1;
+    b.rapid(cx, cy, SAFE).rapid(cx, cy, STOCK.z + 2);
+    let zp = STOCK.z;
+    for (const z of [STOCK.z - 6, zf]) {
+      b.feedPts(helixPts(cx, cy, 3, zp + 0.5, z, 1.2));
+      b.feed(xa, ya, z);
+      let k = 0;
+      for (let y = ya; y <= yb + 0.01; y += so, k++) { const [f, t] = k % 2 ? [xb, xa] : [xa, xb]; b.feed(f, y, z).feed(t, y, z); if (y + so <= yb + 0.01) b.feed(t, y + so, z); }
+      b.feed(cx, cy - h / 2 + R, z).feedPts(rrPoints(cx, cy, w - 2 * R, h - 2 * R, Math.max(0.5, rc - R), z, true));
+      b.rapid(cx, cy - h / 2 + R, z + 1).rapid(cx, cy, z + 1);
+      zp = z;
+    }
+    b.rapid(cx, cy, SAFE);
+    return { toolR: R, toolH: 35, path: b.pts, part: (T) => blockWith(T, (s) => s.holes.push(roundedRect(new T.Path(), cx, cy, w, h, rc, false)), depth) };
+  },
+  'pocket-island'() {
+    // A pocket with a Ø16 round island left standing in the middle: offsets from the wall in, and a
+    // last loop round the island, at each depth.
+    const R = 5, w = 64, h = 40, rc = 6, depth = 12, zf = STOCK.z - depth, ri = 8, so = 6;
+    const b = builder();
+    const ex = cx - 22, ey = cy;
+    b.rapid(ex, ey, SAFE).rapid(ex, ey, STOCK.z + 2);
+    let zp = STOCK.z;
+    for (const z of [STOCK.z - 6, zf]) {
+      b.feedPts(helixPts(ex, ey, 2.5, zp + 0.5, z, 1.2));
+      b.feedPts(circlePts(cx, cy, ri + R + so, z, true, 48, Math.PI));
+      b.feedPts(circlePts(cx, cy, ri + R, z, true, 48, Math.PI));
+      for (let o = 2; o >= 0; o--) b.feedPts(rrPoints(cx, cy, w - 2 * R - 2 * o * so, h - 2 * R - 2 * o * so, Math.max(0.5, rc - R), z, true));
+      b.rapid(cx, cy - h / 2 + R, z + 1).rapid(ex, ey, z + 1);
+      zp = z;
+    }
+    b.rapid(ex, ey, SAFE);
+    return {
+      toolR: R, toolH: 35, path: b.pts,
+      part: (T) => { const g = blockWith(T, (s) => s.holes.push(roundedRect(new T.Path(), cx, cy, w, h, rc, false)), depth); const isl = new T.Shape(); isl.absarc(cx, cy, ri, 0, Math.PI * 2, false); g.add(mesh(T, extrude(T, isl, depth, zf))); return g; },
+    };
+  },
+  'contour-ramp'() {
+    // Contour type Ramp: the tool spirals down round the boss, 3 mm per lap, then one lap flat at the floor.
+    const R = 5, w = 70, h = 46, rc = 6, floor = 5, ztop = STOCK.z, lap = 3;
+    const ring = rrPoints(cx, cy, w + 2 * R, h + 2 * R, rc + R, 0, false);
+    const b = builder();
+    b.rapid(ring[0][0], ring[0][1] - 10, SAFE).rapid(ring[0][0], ring[0][1] - 10, ztop + 1).feed(ring[0][0], ring[0][1], ztop + 0.5);
+    let z = ztop + 0.5;
+    while (z > floor + 0.01) { const z0 = z, z1 = Math.max(floor, z - lap); ring.forEach((q, i) => b.feed(q[0], q[1], z0 + ((z1 - z0) * i) / (ring.length - 1))); z = z1; }
+    b.feedPts(ring.map((q) => [q[0], q[1], floor]));
+    b.feed(ring[0][0], ring[0][1] - 10, floor).rapid(ring[0][0], ring[0][1] - 10, SAFE);
+    return { toolR: R, toolH: 35, feed: 120, path: b.pts, start: 'skin', skin: 4, part: (T) => boss(T, w, h, rc, floor) };
+  },
+  'adv-drill'() {
+    // Advanced Drill: two Ø8 holes right through, each cut in segments: a short straight entry,
+    // pecks in the middle that back out to the top of the segment (Full Segment), and a straight
+    // break-out at the bottom (slower feed in the table).
+    const holes = [[32, cy], [68, cy]], r = 4, Rz = STOCK.z + 3, zEntry = STOCK.z - 4, zBreak = 4, zEnd = -1.5;
     const b = builder();
     b.rapid(holes[0][0], holes[0][1], SAFE);
     holes.forEach(([x, y]) => {
-      b.rapid(x, y, Rz);
-      let z = STOCK.z;
-      while (z > STOCK.z - depth + 0.01) { const z2 = Math.max(STOCK.z - depth, z - 7); b.feed(x, y, z2); if (z2 > STOCK.z - depth) { b.rapid(x, y, Rz).rapid(x, y, z2 + 1); } z = z2; }
-      b.rapid(x, y, Rz);
+      b.rapid(x, y, Rz).feed(x, y, zEntry);
+      let z = zEntry;
+      while (z > zBreak + 0.01) { const z2 = Math.max(zBreak, z - 5); b.feed(x, y, z2); if (z2 > zBreak) b.rapid(x, y, zEntry).rapid(x, y, z2 + 0.8); z = z2; }
+      b.feed(x, y, zEnd).rapid(x, y, Rz);
     });
-    b.rapid(holes[5][0], holes[5][1], SAFE);
+    b.rapid(holes[1][0], holes[1][1], SAFE);
+    return {
+      toolR: r, toolH: 50, draw: 'drill', cut: 'drill', path: b.pts, feed: 40,
+      part: (T) => blockWith(T, (s) => holes.forEach(([x, y]) => s.holes.push(circleHole(T, x, y, r))), STOCK.z),
+    };
+  },
+  'fbm-drill'() {
+    // FBM Drill: the holes it found on the solid (a Ø50 bolt circle of six + two dowel holes),
+    // drilled straight (G81) in the shortest order, one tool for all of them.
+    const r = 3.4, depth = 16, Rz = STOCK.z + 3;
+    const holes = [];
+    for (let i = 0; i < 6; i++) { const a = Math.PI / 6 + (i * Math.PI) / 3; holes.push([cx + 25 * Math.cos(a), cy + 25 * Math.sin(a)]); }
+    holes.splice(3, 0, [10, 10]); holes.push([STOCK.x - 10, STOCK.y - 10]);
+    const b = builder();
+    b.rapid(holes[0][0], holes[0][1], SAFE);
+    holes.forEach(([x, y]) => b.rapid(x, y, Rz).feed(x, y, STOCK.z - depth).rapid(x, y, Rz));
+    b.rapid(holes.at(-1)[0], holes.at(-1)[1], SAFE);
     return {
       toolR: r, toolH: 45, draw: 'drill', cut: 'drill', path: b.pts,
       part: (T) => blockWith(T, (s) => holes.forEach(([x, y]) => s.holes.push(circleHole(T, x, y, r))), depth),
+    };
+  },
+  'process-hole'() {
+    // Process Hole: the first step of an M8 recipe on four solid holes, Ø6.8 tap drill with chip
+    // break (G73): short back-offs of 0.5 mm every 3 mm. Spot, chamfer and tap follow as their own ops.
+    const holes = [[20, 15], [80, 15], [80, 55], [20, 55]], r = 3.4, depth = 16, Rz = STOCK.z + 3;
+    const b = builder();
+    b.rapid(holes[0][0], holes[0][1], SAFE);
+    holes.forEach(([x, y]) => {
+      b.rapid(x, y, Rz).rapid(x, y, STOCK.z + 1);
+      let z = STOCK.z;
+      while (z > STOCK.z - depth + 0.01) { const z2 = Math.max(STOCK.z - depth, z - 3); b.feed(x, y, z2); if (z2 > STOCK.z - depth) b.rapid(x, y, z2 + 0.5); z = z2; }
+      b.rapid(x, y, Rz);
+    });
+    b.rapid(holes.at(-1)[0], holes.at(-1)[1], SAFE);
+    return {
+      toolR: r, toolH: 45, draw: 'drill', cut: 'drill', path: b.pts, feed: 40,
+      part: (T) => blockWith(T, (s) => holes.forEach(([x, y]) => s.holes.push(circleHole(T, x, y, r))), depth),
+    };
+  },
+  'fbm-mill'() {
+    // FBM Mill: it found two pockets on the solid (a 40 × 30 × 8 pocket and a 34 × 14 × 5 slot) and
+    // roughs each one: helix down, offset passes out to the wall, the deep one in two cuts.
+    const R = 4, A = { x: 30, y: cy, w: 40, h: 30, rc: 5, d: 8 }, Bp = { x: 76, y: cy, w: 34, h: 14, rc: 7, d: 5 };
+    const b = builder();
+    const rough = (P, levels) => {
+      b.rapid(P.x + 2, P.y, SAFE).rapid(P.x + 2, P.y, STOCK.z + 2);
+      let zp = STOCK.z;
+      for (const z of levels) {
+        b.feedPts(helixPts(P.x, P.y, 2, zp + 0.5, z, 1.2));
+        const W2 = P.w - 2 * R, H2 = P.h - 2 * R, offs = [];
+        for (let o = 0; H2 - 2 * o * 4.5 > 0; o++) offs.unshift([W2 - 2 * o * 4.5, H2 - 2 * o * 4.5, o]);
+        for (const [ww, hh, o] of offs) b.feedPts(rrPoints(P.x, P.y, ww, hh, Math.max(0.5, P.rc - R - o * 4.5), z, true));
+        b.rapid(P.x, P.y - H2 / 2, z + 1).rapid(P.x + 2, P.y, z + 1);
+        zp = z;
+      }
+      b.rapid(P.x + 2, P.y, SAFE);
+    };
+    rough(A, [STOCK.z - 4, STOCK.z - A.d]);
+    rough(Bp, [STOCK.z - Bp.d]);
+    return {
+      toolR: R, toolH: 32, path: b.pts, feed: 110,
+      part: (T) => {
+        const g = new T.Group();
+        g.add(mesh(T, box(T, STOCK.x, STOCK.y, STOCK.z - A.d)));
+        const sh = (holes) => { const s = new T.Shape(); s.moveTo(0, 0); s.lineTo(STOCK.x, 0); s.lineTo(STOCK.x, STOCK.y); s.lineTo(0, STOCK.y); s.lineTo(0, 0); holes.forEach((P) => s.holes.push(roundedRect(new T.Path(), P.x, P.y, P.w, P.h, P.rc, false))); return s; };
+        g.add(mesh(T, extrude(T, sh([A]), A.d - Bp.d, STOCK.z - A.d)));
+        g.add(mesh(T, extrude(T, sh([A, Bp]), Bp.d, STOCK.z - Bp.d)));
+        return g;
+      },
     };
   },
   circle() {
@@ -503,6 +643,35 @@ function hfRaster(hf, R, dir, step) {
 }
 
 // A rounded-rectangle boss standing on a floor `floor` high, top at the stock top.
+// The six-hole drill job with the cycle you pick: peck (G83, out of the hole every 7 mm),
+// chip break (G73, back 0.5 every 3 mm) or straight drill (G81).
+function drillCycle(mode) {
+  const holes = [];
+  for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) holes.push([25 + i * 25, 22 + j * 26]);
+  const r = 4, depth = 20, Rz = STOCK.z + 3, zb = STOCK.z - depth;
+  const b = builder();
+  b.rapid(holes[0][0], holes[0][1], SAFE);
+  holes.forEach(([x, y]) => {
+    b.rapid(x, y, Rz);
+    if (mode === 'g81') b.feed(x, y, zb);
+    else {
+      const q = mode === 'g73' ? 3 : 7;
+      let z = STOCK.z;
+      while (z > zb + 0.01) {
+        const z2 = Math.max(zb, z - q); b.feed(x, y, z2);
+        if (z2 > zb) { if (mode === 'g73') b.rapid(x, y, z2 + 0.5); else b.rapid(x, y, Rz).rapid(x, y, z2 + 1); }
+        z = z2;
+      }
+    }
+    b.rapid(x, y, Rz);
+  });
+  b.rapid(holes[5][0], holes[5][1], SAFE);
+  return {
+    toolR: r, toolH: 45, draw: 'drill', cut: 'drill', path: b.pts, feed: mode === 'g73' ? 40 : undefined,
+    part: (T) => blockWith(T, (s) => holes.forEach(([x, y]) => s.holes.push(circleHole(T, x, y, r))), depth),
+  };
+}
+
 function boss(T, w, h, rc, floor) {
   const g = new T.Group();
   g.add(mesh(T, box(T, STOCK.x, STOCK.y, floor)));

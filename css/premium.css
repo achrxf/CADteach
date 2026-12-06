@@ -817,3 +817,9 @@ body { transition: background-color .35s ease, color .35s ease; }
 .ver-all svg { width: 13px; height: 13px; }
 @media (prefers-reduced-motion: reduce) { .ver-pop { animation: none; } }
 .link-btn { border: 0; background: none; padding: 0; font: inherit; color: var(--feed); text-decoration: underline; cursor: pointer; }
+
+/* ───────── backplot options (Zigzag / Chip break / Ramp…) above the 3D view */
+.bp-vars { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 12px 0; }
+.bp-vars button { border: 1px solid var(--m-line, var(--line)); background: var(--m-chip); color: var(--m-ink-2); border-radius: 999px; padding: 4px 11px; font: inherit; font-size: var(--t-xs); cursor: pointer; min-height: 28px; transition: background-color .2s, color .2s, border-color .2s; }
+.bp-vars button:hover { border-color: var(--feed); color: var(--m-ink); }
+.bp-vars button[aria-pressed='true'] { background: var(--feed); border-color: var(--feed); color: #fff; }
