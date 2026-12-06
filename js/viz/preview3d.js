@@ -435,6 +435,23 @@ const scenes = {
       part: (T) => blockWith(T, (s) => s.holes.push(circleHole(T, cx, cy, hd)), STOCK.z),
     };
   },
+  'thread-down'() {
+    // Same M20 × 2.5, cut Top to bottom: arc in at the top, then CW down one pitch a turn. Still a
+    // right-hand thread, but with M03 this is conventional milling.
+    const D = 20, P = 2.5, Rt = 7, hd = 17.5 / 2, depth = 18, zb = STOCK.z - depth, rc = D / 2 - Rt;
+    const turns = Math.ceil((depth + P) / P), zt = zb + turns * P;
+    const b = builder();
+    b.rapid(cx, cy, SAFE).rapid(cx, cy, zt);
+    for (let i = 1; i <= 10; i++) { const a = Math.PI - (i / 10) * Math.PI; b.feed(cx + rc / 2 + (rc / 2) * Math.cos(a), cy - (rc / 2) * Math.sin(a), zt); }
+    b.feedPts(helixPts(cx, cy, rc, zt, zb, P, false, 48), 'thread');
+    for (let i = 1; i <= 10; i++) { const a = -(i / 10) * Math.PI; b.feed(cx + rc / 2 + (rc / 2) * Math.cos(a), cy + (rc / 2) * Math.sin(a), zb); }
+    b.feed(cx, cy, zb).rapid(cx, cy, SAFE);
+    return {
+      toolR: Rt, toolH: 42, draw: 'thread', cut: 'none', pitch: P, path: b.pts, feed: 30, start: 'part',
+      thread: { r: hd, tooth: P * 0.45, top: STOCK.z, bottom: zb },
+      part: (T) => blockWith(T, (s) => s.holes.push(circleHole(T, cx, cy, hd)), STOCK.z),
+    };
+  },
   'model-chamfer'() {
     // A sharp boss gets a 2 mm × 45° chamfer from a 90° chamfer mill. The tool rides 0.4 lower than the
     // chamfer needs (tip offset) so the point never does the cutting.
