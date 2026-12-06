@@ -40,11 +40,25 @@ for (const [key, list] of Object.entries(addFields)) {
 for (const op of operations) {
   if (!op.pages.some((p) => p.id === 'tool')) continue;
   for (const { after, before, page } of sharedPages) {
-    if (op.pages.some((p) => p.id === page.id)) continue;
+    if (op.pages.some((p) => p.id === page.id) || op.noShared?.includes(page.id)) continue;
     const i = op.pages.findIndex((p) => p.id === (after || before));
     if (i < 0) op.pages.push(page);
     else op.pages.splice(after ? i + 1 : i, 0, page);
   }
+}
+
+// Engrave and the wireframe toolpaths still use the old tabbed window: no Holder page, and Home, Planes,
+// Coolant, Canned text, Misc values and Rotary axis are buttons on the Toolpath parameters tab that open a small window.
+export const TABBED = ['engrave', 'swept-2d', 'swept-3d', 'revolved', 'lofted', 'ruled'];
+const BUTTON = { home: 'Home pos…', planes: 'Planes…', coolant: 'Coolant…', 'canned-text': 'Canned text…', 'misc-values': 'Misc values…', 'axis-control': 'Rotary axis…' };
+for (const op of operations) {
+  if (!TABBED.includes(op.id)) continue;
+  op.pages = op.pages.filter((p) => p.id !== 'holder').map((p) => (p.id === 'tool' ? { ...p, name: 'Toolpath parameters', intro: `The first tab of the ${op.name} window: the tool list, feeds and speeds, and the buttons for the small windows (Coolant, Planes, Home pos…). ${p.intro || ''}`.trim() }
+    : p.id === 'linking' ? { ...p, name: 'Heights', intro: `${op.name} has no Linking Parameters page: Clearance, Retract, Feed plane, Top of stock and Depth sit on its parameters tab (${op.id === 'engrave' ? 'Engraving parameters' : op.name + ' parameters'}). They work the same as here.` }
+    : BUTTON[p.id]
+    ? { ...p, name: `${BUTTON[p.id]} button`, button: BUTTON[p.id],
+      intro: `In ${op.name} this is not a page: it is the ${BUTTON[p.id]} button at the bottom of the Toolpath parameters tab. It opens a small window with the same settings.${p.id === 'axis-control' ? ' Tick the box next to it first, or the button stays grey.' : ''} ${p.intro || ''}`.trim() }
+    : p));
 }
 
 // Toolpaths that exist in Mastercam version V (from the 'added' / 'removed' entries in versions.js)

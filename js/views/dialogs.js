@@ -380,9 +380,9 @@ function findFields(q, limit) {
 export const dialogFor = (opId) => DIALOGS.find((d) => d.op === opId) || null;
 // guide page id → the dialog page suffixes that show it (when the names differ)
 const ROW_ALIAS = {
-  tool: ['toolpath'], cut: ['params', 'engraving'], linking: ['linking-nodepth', 'linking-mill'], 'contour-wall': ['wall'],
-  'rough-finish': ['rough-finish'], trochoidal: ['trochoidal'], setup: ['setup'], finishing: ['floor-finish'], strategy: ['mapping'],
-  tools: ['tools'], segments: ['hole-segments'], 'depth-cuts': ['depth-cuts'],
+  tool: ['toolpath'], cut: ['params', 'engraving'], 'rough-finish': ['rough-finish'], linking: ['linking-nodepth', 'linking-mill', 'engraving', 'params'], 'contour-wall': ['wall'],
+  trochoidal: ['trochoidal'], setup: ['setup'], finishing: ['floor-finish'], strategy: ['mapping'],
+  tools: ['tools'], 'depth-cuts': ['depth-cuts'],
 };
 export function dialogRow(opId, pageId) {
   const d = dialogFor(opId);

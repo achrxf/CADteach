@@ -1,6 +1,17 @@
 // One line per label for the dialog fields that group several boxes under one explanation:
 // what THAT box does. The group text in dialog-fields.js stays as the context under it.
 export const EACH = {
+  'rotary-tabbed': {
+    'Rotary axis positioning': 'Turn the rotary axis to face the tool plane, then cut 3-axis there (indexing).',
+    '3 axis': 'Plain 3-axis output, the rotary axis is not used.',
+    'Axis substitution': 'Wrap the toolpath round a cylinder: one linear axis is replaced by the rotary.',
+    'Rotate about X axis': 'The rotary turns about X (a 4th axis lying along X, the usual A axis).',
+    'Rotate about Y axis': 'The rotary turns about Y (a B axis).',
+    'Substitute X axis': 'X moves become rotary moves.',
+    'Substitute Y axis': 'Y moves become rotary moves (the usual case with an A axis along X).',
+    'Rotary diameter': 'The diameter the flat geometry is wrapped on, usually the diameter of the part where you cut.',
+    'Unroll': 'The geometry is drawn flat (unrolled) and Mastercam wraps it. Unroll tolerance is how close the wrap follows the cylinder.',
+  },
   peck: {
     'Peck': 'How deep each peck goes before the drill backs out (Q). On Peck Drill it comes all the way out of the hole; on Chip Break it only backs off a little.',
     'First peck': 'Depth of the first peck. Often a bit deeper than the rest because the drill is still clean.',

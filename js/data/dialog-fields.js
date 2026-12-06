@@ -56,7 +56,7 @@ def('holder-list', ['Default Holder', 'Library', 'Open library', 'New library', 
   'Always set the real holder and the real stickout: it is the only way the simulation catches a holder crash.', 'The real holder', { on: ['common/holder'] });
 
 // ───────────────────────────── Linking Parameters
-def('clearance', ['Clearance'], 'Height the tool rapids to at the start and end of the op (and between chains unless "Only at start and end" is ticked). Absolute = from Z0 of the plane, Incremental = from the chain / Top of stock.', 'Above every clamp and the vice jaws. 25–50 mm absolute is common.', '50 abs', { on: ['common/linking', 'common/home', 'hst/linking', 'drill/linking', 'holes/', 'engrave/engraving', 'revolved/', 'auto-drill/depths', 'fbm-drill/linking', 'fbm-mill/linking'], m: 'Clearance unticked with clamps on the part: the tool travels between chains at Retract height.' });
+def('clearance', ['Clearance'], 'Height the tool rapids to at the start and end of the op (and between chains unless "Only at start and end" is ticked). Absolute = from Z0 of the plane, Incremental = from the chain / Top of stock.', 'Above every clamp and the vice jaws. 25–50 mm absolute is common.', '50 abs', { on: ['common/linking', 'common/home', 'tabbed/home', 'hst/linking', 'drill/linking', 'holes/', 'engrave/engraving', 'revolved/', 'auto-drill/depths', 'fbm-drill/linking', 'fbm-mill/linking'], m: 'Clearance unticked with clamps on the part: the tool travels between chains at Retract height.' });
 def('only-start-end', ['Only at start and end of operation', 'Use clearance only at the start and end of operation', 'Use clearance only at'], 'Goes up to Clearance only before the first cut and after the last. In between, chain to chain, it uses Retract.', 'Many chains, nothing tall in between: saves a lot of air time.', 'Off');
 def('retract', ['Retract', 'Retract plane'], 'Height the tool comes up to between cuts and before moving to the next chain or hole. For drill cycles this is the R plane.', '2–5 mm above the stock, incremental.', '5 inc', { on: ['common/linking', 'hst/linking', 'drill/linking', 'holes/', 'engrave/engraving', 'revolved/', 'auto-drill/depths', 'fbm-drill/linking', 'fbm-mill/linking'] });
 def('feed-plane', ['Feed Plane', 'Feed plane'], 'Height where the tool switches from rapid to feed before it touches the material.', '2–3 mm incremental. Bigger if the stock is rough or unknown.', '3 inc', { on: ['common/linking', 'hst/linking', 'holes/', 'engrave/engraving', 'revolved/', 'fbm-mill/linking'] });
@@ -75,9 +75,9 @@ def('subprogram-drill', ['Subprogram'], 'Outputs the hole positions (or one dept
 def('check-collisions', ['Check Collisions', 'Display collisions'], 'Checks the moves between holes against the part and shows where the tool would hit.', 'Before posting any hole op that crosses bosses or clamps at Retract height.');
 
 // ───────────────────────────── Home / Ref. Points
-def('home-position', ['Home position', 'From machine'], 'The home position output at the end of the op. From machine uses the machine definition; otherwise type X Y Z (Absolute or Incremental).', 'Leave From machine unless the post needs a park position.', 'From machine', { on: ['common/home'] });
-def('ref-points', ['Reference points', 'Approach'], 'Extra points the tool goes to before the op starts (Approach) and after it ends (Retract), to get round a tall fixture or a 4th axis.', 'Tall vice or rotary table between ops.', 'Off', { on: ['common/home'] });
-def('ref-retract', ['Retract'], 'Point the tool goes to after the op ends, before the next tool change.', '', 'Off', { on: ['common/home'] });
+def('home-position', ['Home position', 'From machine'], 'The home position output at the end of the op. From machine uses the machine definition; otherwise type X Y Z (Absolute or Incremental).', 'Leave From machine unless the post needs a park position.', 'From machine', { on: ['common/home', 'tabbed/home'] });
+def('ref-points', ['Reference points', 'Approach'], 'Extra points the tool goes to before the op starts (Approach) and after it ends (Retract), to get round a tall fixture or a 4th axis.', 'Tall vice or rotary table between ops.', 'Off', { on: ['common/home', 'tabbed/home'] });
+def('ref-retract', ['Retract'], 'Point the tool goes to after the op ends, before the next tool change.', '', 'Off', { on: ['common/home', 'tabbed/home'] });
 
 // ───────────────────────────── Arc filter / tolerance
 def('total-tolerance', ['Total tolerance', 'Tolerance Distribution'], 'How far the toolpath may stray from the geometry in total. It is shared between Cut tolerance, Line/Arc filtering and Smoothing (the slider and the three fields).', 'Finish ops 0.01–0.02 mm, roughing 0.05.', '0.025');
@@ -94,26 +94,26 @@ def('arc-entry-3d', ['Output 3D arc entry motion', 'Linking arc tolerance'], 'Wh
 
 // ───────────────────────────── Planes
 def('planes', ['Working coordinate system', 'Tool plane', 'Comp / construction plane', 'Comp/construction plane'], 'WCS = the zero the NC code is written in. Tool plane = the direction the tool points. Comp/construction plane = the plane cutter comp works in. Each shows its origin.', 'Keep all three the same (usually Top) for 3-axis work. Change them for a 4th/5th-axis face or a second setup.', 'Top / Top / Top', { m: 'Tool plane changed but WCS left on Top: the code comes out in the wrong coordinates.' });
-def('work-offset', ['Work Offset', 'Automatic'], 'Which work offset this op posts (G54, G55…). Automatic lets the plane decide.', 'Several parts or setups on one table: give each plane its own offset.', 'Automatic', { on: ['common/planes'] });
-def('origin', ['Origin'], 'The origin of that plane, in world coordinates.', '', '', { on: ['common/planes'] });
+def('work-offset', ['Work Offset', 'Automatic'], 'Which work offset this op posts (G54, G55…). Automatic lets the plane decide.', 'Several parts or setups on one table: give each plane its own offset.', 'Automatic', { on: ['common/planes', 'tabbed/planes'] });
+def('origin', ['Origin'], 'The origin of that plane, in world coordinates.', '', '', { on: ['common/planes', 'tabbed/planes'] });
 
 // ───────────────────────────── Coolant
-def('coolant', ['Flood', 'Mist', 'Thru-tool', 'Custom option'], 'On/Off for each coolant type the post knows (M08 flood, M07 mist, through-tool). The custom options are machine extras defined in the post (air, chip wash…).', 'Through-tool for deep drilling and pockets in steel; air for dry aluminium finishing.', 'Flood on', { on: ['common/coolant'] });
+def('coolant', ['Flood', 'Mist', 'Thru-tool', 'Custom option'], 'On/Off for each coolant type the post knows (M08 flood, M07 mist, through-tool). The custom options are machine extras defined in the post (air, chip wash…).', 'Through-tool for deep drilling and pockets in steel; air for dry aluminium finishing.', 'Flood on', { on: ['common/coolant', 'tabbed/coolant'] });
 
 // ───────────────────────────── Canned Text
 def('canned-text', ['Canned text options', 'Selected before text', 'Selected with text', 'Selected after text', 'Add before', 'Add with', 'Add after', 'Remove', 'Canned Text', 'Ostop', 'Bld on', 'Bld off'],
-  'Adds codes your post knows (optional stop M01, block delete on/off, chip conveyor…) before the op, on the first line, or after it.', 'An M01 before a critical op so the operator can check.', '', { on: ['common/canned-text'] });
+  'Adds codes your post knows (optional stop M01, block delete on/off, chip conveyor…) before the op, on the first line, or after it.', 'An M01 before a critical op so the operator can check.', '', { on: ['common/canned-text', 'tabbed/canned-text'] });
 
 // ───────────────────────────── Misc Values
 def('misc-values', ['Integers', 'Reals', 'Misc Integer', 'Misc Real', 'Misc. Real', 'Misc, Real', 'Work Coordinates', 'Absolute/Incremental', 'Reference Return', 'Set to post values', 'Set to Op Defaults', 'Automatically set to post values when posting'],
   'Ten integer and ten real values the post reads. Their meaning is written next to each one and depends on your post (work offset style, absolute/incremental, home return…).',
-  'Read the comments in the .pst before you change one: the code changes in ways you only see at the machine.', 'Post values', { on: ['common/misc-values'] });
+  'Read the comments in the .pst before you change one: the code changes in ways you only see at the machine.', 'Post values', { on: ['common/misc-values', 'tabbed/misc-values'] });
 
 // ───────────────────────────── Axis Control
 def('axis-combination', ['Default (1)', 'Axis Combination'], 'Which axis combination of the machine definition this op uses (which linear and rotary axes).', 'Single-spindle 3-axis mill: Default (1).', 'Default (1)', { on: ['common/axis-combination'] });
-def('rotation-type', ['Rotation type', 'No rotation', '3 axis', 'Axis substitution'], 'No rotation: plain 3-axis. 3 axis (positioning): indexes the rotary axis to the tool plane, then cuts 3-axis. Axis substitution: wraps the flat path round a cylinder, one linear axis is replaced by the rotary axis.', '3-axis machine: No rotation. 4th axis: positioning for indexed faces, substitution for wrapped slots or engraving.', 'No rotation', { on: ['common/rotary-axis'] });
+def('rotation-type', ['Rotation type', 'No rotation', '3 axis', 'Axis substitution'], 'No rotation: plain 3-axis. 3 axis (positioning): indexes the rotary axis to the tool plane, then cuts 3-axis. Axis substitution: wraps the flat path round a cylinder, one linear axis is replaced by the rotary axis.', '3-axis machine: No rotation. 4th axis: positioning for indexed faces, substitution for wrapped slots or engraving.', 'No rotation', { on: ['common/rotary-axis', 'tabbed/rotary-axis'] });
 def('rotary-axis', ['Rotary axis', 'Rotate about X axis', 'Rotate about Y axis', 'Rotate about Z axis', 'Substitute X axis', 'Substitute Y axis', 'Rotation direction', 'CCW', 'CW', 'Rotary diameter', 'Unroll', 'Unroll tolerance'],
-  'Which axis the rotary turns about, which linear axis it replaces, its direction, and for substitution the diameter the flat geometry is wrapped onto. Unroll turns wrapped geometry back into flat for checking.', 'Rotary diameter = the diameter you are cutting on, not the stock outside.', '', { on: ['common/rotary-axis'] });
+  'Which axis the rotary turns about, which linear axis it replaces, its direction, and for substitution the diameter the flat geometry is wrapped onto. Unroll turns wrapped geometry back into flat for checking.', 'Rotary diameter = the diameter you are cutting on, not the stock outside.', '', { on: ['common/rotary-axis', 'tabbed/rotary-axis'] });
 
 // ───────────────────────────── Depth Cuts (2D)
 def('depth-cuts', ['Depth cuts', 'Depth cuts.', 'cuts'], 'Splits the full depth into several Z levels instead of one pass.', 'On whenever the depth is more than the tool can take in one go.', '', {});
@@ -426,5 +426,20 @@ alias('cutting-method-pocket', [['Raval ——', 'Parallel Spiral'], ['Spiral Pa
 F['window-title'].l.push('Swept 2D', 'Swept 3D', 'Ruled', 'Lofted', 'Revolved');
 alias('window-title', [['Revolve', 'Revolved']]);
 def('subprog-mode', ['Absolute', 'Incremental'], 'With Subprogram ticked: Absolute writes real coordinates inside the sub, Incremental writes moves relative to where the tool is (the sub can then be called at each depth).', 'Incremental if the same sub is repeated at each depth; check your post handles it.', 'Incremental', { on: ['*/depth'] });
+
+// the small windows behind the buttons of the old tabbed dialogs (Engrave, wireframe toolpaths)
+alias('home-position', [['Home Position - User Defined', 'Home position'], ['From', 'From machine'], ['Machine', 'From machine']]);
+def('home-select', ['Select...', 'Select…'], 'Pick the home position on screen instead of typing X Y Z.', '', '', { on: ['tabbed/home'] });
+alias('origin', [['Origin', 'Origin']]);
+alias('work-offset', [['(©) Manual', 'Work Offset'], ['Manual', 'Work Offset']]);
+def('tcs-title', ['Toolpath Coordinate System'], 'The plane window of the old dialogs: WCS, Tool plane and Comp/Construction plane side by side. The arrow buttons copy one plane to the next; the grid button opens the plane list.', 'Tool plane and Comp plane the same, unless you know why not.', '', { on: ['tabbed/planes'] });
+alias('coolant', [['Coolant...', 'Flood']]);
+alias('misc-values', [['Miscellaneous values', 'Integers'], ['Automatically set to', 'Automatically set to post values when posting'], ['post values when', 'Automatically set to post values when posting'], ['posting', 'Automatically set to post values when posting'], ['oordinates [0', 'Work Coordinates'], ['cremental,', 'Absolute/Incremental'], ['Integer', 'Misc Integer'], ['A Misc', 'Misc Integer']]);
+def('canned-lists', ['Canned text', 'Selected canned', 'Add', 'Before', 'With', 'After', 'Remove', 'Stop', 'Ostop', 'Bld on', 'bLd off'], 'Pick a line on the left (Stop = M00, Ostop = M01, Bld on/off = block delete, or an M-code), choose Before, With or After the operation, and Add it to the list on the right. Remove takes it off.', 'Ostop After a roughing op so the operator can clear chips.', '', { on: ['tabbed/canned-text', 'common/canned-text'] });
+alias('canned-lists', [['canned', 'Selected canned'], ['©) With', 'With'], ['©) After', 'After']]);
+def('rotary-tabbed', ['Rotation type', 'Rotary axis positioning', '3 axis', 'Axis substitution', 'Rotary axis', 'Rotate about X axis', 'Rotate about Y axis', 'Rotate about Z axis', 'Substitute X axis', 'Substitute Y axis', 'Rotation direction', 'CW', 'CCW', 'Rotary diameter', 'Unroll', 'Unroll tolerance'],
+  'The rotary axis window. Rotary axis positioning indexes the 4th axis to the tool plane and cuts 3-axis there; 3 axis does nothing with the rotary; Axis substitution wraps the flat toolpath round a cylinder: X or Y is replaced by the rotary axis, turned CW or CCW, on the Rotary diameter you give (the diameter the path is drawn on).',
+  'Engraving round a shaft: Axis substitution, substitute Y, rotary diameter = the shaft diameter, Unroll on.', '3 axis', { on: ['tabbed/rotary-axis'] });
+alias('rotary-tabbed', [['© Rotary axis positioning', 'Rotary axis positioning'], ['() 3 axis', '3 axis'], ['© Rotate about X axis', 'Rotate about X axis'], ['©) Rotate about Y axis', 'Rotate about Y axis'], ['() Rotate about Z axis', 'Rotate about Z axis']]);
 
 export const FIELDS = F;
