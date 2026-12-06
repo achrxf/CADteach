@@ -388,7 +388,7 @@ def('finish-passes-count', ['Finish', 'pass', 'passes', 'Number of passes'], 'Fi
 def('arc-filter-radius', ['Minimum arc radius', 'Maximum arc radius', 'radius', 'Maximum'], 'Smallest and biggest arc Mastercam may output. Smaller ones become lines, bigger ones are broken into lines (some controls cannot take huge arcs).', 'Min 0.01, max 1000–5000 mm.', '', { on: ['common/arc-filter'] });
 
 def('fbm-cut-method', ['Cutting method', 'Climb', 'Conventional', 'Compensation', 'Computer'], 'Climb or conventional for this FBM step, and where the tool offset is done (Computer = Mastercam offsets the path).', 'Climb, Computer.', 'Climb', { on: ['fbm-mill/'] });
-def('fbm-circle-depths', ['Final depth', 'All depths', 'Start at center', 'Perpendicular entry', 'Keep tool down'], 'Circle-mill settings FBM passes on: finish passes at the final depth only or at every depth, start the arc at the centre or come square onto the wall, and stay down between depth cuts.', 'Finish at final depth only, start at centre.', '', { on: ['fbm-mill/circle-mill', 'fbm-mill/hole-milling'] });
+def('fbm-circle-depths', ['Final depth', 'All depths', 'Start at center', 'Perpendicular entry', 'Keep tool down'], 'Circle-mill settings FBM passes on: finish passes at the final depth only or at every depth, start the arc at the centre or come square onto the wall, and stay down between depth cuts.', 'Finish at final depth only, start at centre.', '', { on: ['fbm-mill/circle-mill', 'fbm-mill/helix-bore', 'fbm-mill/hole-milling'] });
 def('fbm-approach', ['Approach distance', 'Exit distance', 'Dynamic'], 'Facing moves: start and finish this far outside the face, and Dynamic for a morphing facing path.', '', '', { on: ['fbm-mill/facing'] });
 def('fbm-long-tool', ['Long tool', 'Use long tool values when length to diameter ratio is greater than', 'When the length to diameter ratio is greater than'], 'Above this L/D (stick-out over diameter) FBM switches to the "% Long tool" stepover and depth values, which are lighter.', 'L/D 4–5.', '', { on: ['fbm-mill/'] });
 def('window-title', ['Automatic Arc Drilling', 'Toolpath Hole Definition', 'Chain Options', 'Manual Entry (UNDEFINED)', 'Drill Start Holes'], 'The title of this window.', '');
@@ -445,4 +445,7 @@ alias('rotary-tabbed', [['© Rotary axis positioning', 'Rotary axis positioning'
 alias('circle-rough', [['radius', 'Minimum radius'], ['Minimum', 'Minimum radius']]);
 alias('wire-common', [['Compensation', 'Compensation in computer'], ['in computer', 'Compensation in computer']]);
 
+def('fbm-helix', ['Disable pre-drilling', 'Rough pitch', 'Number of rough passes', 'Rough pass stepover', 'Long tool rough pass stepover', 'Feedrate at final depth', 'Finish pitch', 'Finish stepover', 'Long tool finish stepover', 'Feedrate', 'Spindle speed (RPM)', 'Output arc moves for helixes', 'Tolerance', 'Compensation'],
+  'The Helix Bore settings FBM uses on round features when Hole milling is set to Helix bore: pitch and number of rough passes, stepover (and a lighter one for long tools), the finish pass, and feed / RPM of the finish as % of the tool values. Output arc moves writes the helix as G2/G3 with Z instead of many short lines.',
+  'Pitch 1–3 mm in aluminium, less in steel; keep the finish on.', '', { on: ['fbm-mill/helix-bore'] });
 export const FIELDS = F;
