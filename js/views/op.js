@@ -4,6 +4,7 @@ import { ui } from '../icons.js';
 import { opById, groups, defaultPageIndex } from '../data/index.js';
 import { mountViz, hasViz, vizTitles } from '../viz/param-viz.js';
 import { droHtml, droTicker } from './machine.js';
+import { backplotVariants } from '../data/backplots.js';
 import { markVisited, opProgress, bestScore } from './progress.js';
 import { statusIn, opDiff, BASE_VERSION } from '../data/versions.js';
 import { vnotes, vhistory } from './vnotes.js';
@@ -134,6 +135,7 @@ export function render(r) {
               </div>
             </div>
             <div class="screen">
+              ${backplotVariants[op.id] ? html`<div class="bp-vars" role="group" aria-label="Backplot to show">${backplotVariants[op.id].map(([l, k], i) => html`<button type="button" data-bpv="${k}" aria-pressed="${i === 0}">${l}</button>`)}</div>` : ''}
               <div class="op-stage" id="op-stage" aria-label="3D preview of the ${op.name} toolpath">
                 <div class="stage-legend"><span><i></i>feed</span><span><i class="rapid"></i>rapid</span></div>
                 <div class="stage-hint">${matchMedia('(pointer: coarse)').matches ? 'Two fingers to rotate' : 'Wheel-drag to rotate · wheel to zoom'}</div>
@@ -203,11 +205,27 @@ export function render(r) {
       // 3D preview (lazy)
       const stage = root.querySelector('#op-stage');
       let dispose3d = () => {};
-      let cancelled = false;
-      import('../viz/preview3d.js')
-        .then((m) => m.mountPreview(stage, op.preview, { onTick: droTicker(root, op.preview) }))
-        .then((d) => { if (cancelled) d(); else dispose3d = d; })
-        .catch(() => { stage.innerHTML = '<p class="empty">3D preview needs WebGL.</p>'; });
+      let cancelled = false, gen = 0;
+      const mount3d = (kind) => {
+        const my = ++gen;
+        dispose3d(); dispose3d = () => {};
+        import('../viz/preview3d.js')
+          .then((m) => m.mountPreview(stage, kind, { onTick: droTicker(root, kind) }))
+          .then((d) => { if (cancelled || my !== gen) d(); else dispose3d = d; })
+          .catch(() => { stage.innerHTML = '<p class="empty">3D preview needs WebGL.</p>'; });
+      };
+      mount3d(op.preview);
+      // switch the backplot to another option of this toolpath (Zigzag, Chip break, Ramp…)
+      const onVar = (e) => {
+        const b = e.target.closest('[data-bpv]');
+        if (!b || b.getAttribute('aria-pressed') === 'true') return;
+        root.querySelectorAll('[data-bpv]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+        const dro = root.querySelector('[data-dro]');
+        const wrap = document.createElement('div'); wrap.innerHTML = String(droHtml(b.dataset.bpv));
+        dro.replaceWith(wrap.firstElementChild);
+        mount3d(b.dataset.bpv);
+      };
+      root.querySelector('.bp-vars')?.addEventListener('click', onVar);
       cleanups.push(() => { cancelled = true; dispose3d(); });
 
       const onClick = (e) => {
