@@ -842,10 +842,14 @@ body { transition: background-color .35s ease, color .35s ease; }
 .mcw-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
 .mcw-pick select { min-width: 200px; }
 .mcw-hint { margin: 0; font-size: var(--t-sm); max-width: 60ch; }
+.mcw-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; align-items: start; }
 @media (min-width: 1281px) {
-  .dlg-panel.mcw-float { position: absolute; left: 0; top: 0; width: 340px; max-height: 70vh; z-index: 6; box-shadow: var(--sh-3); visibility: hidden; opacity: 0; transition: opacity .18s ease; }
-  .dlg-panel.mcw-float.open { visibility: visible; opacity: 1; }
+  .mcw-grid { grid-template-columns: minmax(0, 1fr) 320px; }
+  .mcw-hint { display: none; }
+  .dlg-panel.mcw-side { min-height: 220px; }
+  .dlg-panel.mcw-side .dlg-hint { color: var(--ink-2); }
 }
+.mcw-menu { will-change: opacity, transform; }
 .mcw-view { position: relative; overflow: hidden; border-radius: 8px; box-shadow: var(--sh-2); }
 .mcw-view.pan { overflow: auto; -webkit-overflow-scrolling: touch; }
 .mcw-stage { position: absolute; left: 0; top: 0; width: 1136px; height: 934px; transform-origin: 0 0; background: #f0f0f0; color: #000;
@@ -916,7 +920,11 @@ body { transition: background-color .35s ease, color .35s ease; }
 .mcw-menu li { padding: 2px 6px; line-height: 15px; white-space: nowrap; cursor: default; }
 .mcw-menu li:hover, .mcw-menu li[aria-selected='true'] { background: #0078d7; color: #fff; }
 /* explanations: the control under the pointer and its siblings light up */
-.mcw-page .hov { outline: 2px solid rgba(10, 132, 255, .9); outline-offset: 1px; border-radius: 3px; }
+.mcw-page > [data-i] { outline: 2px solid transparent; outline-offset: 1px; transition: outline-color .14s ease, background-color .14s ease; }
+.mcw-page .hov { outline-color: rgba(10, 132, 255, .9); border-radius: 3px; }
+.mcw-page .pin { outline: 2px solid rgba(10, 132, 255, .9); outline-offset: 1px; border-radius: 3px; background-color: rgba(10, 132, 255, .08); }
+.mcw-page .mcw-gb.pin, .mcw-page .mcw-im.pin { background-color: transparent; }
+@media (prefers-reduced-motion: reduce) { .mcw-page > [data-i] { transition: none; } }
 .mcw-t.hov { background: rgba(10, 132, 255, .12); }
 .mcw-spot { border-radius: 3px; cursor: pointer; }
 .mcw-spot:hover, .mcw-spot.hov { background: rgba(10, 132, 255, .14); outline: 2px solid rgba(10, 132, 255, .8); }

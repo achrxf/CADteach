@@ -129,6 +129,9 @@ function fieldAt(key, x, y) {
 }
 
 // ───────────────────────────── public: the live window for an op
+const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fade = (el, from = 0, ms = 140) => { if (!reduce() && el?.animate) el.animate([{ opacity: from }, { opacity: 1 }], { duration: ms, easing: 'ease-out' }); };
+
 export function liveWindow(op, params) {
   const spec = LIVE[op.id];
   const d = dialogFor(op.id);
@@ -136,28 +139,30 @@ export function liveWindow(op, params) {
   return {
     html: raw(`<div class="mcw-wrap" data-mcw>
         <div class="mcw-bar">
-          <p class="mcw-hint muted">Live window: drop-downs open, boxes tick, pages change like in Mastercam. Point at anything to read it.</p>
+          <p class="mcw-hint muted">Tap a field to read it. The drop-downs, boxes and page tree work like in Mastercam.</p>
           <label class="mcw-pick" data-pick-wrap><span class="visually-hidden">Page</span><select class="select" data-pick>${spec.tree.filter((r) => r.k && spec.pages[r.k]).map((r) => `<option value="${esc(r.k)}">${' '.repeat(r.d)}${esc(r.l)}</option>`).join('')}</select></label>
           <div class="seg" role="group" aria-label="View"><button type="button" data-zoom="fit" aria-pressed="true">Window</button><button type="button" data-zoom="page" aria-pressed="false">Page only</button><button type="button" data-zoom="100" aria-pressed="false">100 %</button></div>
         </div>
-        <div class="mcw-view" data-view><div class="mcw-stage" data-stage>${frameHtml(spec)}</div></div>
-        <aside class="dlg-panel mcw-float" data-panel aria-live="polite"></aside>
+        <div class="mcw-grid">
+          <div class="mcw-view" data-view><div class="mcw-stage" data-stage>${frameHtml(spec)}</div></div>
+          <aside class="dlg-panel mcw-side" data-panel aria-live="polite"></aside>
+        </div>
       </div>`),
     mount(root) {
       const wrap = root.querySelector('[data-mcw]');
       const view = wrap.querySelector('[data-view]'), stage = wrap.querySelector('[data-stage]');
       const pageEl = stage.querySelector('[data-page]'), treeEl = stage.querySelector('[data-tree]');
       const panel = wrap.querySelector('[data-panel]');
-      const wide = matchMedia('(min-width: 1281px)');
       const fine = matchMedia('(hover: hover) and (pointer: fine)');
       const st = { ...spec.state };
       const open = new Set(spec.open || []);
-      let cur = spec.start, items = [], pinned = null, vizStop = null, zoom = store.get('mcwZoom', '');
+      let cur = spec.start, items = [], els = [], fids = [], pinned = null, shown, vizStop = null, zoom = store.get('mcwZoom', '');
 
       // scale the 1136 × 934 window into the space we have
+      let lastZ = '';
       const fit = () => {
         const avail = view.clientWidth;
-        const z = zoom || (avail < 760 ? 'page' : 'fit');
+        const z = zoom || (avail < 620 ? 'page' : 'fit');
         // Page only: just the page area (the tree becomes the drop-down above), as big as it fits
         const [ox, oy, w, h] = z === 'page' ? [450, 80, 686, 808] : [0, 0, W, H];
         const sc = z === '100' ? 1 : Math.min(z === 'page' ? 1.4 : 1, avail / w);
@@ -166,11 +171,13 @@ export function liveWindow(op, params) {
         view.classList.toggle('pan', z === '100' && avail < W);
         wrap.querySelector('[data-pick-wrap]').hidden = z !== 'page';
         wrap.querySelectorAll('[data-zoom]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.zoom === z)));
+        if (lastZ && lastZ !== z) fade(stage, 0.4);
+        lastZ = z;
       };
       const ro = new ResizeObserver(fit); ro.observe(view);
 
       const pageSpec = () => spec.pages[cur];
-      const keyFor = (it) => {
+      const keyFor = () => {
         const ps = pageSpec();
         const v = ps.variant ? st[ps.variant] : null;
         const k = ps.variant && v ? `${ps.key}@${v}` : ps.key; // the left column shows on every variant
@@ -178,36 +185,43 @@ export function liveWindow(op, params) {
       };
       const label = () => spec.tree.find((r) => r.k === cur)?.l || '';
 
-      const empty = () => {
-        panel.classList.remove('open');
-        panel.innerHTML = `<div class="dlg-hint"><p><b>${esc(label())}</b></p><p class="muted">${fine.matches ? 'Point at a field to read it, click to keep it here. The drop-downs, boxes and page tree work like in Mastercam.' : 'Tap a field to read it. Tap a drop-down to open it.'}</p></div>`;
-      };
-      const explain = (fid, li, keep, x, y, it, el) => {
+      // ── the explanation card, always in the same place (right of the window; a sheet on small screens)
+      const hint = () => `<div class="dlg-hint"><p><b>${esc(label())}</b></p><p class="muted">${fine.matches
+        ? 'Point at a field to read it here. Click it to keep it (and see its drawing). The drop-downs, boxes and page tree work like in Mastercam.'
+        : 'Tap a field to read it. Tap a drop-down to open it.'}</p></div>`;
+      const card = (fid, li, keep, it) => {
         const ps = pageSpec();
         const v = ps.variant && it?.o?.sh ? (spec.optionText?.[st[ps.variant]] || st[ps.variant]) : '';
+        return fieldCard({ d: dialogFor(op.id), pk: keyFor(), page: label(), variant: v, fid, li, keep, params });
+      };
+      const showCard = (html, keep, key) => {
+        if (shown === key) return;
+        shown = key;
         try { vizStop?.(); } catch { /* gone */ } vizStop = null;
-        panel.innerHTML = fieldCard({ d: dialogFor(op.id), pk: keyFor(it), page: label(), variant: v, fid, li, keep, params });
-        panel.classList.add('open');
+        panel.innerHTML = html;
+        panel.classList.toggle('open', !!key);
+        panel.classList.toggle('pinned', !!keep);
+        fade(panel.firstElementChild, 0.25, 120);
         const vz = panel.querySelector('.dlg-viz'); if (vz) vizStop = mountViz(vz.dataset.viz, vz);
-        if (keep) pinned = { fid, li };
-        place(el);
       };
-      // wide screens: the card sits beside the control it explains, over the window
-      const place = (el) => {
-        if (!wide.matches || !el) { panel.style.left = panel.style.top = ''; return; }
-        const W0 = wrap.getBoundingClientRect(), r = el.getBoundingClientRect(), pw = panel.offsetWidth, ph = panel.offsetHeight;
-        // under the control (like a tooltip), above it when there is no room below
-        const left = Math.max(0, Math.min(r.left - W0.left, W0.width - pw));
-        let top = r.bottom - W0.top + 10;
-        if (r.bottom + 10 + ph > innerHeight && r.top - ph - 10 > 0) top = r.top - W0.top - ph - 10;
-        panel.style.left = `${left}px`; panel.style.top = `${top}px`;
-      };
+      const rest = () => (pinned ? showCard(card(pinned.fid, pinned.li, true, pinned.it), true, 'pin:' + pinned.fid + ':' + pinned.li) : showCard(hint(), false, null));
+      const pin = (f, it) => { pinned = { ...f, it }; shown = null; rest(); markPinned(); };
+      const unpin = () => { pinned = null; rest(); markPinned(); };
+      const markPinned = () => els.forEach((el, i) => el?.classList.toggle('pin', !!pinned && fids[i]?.fid === pinned.fid));
 
-      // draw the page and the tree from the current state
-      const draw = () => {
+      // ── the page: built once per page, then only its state changes (no flicker, typing is kept)
+      const fieldFor = (it) => {
+        if (it?.o?.f) return { fid: it.o.f, li: it.o.li ?? 0 };
+        if (!it || it[0] === 'ln' || (it[0] === 'im' && !it.o?.f) || (it[0] === 'gb' && it[5] == null)) return null;
+        const [t, x, y] = it;
+        const [px, py] = t === 'ed' || t === 'co' || t === 'ib' ? [x + 4, y + it[4] / 2] : t === 't' ? [x + 6, y + 4] : [x + 6, y + 6];
+        return fieldAt(keyFor(), px, py);
+      };
+      const build = () => {
         const ps = pageSpec();
         treeEl.innerHTML = treeHtml(spec, cur, open, st);
         const pick = wrap.querySelector('[data-pick]'); if (pick) pick.value = cur;
+        items = []; els = []; fids = [];
         if (!ps) { pageEl.innerHTML = ''; return; }
         if (ps.shot) {
           // no live spec yet: the capture of the panel, with its hotspots
@@ -215,116 +229,139 @@ export function liveWindow(op, params) {
           pageEl.innerHTML = `<span class="mcw-im" style="${pos(CROP.x, CROP.y, 684, e.h * k)};background-image:url(${e.img})"></span>
             ${e.s.map(([fid, x, y, w, h, li], i) => `<span class="mcw-spot" data-spot="${i}" data-f="${fid}" data-li="${li ?? ''}" style="${pos(x * k + CROP.x, y * k + CROP.y, w * k, h * k)}"></span>`).join('')}
             <span class="mcw-shot-note">Picture of this page — not rebuilt yet</span>`;
-          items = [];
           return;
         }
         items = ps.items;
-        pageEl.innerHTML = items.map((it, i) => (visible(it, st) ? itemHtml(it, i) : '')).join('');
+        pageEl.innerHTML = items.map((it, i) => itemHtml(it, i)).join('');
+        els = items.map((_, i) => pageEl.querySelector(`[data-i="${i}"]`));
+        sync(false);
+      };
+      // apply the state: what shows (variant), what is enabled, ticks, radios, combo text, red marks
+      let lastVariant = null;
+      const sync = (animate = true) => {
+        const ps = pageSpec();
+        if (!ps || ps.shot) return;
+        const vk = keyFor();
+        if (vk !== lastVariant) { fids = items.map((it) => fieldFor(it)); lastVariant = vk; }
         items.forEach((it, i) => {
-          const el = pageEl.querySelector(`[data-i="${i}"]`);
-          if (!el) return;
+          const el = els[i]; if (!el) return;
+          const vis = visible(it, st);
+          if (el.hidden === vis) { el.hidden = !vis; if (vis && animate) fade(el, 0, 160); }
           const on = enabled(it, st);
           el.classList.toggle('off', !on);
-          el.querySelectorAll('input, button').forEach((c) => { c.disabled = !on; });
-          if (el.matches('input, button')) el.disabled = !on;
-          // the state of ticks / radios / combos
+          if (el.matches('input, button')) el.disabled = !on; else el.querySelectorAll('input, button').forEach((c) => { c.disabled = !on; });
           const id = it.o?.id;
           if (id && it[0] === 'cb') el.querySelector('input').checked = !!st[id];
           if (id && it[0] === 'rb') el.querySelector('input').checked = st[it.o.g] === id;
-          if (id && it[0] === 'co') el.querySelector('span').textContent = (it.o.opts.find(([, v]) => v === st[id]) || [st[id]])[0];
+          if (id && it[0] === 'co') el.querySelector('span').textContent = (it.o.opts.find(([, v]) => v === st[id]) || [st[id] ?? ''])[0];
         });
         pageEl.querySelectorAll('.mcw-gb input[data-id]').forEach((c) => { c.checked = !!st[c.dataset.id]; });
+        // the red "disabled" marks in the tree follow the page's main tick
+        treeEl.innerHTML = treeHtml(spec, cur, open, st);
+        markPinned();
+      };
+      const go = (k) => {
+        if (k === cur) return;
+        cur = k; closeMenu(); pinned = null; shown = undefined; lastVariant = null;
+        build(); rest(); fade(pageEl, 0.15, 160);
       };
 
-      // drop-down list
-      let menu = null;
-      const closeMenu = () => { menu?.remove(); menu = null; };
-      const openMenu = (it, el) => {
+      // ── drop-down list (keyboard too)
+      let menu = null, menuIt = null;
+      const closeMenu = () => { menu?.remove(); menu = null; menuIt = null; };
+      const choose = (v) => { st[menuIt.o.id] = v; closeMenu(); sync(); };
+      const openMenu = (it) => {
         closeMenu();
         const [, x, y, w, h] = it, cur0 = st[it.o.id];
+        menuIt = it;
         menu = document.createElement('ul');
         menu.className = 'mcw-menu'; menu.setAttribute('role', 'listbox');
         menu.style.cssText = pos(x, y + h + 1, Math.max(w, it.o.mw || 0));
         menu.innerHTML = it.o.opts.map(([t, v]) => `<li role="option" data-v="${esc(v)}" aria-selected="${v === cur0}">${esc(t)}</li>`).join('');
         stage.appendChild(menu);
-        menu.addEventListener('click', (e) => {
-          const li = e.target.closest('li'); if (!li) return;
-          st[it.o.id] = li.dataset.v; closeMenu(); draw();
-        });
+        if (!reduce()) menu.animate([{ opacity: 0, transform: 'translateY(-4px)' }, { opacity: 1, transform: 'none' }], { duration: 120, easing: 'ease-out' });
+        menu.addEventListener('click', (e) => { const li = e.target.closest('li'); if (li) choose(li.dataset.v); });
+        menu.addEventListener('pointermove', (e) => { const li = e.target.closest('li'); if (!li) return; menu.querySelectorAll('li').forEach((n) => n.setAttribute('aria-selected', String(n === li))); });
       };
 
       const itemOf = (el) => { const n = el?.closest('[data-i]'); return n && pageEl.contains(n) ? items[+n.dataset.i] : null; };
-      const pointFor = (it) => { const [t, x, y] = it; return t === 'ed' || t === 'co' ? [x + 4, y + it[4] / 2] : [x + 6, y + 6]; };
-      const fieldFor = (it) => {
-        if (it?.o?.f) return { fid: it.o.f, li: it.o.li ?? 0 };
-        if (!it || it[0] === 'ln' || (it[0] === 'im' && !it.o?.f)) return null;
-        const [x, y] = pointFor(it);
-        return fieldAt(keyFor(it), x, y);
-      };
 
       const onClick = (e) => {
         if (menu && !menu.contains(e.target)) closeMenu();
         const zb = e.target.closest('[data-zoom]');
         if (zb) { zoom = zb.dataset.zoom; store.set('mcwZoom', zoom); fit(); return; }
-        if (e.target.closest('[data-close]')) { pinned = null; empty(); return; }
+        if (e.target.closest('[data-close]')) { unpin(); return; }
         const ex = e.target.closest('[data-exp]');
-        if (ex) { const k = ex.dataset.exp; open.has(k) ? open.delete(k) : open.add(k); draw(); return; }
+        if (ex) { const k = ex.dataset.exp; open.has(k) ? open.delete(k) : open.add(k); treeEl.innerHTML = treeHtml(spec, cur, open, st); return; }
         const row = e.target.closest('[data-row]');
         if (row && row.dataset.row) {
           // a group row with no page of its own opens its first child, as in Mastercam
           const k = spec.pages[row.dataset.row] ? row.dataset.row : spec.tree.find((r) => r.parent === row.dataset.row && spec.pages[r.k])?.k;
-          if (k) { cur = k; closeMenu(); pinned = null; empty(); draw(); }
+          if (k) go(k);
           return;
         }
         const spot = e.target.closest('[data-spot]');
-        if (spot) { explain(spot.dataset.f, +spot.dataset.li || 0, true, 0, 0, null, spot); return; }
+        if (spot) { pin({ fid: spot.dataset.f, li: +spot.dataset.li || 0 }); return; }
+        if (e.target.closest('.mcw-menu')) return;
         const it = itemOf(e.target);
-        if (!it) { if (pinned && e.target.closest('[data-stage]')) { pinned = null; empty(); } return; }
-        const f = fieldFor(it);
-        const el = e.target.closest('[data-i]');
-        if (it[0] === 'co' && !e.target.closest('.mcw-menu')) { openMenu(it, e.target); if (f) explain(f.fid, f.li, true, 0, 0, it, menu || el); return; }
-        if (f) explain(f.fid, f.li, true, 0, 0, it, el);
+        if (!it) { if (pinned && e.target.closest('[data-stage]')) unpin(); return; }
+        const f = fids[items.indexOf(it)];
+        if (it[0] === 'co') { const was = menuIt === it; if (!was) openMenu(it); }
+        if (f) pin(f, it);
       };
       const onChange = (e) => {
         const c = e.target;
-        if (c.matches('[data-pick]')) { cur = c.value; closeMenu(); pinned = null; empty(); draw(); return; }
+        if (c.matches('[data-pick]')) { go(c.value); return; }
         const gid = c.closest('.mcw-gb') ? c.dataset.id : null;
-        if (gid) { st[gid] = c.checked; draw(); return; }
+        if (gid) { st[gid] = c.checked; sync(); return; }
         const it = itemOf(c);
         if (!it?.o?.id) return;
         if (it[0] === 'cb') st[it.o.id] = c.checked;
         if (it[0] === 'rb') st[it.o.g] = it.o.id;
-        if (it[0] === 'ed') st[it.o.id] = c.value;
-        draw();
+        if (it[0] === 'ed') { st[it.o.id] = c.value; return; }
+        sync();
       };
-      // hover: highlight and explain (fine pointers only)
-      let lastHover = null;
-      const onMove = (e) => {
-        if (!fine.matches) return;
-        const spot = e.target.closest('[data-spot]');
-        const it = spot ? null : itemOf(e.target);
-        const f = spot ? { fid: spot.dataset.f, li: +spot.dataset.li || 0 } : fieldFor(it);
+      // hover: light the field up and read it in the card; leaving goes back to the kept one
+      let lastHover = null, raf = 0, hoverTimer = 0, ev = null;
+      const hover = () => {
+        raf = 0;
+        const e = ev; if (!e) return;
+        const spot = e.target.closest?.('[data-spot]');
+        const i = spot ? -1 : els.indexOf(e.target.closest?.('[data-i]'));
+        const it = i >= 0 ? items[i] : null;
+        const f = spot ? { fid: spot.dataset.f, li: +spot.dataset.li || 0 } : (i >= 0 ? fids[i] : null);
         const key = f ? f.fid + ':' + f.li : null;
         if (key === lastHover) return;
         lastHover = key;
         pageEl.querySelectorAll('.hov').forEach((n) => n.classList.remove('hov'));
-        if (!f) return;
-        // light up every control of that field
-        items.forEach((x, i) => { const g = fieldFor(x); if (g && g.fid === f.fid) pageEl.querySelector(`[data-i="${i}"]`)?.classList.add('hov'); });
+        clearTimeout(hoverTimer);
+        if (!f) { hoverTimer = setTimeout(rest, 140); return; }
+        els.forEach((el, j) => { if (fids[j]?.fid === f.fid) el?.classList.add('hov'); });
         if (spot) spot.classList.add('hov');
-        if (!pinned) explain(f.fid, f.li, false, 0, 0, it, spot || e.target.closest('[data-i]'));
+        // a short rest before the card changes, so sweeping across the window does not flash it
+        hoverTimer = setTimeout(() => showCard(card(f.fid, f.li, false, it), false, 'hov:' + key), shown && String(shown).startsWith('hov:') ? 40 : 70);
       };
-      const onLeave = () => { lastHover = null; pageEl.querySelectorAll('.hov').forEach((n) => n.classList.remove('hov')); if (!pinned) empty(); };
-      const onKey = (e) => { if (e.key === 'Escape') { if (menu) closeMenu(); else if (pinned) { pinned = null; empty(); } } };
+      const onMove = (e) => { if (!fine.matches) return; ev = e; if (!raf) raf = requestAnimationFrame(hover); };
+      const onLeave = () => { ev = null; lastHover = null; clearTimeout(hoverTimer); pageEl.querySelectorAll('.hov').forEach((n) => n.classList.remove('hov')); hoverTimer = setTimeout(rest, 160); };
+      const onKey = (e) => {
+        if (menu) {
+          const lis = [...menu.querySelectorAll('li')], at = lis.findIndex((n) => n.getAttribute('aria-selected') === 'true');
+          if (e.key === 'Escape') { closeMenu(); e.preventDefault(); }
+          else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { const n = lis[Math.max(0, Math.min(lis.length - 1, at + (e.key === 'ArrowDown' ? 1 : -1)))]; lis.forEach((x) => x.setAttribute('aria-selected', String(x === n))); e.preventDefault(); }
+          else if (e.key === 'Enter' && at >= 0) { choose(lis[at].dataset.v); e.preventDefault(); }
+          return;
+        }
+        if (e.key === 'Escape' && pinned) unpin();
+      };
 
       wrap.addEventListener('click', onClick);
       wrap.addEventListener('change', onChange);
       stage.addEventListener('pointermove', onMove);
       stage.addEventListener('pointerleave', onLeave);
       document.addEventListener('keydown', onKey);
-      empty(); draw(); fit();
+      build(); rest(); fit();
       return () => {
-        ro.disconnect(); closeMenu();
+        ro.disconnect(); closeMenu(); clearTimeout(hoverTimer); if (raf) cancelAnimationFrame(raf);
         try { vizStop?.(); } catch { /* gone */ }
         wrap.removeEventListener('click', onClick); wrap.removeEventListener('change', onChange);
         stage.removeEventListener('pointermove', onMove); stage.removeEventListener('pointerleave', onLeave);
