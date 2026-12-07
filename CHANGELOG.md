@@ -2,13 +2,18 @@
 
 Versions follow `MAJOR.MINOR.PATCH`: a new product area or app platform is a major version, new toolpaths or tools are minor, fixes and content corrections are patches.
 
+## 2.1.1 — 2026-12-07
+
+- Live Contour window: the explanation is back in a fixed column on the right of the window (it no longer pops up next to the control). It shows a short hint until you point at something, and keeps the field you clicked until you close it. On tablets and phones it stays the sheet at the bottom.
+- Smoother: the page is built once and only its state changes after that — ticking a box or changing a drop-down no longer redraws the window, so typing in a field is kept and nothing flickers. The card changes after a short rest so sweeping the mouse across the window does not flash it; drop-downs open with a short slide, page changes and hidden fields fade in, the hover outline eases in (all off with reduced motion). Arrow keys and Enter work in an open drop-down.
+
 ## 2.1.0 — 2026-12-07
 
 - Experiment: the **Contour window is rebuilt live** instead of shown as screenshots (Contour › Mastercam window). Same layout, positions and colours as Mastercam 2025, control by control:
   - the drop-downs open (Compensation type, direction, tip, roll, Contour type, lead line type, Finish passes, height modes…)
   - change Contour type and the right side switches to 2D chamfer, Ramp, Remachining or Oscillate on the same page
   - tick Depth cuts, Multi Passes, Tabs or Lead In/Out and the page wakes up and the red mark in the tree goes away; option buttons and boxes switch their fields on and off like in Mastercam
-  - point at any control and its explanation pops up beside it (click to keep it, Esc or × to close); on a phone, tap it
+  - point at any control to read it (click to keep it, Esc or × to close); on a phone, tap it
   - Window / Page only / 100 % views; Page only puts the page tree in a drop-down for phones
   - Rebuilt pages: Cut Parameters (all five contour types), Depth Cuts, Lead In/Out, Multi Passes, Tabs, Tab Cutoff, Linking Parameters. The other pages still show their capture inside the same frame. "Show the screenshots instead" keeps the old view
 - 3D Mill windows say which pages share a capture with another toolpath (Toolpath Control "as on Raster", Multisurface rough tab "as on Rough Pocket")
