@@ -42,7 +42,9 @@ const hst3dTail = (finish) => [
   ['Misc Values', 'common/misc-values', 0], ['Axis Control', 'common/rotary-axis', 0], ['Axis Combination', 'common/axis-combination', 1], ['Rotary Axis Control', 'common/rotary-axis', 1],
 ];
 const hst3d = (id, name, op, type, control, cut, { finish = true, trochoidal = false, steep } = {}) => ({ id, name, group: '3D Mill', op, kind: 'tree', tree: [
-  ['Toolpath Type', type, 0], ['Model Geometry', 'hst3d/model', 0], ['Toolpath Control', control, 0], ['Tool', 'common/tool', 0], ['Holder', 'common/holder', 0],
+  ['Toolpath Type', type, 0], ['Model Geometry', 'hst3d/model', 0],
+  // a few finishers share the Raster capture of this page (same fields): say so in the tree
+  [control === 'raster/control' && id !== 'raster' ? 'Toolpath Control (as on Raster)' : 'Toolpath Control', control, 0], ['Tool', 'common/tool', 0], ['Holder', 'common/holder', 0],
   ['Stock', 'hst3d/stock', 0], ['Cut Parameters', cut, 0], ...(trochoidal ? [['Trochoidal motion', 'arearough/trochoidal', 1]] : []),
   ['Steep / Shallow', steep || (finish ? 'hst3d/steep' : 'hst3d/zdepth'), 1], ...hst3dTail(finish)] });
 // Classic surface toolpaths: tabbed windows, opened after the surface selection.
@@ -136,7 +138,7 @@ export const DIALOGS = [
   legacy('surf-rough-parallel', 'Surface Rough Parallel', 'surf-rough-parallel', { boss: true, tabs: [['Rough parallel parameters (tab)', 'srparallel/rough', 0], ...roughWins] }),
   legacy('surf-rough-project', 'Surface Rough Project', 'surf-rough-project', { boss: true, tabs: [['Rough project parameters (tab)', 'srproject/rough', 0], ...roughWins] }),
   legacy('surf-rough-plunge', 'Surface Rough Plunge', 'surf-rough-plunge', { boss: true, tabs: [['Rough plunge parameters (tab)', 'srplunge/rough', 0], ...roughWins] }),
-  legacy('multisurface-pocket', 'Multisurface Rough Pocket', 'multisurface-pocket', { tabs: [['Rough parameters (tab)', 'srpocket/rough', 0], ...roughWins, ['Pocket parameters (tab)', 'msurf/pocket', 0]] }),
+  legacy('multisurface-pocket', 'Multisurface Rough Pocket', 'multisurface-pocket', { tabs: [['Rough parameters (tab, as on Rough Pocket)', 'srpocket/rough', 0], ...roughWins, ['Pocket parameters (tab)', 'msurf/pocket', 0]] }),
   legacy('surf-finish-contour', 'Surface Finish Contour', 'surf-finish-contour', { surface: 'legacy/surface-finish', tabs: [['Finish contour parameters (tab)', 'sfcontour/finish', 0], ...roughWins] }),
   legacy('surf-flowline', 'Surface Finish Flowline', 'surf-flowline', { surface: 'legacy/surface-finish', tabs: [['Finish flowline parameters (tab)', 'sfflowline/finish', 0], ['Gap settings… (window)', 'legacy/gap', 1], ['Advanced settings… (window)', 'legacy/advanced', 1]] }),
   // ───── Manual

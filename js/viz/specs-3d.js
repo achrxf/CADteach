@@ -117,7 +117,7 @@ export function add3dSpecs(specs, h) {
       o += `<path d="M20,${top} L${f(wall(0))},${top} L${wp.slice().reverse().map((p) => `${f(p[0])},${f(p[1])}`).join(' L')} L${W - 20},${base} L${W - 20},${base + 12} L20,${base + 12} Z" class="v-part"/>`;
       levels.forEach((z) => o += ln(wall(z) + 2, top + z * k, W - 24, top + z * k, ups.includes(z) ? 'v-finish' : 'v-feed'));
       const worst = Math.max(...levels.map((z, i) => wall(z) - wall(i ? levels[i - 1] : 0))) / k;
-      return o + tx(16, 20, 'Section through the wall: what each Z level leaves', 'v-label') + note(`Biggest step left on the wall ≈ ${f(worst, 1)} mm`);
+      return o + tx(16, 20, 'Section through the wall: what each Z level leaves', 'v-label') + note(`Widest step left on the wall ≈ ${f(worst, 1)} mm`);
     },
     caption({ down, up }) {
       return up === 'on'

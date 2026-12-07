@@ -94,6 +94,27 @@ function guideLink(d, pk) {
   return { href: `#/op/${op.id}${page ? '/' + page.id : ''}`, text: page ? `${op.name} guide › ${page.name.replace(/ \(names? to check\)/, '')}` : `${op.name} guide` };
 }
 
+
+// The explanation card for one field, shared with the live windows (livewin.js).
+export function fieldCard({ d, pk, page, variant = '', fid, li, keep, params }) {
+  const f = FIELDS[fid];
+  if (!f) return '';
+  const g = (params && paramLink(fid, li, params)) || guideLink(d, pk), one = EACH[fid]?.[labelOf(fid, li)];
+  const also = alsoLabels(fid, li);
+  return `
+      <button class="icon-btn dlg-x" type="button" data-close aria-label="Close">×</button>
+      <p class="dlg-where">${esc(d.name)} › ${esc(page)}${variant ? ' · ' + esc(variant) : ''}</p>
+      <h2>${esc(labelOf(fid, li))}</h2>
+      ${also.length ? `<p class="dlg-also"><span class="dlg-also-l">${one ? 'Same group' : 'Also covers'}</span>${also.map((x) => `<span>${esc(x)}</span>`).join('')}</p>` : ''}
+      ${one ? `<p class="dlg-what">${esc(one)}</p><div class="dlg-row grp"><b>The whole group</b><p>${esc(f.w)}</p></div>` : `<p class="dlg-what">${esc(f.w)}</p>`}
+      ${f.t ? `<div class="dlg-row tip"><b>At the machine</b><p>${esc(f.t)}</p></div>` : ''}
+      ${f.v ? `<div class="dlg-row typ"><b>Typical</b><p>${esc(f.v)}</p></div>` : ''}
+      ${f.m ? `<div class="dlg-row bad"><b>Classic mistake</b><p>${esc(f.m)}</p></div>` : ''}
+      ${g?.viz && hasViz(g.viz) ? (keep ? `<div class="dlg-viz param-viz" data-viz="${esc(g.viz)}"></div>` : `<p class="dlg-viz-hint muted">Click the field to see it drawn.</p>`) : ''}
+      ${g ? `<p class="dlg-more"><a href="${g.href}">${esc(g.text)} ${ui.chev}</a></p>` : ''}`;
+}
+export const fieldLabel = (fid, li) => (FIELDS[fid] ? labelOf(fid, li) : '');
+
 export const windowHref = (d) => (d.op && opById[d.op] ? `#/op/${d.op}/window` : `#/dialogs/${d.id}`);
 
 // ───────── index
