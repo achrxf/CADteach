@@ -2,6 +2,15 @@
 
 Versions follow `MAJOR.MINOR.PATCH`: a new product area or app platform is a major version, new toolpaths or tools are minor, fixes and content corrections are patches.
 
+## 2.2.0 — 2026-12-07
+
+- **Contour is now taught in one place: its Mastercam window.** The guide pages (Tool, Cut Parameters, Depth Cuts, Lead In/Out…) are merged into the live window; links to them, bookmarks and search results open the window on that page with the setting picked. The old layout stays at `?guide=1`.
+- Every page of the Contour tree is now rebuilt live — Toolpath Type, Tool, Holder, Home / Ref. Points, Arc Filter / Tolerance, Planes, Coolant, Canned Text, Misc Values, Axis Combination and Rotary Axis Control join the pages done in 2.1. Boxes, option buttons and drop-downs switch their fields on and off like in Mastercam (e.g. Rapid retract greys Retract rate, Misc Values stay grey while "Automatically set to post values" is ticked, Rotary axis options wake up when you pick a rotation type).
+- On the Tool page, speeds and feeds stay linked: change spindle speed and CS and feed follow, change feed and FPT follows (4 flutes assumed for the default flat end mill — to check).
+- The card on the right now holds everything: the window's text, what the guide says, when to change it, starting values for aluminium / steel / titanium, what to do at the machine, the rule of thumb, G-code, every classic mistake, notes for other Mastercam versions and the drawing. Save it, write your own note, or copy a link to it.
+- With nothing picked, the card is the page itself: what the page is for, every field on it (tap to jump), anything the guide says that has no control, and "Mark as checked in my Mastercam". On phones, "About this page" opens it.
+- Filled gaps: Keep tool down (Multi Passes), Use feed plane for full height tabs, Cut tabs with first finish pass, Ramp angle on the lead line, 2D / 3D, finish passes, overrides and the Extend / Shorten and copy buttons now all lead to their guide entry.
+
 ## 2.1.1 — 2026-12-07
 
 - Live Contour window: the explanation is back in a fixed column on the right of the window (it no longer pops up next to the control). It shows a short hint until you point at something, and keeps the field you clicked until you close it. On tablets and phones it stays the sheet at the bottom.

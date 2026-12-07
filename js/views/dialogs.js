@@ -63,7 +63,7 @@ function alsoLabels(fid, li) {
 
 // the guide card on the same page that explains this field, when there is one
 const pn = (x) => String(x).toLowerCase().replace(/\(.*?\)/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
-function paramFor(fid, li, params) {
+export function paramFor(fid, li, params) {
   const labels = [labelOf(fid, li), ...FIELDS[fid].l].map(pn).filter((l) => l.length > 2);
   const names = params.map((q) => [q, pn(q.name), pn(q.name.split(/ — | \/ /)[0])]);
   return names.find(([, n, h]) => labels.includes(n) || labels.includes(h))?.[0]
@@ -114,6 +114,50 @@ export function fieldCard({ d, pk, page, variant = '', fid, li, keep, params }) 
       ${g ? `<p class="dlg-more"><a href="${g.href}">${esc(g.text)} ${ui.chev}</a></p>` : ''}`;
 }
 export const fieldLabel = (fid, li) => (FIELDS[fid] ? labelOf(fid, li) : '');
+// the guide page behind a dialog page key (contour/cut → cut, common/rotary-axis → axis-control)
+export const guidePageId = (pk) => { const s = pk.split('/')[1]?.replace(/@.*/, ''); return s in GUIDE_PAGE ? GUIDE_PAGE[s] : s; };
+
+// The live window's card: the field's dialog text and everything the guide says about it, in one place.
+// p = the guide parameter (or null), f = the dialog field (or null: a guide entry no control maps to).
+const MAT = [['al', 'Aluminium'], ['steel', 'Steel'], ['ti', 'Titanium']];
+export function liveCard({ d, page, variant = '', fid, li, p, keep, vn = '', hist = '', key, saved, note }) {
+  const f = fid && FIELDS[fid];
+  if (!f && !p) return '';
+  const label = f ? labelOf(fid, li) : p.name;
+  const one = f && EACH[fid]?.[labelOf(fid, li)];
+  const also = f ? alsoLabels(fid, li) : [];
+  // two texts that say the same thing (most of the shorter one's words are in the other)
+  const words = (x) => new Set(String(x).toLowerCase().match(/[a-z0-9]{3,}/g) || []);
+  const same = (a, b) => { if (!a || !b) return false; const A = words(a), B = words(b), [m, n] = A.size < B.size ? [A, B] : [B, A]; let k = 0; m.forEach((w) => { if (n.has(w)) k++; }); return m.size ? k / m.size >= 0.7 : false; };
+  const mist = [...(f?.m ? [f.m] : []), ...(p?.mistakes || []).filter((m) => !same(m, f?.m))];
+  const typical = f?.v || p?.typical;
+  const viz = p?.viz && hasViz(p.viz) ? p.viz : null;
+  const row = (cls, title, body) => (body ? `<div class="dlg-row ${cls}"><b>${title}</b><p>${esc(body)}</p></div>` : '');
+  return `
+      <button class="icon-btn dlg-x" type="button" data-close aria-label="Close">×</button>
+      <p class="dlg-where">${esc(d.name)} › ${esc(page)}${variant ? ' · ' + esc(variant) : ''}</p>
+      <h2>${esc(label)}</h2>
+      ${p?.fr ? `<p class="dlg-fr" lang="fr">${esc(p.fr)}</p>` : ''}
+      ${also.length ? `<p class="dlg-also"><span class="dlg-also-l">${one ? 'Same group' : 'Also covers'}</span>${also.map((x) => `<span>${esc(x)}</span>`).join('')}</p>` : ''}
+      ${vn}
+      ${f ? (one ? `<p class="dlg-what">${esc(one)}</p>${row('grp', 'The whole group', f.w)}` : `<p class="dlg-what">${esc(f.w)}</p>`) : `<p class="dlg-what">${esc(p.what)}</p>`}
+      ${f && p?.what && !same(p.what, f.w) ? row('grp', `In the guide${p.name && !same(p.name, label) ? ': ' + esc(p.name.replace(/ \(names? to check\)/, '')) : ''}`, p.what) : ''}
+      ${row('when', 'When to change it', p?.when)}
+      ${p?.values ? `<div class="dlg-row typ"><b>Starting values</b><dl class="values mcw-vals">${MAT.map(([k, n]) => `<div><dt>${n}</dt><dd>${esc(p.values[k])}</dd></div>`).join('')}</dl></div>` : row('typ', 'Typical', typical)}
+      ${row('tip', 'At the machine', f?.t)}
+      ${p?.tip ? row('tip', 'Rule of thumb', p.tip) : ''}
+      ${p?.gcode ? `<div class="dlg-row tip"><b>G-code</b><p><code>${esc(p.gcode)}</code></p></div>` : ''}
+      ${mist.length ? `<div class="dlg-row bad"><b>${mist.length > 1 ? 'Classic mistakes' : 'Classic mistake'}</b>${mist.length > 1 ? `<ul>${mist.map((m) => `<li>${esc(m)}</li>`).join('')}</ul>` : `<p>${esc(mist[0])}</p>`}</div>` : ''}
+      ${viz ? (keep ? `<div class="dlg-viz param-viz" data-viz="${esc(viz)}"></div>` : `<p class="dlg-viz-hint muted">Click the field to see it drawn.</p>`) : ''}
+      ${hist}
+      ${key && keep ? `<div class="mcw-acts">
+        <button class="btn ghost sm" type="button" data-bm="${esc(key)}" aria-pressed="${!!saved}">${saved ? ui.savedFill : ui.saved} ${saved ? 'Saved' : 'Save'}</button>
+        <button class="btn ghost sm" type="button" data-note-open aria-expanded="${!!note}">${ui.note} Note</button>
+        <button class="btn ghost sm" type="button" data-copy-k="${esc(key)}">${ui.link} Link</button>
+      </div>
+      <div class="note-box" ${note ? '' : 'hidden'}><textarea class="input" data-note-k="${esc(key)}" placeholder="Your own note — e.g. the value your shop uses on the DMU">${esc(note || '')}</textarea></div>` : ''}`;
+}
+
 
 export const windowHref = (d) => (d.op && opById[d.op] ? `#/op/${d.op}/window` : `#/dialogs/${d.id}`);
 
