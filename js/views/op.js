@@ -23,7 +23,11 @@ export function render(r) {
   const guide = selectGuides[op.id];
   const isSel = pageId === 'select' && !!guide;
   const dlg = dialogFor(op.id);
-  const isWin = pageId === 'window' && !!dlg;
+  // ops with a live window keep everything in it: their guide pages (and links to a setting) open the window there
+  const liveOp = !!dlg && hasLive(op.id) && !r.query.has('shot') && !r.query.has('guide');
+  const isGuidePage = !!pageId && op.pages.some((p) => p.id === pageId);
+  const isWin = !!dlg && (pageId === 'window' || (liveOp && (!pageId || isGuidePage)));
+  const deep = liveOp && isGuidePage ? { page: pageId, param: r.parts[3] } : {};
   const page = isSel ? { id: 'select', name: 'How to select', params: [] } : isWin ? { id: 'window', name: 'Mastercam window', params: [] }
     : op.pages.find((p) => p.id === pageId) || op.pages[defaultPageIndex(op)];
   // the real Mastercam window: whole tree on its own tab, just this page's window on a guide page
@@ -31,8 +35,8 @@ export function render(r) {
   const allParams = [...(isWin || isSel ? [] : page.params.map((q) => ({ name: q.name, viz: q.viz, here: true, href: `#/op/${op.id}/${page.id}/${q.id}` }))),
     ...op.pages.filter((p) => p !== page).flatMap((p) => p.params.map((q) => ({ name: q.name, viz: q.viz, href: `#/op/${op.id}/${p.id}/${q.id}` })))];
   // the live (rebuilt) window when this op has one, unless the pictures are asked for (?shot)
-  const live = isWin && hasLive(op.id) && !r.query.has('shot');
-  const win = live ? liveWindow(op, allParams) : isWin ? dialogWidget(dlg, { p: r.query.get('p'), v: r.query.get('v'), f: r.query.get('f'), base: `#/op/${op.id}/window`, params: allParams })
+  const live = isWin && liveOp;
+  const win = live ? liveWindow(op, allParams, deep) : isWin ? dialogWidget(dlg, { p: r.query.get('p'), v: r.query.get('v'), f: r.query.get('f'), base: `#/op/${op.id}/window`, params: allParams })
     : !isSel && dlg && dialogRow(op.id, page.id) ? dialogWidget(dlg, {
       p: pageSlug(dialogRow(op.id, page.id)[0]), v: r.query.get('v'), f: r.query.get('f'), tree: false, base: `#/op/${op.id}/${page.id}`,
       params: allParams,
@@ -164,7 +168,7 @@ export function render(r) {
         <span class="tabs-op">${nm(op)}</span>
         ${guide ? html`<a href="#/op/${op.id}/select" class="tab-select" ${isSel ? raw('aria-current="page"') : ''}>▶ How to select</a>` : ''}
         ${dlg ? html`<a href="#/op/${op.id}/window" class="tab-window" ${isWin ? raw('aria-current="page"') : ''}>${raw(ui.dialog)} Mastercam window</a>` : ''}
-        ${op.pages.map((p) => { const ps = statusIn({ op: op.id, page: p.id }, V); return html`<a href="#/op/${op.id}/${p.id}" class="${ps.missing ? 'v-missing' : ''}" ${p.id === page.id ? raw('aria-current="page"') : ''} ${ps.missing ? raw(`title="Not in Mastercam ${V}: added in ${ps.missing.v}"`) : ''}>${String(nm(p)).replace(/ \(names? to check\)/, '')}${ps.missing ? html`<span class="v-tag">${ps.missing.v}+</span>` : p.isNew ? ' ●' : ''}</a>`; })}
+        ${liveOp && isWin ? '' : op.pages.map((p) => { const ps = statusIn({ op: op.id, page: p.id }, V); return html`<a href="#/op/${op.id}/${p.id}${r.query.has('guide') ? '?guide=1' : ''}" class="${ps.missing ? 'v-missing' : ''}" ${p.id === page.id ? raw('aria-current="page"') : ''} ${ps.missing ? raw(`title="Not in Mastercam ${V}: added in ${ps.missing.v}"`) : ''}>${String(nm(p)).replace(/ \(names? to check\)/, '')}${ps.missing ? html`<span class="v-tag">${ps.missing.v}+</span>` : p.isNew ? ' ●' : ''}</a>`; })}
       </nav>
 
       ${isSel ? selectBody(op, guide) : isWin ? windowBody(op, dlg, win, live) : html`<div class="page-body">
@@ -334,12 +338,12 @@ function selectBody(op, g) {
 
 function windowBody(op, d, win, live) {
   const other = hasLive(op.id) ? html`<p class="win-switch">${live
-    ? html`Rebuilt live from the Mastercam 2025 captures — new, being tested on Contour first. <a href="#/op/${op.id}/window?shot=1">Show the screenshots instead</a>`
+    ? html`Rebuilt live from the Mastercam 2025 captures. <a href="#/op/${op.id}/window?shot=1">Show the screenshots instead</a> · <a href="#/op/${op.id}/${op.pages[0].id}?guide=1">Old layout, one page per tab</a>`
     : html`<a href="#/op/${op.id}/window">Open the live window</a> (rebuilt, drop-downs work)`}</p>` : '';
   return html`<div class="page-body win-page">
     <div class="page-intro"><div>
       <h2>The ${d.name} window</h2>
-      <p>${live ? 'The Mastercam 2025 window, rebuilt control by control at the same place: open the drop-downs, tick the boxes, change the Contour type and the page changes like in Mastercam. Point at anything (tap on a phone) to read what it does, what to do at the machine and the usual mistake.'
+      <p>${live ? 'Everything about this toolpath, in the window you know: the Mastercam 2025 window rebuilt control by control, every page of the tree. Open the drop-downs, tick the boxes, change the Contour type and the page changes like in Mastercam. Point at a setting (tap on a phone) and the card on the right gives it all: what it does, when to change it, starting values, what to do at the machine, the mistakes people make, the drawing, and what changes in other Mastercam versions.'
         : "The real Mastercam 2025 window, every page in Mastercam's order. Point at a field (tap on a phone) and it tells you what it does, what to do at the machine and the usual mistake. Pages whose content changes with a dropdown have a switch above the picture."}</p>
       ${other}
     </div></div>
