@@ -2,6 +2,18 @@
 
 Versions follow `MAJOR.MINOR.PATCH`: a new product area or app platform is a major version, new toolpaths or tools are minor, fixes and content corrections are patches.
 
+## 2.1.0 — 2026-12-07
+
+- Experiment: the **Contour window is rebuilt live** instead of shown as screenshots (Contour › Mastercam window). Same layout, positions and colours as Mastercam 2025, control by control:
+  - the drop-downs open (Compensation type, direction, tip, roll, Contour type, lead line type, Finish passes, height modes…)
+  - change Contour type and the right side switches to 2D chamfer, Ramp, Remachining or Oscillate on the same page
+  - tick Depth cuts, Multi Passes, Tabs or Lead In/Out and the page wakes up and the red mark in the tree goes away; option buttons and boxes switch their fields on and off like in Mastercam
+  - point at any control and its explanation pops up beside it (click to keep it, Esc or × to close); on a phone, tap it
+  - Window / Page only / 100 % views; Page only puts the page tree in a drop-down for phones
+  - Rebuilt pages: Cut Parameters (all five contour types), Depth Cuts, Lead In/Out, Multi Passes, Tabs, Tab Cutoff, Linking Parameters. The other pages still show their capture inside the same frame. "Show the screenshots instead" keeps the old view
+- 3D Mill windows say which pages share a capture with another toolpath (Toolpath Control "as on Raster", Multisurface rough tab "as on Rough Pocket")
+- Tidy-ups: stepups drawing reads "widest step left on the wall"
+
 ## 2.0.0 — 2026-12-06
 
 - New product: **3D Mill**. Pick it in the Product menu of the sidebar (opening a 3D toolpath switches it for you). 20 toolpaths in three groups:

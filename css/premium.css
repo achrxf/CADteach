@@ -834,3 +834,92 @@ body { transition: background-color .35s ease, color .35s ease; }
 [data-group='3d-rough'] { --g: var(--g-3r); --gd: var(--g-3r); }
 [data-group='3d-finish'] { --g: var(--g-3f); --gd: var(--g-3f); }
 [data-group='3d-classic'] { --g: var(--g-3c); --gd: var(--g-3c); }
+
+/* ───── Live Mastercam window (js/views/livewin.js): a Windows 11 dialog rebuilt at capture pixels.
+   It stays light in dark mode on purpose — it is a copy of Mastercam's window. */
+@font-face { font-family: 'MCW UI'; src: local('Segoe UI'), local('SegoeUI'), url(../fonts/selawik.woff2) format('woff2'); font-display: swap; }
+.mcw-wrap { position: relative; margin: 8px 0 24px; }
+.mcw-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
+.mcw-pick select { min-width: 200px; }
+.mcw-hint { margin: 0; font-size: var(--t-sm); max-width: 60ch; }
+@media (min-width: 1281px) {
+  .dlg-panel.mcw-float { position: absolute; left: 0; top: 0; width: 340px; max-height: 70vh; z-index: 6; box-shadow: var(--sh-3); visibility: hidden; opacity: 0; transition: opacity .18s ease; }
+  .dlg-panel.mcw-float.open { visibility: visible; opacity: 1; }
+}
+.mcw-view { position: relative; overflow: hidden; border-radius: 8px; box-shadow: var(--sh-2); }
+.mcw-view.pan { overflow: auto; -webkit-overflow-scrolling: touch; }
+.mcw-stage { position: absolute; left: 0; top: 0; width: 1136px; height: 934px; transform-origin: 0 0; background: #f0f0f0; color: #000;
+  font: 400 11px/13px 'MCW UI', 'Segoe UI', 'Selawik', system-ui, sans-serif; -webkit-font-smoothing: auto; user-select: none; contain: layout paint; }
+.mcw-view.pan .mcw-stage { position: relative; }
+.mcw-stage * { box-sizing: border-box; }
+.mcw-stage > *, .mcw-page > *, .mcw-tree > * { position: absolute; }
+.mcw-page, .mcw-tree { left: 0; top: 0; width: 1136px; height: 934px; pointer-events: none; }
+.mcw-page > *, .mcw-tree > * { pointer-events: auto; }
+.mcw-title { left: 0; top: 0; width: 1136px; height: 27px; background: #b0261a; color: #fff; display: flex; align-items: center; font-size: 13px; }
+.mcw-title > span { position: static; }
+.mcw-ico { width: 22px; height: 22px; margin: 0 5px 0 3px; background-size: 100% 100%; }
+.mcw-close { margin-left: auto; width: 46px; text-align: center; font-size: 13px; }
+.mcw-sep { background: #a0a0a0; }
+.mcw-box { background: #fff; border: 1px solid #828790; }
+.mcw-panel { border: 1px solid; border-color: #a0a0a0 #fff #fff #a0a0a0; box-shadow: inset 1px 1px 0 #696969; }
+.mcw-im { background-size: 100% 100%; background-repeat: no-repeat; pointer-events: none; }
+.mcw-page .mcw-im.hit { pointer-events: auto; }
+.mcw-t { white-space: nowrap; margin-top: -3px; }
+.mcw-t.b { font-weight: 600; }
+.mcw-t.bg, .mcw-cb.bg span { background: #f0f0f0; padding: 0 2px; margin-left: -2px; }
+.mcw-t.off, .mcw-cb.off span, .mcw-rb.off span { color: #a0a0a0; }
+/* tree */
+.mcw-tl { position: absolute; left: 0; top: 0; width: 1136px; height: 934px; pointer-events: none; fill: none; stroke: #a0a0a0; stroke-width: 1; stroke-dasharray: 1 1; }
+.mcw-row { margin: 0; padding: 0 2px; height: 15px; border: 0; background: none; font: inherit; color: #000; line-height: 15px; cursor: default; white-space: nowrap; }
+.mcw-row.on { background: #0078d7; color: #fff; }
+.mcw-row:focus-visible { outline: 1px dotted #000; }
+.mcw-exp { width: 9px; height: 9px; padding: 0; border: 1px solid #919191; background: #fff; font: 9px/7px 'MCW UI', sans-serif; color: #333; text-align: center; cursor: default; }
+.mcw-dis { width: 11px; height: 11px; border: 1.2px solid #e81123; border-radius: 50%; background: linear-gradient(45deg, transparent 45%, #e81123 45%, #e81123 57%, transparent 57%); }
+.mcw-leg.ok { width: 10px; height: 10px; }
+.mcw-leg.ok::before { content: '✓'; color: #10893e; font-size: 12px; line-height: 10px; }
+/* controls */
+.mcw-cb, .mcw-rb { width: 13px; height: 13px; cursor: default; }
+.mcw-cb input, .mcw-rb input { position: absolute; opacity: 0; width: 13px; height: 13px; margin: 0; left: 0; top: 0; cursor: default; }
+.mcw-cb i { position: absolute; left: 0; top: 0; width: 13px; height: 13px; border: 1px solid #333; border-radius: 2px; background: #fff; color: #fff; }
+.mcw-cb i svg { width: 11px; height: 11px; display: none; }
+.mcw-cb input:checked + i { background: #005fb8; border-color: #005fb8; }
+.mcw-cb input:checked + i svg { display: block; }
+.mcw-cb.off i, .mcw-cb input:disabled + i { border-color: #c5c5c5; }
+.mcw-cb input:disabled:checked + i, .mcw-cb.off input:checked + i { background: #c5c5c5; border-color: #c5c5c5; }
+.mcw-cb span, .mcw-rb span { position: absolute; left: 16px; top: -1px; white-space: nowrap; }
+.mcw-rb i { position: absolute; left: 0; top: 0; width: 13px; height: 13px; border: 1px solid #333; border-radius: 50%; background: #fff; }
+.mcw-rb input:checked + i { border: 4px solid #005fb8; background: #fff; }
+.mcw-rb input:disabled + i { border-color: #c5c5c5; }
+.mcw-rb input:disabled:checked + i { border: 4px solid #c5c5c5; }
+.mcw-ed { margin: 0; padding: 0 4px 3px; font: inherit; color: #000; background: #fff; border: 1px solid #e5e5e5; border-bottom-color: #868686; border-radius: 3px; outline: 0; }
+.mcw-ed.yel { background: #ffff80; border-color: #ffff80; border-bottom-color: #565656; }
+.mcw-ed:focus { border-bottom: 2px solid #005fb8; }
+.mcw-ed:disabled, .mcw-ed.off { background: #f0f0f0; border-color: #dcdcdc; color: #6d6d6d; }
+.mcw-co { margin: 0; padding: 2px 0 0 2px; display: flex; align-items: flex-start; justify-content: space-between; font: inherit; color: #000; text-align: left;
+  background: #fff; border: 1px solid #d0d0d0; border-bottom-color: #868686; border-radius: 3px; cursor: default; }
+.mcw-co span { line-height: 13px; }
+.mcw-co svg { width: 10px; height: 6px; margin: 5px 6px 0 0; align-self: flex-start; color: #444; flex: none; }
+.mcw-co:disabled { background: #f5f5f5; color: #6d6d6d; border-color: #dcdcdc; }
+.mcw-gb { margin: 0; padding: 0; border: 1px solid #dcdcdc; border-radius: 0; pointer-events: none; }
+.mcw-gb legend { position: absolute; top: -7px; left: 6px; padding: 0 2px; background: #f0f0f0; line-height: 13px; pointer-events: auto; }
+.mcw-gb legend .mcw-cb { position: relative; display: inline-block; width: auto; padding-left: 16px; }
+.mcw-gb legend .mcw-cb span { position: static; }
+.mcw-bt, .mcw-bb { margin: 0; padding: 0; font: inherit; color: #000; background: #fdfdfd; border: 1px solid #d0d0d0; border-bottom-color: #a0a0a0; border-radius: 4px; cursor: default; }
+.mcw-bt:disabled { color: #a0a0a0; }
+.mcw-ln { border-top: 1px solid #a0a0a0; border-bottom: 1px solid #a0a0a0; }
+.mcw-bt.ib { padding: 0; background: transparent; border-color: transparent; }
+.mcw-bt.ib span { display: block; width: 100%; height: 100%; background-size: 100% 100%; }
+.mcw-bt.ib:disabled span { opacity: .45; }
+
+.mcw-bb span { display: block; width: 25px; height: 25px; margin: 0 auto; background-size: 100% 100%; }
+.mcw-menu { list-style: none; margin: 0; padding: 2px 0; background: #fff; border: 1px solid #b9b9b9; box-shadow: 0 4px 10px rgba(0,0,0,.18); z-index: 5; }
+.mcw-menu li { padding: 2px 6px; line-height: 15px; white-space: nowrap; cursor: default; }
+.mcw-menu li:hover, .mcw-menu li[aria-selected='true'] { background: #0078d7; color: #fff; }
+/* explanations: the control under the pointer and its siblings light up */
+.mcw-page .hov { outline: 2px solid rgba(10, 132, 255, .9); outline-offset: 1px; border-radius: 3px; }
+.mcw-t.hov { background: rgba(10, 132, 255, .12); }
+.mcw-spot { border-radius: 3px; cursor: pointer; }
+.mcw-spot:hover, .mcw-spot.hov { background: rgba(10, 132, 255, .14); outline: 2px solid rgba(10, 132, 255, .8); }
+.mcw-shot-note { left: 460px; top: 868px; font-size: 11px; color: #6d6d6d; }
+.mcw-page [data-i] { cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { .mcw-menu { box-shadow: none; } }
