@@ -2,6 +2,13 @@
 
 Versions follow `MAJOR.MINOR.PATCH`: a new product area or app platform is a major version, new toolpaths or tools are minor, fixes and content corrections are patches.
 
+## 2.3.0 — 2026-12-10
+
+- **Every choice explained, as you pick it.** Each drop-down and group of option buttons in the Contour window now lists its choices in the card, each with one line — Computer, Control, Wear, Reverse wear and Off for compensation; Left / Right; Tip / Center; the five contour types; By contour / By depth; Stepdown / Stepup; Perpendicular / Tangent leads; Absolute / Incremental / Associative heights; tabs, cutoff, coolant, rotary and the rest (80+ choices).
+- Point at a choice in an open drop-down (or in the card) and the card previews it: the highlight slides to it and "If you pick…" explains what it does at the machine. Pick it — in the window or straight from the card — and the window follows, the drawing switches to it, and the picked control rings once.
+- The card says what a change did: "Switched on: Maximum rough step, Finish…" when you tick Depth cuts, "Greyed out…" or "Now showing…" when a contour type changes the page. Fields that wake up glow green for a moment; greying out is eased.
+- All motion is off with reduced motion.
+
 ## 2.2.0 — 2026-12-07
 
 - **Contour is now taught in one place: its Mastercam window.** The guide pages (Tool, Cut Parameters, Depth Cuts, Lead In/Out…) are merged into the live window; links to them, bookmarks and search results open the window on that page with the setting picked. The old layout stays at `?guide=1`.
