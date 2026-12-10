@@ -986,3 +986,7 @@ body { transition: background-color .35s ease, color .35s ease; }
 @keyframes mcw-ring { 0% { box-shadow: 0 0 0 0 rgba(10,132,255,.55); } 100% { box-shadow: 0 0 0 7px rgba(10,132,255,0); } }
 @keyframes mcw-wake { 0% { box-shadow: 0 0 0 3px rgba(52,199,89,.55); } 100% { box-shadow: 0 0 0 3px rgba(52,199,89,0); } }
 @media (prefers-reduced-motion: reduce) { .mcw-ch-hl { transition: none; } .mcw-page .mcw-flash, .mcw-page .mcw-wake { animation: none; } }
+/* a tick box / option button lights up with its own words, not just the little box */
+.mcw-page :is(.mcw-cb, .mcw-rb):is(.hov, .pin) { outline-color: transparent; }
+.mcw-page :is(.mcw-cb, .mcw-rb):is(.hov, .pin) > span { box-shadow: 0 0 0 2px rgba(10, 132, 255, .9); border-radius: 2px; padding-left: 15px; margin-left: -16px; }
+.mcw-page :is(.mcw-cb, .mcw-rb).pin > span { background: rgba(10, 132, 255, .08); }

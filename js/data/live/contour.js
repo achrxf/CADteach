@@ -12,21 +12,21 @@ const CONTOUR_TYPE = [['2D', '2d'], ['2D chamfer', '2d-chamfer'], ['Ramp', 'ramp
 
 const cut = [
   // left column: the same for every contour type
-  ['t', 487, 123, 'Compensation type'], o(['co', 631, 119, 108, 20, ''], { id: 'comp-type', opts: COMP_TYPE }),
-  ['t', 487, 162, 'Compensation direction'], o(['co', 631, 157, 70, 20, ''], { id: 'comp-dir', opts: [['Left', 'left'], ['Right', 'right']] }),
-  ['t', 487, 201, 'Tip compensation'], o(['co', 631, 196, 70, 20, ''], { id: 'tip-comp', opts: [['Tip', 'tip'], ['Center', 'center']] }),
+  ['t', 487, 123, 'Compensation type'], o(['co', 631, 119, 108, 20, ''], { id: 'comp-type', opts: COMP_TYPE, f: 'comp-type' }),
+  ['t', 487, 162, 'Compensation direction'], o(['co', 631, 157, 70, 20, ''], { id: 'comp-dir', opts: [['Left', 'left'], ['Right', 'right']], f: 'comp-dir' }),
+  ['t', 487, 201, 'Tip compensation'], o(['co', 631, 196, 70, 20, ''], { id: 'tip-comp', opts: [['Tip', 'tip'], ['Center', 'center']], f: 'tip-comp' }),
   ['im', 726, 145, 40, 72, I('contour-comp')],
-  o(['cb', 487, 226, 'Optimize cutter comp in control', true], { id: 'opt-comp', d: ['!comp-off'], dis: true }),
+  o(['cb', 487, 226, 'Optimize cutter comp in control', true], { id: 'opt-comp', d: ['!comp-off'], dis: true, f: 'optimize-comp' }),
   ['t', 487, 249, 'Roll cutter'], ['t', 487, 262, 'around corners'],
-  o(['co', 631, 252, 70, 20, ''], { id: 'roll', opts: [['None', 'none'], ['Sharp', 'sharp'], ['All', 'all']] }),
-  o(['cb', 487, 282, 'Infinite look ahead', true], { id: 'look-ahead' }),
-  ['t', 487, 305, 'Internal corner'], ['t', 487, 318, 'rounding radius'], o(['ed', 631, 303, 58, 21, '0.0'], { yel: true, id: 'int-rad' }),
-  ['t', 487, 344, 'External corner'], ['t', 487, 357, 'break radius'], o(['ed', 631, 342, 58, 21, '0.0'], { yel: true, id: 'ext-rad' }),
-  ['t', 487, 385, 'Maximum depth variance'], o(['ed', 631, 379, 58, 21, '0.05'], { dis: true }),
-  ['t', 487, 447, 'Stock to leave on walls'], o(['ed', 631, 446, 58, 21, '0.0'], { yel: true, id: 'stock-walls' }),
+  o(['co', 631, 252, 70, 20, ''], { id: 'roll', opts: [['None', 'none'], ['Sharp', 'sharp'], ['All', 'all']], f: 'roll-corners' }),
+  o(['cb', 487, 282, 'Infinite look ahead', true], { id: 'look-ahead', f: 'infinite-look' }),
+  ['t', 487, 305, 'Internal corner'], ['t', 487, 318, 'rounding radius'], o(['ed', 631, 303, 58, 21, '0.0'], { yel: true, id: 'int-rad', f: 'internal-corner' }),
+  ['t', 487, 344, 'External corner'], ['t', 487, 357, 'break radius'], o(['ed', 631, 342, 58, 21, '0.0'], { yel: true, id: 'ext-rad', f: 'external-corner' }),
+  ['t', 487, 385, 'Maximum depth variance'], o(['ed', 631, 379, 58, 21, '0.05'], { dis: true, f: 'max-depth-variance' }),
+  ['t', 487, 447, 'Stock to leave on walls'], o(['ed', 631, 446, 58, 21, '0.0'], { yel: true, id: 'stock-walls', f: 'stock-walls' }),
   ['im', 696, 452, 96, 72, I('contour-stock')],
-  o(['cb', 487, 485, 'Maintain sharp corners', false], { dis: true }),
-  ['t', 487, 515, 'Stock to leave on floors'], o(['ed', 631, 516, 58, 21, '0.0'], { yel: true, id: 'stock-floors' }),
+  o(['cb', 487, 485, 'Maintain sharp corners', false], { dis: true, f: 'maintain-sharp' }),
+  ['t', 487, 515, 'Stock to leave on floors'], o(['ed', 631, 516, 58, 21, '0.0'], { yel: true, id: 'stock-floors', f: 'stock-floors' }),
   // right column: Contour type picks what is under it
   ['t', 798, 136, 'Contour type'], o(['co', 879, 130, 166, 21, ''], { id: 'ctype', opts: CONTOUR_TYPE, f: 'contour-type' }),
   // 2D
@@ -78,8 +78,8 @@ const cut = [
   o(['rb', 818, 189, 'Linear', true], { g: 'osc', id: 'osc-lin', sh: ['ctype', 'oscillate'] }),
   o(['rb', 962, 189, 'High speed', false], { g: 'osc', id: 'osc-hs', sh: ['ctype', 'oscillate'] }),
   o(['im', 818, 245, 245, 205, I('contour-osc')], { sh: ['ctype', 'oscillate'] }),
-  o(['ed', 990, 270, 60, 21, '10.0'], { yel: true, sh: ['ctype', 'oscillate'] }),
-  o(['ed', 912, 427, 61, 21, '50.0'], { yel: true, sh: ['ctype', 'oscillate'] }),
+  o(['ed', 990, 270, 60, 21, '10.0'], { yel: true, sh: ['ctype', 'oscillate'], f: 'oscillate', li: 2, label: 'Maximum depth' }),
+  o(['ed', 912, 427, 61, 21, '50.0'], { yel: true, sh: ['ctype', 'oscillate'], f: 'oscillate', li: 3, label: 'Distance along contour' }),
 ];
 
 
@@ -364,7 +364,7 @@ const arcF = [
   o(['rb', 481, 444, 'Use maximal tolerance value for both', true], { g: 'laf-t', id: 'laf-max', d: ['laf-on'], f: 'tighten-filter' }),
   o(['rb', 481, 468, 'Tighten Line filtering tolerance', false], { g: 'laf-t', id: 'laf-line', d: ['laf-on'], f: 'tighten-filter', li: 1 }),
   o(['rb', 481, 492, 'Tighten Arc filtering tolerance', false], { g: 'laf-t', id: 'laf-arc', d: ['laf-on'], f: 'tighten-filter', li: 2 }),
-  o(['ed', 481, 515, 59, 20, '0.0'], { d: ['laf-on', '!laf-max'], f: 'tighten-filter', li: 1 }),
+  o(['ed', 481, 515, 59, 20, '0.0'], { d: ['laf-on', '!laf-max'], f: 'tighten-filter', li: 1, label: 'Tightened tolerance' }),
   o(['im', 640, 513, 90, 24, I('arc-slider3')], { f: 'tighten-filter', li: 1 }),
   o(['t', 481, 571, 'Linking arc tolerance'], { dis: true }), o(['ed', 631, 566, 58, 19, '0.025'], { dis: true, f: 'total-tolerance' }),
   o(['gb', 805, 294, 292, 172, 'Smoothing Settings'], { cb: false, cbid: 'sm-on' }),
@@ -406,7 +406,7 @@ const coolant = [
     const y = 196 + i * 26, k = `cool-${i}`, std = i < 3;
     return [o(['t', 631, y + 6, l], { dis: !std, f: 'coolant', li: Math.min(i, 3) }),
       o(['co', 760, y, 71, 20, std ? 'Off' : ''], std ? { id: k, opts: COOL.map(([t, v]) => [t, `${k}-${v}`]), f: 'coolant', li: i } : { dis: true, f: 'coolant', li: 3 }),
-      o(['co', 850, y, 70, 20, std ? 'With' : ''], std ? { id: k + 'w', opts: [['Before', 'before'], ['With', 'with'], ['After', 'after']], d: [k + '-on'], f: 'coolant', li: i } : { dis: true, f: 'coolant', li: 3 })];
+      o(['co', 850, y, 70, 20, std ? 'With' : ''], std ? { id: k + 'w', opts: [['Before', 'before'], ['With', 'with'], ['After', 'after']], d: [k + '-on'], f: 'coolant', li: i, label: `${l}: when the code goes out` } : { dis: true, f: 'coolant', li: 3, label: `${l}: when the code goes out` })];
   }),
 ];
 

@@ -259,5 +259,139 @@ export const EACH = {
     'Use highest Z depth': 'Uses the highest hole top for all of them.',
     'Use lowest Z depth': 'Uses the lowest one.',
   },
+  // ── one line per box for the grouped fields of the 2D Contour window (live window cards)
+  'ramp-motion': {
+    'Ramp angle': 'How steep the ramp goes down, in degrees. 1–3° is gentle; more than 5° loads the bottom of the tool hard.',
+    'Ramp depth': 'How much Z the tool loses on each lap of the chain. Mastercam works out the angle from the chain length.',
+    'Angle': 'Pick the ramp by its angle (the box below).',
+    'Depth': 'Pick the ramp by the depth per lap.',
+    'Plunge': 'Go down by plunging instead of ramping (to check).',
+  },
+  'remach-from': {
+    'Roughing tool diameter': 'Diameter of the bigger tool that roughed before. Mastercam assumes it reached everywhere it fits and cuts only what is left.',
+    'Roughing tool': 'Work out the leftover from a tool you type in, instead of from real operations.',
+  },
+  oscillate: {
+    'Maximum depth': 'The lowest point of the wave, measured down from the cut depth. Use the flute length you want to spread the wear over.',
+    'Distance along contour': 'How far the tool travels along the wall for one full down-and-up. Longer = gentler slope.',
+    'Linear': 'Straight zig-zags.',
+    'High speed': 'A smooth wave.',
+  },
+  'tool-list': {
+    'Tool Name': 'Filter active: when ticked, the list only shows tools that pass the filter (type, diameter range…). Untick it if a tool you know is in the file does not show.',
+  },
+  'holder-list': {
+    'Default Holder': 'The holders in the open library. The one you pick is what Mastercam and Vericut check for collisions.',
+    'Open library': 'Load another holder library (.tooldb).',
+    'New library': 'Start an empty holder library.',
+    'Save library': 'Save the holders you added or changed to the library, so the next job finds them.',
+    'New holder': 'Draw a new holder from its segments (diameters and lengths).',
+    'Assembly Name': 'Name of this tool + holder assembly, as it shows in the tool manager and set-up sheet.',
+    'Tool Projection': 'How far the tool sticks out of the holder (gauge length minus holder). Set it to what the presetter measured — it decides what the holder can hit.',
+  },
+  'finish-cuts': {
+    'Number of cuts': 'How many finish depth cuts at the bottom. 0 = all depths are rough steps.',
+    'Step': 'Depth of each finish cut — small (0.2–0.5 mm) so the last floor cleans up.',
+  },
+  'ovr-feed': {
+    'Feed rate': 'Tick to give the finish passes their own feed, instead of the op feed.',
+    'Spindle speed': 'Tick to give the finish passes their own spindle speed.',
+    'Feed': 'The feed for the finish passes.',
+  },
+  'tapered-walls': {
+    'Tapered walls': 'Each depth cut moves in a bit, so the wall comes out with a draft angle (moulds, castings).',
+    'Taper angle': 'The draft angle of the wall, from vertical.',
+  },
+  'lead-line': {
+    'Length': 'Length of the straight part of the lead, in % of the tool Ø (left box) or mm (right box — type in either). With Wear or Control comp it must be longer than the tool radius.',
+  },
+  'lead-arc': {
+    'Radius': 'Radius of the lead arc, in % of the tool Ø or mm. Bigger arcs leave a smoother mark; 50–100 % is normal.',
+    'Sweep': 'How much of a circle the arc covers. 90° is the usual quarter circle.',
+    'Helix height': 'Turns the arc into a helix that also drops by this height, so the tool arrives at depth while it rolls onto the wall.',
+  },
+  'lead-points': {
+    'Use entry point': 'Start the lead from a point you chained before the contour, not from a computed spot.',
+    'Use exit point': 'End the lead at a point you chained after the contour.',
+    'Use point depth': 'Take the Z of that point too, not just its XY.',
+  },
+  'lead-first-last': {
+    'Enter on first depth cut only': 'With several depth cuts, only the first one gets the entry; the others drop straight in where the last one ended.',
+    'Exit on last depth cut only': 'Only the last depth cut gets the exit move.',
+  },
+  'plunge-first': {
+    'Plunge after first move': 'The tool moves in XY first, then goes down — so it never plunges on the wall.',
+    'Retract before last move': 'The tool comes up before the last XY move of the exit.',
+  },
+  'lead-entry-exit': {
+    'Entry': 'Copy or swap the entry and exit settings (the arrow buttons in the middle).',
+  },
+  'mp-after-all': {
+    'Machine finish passes after roughing all contours': 'With several chains: rough all of them first, then come back to finish — the finish is not spoiled by roughing next door.',
+    'Machine spring passes after finishing all contours': 'Spring passes (same size again, no new material) only after every chain is finished.',
+    'Reverse spring pass order': 'Run the spring passes the other way round.',
+  },
+  tabs: {
+    'Tabs': 'Tick to leave small bridges of material that hold the part to the sheet while the contour cuts through. Everything on this page wakes up.',
+    'Position': 'Click where each tab goes on the chain (Manual).',
+    'Manual': 'You place the tabs yourself.',
+  },
+  'tab-motion': {
+    'Ramp angle': 'How steep the tool goes up and over the tab with Ramp moves (default 45°).',
+    'Use feed plane for full height tabs': 'With Full tabs, the tool goes up to the feed plane to clear the tab instead of just over it.',
+  },
+  'tab-cutoff': {
+    'Cut tabs with first finish pass': 'The first finish pass also cuts the tabs away.',
+  },
+  'line-arc-filter': {
+    'XY (G17)': 'Filtering may make arcs in XY (G17). Always on for a 2D toolpath.',
+    'XZ (G18)': 'Filtering may also make arcs in XZ (G18). Only if your control and post handle them.',
+    'YZ (G19)': 'Filtering may also make arcs in YZ (G19). Same warning.',
+  },
+  'arc-filter-radius': {
+    'Minimum arc radius': 'Smaller arcs than this stay as lines: tiny arcs can upset some controls.',
+    'Maximum arc radius': 'Bigger arcs than this stay as lines: huge-radius arcs are really straight lines and can post with rounding errors.',
+  },
+  'smoothing-settings': {
+    'Use Fixed Segment Length': 'Break the path into segments of the same length — smoother look-ahead on high-speed controls.',
+    'Segment Length': 'The length of each segment.',
+    'Shift points randomly along toolpath': 'Moves the points a little so they do not line up from pass to pass (no lines on the surface).',
+    'Minimize number of points': 'Drops points that are not needed within the tolerance.',
+    'Present arcs as line segments': 'Posts arcs as short lines, for controls that run lines smoother than arcs.',
+  },
+  'arc-feed-override': {
+    'Max ID decrease': 'On inside arcs the edge of the tool goes faster than the centre: slow the feed by up to this %. The box on the right shows the feed it gives.',
+    'Max OD increase': 'On outside arcs the edge goes slower: raise the feed by up to this %. The box on the right shows the feed it gives.',
+  },
+  coolant: {
+    'Flood': 'Flood coolant (M08 on most posts): On for this op, Off, or Ignore to leave it as it is. The second box says when the code goes out.',
+    'Mist': 'Mist coolant (M07 on most posts).',
+    'Thru-tool': 'Coolant through the spindle and tool (M88 or similar — the post decides). For deep pockets, drilling and titanium.',
+    'Custom option': 'Extra coolant options your machine definition adds (air blast, high pressure…). Greyed when the machine has none.',
+  },
+  'canned-text': {
+    'Canned text options': 'The codes you can add: stop, optional stop, block delete on/off and the others your post defines.',
+    'Selected before text': 'Codes posted before the toolpath starts.',
+    'Selected with text': 'Codes posted on the first line of the toolpath.',
+    'Selected after text': 'Codes posted after the toolpath ends.',
+    'Add before': 'Add the code picked on the left to the "before" list.',
+    'Add with': 'Add it to the "with" list.',
+    'Add after': 'Add it to the "after" list.',
+    'Remove': 'Take the picked code out of its list.',
+  },
+  'misc-values': {
+    'Work Coordinates': '0–1 = G92, 2 = G54-style work offsets. Your post reads this; leave it at the post value.',
+    'Absolute/Incremental': '0 = absolute (G90), 1 = incremental (G91) for the program.',
+    'Reference Return': '0 = G28 to go home, 1 = G30.',
+    'Misc Integer': 'A whole number your post can read for its own options. Its meaning depends on the post — ask whoever wrote it.',
+    'Misc Real': 'A decimal number your post can read for its own options. Same rule: the post decides what it means.',
+    'Automatically set to post values when posting': 'Ticked: the values come from the post every time you post, whatever is typed here. The safe default.',
+    'Set to post values': 'Fill the boxes with the post\'s values.',
+    'Set to Op Defaults': 'Fill the boxes with the operation defaults.',
+  },
+  'rotary-axis': {
+    'Rotary diameter': 'The diameter the flat path is wrapped round — the diameter of the part where you cut.',
+    'Unroll': 'The geometry is drawn flat and Mastercam wraps it round the diameter.',
+    'Unroll tolerance': 'How closely the wrap follows the cylinder.',
+  },
 };
-
