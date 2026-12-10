@@ -120,7 +120,7 @@ export const guidePageId = (pk) => { const s = pk.split('/')[1]?.replace(/@.*/, 
 // The live window's card: the field's dialog text and everything the guide says about it, in one place.
 // p = the guide parameter (or null), f = the dialog field (or null: a guide entry no control maps to).
 const MAT = [['al', 'Aluminium'], ['steel', 'Steel'], ['ti', 'Titanium']];
-export function liveCard({ d, page, variant = '', fid, li, p, keep, vn = '', hist = '', key, saved, note }) {
+export function liveCard({ d, page, variant = '', fid, li, p, keep, vn = '', hist = '', key, saved, note, choices = '' }) {
   const f = fid && FIELDS[fid];
   if (!f && !p) return '';
   const label = f ? labelOf(fid, li) : p.name;
@@ -141,6 +141,7 @@ export function liveCard({ d, page, variant = '', fid, li, p, keep, vn = '', his
       ${also.length ? `<p class="dlg-also"><span class="dlg-also-l">${one ? 'Same group' : 'Also covers'}</span>${also.map((x) => `<span>${esc(x)}</span>`).join('')}</p>` : ''}
       ${vn}
       ${f ? (one ? `<p class="dlg-what">${esc(one)}</p>${row('grp', 'The whole group', f.w)}` : `<p class="dlg-what">${esc(f.w)}</p>`) : `<p class="dlg-what">${esc(p.what)}</p>`}
+      ${choices}
       ${f && p?.what && !same(p.what, f.w) ? row('grp', `In the guide${p.name && !same(p.name, label) ? ': ' + esc(p.name.replace(/ \(names? to check\)/, '')) : ''}`, p.what) : ''}
       ${row('when', 'When to change it', p?.when)}
       ${p?.values ? `<div class="dlg-row typ"><b>Starting values</b><dl class="values mcw-vals">${MAT.map(([k, n]) => `<div><dt>${n}</dt><dd>${esc(p.values[k])}</dd></div>`).join('')}</dl></div>` : row('typ', 'Typical', typical)}

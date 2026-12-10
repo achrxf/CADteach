@@ -5,6 +5,7 @@
 import { esc, store, raw, toast } from '../util.js';
 import { dialogFor, liveCard, paramFor, guidePageId, fieldLabel, dialogRow } from './dialogs.js';
 import { FIELDS } from '../data/dialog-fields.js';
+import { choicesFor } from '../data/live/choices.js';
 import { statusIn } from '../data/versions.js';
 import { vnotes, vhistory } from './vnotes.js';
 import { markVisited } from './progress.js';
@@ -162,6 +163,8 @@ export function liveWindow(op, params, deep = {}) {
       const panel = wrap.querySelector('[data-panel]');
       const fine = matchMedia('(hover: hover) and (pointer: fine)');
       const st = { ...spec.state };
+      // option-button groups start on the button drawn ticked in the capture, unless the spec says otherwise
+      for (const ps of Object.values(spec.pages)) for (const it of ps.items || []) if (it[0] === 'rb' && it.o?.g && it[4] && st[it.o.g] == null) st[it.o.g] = it.o.id;
       const open = new Set(spec.open || []);
       let cur = spec.start, items = [], els = [], fids = [], pinned = null, shown, vizStop = null, zoom = store.get('mcwZoom', '');
 
@@ -209,9 +212,75 @@ export function liveWindow(op, params, deep = {}) {
         const gp = gpOf(), p = p0 || (fid ? paramOf({ fid, li, p: it ? fids[items.indexOf(it)]?.p : undefined }) : null);
         const k = gp?.id && p ? `${op.id}/${gp.id}/${p.id}` : null;
         const vs = k && gp.id ? statusIn({ op: op.id, page: gp.id, param: p.id }, V) : null;
-        return liveCard({ d, page: label(), variant: variantText(it), fid, li, p, keep, key: k,
+        return liveCard({ d, page: label(), variant: variantText(it), fid, li, p, keep, key: k, choices: choicesHtml(it, keep),
           vn: vs ? vnotes(vs, V).join('') : '', hist: vs && keep ? String(vhistory(vs)) : '',
           saved: k && !!store.get('bookmarks', {})[k], note: k && store.get('notes', {})[k] });
+      };
+      // ── the choices of a drop-down or an option-button group, each explained; the picked one is lit
+      const groupOf = (it) => (it?.[0] === 'co' && it.o?.opts ? it.o.id : it?.[0] === 'rb' && it.o?.g ? it.o.g : null);
+      const optsOf = (g) => {
+        const co = items.find((x) => x[0] === 'co' && x.o?.id === g);
+        if (co) return co.o.opts.map(([t, v]) => [t, v, enabled(co, st)]);
+        return items.filter((x) => x[0] === 'rb' && x.o?.g === g).map((x) => [x[3], x.o.id, enabled(x, st)]);
+      };
+      const choicesHtml = (it, keep) => {
+        const g = groupOf(it), c = g && choicesFor(g);
+        if (!c) return '';
+        const cur0 = st[g], ops = optsOf(g).filter(([, v]) => c.o[v]);
+        if (ops.length < 2) return '';
+        const nm = (t, v) => c.o[v][2] || t || v;
+        const pick = ops.find(([, v]) => v === cur0) || ops[0];
+        return `<section class="mcw-ch${keep ? ' live' : ''}" data-chg="${esc(g)}">
+          <h3 class="mcw-h">${ops.length} choices${ops.some(([, , on]) => !on) ? ' <span class="muted">· greyed in this setup</span>' : ''}</h3>
+          <div class="mcw-ch-list" role="radiogroup" aria-label="Choices"><span class="mcw-ch-hl" aria-hidden="true"></span>
+            ${ops.map(([t, v, on]) => `<button type="button" role="radio" data-ch="${esc(v)}" aria-checked="${v === pick[1]}" ${on && keep ? '' : 'tabindex="-1"'} class="${on ? '' : 'dis'}"><b>${esc(nm(t, v))}</b><span>${esc(c.o[v][0])}</span></button>`).join('')}
+          </div>
+          <div class="mcw-ch-more" aria-live="polite">${moreHtml(c, pick[1], nm(pick[0], pick[1]), false)}</div>
+        </section>`;
+      };
+      const moreHtml = (c, v, name, preview) => c.o[v][1] ? `<p class="mcw-ch-k">${preview ? 'If you pick' : 'Picked'}: <b>${esc(name)}</b></p><p>${esc(c.o[v][1])}</p>` : `<p class="mcw-ch-k">${preview ? 'If you pick' : 'Picked'}: <b>${esc(name)}</b></p>`;
+      // light the picked (or previewed) choice: the highlight slides to it, the detail cross-fades
+      const lightChoice = (v, preview = false) => {
+        const sec = panel.querySelector('.mcw-ch'); if (!sec) return;
+        const g = sec.dataset.chg, c = choicesFor(g), btn = sec.querySelector(`[data-ch="${CSS.escape(v)}"]`), hl = sec.querySelector('.mcw-ch-hl');
+        if (!btn || !c) return;
+        hl.style.transform = `translateY(${btn.offsetTop}px)`; hl.style.height = `${btn.offsetHeight}px`;
+        hl.classList.toggle('preview', preview);
+        if (!preview) sec.querySelectorAll('[data-ch]').forEach((b) => b.setAttribute('aria-checked', String(b === btn)));
+        const more = sec.querySelector('.mcw-ch-more'), html = moreHtml(c, v, btn.querySelector('b').textContent, preview);
+        if (more.dataset.v === v + preview) return;
+        more.dataset.v = v + preview;
+        more.innerHTML = html;
+        if (!reduce()) more.animate([{ opacity: 0, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }], { duration: 180, easing: 'cubic-bezier(.2,.8,.2,1)' });
+      };
+      const restChoice = () => { const sec = panel.querySelector('.mcw-ch'); if (sec) lightChoice(st[sec.dataset.chg] ?? sec.querySelector('[aria-checked="true"]')?.dataset.ch, false); };
+      // the drawing follows the pick (when it has a matching switch)
+      const driveViz = (g, v) => {
+        const c = choicesFor(g); if (!c?.viz) return;
+        const [kind, key, map = {}] = c.viz, vz = panel.querySelector(`.dlg-viz[data-viz^="${kind}"]`);
+        const b = vz?.querySelector(`button[data-key="${key}"][data-val="${map[v] ?? v}"]`);
+        if (b && b.getAttribute('aria-pressed') !== 'true') b.click();
+      };
+      // pick from the card: same as picking in the window
+      const applyChoice = (g, v) => {
+        const ctl = items.find((x) => (x[0] === 'co' && x.o?.id === g) || (x[0] === 'rb' && x.o?.g === g && x.o.id === v));
+        if (!ctl || !enabled(ctl, st) || st[g] === v) { lightChoice(st[g] ?? v); return; }
+        st[g] = v; sync();
+        lightChoice(v); driveViz(g, v);
+        items.forEach((x, i) => { if ((x[0] === 'co' && x.o?.id === g) || (x[0] === 'rb' && x.o?.g === g)) flash(els[i]); });
+      };
+      const flash = (el, cls = 'mcw-flash') => { if (!el || reduce()) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); };
+      // what a change switched on or off in the window, said in the card
+      const lab = (it) => (['t', 'cb', 'rb'].includes(it[0]) ? it[3] : it[0] === 'gb' ? it[5] : '') || '';
+      const showFx = (on, offs, shownL) => {
+        panel.querySelector('.mcw-fx')?.remove();
+        const lst = (a) => { const u = [...new Set(a.map((x) => x.replace(/:$/, '')).filter((x) => x.length > 2))]; return u.length > 5 ? `${u.slice(0, 5).map(esc).join(', ')} and ${u.length - 5} more` : u.map(esc).join(', '); };
+        const rows = [[on, 'Switched on'], [offs, 'Greyed out'], [shownL, 'Now showing']].filter(([a]) => lst(a)).map(([a, t]) => `<p><b>${t}:</b> ${lst(a)}</p>`);
+        if (!rows.length || !panel.classList.contains('pinned')) return;
+        const fx = document.createElement('div'); fx.className = 'mcw-fx'; fx.setAttribute('role', 'status'); fx.innerHTML = rows.join('');
+        const at = panel.querySelector('.mcw-ch') || panel.querySelector('.dlg-what');
+        at ? at.after(fx) : panel.append(fx);
+        if (!reduce()) fx.animate([{ opacity: 0, transform: 'translateY(-4px)' }, { opacity: 1, transform: 'none' }], { duration: 220, easing: 'cubic-bezier(.2,.8,.2,1)' });
       };
       // nothing picked: the page itself — what it is for, its fields, and anything the guide adds
       const overview = () => {
@@ -245,6 +314,11 @@ export function liveWindow(op, params, deep = {}) {
         if (keep) panel.scrollTop = 0;
         fade(panel.firstElementChild, 0.25, 120);
         const vz = panel.querySelector('.dlg-viz'); if (vz) vizStop = mountViz(vz.dataset.viz, vz);
+        const sec = panel.querySelector('.mcw-ch');
+        if (sec) {
+          const hl = sec.querySelector('.mcw-ch-hl'); hl.style.transition = 'none'; restChoice(); void hl.offsetWidth; hl.style.transition = '';
+          if (keep) driveViz(sec.dataset.chg, st[sec.dataset.chg]);
+        }
       };
       let about = false;
       const rest = () => (pinned ? showCard(card(pinned.fid, pinned.li, true, pinned.it, pinned.p), true, 'pin:' + pinned.fid + ':' + pinned.li + ':' + (pinned.p?.id || ''))
@@ -299,11 +373,13 @@ export function liveWindow(op, params, deep = {}) {
         if (!ps || ps.shot) return;
         const vk = keyFor();
         if (vk !== lastVariant) { fids = items.map((it) => fieldFor(it)); lastVariant = vk; }
+        const woke = [], slept = [], appeared = [];
         items.forEach((it, i) => {
           const el = els[i]; if (!el) return;
           const vis = visible(it, st);
-          if (el.hidden === vis) { el.hidden = !vis; if (vis && animate) fade(el, 0, 160); }
-          const on = enabled(it, st);
+          if (el.hidden === vis) { el.hidden = !vis; if (vis && animate) { fade(el, 0, 220); if (it[0] === 'gb' || it[0] === 't') appeared.push(lab(it)); } }
+          const on = enabled(it, st), was = !el.classList.contains('off');
+          if (animate && vis && on !== was && !it.o?.dis) { (on ? woke : slept).push(lab(it)); if (on) flash(el, 'mcw-wake'); }
           el.classList.toggle('off', !on);
           if (el.matches('input, button')) el.disabled = !on; else el.querySelectorAll('input, button').forEach((c) => { c.disabled = !on; });
           const id = it.o?.id;
@@ -317,6 +393,7 @@ export function liveWindow(op, params, deep = {}) {
         markPinned();
         // the page overview lists what shows: refresh it when the page changes shape
         if (!pinned && animate && (shown === null || shown === 'about')) { shown = undefined; rest(); }
+        if (animate) { restChoice(); showFx(woke, slept, appeared); }
       };
       const go = (k) => {
         if (k === cur) return;
@@ -329,7 +406,7 @@ export function liveWindow(op, params, deep = {}) {
       // ── drop-down list (keyboard too)
       let menu = null, menuIt = null;
       const closeMenu = () => { menu?.remove(); menu = null; menuIt = null; };
-      const choose = (v) => { st[menuIt.o.id] = v; closeMenu(); sync(); };
+      const choose = (v) => { const g = menuIt.o.id; st[g] = v; closeMenu(); sync(); driveViz(g, v); };
       const openMenu = (it) => {
         closeMenu();
         const [, x, y, w, h] = it, cur0 = st[it.o.id];
@@ -341,7 +418,8 @@ export function liveWindow(op, params, deep = {}) {
         stage.appendChild(menu);
         if (!reduce()) menu.animate([{ opacity: 0, transform: 'translateY(-4px)' }, { opacity: 1, transform: 'none' }], { duration: 120, easing: 'ease-out' });
         menu.addEventListener('click', (e) => { const li = e.target.closest('li'); if (li) choose(li.dataset.v); });
-        menu.addEventListener('pointermove', (e) => { const li = e.target.closest('li'); if (!li) return; menu.querySelectorAll('li').forEach((n) => n.setAttribute('aria-selected', String(n === li))); });
+        menu.addEventListener('pointermove', (e) => { const li = e.target.closest('li'); if (!li) return; menu.querySelectorAll('li').forEach((n) => n.setAttribute('aria-selected', String(n === li))); lightChoice(li.dataset.v, li.dataset.v !== st[it.o.id]); });
+        menu.addEventListener('pointerleave', () => restChoice());
       };
 
       const itemOf = (el) => { const n = el?.closest('[data-i]'); return n && pageEl.contains(n) ? items[+n.dataset.i] : null; };
@@ -356,6 +434,8 @@ export function liveWindow(op, params, deep = {}) {
         if (ovf) { const i = +ovf.dataset.ovF; pin(fids[i], items[i]); els[i]?.scrollIntoView?.({ block: 'nearest' }); return; }
         const ovp = e.target.closest('[data-ov-p]');
         if (ovp) { const p = gpOf()?.params.find((q) => q.id === ovp.dataset.ovP); if (p) pin({ fid: null, li: 0 }, null, p); return; }
+        const chb = e.target.closest('[data-ch]');
+        if (chb && panel.contains(chb)) { if (!chb.classList.contains('dis') && panel.classList.contains('pinned')) applyChoice(chb.closest('.mcw-ch').dataset.chg, chb.dataset.ch); return; }
         const bm = e.target.closest('[data-bm]');
         if (bm) {
           const k = bm.dataset.bm, all = store.get('bookmarks', {}), [, gid, pid] = k.split('/');
@@ -422,6 +502,7 @@ export function liveWindow(op, params, deep = {}) {
       const hover = () => {
         raf = 0;
         const e = ev; if (!e) return;
+        if (menu) return; // a drop-down is open: the card previews its choices instead
         const spot = e.target.closest?.('[data-spot]');
         const i = spot ? -1 : els.indexOf(e.target.closest?.('[data-i]'));
         const it = i >= 0 ? items[i] : null;
@@ -443,7 +524,7 @@ export function liveWindow(op, params, deep = {}) {
         if (menu) {
           const lis = [...menu.querySelectorAll('li')], at = lis.findIndex((n) => n.getAttribute('aria-selected') === 'true');
           if (e.key === 'Escape') { closeMenu(); e.preventDefault(); }
-          else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { const n = lis[Math.max(0, Math.min(lis.length - 1, at + (e.key === 'ArrowDown' ? 1 : -1)))]; lis.forEach((x) => x.setAttribute('aria-selected', String(x === n))); e.preventDefault(); }
+          else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { const n = lis[Math.max(0, Math.min(lis.length - 1, at + (e.key === 'ArrowDown' ? 1 : -1)))]; lis.forEach((x) => x.setAttribute('aria-selected', String(x === n))); lightChoice(n.dataset.v, n.dataset.v !== st[menuIt.o.id]); e.preventDefault(); }
           else if (e.key === 'Enter' && at >= 0) { choose(lis[at].dataset.v); e.preventDefault(); }
           return;
         }
@@ -454,6 +535,8 @@ export function liveWindow(op, params, deep = {}) {
       wrap.addEventListener('click', onClick);
       wrap.addEventListener('change', onChange);
       panel.addEventListener('input', onNote);
+      panel.addEventListener('pointerover', (e) => { const b = e.target.closest('[data-ch]'); if (b && fine.matches && !b.classList.contains('dis')) lightChoice(b.dataset.ch, b.getAttribute('aria-checked') !== 'true'); });
+      panel.addEventListener('pointerout', (e) => { if (e.target.closest('.mcw-ch-list') && !e.relatedTarget?.closest?.('.mcw-ch-list')) restChoice(); });
       stage.addEventListener('pointermove', onMove);
       stage.addEventListener('pointerleave', onLeave);
       document.addEventListener('keydown', onKey);
