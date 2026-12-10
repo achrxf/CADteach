@@ -2,6 +2,12 @@
 
 Versions follow `MAJOR.MINOR.PATCH`: a new product area or app platform is a major version, new toolpaths or tools are minor, fixes and content corrections are patches.
 
+## 2.3.1 — 2026-12-10
+
+- **One thing at a time in the Contour window.** Pointing at or clicking a control used to light up every box that shared its explanation (all the Lead In/Out fields at once, say) and show the whole group's text. Now each control is paired with its own label — "Length 100.0 % 20.0" is one setting, a tick box goes with its words, a box under a label goes with it — and only that lights up.
+- The card is about that one control: its own name as the title, its own one-line explanation, and the group it belongs to underneath for context. 120+ new one-liners so every box on every page says what it does (Lead In/Out, Depth Cuts, Multi Passes, Tabs, Arc Filter, Coolant, Canned Text, Misc Values, Holder, Rotary…).
+- Fixed: picking a contour type that turns the drawing could close the drop-down you had just opened.
+
 ## 2.3.0 — 2026-12-10
 
 - **Every choice explained, as you pick it.** Each drop-down and group of option buttons in the Contour window now lists its choices in the card, each with one line — Computer, Control, Wear, Reverse wear and Off for compensation; Left / Right; Tip / Center; the five contour types; By contour / By depth; Stepdown / Stepup; Perpendicular / Tangent leads; Absolute / Incremental / Associative heights; tabs, cutoff, coolant, rotary and the rest (80+ choices).

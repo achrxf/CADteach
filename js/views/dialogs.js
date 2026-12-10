@@ -105,6 +105,7 @@ export function fieldCard({ d, pk, page, variant = '', fid, li, keep, params }) 
       <button class="icon-btn dlg-x" type="button" data-close aria-label="Close">×</button>
       <p class="dlg-where">${esc(d.name)} › ${esc(page)}${variant ? ' · ' + esc(variant) : ''}</p>
       <h2>${esc(labelOf(fid, li))}</h2>
+      ${group && group.toLowerCase() !== label.toLowerCase() && f.l.length > 1 ? `<p class="dlg-also"><span class="dlg-also-l">Part of</span><span>${esc(group)}</span></p>` : ''}
       ${also.length ? `<p class="dlg-also"><span class="dlg-also-l">${one ? 'Same group' : 'Also covers'}</span>${also.map((x) => `<span>${esc(x)}</span>`).join('')}</p>` : ''}
       ${one ? `<p class="dlg-what">${esc(one)}</p><div class="dlg-row grp"><b>The whole group</b><p>${esc(f.w)}</p></div>` : `<p class="dlg-what">${esc(f.w)}</p>`}
       ${f.t ? `<div class="dlg-row tip"><b>At the machine</b><p>${esc(f.t)}</p></div>` : ''}
@@ -120,12 +121,14 @@ export const guidePageId = (pk) => { const s = pk.split('/')[1]?.replace(/@.*/, 
 // The live window's card: the field's dialog text and everything the guide says about it, in one place.
 // p = the guide parameter (or null), f = the dialog field (or null: a guide entry no control maps to).
 const MAT = [['al', 'Aluminium'], ['steel', 'Steel'], ['ti', 'Titanium']];
-export function liveCard({ d, page, variant = '', fid, li, p, keep, vn = '', hist = '', key, saved, note, choices = '' }) {
+export function liveCard({ d, page, variant = '', fid, li, p, keep, vn = '', hist = '', key, saved, note, choices = '', title = '', oneLine = '' }) {
   const f = fid && FIELDS[fid];
   if (!f && !p) return '';
-  const label = f ? labelOf(fid, li) : p.name;
-  const one = f && EACH[fid]?.[labelOf(fid, li)];
-  const also = f ? alsoLabels(fid, li) : [];
+  const label = title || (f ? labelOf(fid, li) : p.name);
+  const one = oneLine || (f && (EACH[fid]?.[title] || EACH[fid]?.[labelOf(fid, li)]));
+  // in the live window a card is about one control: name its group instead of listing the other boxes
+  const group = title && f ? labelOf(fid, 0) : '';
+  const also = f && !title ? alsoLabels(fid, li) : [];
   // two texts that say the same thing (most of the shorter one's words are in the other)
   const words = (x) => new Set(String(x).toLowerCase().match(/[a-z0-9]{3,}/g) || []);
   const same = (a, b) => { if (!a || !b) return false; const A = words(a), B = words(b), [m, n] = A.size < B.size ? [A, B] : [B, A]; let k = 0; m.forEach((w) => { if (n.has(w)) k++; }); return m.size ? k / m.size >= 0.7 : false; };
@@ -138,6 +141,7 @@ export function liveCard({ d, page, variant = '', fid, li, p, keep, vn = '', his
       <p class="dlg-where">${esc(d.name)} › ${esc(page)}${variant ? ' · ' + esc(variant) : ''}</p>
       <h2>${esc(label)}</h2>
       ${p?.fr ? `<p class="dlg-fr" lang="fr">${esc(p.fr)}</p>` : ''}
+      ${group && group.toLowerCase() !== label.toLowerCase() && f.l.length > 1 ? `<p class="dlg-also"><span class="dlg-also-l">Part of</span><span>${esc(group)}</span></p>` : ''}
       ${also.length ? `<p class="dlg-also"><span class="dlg-also-l">${one ? 'Same group' : 'Also covers'}</span>${also.map((x) => `<span>${esc(x)}</span>`).join('')}</p>` : ''}
       ${vn}
       ${f ? (one ? `<p class="dlg-what">${esc(one)}</p>${row('grp', 'The whole group', f.w)}` : `<p class="dlg-what">${esc(f.w)}</p>`) : `<p class="dlg-what">${esc(p.what)}</p>`}

@@ -208,11 +208,13 @@ export function liveWindow(op, params, deep = {}) {
         return (id && gp.params.find((q) => q.id === id)) || (f.fid && FIELDS[f.fid] ? paramFor(f.fid, f.li, gp.params) : null);
       };
       const variantText = (it) => { const ps = pageSpec(); return ps.variant && it?.o?.sh ? (spec.optionText?.[st[ps.variant]] || st[ps.variant]) : ''; };
-      const card = (fid, li, keep, it, p0) => {
-        const gp = gpOf(), p = p0 || (fid ? paramOf({ fid, li, p: it ? fids[items.indexOf(it)]?.p : undefined }) : null);
+      const card = (fid, li, keep, it, p0, u) => {
+        const gp = gpOf(), p = p0 || (fid ? paramOf({ fid, li, p: u ? unitF(u)?.p : it ? fids[items.indexOf(it)]?.p : undefined }) : null);
         const k = gp?.id && p ? `${op.id}/${gp.id}/${p.id}` : null;
         const vs = k && gp.id ? statusIn({ op: op.id, page: gp.id, param: p.id }, V) : null;
+        const ch = it && choicesFor(groupOf(it) || ''), chOne = ch && it[0] === 'rb' ? ch.o[it.o.id]?.[0] : '';
         return liveCard({ d, page: label(), variant: variantText(it), fid, li, p, keep, key: k, choices: choicesHtml(it, keep),
+          title: u?.label && u.label.length > 2 ? u.label : '', oneLine: chOne,
           vn: vs ? vnotes(vs, V).join('') : '', hist: vs && keep ? String(vhistory(vs)) : '',
           saved: k && !!store.get('bookmarks', {})[k], note: k && store.get('notes', {})[k] });
       };
@@ -285,11 +287,11 @@ export function liveWindow(op, params, deep = {}) {
       // nothing picked: the page itself — what it is for, its fields, and anything the guide adds
       const overview = () => {
         const gp = gpOf(), seen = new Set(), list = [];
-        fids.forEach((f, i) => {
-          if (!f || !FIELDS[f.fid] || els[i]?.hidden) return;
-          const it = items[i], own = ['t', 'cb', 'rb'].includes(it[0]) && it[3] ? it[3] : it[0] === 'gb' && it[5] ? it[5] : '';
-          const l = (own || fieldLabel(f.fid, f.li)).replace(/:$/, '');
-          if (l.length < 3 || seen.has(l)) return; seen.add(l); list.push([i, l]);
+        units.forEach((u) => {
+          const f = unitF(u);
+          if (!f || !FIELDS[f.fid] || els[u.i]?.hidden) return;
+          const l = u.label && u.label.length > 2 ? u.label : fieldLabel(f.fid, f.li);
+          if (l.length < 3 || seen.has(l)) return; seen.add(l); list.push([u.i, l]);
         });
         const used = new Set(fids.map((f) => paramOf(f)?.id).filter(Boolean)); // hidden variants count: their settings show when picked
         const extra = gp ? gp.params.filter((p) => !used.has(p.id)) : [];
@@ -321,16 +323,17 @@ export function liveWindow(op, params, deep = {}) {
         }
       };
       let about = false;
-      const rest = () => (pinned ? showCard(card(pinned.fid, pinned.li, true, pinned.it, pinned.p), true, 'pin:' + pinned.fid + ':' + pinned.li + ':' + (pinned.p?.id || ''))
+      const rest = () => (pinned ? showCard(card(pinned.fid, pinned.li, true, pinned.it, pinned.p, pinned.u), true, 'pin:' + (pinned.u ? 'u' + pinned.u.i : pinned.fid + ':' + pinned.li) + ':' + (pinned.p?.id || ''))
         : showCard(overview(), false, about ? 'about' : null, about));
       const url = (h) => { try { history.replaceState(history.state, '', h); } catch { /* sandboxed */ } };
-      const pin = (f, it, p) => {
-        pinned = { ...f, it, p }; shown = null; rest(); markPinned();
+      const pin = (f, it, p, u) => {
+        pinned = { ...f, it, p, u }; shown = null; rest(); markPinned();
         const pp = p || paramOf(f), gp = gpOf();
         url(pp && gp?.id ? `#/op/${op.id}/${gp.id}/${pp.id}` : gp?.id ? `#/op/${op.id}/${gp.id}` : `#/op/${op.id}/window`);
       };
       const unpin = () => { pinned = null; shown = undefined; rest(); markPinned(); const gp = gpOf(); url(gp?.id ? `#/op/${op.id}/${gp.id}` : `#/op/${op.id}/window`); };
-      const markPinned = () => els.forEach((el, i) => el?.classList.toggle('pin', !!pinned?.fid && fids[i]?.fid === pinned.fid));
+      const markPinned = () => light(pinned?.u, 'pin');
+      const pinUnit = (u) => { const f = unitF(u); if (f) pin(f, items[u.i], null, u); };
 
       // ── the page: built once per page, then only its state changes (no flicker, typing is kept)
       const fieldAtItem = (it) => {
@@ -345,6 +348,97 @@ export function liveWindow(op, params, deep = {}) {
         if (!it || it[0] === 'ln' || (it[0] === 'im' && !it.o?.f) || (it[0] === 'gb' && it[5] == null)) return null;
         return fieldAtItem(it);
       };
+      // ── units: one control and its own label(s). Hover, highlight and the card are about one unit only,
+      // so "Length 100.0 % 20.0" is one thing and "Compensation type" never lights up its neighbours.
+      const CTL = new Set(['cb', 'rb', 'ed', 'co', 'bt', 'ib']);
+      const rowC = (it) => (it[0] === 't' ? it[2] + 5 : it[0] === 'cb' || it[0] === 'rb' ? it[2] + 6 : it[2] + (it[4] || 0) / 2);
+      const shK = (it) => JSON.stringify(it.o?.sh || null);
+      const words = (it) => it[0] === 't' && /[A-Za-z]{2}/.test(it[3]);
+      const textOf = (it) => (it[0] === 'bt' ? it[5] : it[3]) || '';
+      const ownText = (it) => ['cb', 'rb', 'bt'].includes(it[0]) && /[A-Za-z]{2}/.test(textOf(it));
+      let uOf = [], units = [];
+      const buildUnits = () => {
+        uOf = items.map(() => null); units = [];
+        const mk = (i) => { const u = { i, m: [i] }; units.push(u); uOf[i] = u; return u; };
+        const join = (u, i) => { u.m.push(i); uOf[i] = u; };
+        items.forEach((it, i) => { if (CTL.has(it[0]) || (it[0] === 'im' && (it.o?.f || it.o?.p)) || (it[0] === 'gb' && it[5])) mk(i); });
+        const tied = new Set();
+        // second and third lines of a tick box's own text ("Automatically set to / post values when / posting")
+        items.forEach((it, i) => {
+          if (!words(it)) return;
+          const cb = items.findIndex((c, j) => uOf[j] && (c[0] === 'cb' || c[0] === 'rb') && ownText(c) && Math.abs(c[1] + 16 - it[1]) <= 4 && it[2] - c[2] > 6 && it[2] - c[2] < 40 && shK(c) === shK(it));
+          if (cb >= 0) { join(uOf[cb], i); tied.add(i); }
+        });
+        // a label goes to the nearest control on its row, to its right
+        items.forEach((it, i) => {
+          if (!words(it) || tied.has(i)) return;
+          let best = -1, bd = 1e9;
+          items.forEach((c, j) => {
+            if (!uOf[j] || !CTL.has(c[0]) || ownText(c) || shK(c) !== shK(it)) return;
+            const dx = c[1] - it[1];
+            if (dx > 0 && dx < 330 && Math.abs(rowC(c) - rowC(it)) <= 8 && dx < bd) { bd = dx; best = j; }
+          });
+          if (best >= 0) { join(uOf[best], i); tied.add(i); }
+        });
+        // two-line labels ("Roll cutter / around corners") and labels over their box ("Comment:")
+        for (let pass = 0; pass < 2; pass++) items.forEach((it, i) => {
+          if (!words(it) || tied.has(i)) return;
+          const nb = items.findIndex((t, j) => j !== i && tied.has(j) && Math.abs(t[1] - it[1]) <= 3 && Math.abs(t[2] - it[2]) <= 16 && shK(t) === shK(it));
+          if (nb >= 0) { join(uOf[nb], i); tied.add(i); return; }
+          const below = items.findIndex((c, j) => uOf[j] && CTL.has(c[0]) && !ownText(c) && Math.abs(c[1] - it[1]) <= 4 && c[2] - it[2] > 0 && c[2] - it[2] < 22);
+          if (below >= 0) { join(uOf[below], i); tied.add(i); }
+        });
+        // a box with no label of its own belongs to the labelled box on its left ("Length 100.0 % 20.0")
+        items.forEach((it, i) => {
+          const u = uOf[i];
+          if (!u || u.i !== i || it[0] !== 'ed' || it.o?.label || u.m.some((m) => items[m][0] === 't')) return;
+          let host = null, bd = 1e9;
+          units.forEach((v) => {
+            const c = items[v.i];
+            const ok = (c[0] === 'ed' && v.m.some((m) => items[m][0] === 't')) || ((c[0] === 'cb') && ownText(c));
+            if (v === u || !ok || shK(c) !== shK(it)) return;
+            const dx = it[1] - c[1];
+            if (dx > 0 && dx < 260 && Math.abs(rowC(c) - rowC(it)) <= 6 && dx < bd) { bd = dx; host = v; }
+          });
+          if (host) { units.splice(units.indexOf(u), 1); join(host, i); }
+        });
+        // left-over words with a field of their own ("Origin", "Reference points") explain themselves; "%" joins its row
+        items.forEach((it, i) => {
+          if (it[0] !== 't' || uOf[i]) return;
+          if (words(it) && it.o?.f) { mk(i); return; }
+          const h = units.find((v) => { const c = items[v.i]; return ['ed', 'co'].includes(c[0]) && shK(c) === shK(it) && Math.abs(rowC(c) - rowC(it)) <= 6 && it[1] - c[1] > 0 && it[1] - c[1] < 90; });
+          if (h) join(h, i);
+        });
+        units.forEach((u) => {
+          u.m.sort((a, b) => items[a][2] - items[b][2] || items[a][1] - items[b][1]);
+          const c = items[u.i];
+          const t = u.m.filter((m) => words(items[m]) && !(ownText(c) && items[m] === c)).map((m) => items[m][3]);
+          let l = (c.o?.label || (ownText(c) ? [textOf(c), ...t].join(' ') : t.length ? t.join(' ') : c[0] === 'gb' ? c[5] : '') || '').replace(/\s+/g, ' ').replace(/[:.]+$/, '').trim();
+          if (l.length <= 2 && c[0] !== 'gb') { // a box with no words, or X / Y / Z: say which frame it sits in (the smallest one)
+            const gb = items.filter((g) => g[0] === 'gb' && g[5] && c[1] >= g[1] && c[1] <= g[1] + g[3] && c[2] >= g[2] && c[2] <= g[2] + g[4] && shK(g) === shK(c) || (g[0] === 'gb' && g[5] && !g.o?.sh && c[1] >= g[1] && c[1] <= g[1] + g[3] && c[2] >= g[2] && c[2] <= g[2] + g[4])).sort((a, b) => a[3] * a[4] - b[3] * b[4])[0];
+            l = gb ? `${gb[5].replace(/:$/, '')} ${l}`.trim() : l;
+          }
+          u.label = l;
+        });
+      };
+      // the field behind a unit: its control's, with the label picked by the unit's own words
+      const norm = (x) => String(x).toLowerCase().replace(/[^a-z0-9]/g, '');
+      const unitF = (u) => {
+        if (!u) return null;
+        const f0 = fids[u.i] || u.m.map((m) => fids[m]).find(Boolean);
+        if (!f0) return null;
+        const p = u.m.map((m) => items[m].o?.p).find(Boolean) || f0.p;
+        const fl = FIELDS[f0.fid]?.l || [], L = norm(u.label);
+        let li = f0.li, best = 0;
+        if (L.length >= 3) fl.forEach((x, k) => {
+          const X = norm(x); if (X.length < 3) return;
+          const sc = X === L ? 1000 : L.startsWith(X) || X.startsWith(L) ? Math.min(X.length, L.length) : 0;
+          if (sc > best && sc >= 4) { best = sc; li = k; }
+        });
+        return { fid: f0.fid, li, p };
+      };
+      const unitAt = (el) => { const i = els.indexOf(el?.closest?.('[data-i]')); return i >= 0 ? uOf[i] : null; };
+      const light = (u, cls) => { pageEl.querySelectorAll('.' + cls).forEach((n) => n.classList.remove(cls)); u?.m.forEach((m) => els[m]?.classList.add(cls)); };
       const build = () => {
         const ps = pageSpec();
         treeEl.innerHTML = treeHtml(spec, cur, open, st);
@@ -362,6 +456,7 @@ export function liveWindow(op, params, deep = {}) {
         items = ps.items;
         pageEl.innerHTML = items.map((it, i) => itemHtml(it, i)).join('');
         els = items.map((_, i) => pageEl.querySelector(`[data-i="${i}"]`));
+        fids = items.map((it) => fieldFor(it)); buildUnits();
         // typed values survive a page change
         items.forEach((it, i) => { if (it[0] === 'ed' && it.o?.id && st[it.o.id] != null && els[i]) els[i].value = st[it.o.id]; });
         sync(false);
@@ -425,13 +520,14 @@ export function liveWindow(op, params, deep = {}) {
       const itemOf = (el) => { const n = el?.closest('[data-i]'); return n && pageEl.contains(n) ? items[+n.dataset.i] : null; };
 
       const onClick = (e) => {
+        if (e.target.closest?.('.dlg-viz')) return; // the drawing's own buttons (also clicked when a pick turns it)
         if (menu && !menu.contains(e.target)) closeMenu();
         const zb = e.target.closest('[data-zoom]');
         if (zb) { zoom = zb.dataset.zoom; store.set('mcwZoom', zoom); fit(); return; }
         if (e.target.closest('[data-close]')) { about = false; unpin(); return; }
         if (e.target.closest('[data-about]')) { about = true; pinned = null; shown = undefined; rest(); markPinned(); return; }
         const ovf = e.target.closest('[data-ov-f]');
-        if (ovf) { const i = +ovf.dataset.ovF; pin(fids[i], items[i]); els[i]?.scrollIntoView?.({ block: 'nearest' }); return; }
+        if (ovf) { const i = +ovf.dataset.ovF; if (uOf[i]) pinUnit(uOf[i]); return; }
         const ovp = e.target.closest('[data-ov-p]');
         if (ovp) { const p = gpOf()?.params.find((q) => q.id === ovp.dataset.ovP); if (p) pin({ fid: null, li: 0 }, null, p); return; }
         const chb = e.target.closest('[data-ch]');
@@ -466,9 +562,9 @@ export function liveWindow(op, params, deep = {}) {
         if (e.target.closest('.mcw-menu')) return;
         const it = itemOf(e.target);
         if (!it) { if (pinned && e.target.closest('[data-stage]')) unpin(); return; }
-        const f = fids[items.indexOf(it)];
+        const u = uOf[items.indexOf(it)];
         if (it[0] === 'co') { const was = menuIt === it; if (!was) openMenu(it); }
-        if (f) pin(f, it);
+        if (u) pinUnit(u);
       };
       // Tool page: speeds and feeds stay linked like in Mastercam (CS ↔ spindle speed, feed ↔ FPT)
       const recalc = (what) => {
@@ -504,19 +600,18 @@ export function liveWindow(op, params, deep = {}) {
         const e = ev; if (!e) return;
         if (menu) return; // a drop-down is open: the card previews its choices instead
         const spot = e.target.closest?.('[data-spot]');
-        const i = spot ? -1 : els.indexOf(e.target.closest?.('[data-i]'));
-        const it = i >= 0 ? items[i] : null;
-        const f = spot ? { fid: spot.dataset.f, li: +spot.dataset.li || 0 } : (i >= 0 ? fids[i] : null);
-        const key = f ? f.fid + ':' + f.li : null;
+        const u = spot ? null : unitAt(e.target);
+        const f = spot ? { fid: spot.dataset.f, li: +spot.dataset.li || 0 } : unitF(u);
+        const key = spot ? 's' + spot.dataset.spot : u && f ? 'u' + u.i : null;
         if (key === lastHover) return;
         lastHover = key;
-        pageEl.querySelectorAll('.hov').forEach((n) => n.classList.remove('hov'));
+        light(null, 'hov'); pageEl.querySelectorAll('[data-spot].hov').forEach((n) => n.classList.remove('hov'));
         clearTimeout(hoverTimer);
         if (!f) { hoverTimer = setTimeout(rest, 140); return; }
-        els.forEach((el, j) => { if (fids[j]?.fid === f.fid) el?.classList.add('hov'); });
-        if (spot) spot.classList.add('hov');
+        // one thing lights up: the control under the pointer and its own label
+        if (spot) spot.classList.add('hov'); else light(u, 'hov');
         // a short rest before the card changes, so sweeping across the window does not flash it
-        hoverTimer = setTimeout(() => showCard(card(f.fid, f.li, false, it), false, 'hov:' + key), shown && String(shown).startsWith('hov:') ? 40 : 70);
+        hoverTimer = setTimeout(() => showCard(card(f.fid, f.li, false, u ? items[u.i] : null, null, u), false, 'hov:' + key), shown && String(shown).startsWith('hov:') ? 40 : 70);
       };
       const onMove = (e) => { if (!fine.matches) return; ev = e; if (!raf) raf = requestAnimationFrame(hover); };
       const onLeave = () => { ev = null; lastHover = null; clearTimeout(hoverTimer); pageEl.querySelectorAll('.hov').forEach((n) => n.classList.remove('hov')); hoverTimer = setTimeout(rest, 160); };
@@ -531,7 +626,7 @@ export function liveWindow(op, params, deep = {}) {
         if (e.key === 'Escape' && pinned) unpin();
       };
 
-      wrap.mcwDebug = () => ({ items, fids, els, cur, p: fids.map((f) => paramOf(f)?.id || null) }); // for the checks in scripts
+      wrap.mcwDebug = () => ({ items, fids, els, cur, p: fids.map((f) => paramOf(f)?.id || null), units: units.map((u) => ({ i: u.i, m: u.m, label: u.label, t: items[u.i][0], g: groupOf(items[u.i]), f: unitF(u), hidden: !!els[u.i]?.hidden })) }); // for the checks in scripts
       wrap.addEventListener('click', onClick);
       wrap.addEventListener('change', onChange);
       panel.addEventListener('input', onNote);
@@ -547,8 +642,8 @@ export function liveWindow(op, params, deep = {}) {
       { const gp = gpOf(); if (gp?.id) markVisited(op.id, gp.id); }
       if (deep.param) {
         const p = gpOf()?.params.find((q) => q.id === deep.param);
-        const i = p ? fids.findIndex((f, j) => f && !els[j]?.hidden && paramOf(f) === p) : -1;
-        if (i >= 0) pin(fids[i], items[i]); else if (p) pin({ fid: null, li: 0 }, null, p);
+        const u = p ? units.find((v) => !els[v.i]?.hidden && paramOf(unitF(v)) === p) : null;
+        if (u) pinUnit(u); else if (p) pin({ fid: null, li: 0 }, null, p);
         if (p) requestAnimationFrame(() => wrap.scrollIntoView({ block: 'start', behavior: reduce() ? 'auto' : 'smooth' }));
       }
       return () => {
