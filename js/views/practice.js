@@ -136,6 +136,7 @@ const singleCard = (p) => p.n ? html`<article class="part-card" data-group="${gr
     </span>
   </article>`;
 const singleOp = (p) => (p.n ? p.op : p.ops[0]);
+const opsN = (p) => { const m = modelOf(p.n); return typeof m?.ops === 'number' ? m.ops : 99; };
 export const shopJobs = () => stepParts.filter((p) => p.level !== 'single');
 export const singleParts = () => [...parts.filter((p) => p.level === 'single'), ...stepParts.filter((p) => p.level === 'single')];
 
@@ -150,7 +151,7 @@ function list() {
       <p class="lede">Real parts from real things: a bottle opener, a bike chainring, a turbine disc, a race car upright. Grab the STEP, program it in your own Mastercam, then peek at how we’d do it. <a href="#/practice" data-jump="jobs">Shop jobs</a> go from Beginner to Expert; <a href="#/practice" data-jump="singles">one toolpath at a time</a> gives every toolpath its own little test piece.</p>
       <h2 class="section-title" id="jobs">Shop jobs</h2>
       <p class="muted">Each one arrives the way jobs really do: a solid model, a material, a place it has to fit. See where it bolts in, then program it. Start on a bottle opener, finish on a titanium wing fitting. Parts tagged test come with no hints at all.</p>
-      ${LV.map((lv) => { const ps = shopJobs().filter((p) => p.level === lv); return ps.length ? html`${lvHead(lv, ps.length)}<div class="part-grid big">${ps.map(modelCard)}</div>` : ''; })}
+      ${LV.map((lv) => { const ps = shopJobs().filter((p) => p.level === lv).sort((a, b) => !!a.test - !!b.test || opsN(a) - opsN(b)); /* easiest first, tests last */ return ps.length ? html`${lvHead(lv, ps.length)}<div class="part-grid big">${ps.map(modelCard)}</div>` : ''; })}
       <h2 class="section-title" id="singles">One toolpath at a time</h2>
       <p class="muted">A small test piece for each of the ${opsOrder.length} toolpaths: a first one to learn the settings, a harder one to see where they break.</p>
       ${groups.map((g) => { const ps = singles.filter((p) => groupOf(singleOp(p)) === g.id).sort((a, b) => order(singleOp(a)) - order(singleOp(b)) || (a.tier || 1) - (b.tier || 1)); return ps.length ? html`<h3 class="part-group" data-group="${g.id}"><span class="group-chip"></span>${nm(g)}</h3>

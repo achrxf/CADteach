@@ -182,8 +182,8 @@ export const FIELD_CHOICES = {
   },
   'entry-direction': {
     opts: [
-      ['CW', 'cw', 'Clockwise helix.', 'Climb on the way down with a CW spindle inside a pocket (to check on your part).'],
-      ['CCW', 'ccw', 'Counter-clockwise helix.', ''],
+      ['CW', 'cw', 'Clockwise helix (G2).', 'Inside a pocket with a normal M3 spindle that is a conventional cut on the helix wall.'],
+      ['CCW', 'ccw', 'Counter-clockwise helix (G3).', 'Inside a pocket with a normal M3 spindle that is climb on the helix wall: the usual choice.'],
       ['Plunge rate', 'plunge', 'The helix runs at the plunge rate.', 'Slower: safer in steel.'],
       ['Feed rate', 'feed', 'The helix runs at the cutting feed.', 'Fine in aluminium with a gentle angle.'],
     ],
@@ -366,7 +366,7 @@ export const FIELD_CHOICES = {
   },
   'helix-finish:finishmethod': {
     opts: [
-      ['Helix upwardly', 'up', 'The finish pass spirals up from the bottom.', 'Climb on a right-hand ID thread or bore: the usual choice.'],
+      ['Helix upwardly', 'up', 'The finish pass spirals up from the bottom.', 'It ends at the top, clear of the floor. Check which way gives climb with your spindle direction.'],
       ['Helix downwardly', 'down', 'The finish pass spirals down from the top (to check).', ''],
       ['Circle', 'circle', 'A flat full circle at the bottom (to check).', ''],
     ],

@@ -88,8 +88,7 @@ export const whatsNew = {
 };
 
 export const roadmap = [
-  { v: '1.x', text: 'Report-a-mistake button on every parameter; French interface and explanations' },
-  { v: '2.0', text: 'STEP part viewer with hole/pocket recognition and machining tips' },
+  { v: '2.x', text: 'Live windows for Engrave, the wireframe toolpaths and FBM; a report-a-mistake button on every setting; explanations in French' },
   { v: '2.x', text: 'Multiaxis and Lathe toolpaths, and Mastercam 2026 differences' },
   { v: '3.0', text: 'Arabic interface, Android/iOS app from the same code (PWA → store)' },
   { v: 'Later', text: 'Other software: Vericut, CATIA V5 Machining, TopSolid' },

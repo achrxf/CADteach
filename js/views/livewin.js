@@ -461,6 +461,12 @@ export function liveWindow(op, params, deep = {}) {
         if (!f0) return null;
         // the hotspot under the control can belong to a neighbour: the unit's own words win when a field is named so
         if (u.label && !(FIELDS[f0.fid]?.l || []).some((x) => norm(x) === norm(u.label))) { const b = byLabel(u.label, items[u.i]); if (b) f0 = { ...b, p: f0.p }; }
+        // a radio button belongs to its group's field: the mates' field wins when it names this button
+        const g = items[u.i][0] === 'rb' && groupOf(items[u.i]);
+        if (g) {
+          const mate = items.map((it, k) => (k !== u.i && it[0] === 'rb' && groupOf(it) === g ? fids[k] : null)).find((x) => x && x.fid !== f0.fid && (FIELDS[x.fid]?.l || []).some((y) => norm(y) === norm(u.label)));
+          if (mate && !(FIELDS[f0.fid]?.l || []).some((x) => norm(x) === norm(u.label))) f0 = { ...mate, p: f0.p };
+        }
         const p = u.m.map((m) => items[m].o?.p).find(Boolean) || f0.p;
         const fl = FIELDS[f0.fid]?.l || [], L = norm(u.label);
         let li = f0.li, best = 0;
