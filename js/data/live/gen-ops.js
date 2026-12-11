@@ -482,7 +482,7 @@ export const GEN_OPS = {
  },
  "pocket": {
   "name": "Pocket",
-  "raw": "common/tool",
+  "raw": "pocket/type",
   "tree": [
    {
     "l": "Toolpath Type",
@@ -601,32 +601,48 @@ export const GEN_OPS = {
   "title": "2D Toolpaths - Pocket",
   "qv": [
    [
-    "mee ma",
-    "l l"
+    "Tool",
+    "FLAT END MILL - 20"
    ],
    [
-    "Tal anvith a",
-    "l l"
+    "Tool Diameter",
+    "20"
    ],
    [
-    "Lenath Offset 22",
-    "l l"
+    "Corner Radius",
+    "0"
    ],
    [
-    "Diameter Offset 22",
-    "l l"
+    "Feed Rate",
+    "2870.14"
    ],
    [
-    "Cplane / Tplane To",
-    "l l"
+    "Spinde Speed",
+    "5395"
    ],
    [
-    "Axis Combination De",
-    "pult (1) ll"
+    "Coolant",
+    "Off"
    ],
    [
-    "----------SSSSSSsSsSsSsSsSsSsS sc",
-    "ee l"
+    "Tool Length",
+    "0"
+   ],
+   [
+    "Length Offset",
+    "223"
+   ],
+   [
+    "Diameter Offset",
+    "223"
+   ],
+   [
+    "Cplane / Tplane",
+    "Top"
+   ],
+   [
+    "Axis Combination",
+    "Default (1)"
    ]
   ],
   "open": [

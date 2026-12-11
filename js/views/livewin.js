@@ -31,7 +31,7 @@ function itemHtml(it, i) {
     case 't': return `<span class="mcw-t${o.b ? ' b' : ''}${o.bg ? ' bg' : ''}" ${a} style="${pos(x, y)}">${esc(it[3])}</span>`;
     case 'cb': return `<label class="mcw-cb${o.bg ? ' bg' : ''}" ${a} style="${pos(x, y)}"><input type="checkbox"${it[4] ? ' checked' : ''}><i>${tick}</i>${it[3] ? `<span>${esc(it[3])}</span>` : ''}</label>`;
     case 'rb': return `<label class="mcw-rb" ${a} style="${pos(x, y)}"><input type="radio" name="${o.g}"${it[4] ? ' checked' : ''}><i></i>${it[3] ? `<span>${esc(it[3])}</span>` : ''}</label>`;
-    case 'ed': return `<input class="mcw-ed${o.yel ? ' yel' : ''}" ${a} style="${pos(x, y, it[3], it[4])}" value="${esc(it[5])}" spellcheck="false" aria-label="${esc(o.label || '')}">`;
+    case 'ed': return `<input class="mcw-ed${o.yel ? ' yel' : ''}${o.ro ? ' ro' : ''}" ${a} style="${pos(x, y, it[3], it[4])}" value="${esc(it[5])}" spellcheck="false"${o.ro ? ' readonly' : ''} aria-label="${esc(o.label || '')}">`;
     case 'co': return `<button type="button" class="mcw-co" ${a} style="${pos(x, y, it[3], it[4])}" aria-haspopup="listbox"><span>${esc(it[5])}</span>${chev}</button>`;
     case 'gb': return `<fieldset class="mcw-gb" ${a} style="${pos(x, y, it[3], it[4])}">${it[5] == null ? '' : `<legend>${o.cb != null ? `<label class="mcw-cb in"><input type="checkbox" data-id="${o.cbid}"${o.cb ? ' checked' : ''}><i>${tick}</i><span>${esc(it[5])}</span></label>` : esc(it[5])}</legend>`}</fieldset>`;
     case 'im': return `<span class="mcw-im${o.f ? ' hit' : ''}" ${a} style="${pos(x, y, it[3], it[4])};background-image:url(${it[5]})"></span>`;
@@ -354,20 +354,27 @@ export function liveWindow(op, params, deep = {}) {
       const CTL = new Set(['cb', 'rb', 'ed', 'co', 'bt', 'ib']);
       const rowC = (it) => (it[0] === 't' ? it[2] + 5 : it[0] === 'cb' || it[0] === 'rb' ? it[2] + 6 : it[2] + (it[4] || 0) / 2);
       const shK = (it) => JSON.stringify(it.o?.sh || null);
-      const words = (it) => it[0] === 't' && /[A-Za-z]{2}/.test(it[3]);
+      const words = (it) => it[0] === 't' && /[A-Za-z]{2}/.test(it[3]) && vis[items.indexOf(it)] !== false;
       const textOf = (it) => (it[0] === 'bt' ? it[5] : it[3]) || '';
       const ownText = (it) => ['cb', 'rb', 'bt'].includes(it[0]) && /[A-Za-z]{2}/.test(textOf(it));
       let uOf = [], units = [];
+      // built for what shows: a page with variants is rebuilt when the variant changes, so a label joins the control
+      // that is on screen with it (the same box can exist once per variant, greyed in one, yellow in another)
+      let vis = [];
+      const same = (a, b) => vis[items.indexOf(a)] && vis[items.indexOf(b)];
       const buildUnits = () => {
         uOf = items.map(() => null); units = [];
+        vis = items.map((it) => visible(it, st));
         const mk = (i) => { const u = { i, m: [i] }; units.push(u); uOf[i] = u; return u; };
         const join = (u, i) => { u.m.push(i); uOf[i] = u; };
-        items.forEach((it, i) => { if (CTL.has(it[0]) || (it[0] === 'im' && (it.o?.f || it.o?.p)) || (it[0] === 'gb' && it[5])) mk(i); });
+        items.forEach((it, i) => { if (vis[i] && (CTL.has(it[0]) || (it[0] === 'im' && (it.o?.f || it.o?.p)) || (it[0] === 'gb' && it[5]))) mk(i); });
         const tied = new Set();
         // second and third lines of a tick box's own text ("Automatically set to / post values when / posting")
         items.forEach((it, i) => {
           if (!words(it)) return;
-          const cb = items.findIndex((c, j) => uOf[j] && (c[0] === 'cb' || c[0] === 'rb') && ownText(c) && Math.abs(c[1] + 16 - it[1]) <= 4 && it[2] - c[2] > 6 && it[2] - c[2] < 40 && shK(c) === shK(it));
+          // not a label with its own box on the row ("Overlap:" under the "Island facing" tick box)
+          if (items.some((c, j) => vis[j] && CTL.has(c[0]) && !ownText(c) && Math.abs(rowC(c) - rowC(it)) <= 8 && c[1] > it[1] && c[1] - it[1] < 330)) return;
+          const cb = items.findIndex((c, j) => uOf[j] && (c[0] === 'cb' || c[0] === 'rb') && ownText(c) && Math.abs(c[1] + 16 - it[1]) <= 4 && it[2] - c[2] > 6 && it[2] - c[2] < 32 && same(c, it));
           if (cb >= 0) { join(uOf[cb], i); tied.add(i); }
         });
         // a label goes to the nearest control on its row, to its right
@@ -375,7 +382,7 @@ export function liveWindow(op, params, deep = {}) {
           if (!words(it) || tied.has(i)) return;
           let best = -1, bd = 1e9;
           items.forEach((c, j) => {
-            if (!uOf[j] || !CTL.has(c[0]) || ownText(c) || shK(c) !== shK(it)) return;
+            if (!uOf[j] || !CTL.has(c[0]) || ownText(c) || !same(c, it)) return;
             const dx = c[1] - it[1];
             if (dx > 0 && dx < 330 && Math.abs(rowC(c) - rowC(it)) <= 8 && dx < bd) { bd = dx; best = j; }
           });
@@ -384,7 +391,7 @@ export function liveWindow(op, params, deep = {}) {
         // two-line labels ("Roll cutter / around corners") and labels over their box ("Comment:")
         for (let pass = 0; pass < 2; pass++) items.forEach((it, i) => {
           if (!words(it) || tied.has(i)) return;
-          const nb = items.findIndex((t, j) => j !== i && tied.has(j) && Math.abs(t[1] - it[1]) <= 3 && Math.abs(t[2] - it[2]) <= 16 && shK(t) === shK(it));
+          const nb = items.findIndex((t, j) => j !== i && tied.has(j) && Math.abs(t[1] - it[1]) <= 3 && Math.abs(t[2] - it[2]) <= 16 && same(t, it));
           if (nb >= 0) { join(uOf[nb], i); tied.add(i); return; }
           const below = items.findIndex((c, j) => uOf[j] && CTL.has(c[0]) && !ownText(c) && Math.abs(c[1] - it[1]) <= 4 && c[2] - it[2] > 0 && c[2] - it[2] < 22);
           if (below >= 0) { join(uOf[below], i); tied.add(i); }
@@ -397,7 +404,7 @@ export function liveWindow(op, params, deep = {}) {
           units.forEach((v) => {
             const c = items[v.i];
             const ok = (c[0] === 'ed' && v.m.some((m) => items[m][0] === 't')) || ((c[0] === 'cb') && ownText(c));
-            if (v === u || !ok || shK(c) !== shK(it)) return;
+            if (v === u || !ok || !same(c, it)) return;
             const dx = it[1] - c[1];
             if (dx > 0 && dx < 260 && Math.abs(rowC(c) - rowC(it)) <= 6 && dx < bd) { bd = dx; host = v; }
           });
@@ -405,9 +412,9 @@ export function liveWindow(op, params, deep = {}) {
         });
         // left-over words with a field of their own ("Origin", "Reference points") explain themselves; "%" joins its row
         items.forEach((it, i) => {
-          if (it[0] !== 't' || uOf[i]) return;
+          if (it[0] !== 't' || uOf[i] || !vis[i]) return;
           if (words(it) && it.o?.f) { mk(i); return; }
-          const h = units.find((v) => { const c = items[v.i]; return ['ed', 'co'].includes(c[0]) && shK(c) === shK(it) && Math.abs(rowC(c) - rowC(it)) <= 6 && it[1] - c[1] > 0 && it[1] - c[1] < 90; });
+          const h = units.find((v) => { const c = items[v.i]; return ['ed', 'co'].includes(c[0]) && same(c, it) && Math.abs(rowC(c) - rowC(it)) <= 6 && it[1] - c[1] > 0 && it[1] - c[1] < 90; });
           if (h) join(h, i);
         });
         units.forEach((u) => {
@@ -416,7 +423,7 @@ export function liveWindow(op, params, deep = {}) {
           const t = u.m.filter((m) => words(items[m]) && !(ownText(c) && items[m] === c)).map((m) => items[m][3]);
           let l = (c.o?.label || (ownText(c) ? [textOf(c), ...t].join(' ') : t.length ? t.join(' ') : c[0] === 'gb' ? c[5] : '') || '').replace(/\s+/g, ' ').replace(/[:.]+$/, '').trim();
           if (l.length <= 2 && c[0] !== 'gb') { // a box with no words, or X / Y / Z: say which frame it sits in (the smallest one)
-            const gb = items.filter((g) => g[0] === 'gb' && g[5] && c[1] >= g[1] && c[1] <= g[1] + g[3] && c[2] >= g[2] && c[2] <= g[2] + g[4] && shK(g) === shK(c) || (g[0] === 'gb' && g[5] && !g.o?.sh && c[1] >= g[1] && c[1] <= g[1] + g[3] && c[2] >= g[2] && c[2] <= g[2] + g[4])).sort((a, b) => a[3] * a[4] - b[3] * b[4])[0];
+            const gb = items.filter((g) => g[0] === 'gb' && g[5] && c[1] >= g[1] && c[1] <= g[1] + g[3] && c[2] >= g[2] && c[2] <= g[2] + g[4] && same(g, c) || (g[0] === 'gb' && g[5] && !g.o?.sh && c[1] >= g[1] && c[1] <= g[1] + g[3] && c[2] >= g[2] && c[2] <= g[2] + g[4])).sort((a, b) => a[3] * a[4] - b[3] * b[4])[0];
             l = gb ? `${gb[5].replace(/:$/, '')} ${l}`.trim() : l;
           }
           u.label = l;
@@ -425,21 +432,28 @@ export function liveWindow(op, params, deep = {}) {
       // the field behind a unit: its control's, with the label picked by the unit's own words
       const norm = (x) => String(x).toLowerCase().replace(/[^a-z0-9]/g, '');
       // no hotspot under the control: the field whose label is the unit's words, scoped to this page when it can be
-      const byLabel = (label) => {
+      const frameOf = (it) => items.filter((g, j) => g[0] === 'gb' && g[5] && vis[j] && it[1] >= g[1] && it[1] <= g[1] + g[3] && it[2] >= g[2] && it[2] <= g[2] + g[4]).sort((a, b) => a[3] * a[4] - b[3] * b[4])[0];
+      const byLabel = (label, it) => {
         const L = norm(label || ''); if (L.length < 3) return null;
         const k = keyFor().split('@')[0], inScope = (f) => f.on?.some((o) => k.startsWith(o) || o === '*/' + k.split('/')[1]);
+        // what it sits under: its frame's title, or the heading line just above it ("Avoidance regions")
+        const fr = it && frameOf(it), heads = [fr ? norm(fr[5]) : ''];
+        if (it) items.forEach((h, j) => { if (h[0] === 't' && vis[j] && it[2] - h[2] > 4 && it[2] - h[2] < 70 && Math.abs(h[1] - it[1]) < 140) heads.push(norm(h[3])); });
         let hit = null, rank = 0;
         for (const [fid, f] of Object.entries(FIELDS)) {
           const li = f.l.findIndex((x) => norm(x) === L); if (li < 0) continue;
-          const r = inScope(f) ? 3 : !f.on && !f.under ? 2 : 0;
+          const under = f.under ? f.under.some((x) => heads.includes(norm(x))) : true;
+          const r = !under ? 0 : f.under ? 4 : inScope(f) ? 3 : !f.on ? 2 : 0;
           if (r > rank) { rank = r; hit = { fid, li }; }
         }
         return hit;
       };
       const unitF = (u) => {
         if (!u) return null;
-        const f0 = fids[u.i] || u.m.map((m) => fids[m]).find(Boolean) || byLabel(u.label);
+        let f0 = fids[u.i] || u.m.map((m) => fids[m]).find(Boolean) || byLabel(u.label, items[u.i]);
         if (!f0) return null;
+        // the hotspot under the control can belong to a neighbour: the unit's own words win when a field is named so
+        if (u.label && !(FIELDS[f0.fid]?.l || []).some((x) => norm(x) === norm(u.label))) { const b = byLabel(u.label, items[u.i]); if (b) f0 = { ...b, p: f0.p }; }
         const p = u.m.map((m) => items[m].o?.p).find(Boolean) || f0.p;
         const fl = FIELDS[f0.fid]?.l || [], L = norm(u.label);
         let li = f0.li, best = 0;
@@ -473,7 +487,7 @@ export function liveWindow(op, params, deep = {}) {
               const had = it.o.opts?.[0]?.[0] || '';
               it.o.opts = fc.opts.map(([t, v]) => [t, v]);
               const hit = findOpt(fc.opts, had);
-              if (hit && (st[it.o.id] == null || !fc.opts.some(([, v]) => v === st[it.o.id]))) st[it.o.id] = hit[1];
+              if (!fc.opts.some(([, v]) => v === st[it.o.id])) st[it.o.id] = (hit || fc.opts[0])[1]; // unread value: the first choice
               registerChoices(it.o.id, asChoices(fc));
             } else {
               // the list is in the capture (variant switches): explain each by its text
@@ -527,7 +541,7 @@ export function liveWindow(op, params, deep = {}) {
         const ps = pageSpec();
         if (!ps || ps.shot) return;
         const vk = keyFor();
-        if (vk !== lastVariant) { fids = items.map((it) => fieldFor(it)); lastVariant = vk; }
+        if (vk !== lastVariant) { const first = lastVariant == null; fids = items.map((it) => fieldFor(it)); lastVariant = vk; if (!first) { buildUnits(); fieldChoices(); } }
         const woke = [], slept = [], appeared = [];
         items.forEach((it, i) => {
           const el = els[i]; if (!el) return;
@@ -535,12 +549,12 @@ export function liveWindow(op, params, deep = {}) {
           if (el.hidden === vis) { el.hidden = !vis; if (vis && animate) { fade(el, 0, 220); if (it[0] === 'gb' || it[0] === 't') appeared.push(lab(it)); } }
           const on = enabled(it, st), was = !el.classList.contains('off');
           if (animate && vis && on !== was && !it.o?.dis) { (on ? woke : slept).push(lab(it)); if (on) flash(el, 'mcw-wake'); }
-          el.classList.toggle('off', !on);
+          el.classList.toggle('off', !on); if (it.o?.ink) el.classList.add('ink');
           if (el.matches('input, button')) el.disabled = !on; else el.querySelectorAll('input, button').forEach((c) => { c.disabled = !on; });
           const id = it.o?.id;
           if (id && it[0] === 'cb') el.querySelector('input').checked = !!st[id];
           if (id && it[0] === 'rb') el.querySelector('input').checked = st[it.o.g] === id;
-          if (id && it[0] === 'co') el.querySelector('span').textContent = (it.o.opts.find(([, v]) => v === st[id]) || [st[id] ?? ''])[0];
+          if (id && it[0] === 'co') el.querySelector('span').textContent = (it.o.opts.find(([, v]) => v === st[id]) || (st[id] == null ? it.o.opts[0] : null) || [st[id] ?? ''])[0];
         });
         pageEl.querySelectorAll('.mcw-gb input[data-id]').forEach((c) => { c.checked = !!st[c.dataset.id]; });
         // the red "disabled" marks in the tree follow the page's main tick

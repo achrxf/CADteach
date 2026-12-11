@@ -871,7 +871,11 @@ body { transition: background-color .35s ease, color .35s ease; }
 .mcw-t { white-space: nowrap; margin-top: -3px; }
 .mcw-t.b { font-weight: 600; }
 .mcw-t.bg, .mcw-cb.bg span { background: #f0f0f0; padding: 0 2px; margin-left: -2px; }
-.mcw-t.off, .mcw-cb.off span, .mcw-rb.off span { color: #a0a0a0; }
+/* greyed like Windows draws them: static labels light grey, the words of a tick box or option button darker */
+.mcw-t.off, .mcw-gb.off > legend { color: #969696; }
+.mcw-cb.off span, .mcw-rb.off span, .mcw-gb.off .mcw-cb span { color: #6d6d6d; }
+/* frame titles stay black inside a frame that is switched off */
+.mcw-gb.off.ink > legend, .mcw-gb.off.ink .mcw-cb span { color: #000; }
 /* tree */
 .mcw-tl { position: absolute; left: 0; top: 0; width: 1136px; height: 934px; pointer-events: none; fill: none; stroke: #a0a0a0; stroke-width: 1; stroke-dasharray: 1 1; }
 .mcw-row { margin: 0; padding: 0 2px; height: 15px; border: 0; background: none; font: inherit; color: #000; line-height: 15px; cursor: default; white-space: nowrap; }
@@ -888,7 +892,7 @@ body { transition: background-color .35s ease, color .35s ease; }
 .mcw-cb i svg { width: 11px; height: 11px; display: none; }
 .mcw-cb input:checked + i { background: #005fb8; border-color: #005fb8; }
 .mcw-cb input:checked + i svg { display: block; }
-.mcw-cb.off i, .mcw-cb input:disabled + i { border-color: #c5c5c5; }
+.mcw-cb.off i, .mcw-cb input:disabled + i, .mcw-gb.off .mcw-cb i { border-color: #c5c5c5; }
 .mcw-cb input:disabled:checked + i, .mcw-cb.off input:checked + i { background: #c5c5c5; border-color: #c5c5c5; }
 .mcw-cb span, .mcw-rb span { position: absolute; left: 16px; top: -1px; white-space: nowrap; }
 .mcw-rb i { position: absolute; left: 0; top: 0; width: 13px; height: 13px; border: 1px solid #333; border-radius: 50%; background: #fff; }
@@ -899,11 +903,13 @@ body { transition: background-color .35s ease, color .35s ease; }
 .mcw-ed.yel { background: #ffff80; border-color: #ffff80; border-bottom-color: #565656; }
 .mcw-ed:focus { border-bottom: 2px solid #005fb8; }
 .mcw-ed:disabled, .mcw-ed.off { background: #f0f0f0; border-color: #dcdcdc; color: #6d6d6d; }
+.mcw-ed.ro { background: #f0f0f0; border-color: #dcdcdc; color: #000; }
 .mcw-co { margin: 0; padding: 2px 0 0 2px; display: flex; align-items: flex-start; justify-content: space-between; font: inherit; color: #000; text-align: left;
   background: #fff; border: 1px solid #d0d0d0; border-bottom-color: #868686; border-radius: 3px; cursor: default; }
 .mcw-co span { line-height: 13px; }
 .mcw-co svg { width: 10px; height: 6px; margin: 5px 6px 0 0; align-self: flex-start; color: #444; flex: none; }
-.mcw-co:disabled { background: #f5f5f5; color: #6d6d6d; border-color: #dcdcdc; }
+.mcw-co:disabled { background: #f0f0f0; color: #838383; border-color: #e2e2e2; }
+.mcw-co:disabled svg { color: #bdbdbd; }
 .mcw-gb { margin: 0; padding: 0; border: 1px solid #dcdcdc; border-radius: 0; pointer-events: none; }
 .mcw-gb legend { position: absolute; top: -7px; left: 6px; padding: 0 2px; background: #f0f0f0; line-height: 13px; pointer-events: auto; }
 .mcw-gb legend .mcw-cb { position: relative; display: inline-block; width: auto; padding-left: 16px; }

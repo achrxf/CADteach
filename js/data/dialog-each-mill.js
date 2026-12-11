@@ -287,7 +287,8 @@ export const EACH_MILL = {
     'Minimum loop radius (% of tool dia)': 'Smallest loop it will use.',
   },
   'trochoidal': {
-    'Trochoidal cuts': 'Tick to loop where the tool would cut full width.',
+    'Trochoidal cuts': 'Where looping (trochoidal) motion is used: nowhere, only where the tool is buried, or everywhere.',
+    'Off': 'No loops: the tool cuts straight through, full width where the pattern makes it.',
     'Full material only': 'Loops only where the tool is buried.',
     'Entire pocket': 'Loops everywhere.',
     'Loop radius': 'Size of the loops.',
@@ -308,6 +309,22 @@ export const EACH_MILL = {
     'Maximum': 'Largest gap it may use.',
   },
 };
+
+// the ten custom drill parameters, per cycle: "2-Drill parameter #4"
+const CYCLES = ['Drill/Counterbore', 'Peck Drill', 'Chip Break', 'Tap', 'Bore #1', 'Bore #2', 'Fine Bore', 'Rigid Tapping'];
+for (let c = 1; c <= 8; c++) for (let n = 1; n <= 10; n++) {
+  EACH_MILL['custom-drill'][`${c}-Drill parameter #${n}`] = `Custom value #${n} for the ${CYCLES[c - 1]} cycle (the number in front is the cycle). Only does something if your post reads it.`;
+}
+EACH_MILL['corner-rounding']['Profile tolerance'] = 'How far the rounded path may stray from the profile itself.';
+EACH_MILL['finish-pass-hst']['Machine finish passes only at final depth'] = 'Run the finish passes once, at the bottom, instead of at every depth cut.';
+EACH_MILL['ramp-entry-slot']['Ramp entry'] = 'Tick to ramp down along the slot instead of plunging.';
+EACH_MILL['slot-finish']['Spring passes'] = 'Extra passes at the same size to take off what the tool pushed away. 0 usually.';
+
+EACH_MILL['custom-drill']['Drill parameter #10'] = 'Custom value #10 for this cycle. Only does something if your post reads it.';
+EACH_MILL['m3-stepover-dyn'] = { ...EACH_MILL['m3-stepover-dyn'], 'Maximize engagement': 'Keep the cutter as loaded as the stepover allows, so it spends less time in thin, rubbing cuts (to check on your part).' };
+EACH_MILL['finish-passes-count'] = { ...EACH_MILL['finish-passes-count'], 'Number of passes': 'How many finish passes along the wall.' };
+EACH_MILL['blend-cut'].Distance = 'Gap between passes across the channel, as a distance.';
+EACH_MILL['drill-stock'] = { ...EACH_MILL['drill-stock'], Depth: 'The stock sets the depth of the holes (to check).' };
 
 // OCR spellings that are real labels of the field: same line as the clean one.
 const SAME = {
