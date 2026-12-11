@@ -346,7 +346,7 @@ function windowBody(op, d, win, live) {
   return html`<div class="page-body win-page">
     <div class="page-intro"><div>
       <h2>The ${d.name} window</h2>
-      <p>${live ? `Everything about this toolpath, in the window you know: the Mastercam 2025 window rebuilt control by control, every page of the tree. Open the drop-downs and tick the boxes: the fields switch on and off${SWITCHER[op.id] ? `, and changing ${SWITCHER[op.id]} changes the page,` : ''} like in Mastercam. Point at a setting (tap on a phone) and the card beside the window (under it on a phone) gives it all: what it does, when to change it, starting values, what to do at the machine, the mistakes people make, the drawing, and what changes in other Mastercam versions.`
+      <p>${live ? `Everything about this toolpath, in the window you know: the Mastercam 2025 window rebuilt control by control, every page of the tree. Open the drop-downs and tick the boxes: the fields switch on and off${SWITCHER[op.id] ? `, and changing ${SWITCHER[op.id]} changes the page,` : ''} like in Mastercam. Point at a setting (tap on a phone or tablet) and its card gives it all: what it does, when to change it, starting values, what to do at the machine, the mistakes people make, the drawing, and what changes in other Mastercam versions.`
         : "The real Mastercam 2025 window, every page in Mastercam's order. Point at a field (tap on a phone) and it tells you what it does, what to do at the machine and the usual mistake. Pages whose content changes with a dropdown have a switch above the picture."}</p>
       ${other}
     </div></div>

@@ -673,18 +673,18 @@ body {
 .op-machine .summary { color: var(--ink-2); }
 .page-meter { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 10px; margin-top: 18px; font-size: var(--t-xs); color: var(--ink-3); }
 .meter { display: flex; gap: 3px; min-width: 0; max-width: 100%; }
-.meter i { flex: 0 1 18px; min-width: 5px; height: 6px; border-radius: 2px; background: #2b3c49; }
+.meter i { width: 18px; flex: 0 1 auto; min-width: 5px; height: 6px; border-radius: 2px; background: #2b3c49; }
 .meter i.on { background: var(--gd); }
 .meter i.cur { box-shadow: 0 0 0 1px var(--ink-2); }
 .op-brief { padding: 0 2px; }
 .op-brief .use-avoid { margin-top: 0; }
 
 @media (max-width: 1100px) {
-  .op-machine .machine-body { grid-template-columns: 1fr; }
+  .op-machine .machine-body { grid-template-columns: minmax(0, 1fr); }
   .op-machine .screen { max-width: 620px; }
 }
 @media (max-width: 900px) {
-  .machine-body { grid-template-columns: 1fr; gap: 20px; padding: 20px 16px 16px; }
+  .machine-body { grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 20px 16px 16px; }
   .hero.machine h1 { font-size: var(--t-3xl); }
 }
 @media (max-width: 640px) {
@@ -924,7 +924,7 @@ a.op-chip:hover { text-decoration: underline; }
 .c-surf { fill: color-mix(in srgb, var(--feed) 18%, transparent); stroke: var(--feed); stroke-width: 1.6; stroke-linejoin: round; }
 
 /* Design (CAD) */
-.cad-head .machine-body { grid-template-columns: 1fr; gap: 18px; }
+.cad-head .machine-body { grid-template-columns: minmax(0, 1fr); gap: 18px; }
 .cad-head h1 { font-size: var(--t-3xl); margin-bottom: 8px; }
 .cad-head .summary { color: var(--ink-2); max-width: 70ch; }
 .cad-head .head-actions { margin-top: 16px; }
@@ -991,7 +991,7 @@ html.big-text .v-label, html.big-text .v-label-strong { font-size: 14px; }
   .main { margin: 0 !important; } .content { padding: 0 !important; max-width: none !important; }
   .machine, .part-head { background: #fff !important; color: #000 !important; border: 1px solid #000; box-shadow: none; }
   .machine *, .machine h1 { color: #000 !important; }
-  .machine-body { grid-template-columns: 1fr !important; padding: 8px 12px !important; }
+  .machine-body { grid-template-columns: minmax(0, 1fr) !important; padding: 8px 12px !important; }
   .counters { background: none; }
   .part-layout { grid-template-columns: 1.4fr 1fr !important; gap: 16px; }
   .drawing-wrap { border: 1px solid #000; break-inside: avoid; }
@@ -1361,11 +1361,11 @@ body.side-hidden .content { padding-top: 64px; margin-inline: auto; }
 .tl-calc { flex: none; font-size: var(--t-sm); white-space: nowrap; }
 .tl-use { border-top: 1px solid var(--line-soft); padding-top: 8px; }
 .tl-job { margin: 0 0 6px; font-size: var(--t-sm); display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
-.tl-data { display: grid; grid-template-columns: repeat(auto-fit, minmax(58px, 1fr)); gap: 6px; margin: 0; }
+.tl-data { display: grid; grid-template-columns: repeat(auto-fit, minmax(66px, 1fr)); gap: 6px; margin: 0; }
 .tl-data div { background: var(--line-soft); border-radius: 4px; padding: 4px 7px; min-width: 0; }
 .tl-data dt { font-size: var(--t-xs); color: var(--ink-2); }
-.tl-data dd { margin: 0; font: 600 1.05rem/1.25 'Barlow Condensed', sans-serif; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.tl-data small { display: block; font: 400 var(--t-xs)/1.2 'Barlow', sans-serif; color: var(--ink-2); }
+.tl-data dd { margin: 0; font: 600 1.05rem/1.25 'Barlow Condensed', sans-serif; font-variant-numeric: tabular-nums; }
+.tl-data small { display: block; font: 400 var(--t-xs)/1.2 'Barlow', sans-serif; color: var(--ink-2); white-space: normal; }
 .tl-data .hl { background: var(--feed-soft); }
 .tl-data .hl dd { color: var(--feed); }
 .tl-data .capped dd small { color: var(--rapid); }
