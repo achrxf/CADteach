@@ -111,7 +111,7 @@ const modelCard = (p) => {
     <span class="part-info">
       <strong><a class="card-link" href="#/practice/model-${p.n}">${p.name}</a>${p.test ? html` <span class="tier tier-2">test</span>` : ''}</strong>
       ${p.test ? html`<span class="muted">No hints: you pick the toolpaths</span>` : chips(ops)}
-      <span class="part-meta">${p.mat} · ${modelSize(p)} mm · ${m.feats.length} features${typeof m.ops === 'number' ? ` · ${m.ops} operations` : ''}</span>
+      <span class="part-meta">${p.mat} · ${modelSize(p)} mm · ${m.feats.length} features${typeof opsOf(p) === 'number' ? ` · ${opsOf(p)} operations` : ''}</span>
       <span class="card-dl"><a href="parts/user/${p.id}.step" download="${modelFile(p)}">⬇ STEP</a></span>
     </span>
   </article>`;
@@ -136,7 +136,9 @@ const singleCard = (p) => p.n ? html`<article class="part-card" data-group="${gr
     </span>
   </article>`;
 const singleOp = (p) => (p.n ? p.op : p.ops[0]);
-const opsN = (p) => { const m = modelOf(p.n); return typeof m?.ops === 'number' ? m.ops : 99; };
+// operations of a model job: its plan's steps (the counter, the list and the plan agree)
+const opsOf = (p) => { const m = modelOf(p.n); return m ? curatedPlan(p, m)?.length ?? m.ops : undefined; };
+const opsN = (p) => { const n = opsOf(p); return typeof n === 'number' ? n : 99; };
 export const shopJobs = () => stepParts.filter((p) => p.level !== 'single');
 export const singleParts = () => [...parts.filter((p) => p.level === 'single'), ...stepParts.filter((p) => p.level === 'single')];
 
@@ -351,6 +353,57 @@ function toolList(tools, matId, maxRpm, { intro = '' } = {}) {
     <div class="tl-grid">${cards}</div>
   </section>`;
 }
+// The plan of a model job from its lettered features (what the drawing table says), so the plan, the tool list and the
+// table agree. Each "a + b" in a feature's toolpath text is one operation, like the Operations counter. Test parts
+// (no toolpaths written) keep the plan worked out from the analysed model.
+const PITCH = { 2: 0.4, 2.5: 0.45, 3: 0.5, 4: 0.7, 5: 0.8, 6: 1, 8: 1.25, 10: 1.5, 12: 1.75, 14: 2, 16: 2, 20: 2.5 };
+const STDD = [2, 3, 4, 5, 6, 8, 10, 12, 16, 20];
+const CLEAR = { 2: 2.4, 2.5: 2.9, 3: 3.4, 4: 4.5, 5: 5.5, 6: 6.6, 8: 9, 10: 11, 12: 13.5, 16: 17.5, 20: 22 }; // clearance holes, medium fit
+const fitD = (max) => [...STDD].reverse().find((d) => d <= max) || 2;
+const fmtD = (x) => String(Math.round(x * 100) / 100);
+const OP_RANK = { facing: 0, 'dynamic-mill': 1, 'area-mill': 1, 'peel-mill': 1, pocket: 1, 'slot-mill': 1, 'fbm-mill': 1, contour: 2, 'dynamic-contour': 2, 'blend-mill': 2, 'swept-2d': 3, 'swept-3d': 3, revolved: 3, lofted: 3, ruled: 3, coons: 3, drill: 4, 'advanced-drill': 4, 'fbm-drill': 4, 'process-hole': 4, 'circle-mill': 4, 'helix-bore': 4, 'thread-mill': 4, 'chamfer-drill': 5, 'model-chamfer': 5, engrave: 6 };
+const EXTRA_OPS = [[/advanced drill/i, 'advanced-drill'], [/process hole/i, 'process-hole'], [/fbm drill/i, 'fbm-drill'], [/fbm mill/i, 'fbm-mill'], [/swept 3d/i, 'swept-3d'], [/coons/i, 'coons'], [/start hole/i, 'drill']];
+function curatedPlan(p, m) {
+  if (p.test || !m.feats.length || m.feats.some((f) => /^Test\b/.test(f[5]))) return null;
+  const [X, Y] = p.size, top = m.stock[3];
+  const steps = [{ op: 'facing', tool: `Ø${Math.max(X, Y) > 130 ? 63 : 50} face mill`, what: `Face the top flat: ${top} mm of stock to take off`, rank: 0 }];
+  m.feats.forEach(([L, , , , name, how], fi) => {
+    const big = Math.max(0, ...[...name.matchAll(/Ø\s*([\d.]+)/g)].map((x) => +x[1]));
+    const M = name.match(/\bM(\d+(?:\.\d+)?)/), cb = !/\btap|thread/i.test(how);
+    const ds = [...name.matchAll(/Ø\s*([\d.]+)/g)].map((x) => +x[1]), thru = +(name.match(/Ø\s*([\d.]+)\s*(?:thru|through)/) || [])[1];
+    const first = (M && cb && CLEAR[M[1]]) || thru || (ds.length ? Math.min(...ds) : 0);
+    const tapDrill = M ? +M[1] - (PITCH[M[1]] || 0) : 0;
+    const parts = how.split(/\s\+\s/);
+    const later = (k, re) => parts.slice(k + 1).some((x) => re.test(x));
+    const rank = Math.min(...parts.map((x) => OP_RANK[opOfText(x)] ?? 2)) + (/^outside/i.test(name) ? 6.5 : 0);
+    parts.forEach((part, k) => {
+      const head = part.split(/,|\s—\s|\(/)[0];
+      const op = (/transform/i.test(part) && k && steps[steps.length - 1].op) || (/fine bore|g76/i.test(head) && 'drill') || (/^\s*2D chamfer/i.test(head) && 'contour') || opOfText(head) || opOfText(part) || opsInText(how)[0] || 'contour';
+      const d = +(part.match(/Ø\s*([\d.]+)/) || [])[1] || 0;
+      let tool;
+      if (/transform/i.test(part) && k) tool = steps[steps.length - 1].tool;
+      else if (/chamfer/i.test(head) && !/model chamfer|chamfer drill/i.test(head)) tool = 'Ø10 chamfer mill, 90°';
+      else if (/counterbore|c.bore/i.test(head) && /g82|drill/i.test(head + how) && op === 'drill') tool = `Ø${fmtD(big)} counterbore`;
+      else if (/fine bore|bore bar|boring bar|g76/i.test(head)) tool = `Ø${fmtD(first || big)} boring bar`;
+      else if (/\bspot\b/i.test(head) && !/spot face/i.test(head)) tool = 'Ø10 90° spot drill';
+      else if (/\bface\b|facing/i.test(part) && op === 'facing') tool = d && d < 25 ? `Ø${d} end mill` : d ? `Ø${d} face mill` : steps[0].tool;
+      else if (/\btap\b/i.test(head) && M) tool = `M${M[1]} tap`;
+      else if (op === 'drill' && /ream/i.test(head) && first) tool = `Ø${fmtD(first)} reamer`;
+      else if (op === 'thread-mill') tool = M ? `M${M[1]} thread mill` : 'thread mill';
+      else if (op === 'engrave') tool = /60°/.test(part) ? 'Ø6 engraver, 60°' : 'Ø6 engraver, 90°';
+      else if (op === 'model-chamfer' || op === 'chamfer-drill') tool = 'Ø10 chamfer mill, 90°';
+      else if (op === 'drill' || op === 'advanced-drill' || op === 'process-hole' || op === 'fbm-drill') {
+        const dd = d || (later(k, /\btap\b|thread mill/i) && tapDrill) || (later(k, /ream/i) && first ? first - 0.2 : 0) || (later(k, /fine bore|boring|g76|g8[5-9]|bore #/i) && first ? first - 1 : 0) || first || tapDrill;
+        tool = dd ? `Ø${fmtD(dd)} drill` : (stepPlan(p).find((x) => x.op === 'drill' && !/spot/.test(x.tool)) || { tool: 'Ø8 drill' }).tool;
+      } else if (/ball/i.test(part)) tool = `Ø${d || 6} ball mill`;
+      else if (op === 'circle-mill' || op === 'helix-bore') tool = `Ø${d || fitD(Math.min(Math.max(big, 6) * 0.6, 16))} end mill`;
+      else tool = `Ø${d || (op === 'slot-mill' ? 6 : op === 'pocket' ? 8 : 10)} end mill${/bull/i.test(part) ? ` (bull nose${(part.match(/R[\d.]+/) || [''])[0] ? ' ' + part.match(/R[\d.]+/)[0] : ''})` : ''}`;
+      steps.push({ op, tool, what: `${L} · ${name}${parts.length > 1 ? ` (${k + 1}/${parts.length})` : ''}`, note: k === 0 ? how : '', rank: rank + fi / 1000 + k / 1e5 });
+    });
+  });
+  return steps.sort((a, b) => a.rank - b.rank);
+}
+const opOfText = (t) => (EXTRA_OPS.find(([re]) => re.test(t)) || [])[1] || opsInText(t)[0] || null;
 // The tools a model job uses, numbered in the order they first come up in the plan.
 function modelTools(steps) {
   const out = [];
@@ -388,7 +441,7 @@ const STD_CHECKS = [
 function modelPage(n) {
   const p = stepParts.find((x) => x.n === n), m = modelOf(n);
   if (!p || !m) return { title: 'Not found', html: html`<p class="empty">No practice part ${n}. <a href="#/practice">All practice parts</a></p>` };
-  const ops = modelOps(p), steps = stepPlan(p), ctx = partContext[p.n];
+  const ops = modelOps(p), steps = curatedPlan(p, m) || stepPlan(p).map((s) => (s.op === 'facing' ? { ...s, what: `Face the top flat: ${m.stock[3]} mm of stock to take off` } : s)), ctx = partContext[p.n];
   const LVO = ['beginner', 'intermediate', 'advanced', 'expert'];
   const seq = p.level === 'single' ? stepParts.filter((x) => x.level === 'single') : shopJobs().sort((a, b) => LVO.indexOf(a.level) - LVO.indexOf(b.level));
   const idx = seq.indexOf(p), prev = seq[idx - 1], next = seq[idx + 1];
@@ -407,7 +460,7 @@ function modelPage(n) {
             <dl class="counters job">
               <div><dt>Size mm</dt><dd>${modelSize(p)}</dd></div>
               <div><dt>Features</dt><dd>${m.feats.length}</dd></div>
-              <div><dt>Operations</dt><dd>${typeof m.ops === 'number' ? m.ops : '?'}</dd></div>
+              <div><dt>Operations</dt><dd>${typeof m.ops === 'number' ? steps.length : '?'}</dd></div>
             </dl>
             <div class="head-actions" style="margin-top:18px">
               <a class="btn btn-cycle" href="parts/user/${p.id}.step" download="${modelFile(p)}"><span class="cycle-dot" aria-hidden="true"></span>Download STEP</a>

@@ -9,6 +9,8 @@ Versions follow `MAJOR.MINOR.PATCH`: a new product area or app platform is a maj
 - Drop-downs with no list of their own find theirs by their words, so every one of them explains its choices.
 - Corrections: CW / CCW helix (CCW = climb with M3 inside a pocket), Blend Mill stepover, the plunge zag angle, Helix Bore finish direction, and per-cycle custom drill parameters.
 - A link to a guide page that does not exist any more opens the window instead of an old page. The page meter no longer pushes the hero text off a phone screen when a toolpath has many pages.
+- **Practice jobs: the plan, the tool list and the drawing table now agree.** The plan used to be guessed from the analysed model, so it could miss the star pocket on the coaster or call a groove a Ø82 bore. It is now built from the lettered features (each “a + b” is one operation): the right drill for each tap and thread, clearance drills for counterbored screws, a boring bar for fine bores, a chamfer mill for 2D chamfers, and the real stock on the top face. The Operations counter counts those steps.
+- Tool cards: values no longer spill out of their boxes (“12,000 rpm max”, “1.65 × 1.65”); boring bars and counterbores get boring and counterboring data.
 - Practice shop jobs are listed easiest first in each level, with the no-hint tests last. The About page, home and Mastercam windows texts say what the app covers today (2D and 3D Mill, live windows); the roadmap drops what is done.
 
 ## 2.4.0 — 2026-12-11

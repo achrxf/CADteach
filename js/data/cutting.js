@@ -21,6 +21,8 @@ export function parseTool(s) {
   const kind = /face mill/i.test(s) ? 'face'
     : /\btap\b/i.test(s) && !/drill/i.test(s) ? 'tap'
     : /reamer/i.test(s) && !/drill/i.test(s) ? 'reamer'
+    : /boring bar/i.test(s) ? 'bore'
+    : /counterbore/i.test(s) ? 'counterbore'
     : /countersink/i.test(s) ? 'chamfer'
     : /spot/i.test(s) ? 'spot'
     : /thread mill/i.test(s) ? 'thread'
@@ -39,7 +41,7 @@ const soft = (m) => m.iso === 'N' || m.iso === 'O';
 // The job a tool does in one step, from the toolpath and the step text.
 export function strategy(op, what = '', kind = 'endmill') {
   if (kind === 'face') return 'face';
-  if (kind === 'tap' || kind === 'reamer' || kind === 'drill' || kind === 'spot' || kind === 'engrave' || kind === 'chamfer' || kind === 'thread' || kind === 'round') return kind;
+  if (kind === 'tap' || kind === 'reamer' || kind === 'drill' || kind === 'spot' || kind === 'engrave' || kind === 'chamfer' || kind === 'thread' || kind === 'round' || kind === 'bore' || kind === 'counterbore') return kind;
   if (kind === 'ball') return 'ball';
   if (/^(dynamic|peel|area-mill|opti|blend)/.test(op)) return 'dynamic';
   if (/finish/i.test(what)) return 'finish';
