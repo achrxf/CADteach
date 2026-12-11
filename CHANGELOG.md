@@ -2,6 +2,14 @@
 
 Versions follow `MAJOR.MINOR.PATCH`: a new product area or app platform is a major version, new toolpaths or tools are minor, fixes and content corrections are patches.
 
+## 2.4.0 — 2026-12-11
+
+- **The whole 2D Mill menu now teaches in its live Mastercam window, like Contour.** Facing, Pocket, Slot Mill, Blend Mill, Dynamic Mill, Dynamic Contour, Area Mill, Peel Mill, Model Chamfer, Drill, Chamfer Drill, Advanced Drill, Circle Mill, Helix Bore and Thread Mill each open on their real 2025 window, page tree and all. Their guide pages and setting links open the window on that page with the setting picked.
+- Pages whose content changes with a choice change here too: Pocket type (Standard, Facing, Island facing, Remachining, Open), the Facing cutting methods, the Pocket entry (Off / Ramp / Helix) and the Drill cycles each show their own fields. Tick boxes switch their fields on and off. A page that is off gets the red mark in the tree.
+- Every control has its own line (about 200 new ones): stepovers, entry helix and ramp, trochoidal loops, micro lift, corner pretreatment, rest material, thin walls, tip comp on drills, thread hand and direction, and the rest.
+- Every drop-down and group of option buttons lists its choices with a line each, the same way as Contour: compensation, Tip / Center, roll corners, Stay inside / From outside, By region / By depth, the eight drill cycles, the seven dynamic entry methods, Absolute / Incremental heights, ID / OD threads…
+- Still on the old layout: Engrave, the wireframe toolpaths (Swept, Revolved, Lofted, Ruled) and FBM Mill / FBM Drill.
+
 ## 2.3.1 — 2026-12-10
 
 - **One thing at a time in the Contour window.** Pointing at or clicking a control used to light up every box that shared its explanation (all the Lead In/Out fields at once, say) and show the whole group's text. Now each control is paired with its own label — "Length 100.0 % 20.0" is one setting, a tick box goes with its words, a box under a label goes with it — and only that lights up.

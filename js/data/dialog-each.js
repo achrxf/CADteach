@@ -1,5 +1,7 @@
 // One line per label for the dialog fields that group several boxes under one explanation:
 // what THAT box does. The group text in dialog-fields.js stays as the context under it.
+import { EACH_MILL } from './dialog-each-mill.js';
+
 export const EACH = {
   'rotary-tabbed': {
     'Rotary axis positioning': 'Turn the rotary axis to face the tool plane, then cut 3-axis there (indexing).',
@@ -395,3 +397,6 @@ export const EACH = {
     'Unroll tolerance': 'How closely the wrap follows the cylinder.',
   },
 };
+
+// 2D Mill live-window lines: added where this file has nothing for that label.
+for (const [f, m] of Object.entries(EACH_MILL)) EACH[f] = { ...m, ...EACH[f] };

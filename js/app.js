@@ -22,7 +22,7 @@ import { DIALOGS } from './data/dialogs.js';
 import { cadTabs } from './data/cad.js';
 import { selectGuides } from './data/select.js';
 
-export const APP_VERSION = '2.3.1';
+export const APP_VERSION = '2.4.0';
 
 // ---------- theme ----------
 const applyTheme = (th) => {

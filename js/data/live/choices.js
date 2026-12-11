@@ -249,7 +249,12 @@ const COOLW = {
   },
 };
 
+// generated windows: their drop-downs and option groups get their choices from field-choices.js at run time
+const RUNTIME = {};
+export const registerChoices = (key, c) => { RUNTIME[key] = c; };
+
 export function choicesFor(key) {
+  if (RUNTIME[key]) return RUNTIME[key];
   if (CHOICES[key]) return CHOICES[key];
   if (/-mode$/.test(key)) return { o: HT };
   if (/-line$/.test(key)) return LINE;
