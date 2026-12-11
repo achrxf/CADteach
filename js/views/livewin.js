@@ -410,6 +410,13 @@ export function liveWindow(op, params, deep = {}) {
           });
           if (host) { units.splice(units.indexOf(u), 1); join(host, i); }
         });
+        // a drop-down with no words of its own takes the free line just above it ("Adjustments to remaining stock:")
+        units.forEach((u) => {
+          const c = items[u.i];
+          if (c[0] !== 'co' || c.o?.label || u.m.some((m) => items[m][0] === 't')) return;
+          const j = items.findIndex((t, k) => words(t) && !uOf[k] && vis[k] && c[2] - t[2] > 4 && c[2] - t[2] <= 30 && t[1] >= c[1] - 60 && t[1] <= c[1] + 10);
+          if (j >= 0) join(u, j);
+        });
         // left-over words with a field of their own ("Origin", "Reference points") explain themselves; "%" joins its row
         items.forEach((it, i) => {
           if (it[0] !== 't' || uOf[i] || !vis[i]) return;
@@ -468,7 +475,23 @@ export function liveWindow(op, params, deep = {}) {
       const light = (u, cls) => { pageEl.querySelectorAll('.' + cls).forEach((n) => n.classList.remove(cls)); u?.m.forEach((m) => els[m]?.classList.add(cls)); };
       // generated pages: a drop-down captured with one value gets its real list, option groups their texts
       const cslug = (x) => String(x).toLowerCase().replace(/[^a-z0-9]+/g, '');
-      const fcFor = (u) => { const f = unitF(u); if (!f) return null; return FIELD_CHOICES[`${f.fid}:${cslug(u.label)}`] || FIELD_CHOICES[f.fid] || null; };
+      // the list that holds these words best (a drop-down's value, a group's option texts): when the field found for
+      // the control has no list of its own, the words say which list it is ("Incremental" → the height modes)
+      const byWords = (texts, need) => {
+        let best = null, bn = 0;
+        for (const fc of Object.values(FIELD_CHOICES)) {
+          if (fc.opts.length < 2) continue;
+          const n = texts.filter((t) => fc.opts.some(([o]) => cslug(o) === cslug(t || ''))).length;
+          if (n > bn) { bn = n; best = fc; }
+        }
+        return bn >= need ? best : null;
+      };
+      const fcFor = (u) => {
+        const f = unitF(u), raw = fids[u.i], it = items[u.i];
+        for (const x of [f, raw]) { if (!x) continue; const fc = FIELD_CHOICES[`${x.fid}:${cslug(u.label)}`] || FIELD_CHOICES[x.fid]; if (fc && (it[0] !== 'co' || (it.o.opts?.length || 0) > 1 || !it.o.opts?.[0]?.[0] || findOpt(fc.opts, it.o.opts[0][0]))) return fc; }
+        if (it[0] === 'co' && it.o?.opts?.length === 1 && it.o.opts[0][0]) return byWords([it.o.opts[0][0]], 1);
+        return null;
+      };
       const asChoices = (fc, map = (v) => v) => ({ viz: fc.viz, o: Object.fromEntries(fc.opts.map(([t, v, one, more]) => [map(v), [one || '', more || '', t]])) });
       // the control's words (OCR, may be a letter off) against the choice texts
       const findOpt = (opts, w) => {
@@ -498,8 +521,13 @@ export function liveWindow(op, params, deep = {}) {
             CHOICES_SEEN.add(it.o.id);
           }
         });
-        for (const [g, { fcs, rbs }] of Object.entries(groups)) {
-          if (CHOICES_SEEN.has(g) || !fcs.length) continue;
+        for (const [g, { fcs: fcs0, rbs }] of Object.entries(groups)) {
+          if (CHOICES_SEEN.has(g)) continue;
+          const texts = rbs.map(([rb, ul]) => rb[3] || ul);
+          const cover = (l) => texts.filter((t) => findOpt(l.flatMap((fc) => fc.opts), t)).length;
+          const alt = byWords(texts, 2);
+          const fcs = fcs0.length && cover(fcs0) >= Math.min(2, texts.length) ? fcs0 : alt ? [alt] : fcs0;
+          if (!fcs.length) continue;
           const opts = fcs.flatMap((fc) => fc.opts), viz = fcs.find((fc) => fc.viz)?.viz;
           const o = {}, vm = {};
           for (const [rb, ul] of rbs) {

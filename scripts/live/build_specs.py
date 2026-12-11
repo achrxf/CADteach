@@ -66,6 +66,13 @@ PATCH = {
                         (None, None, {'k': 't', 'x': 772, 'y': 312, 'w': 7, 'h': 9, 'text': '=', 'dis': False})],
     # the Island facing frame runs under its picture on the right
     'dynamic_depth': [(None, None, {'k': 'gb', 'x': 486, 'y': 407, 'w': 495, 'h': 128})],
+    'drill_stock': [(639, 169, {'k': 'box', 'x': 639, 'y': 169, 'w': 120, 'h': 21, 'arrow': True, 'val': '', 'dis': True, 'grey': True})],
+    'drill_hole-segments': [(None, None, {'k': 'box', 'x': 578, 'y': 96, 'w': 262, 'h': 19, 'arrow': True, 'val': '', 'dis': True, 'grey': True})],
+    # Segment manual entry: Comment / Code are plain white boxes with a faint border
+    'advanced-drill_cut': [(None, None, {'k': 'ed', 'x': 892, 'y': 368, 'w': 191, 'h': 22, 'val': '', 'dis': False}),
+                           (None, None, {'k': 'ed', 'x': 892, 'y': 395, 'w': 191, 'h': 22, 'val': '', 'dis': False})],
+    'circle_roughing': [(706, 212, {'k': 'box', 'x': 706, 'y': 212, 'w': 58, 'h': 21, 'grey': True, 'arrow': False, 'val': '9.0', 'dis': True})],
+    'dynamic_cut': [(700, 157, {'k': 'box', 'x': 700, 'y': 157, 'w': 58, 'h': 21, 'val': '2870.14', 'dis': True, 'grey': True, 'arrow': False})],
     'drill_linking': [(908, 649, None), (895, 649, {'k': 't', 'x': 895, 'y': 649, 'w': 42, 'h': 9, 'text': 'Absolute', 'dis': True})],
 }
 
@@ -74,6 +81,7 @@ PATCH = {
 PICTURE = {
     'pocket_cut_remachining': [(824, 160, 222, 118)],
     # » « ⇄ between Entry and Exit, and again for Adjust start / end (light borders, OCR read their icons as letters)
+    'advanced-drill_cut': [(1033, 555, 23, 22, 'ib'), (1061, 555, 23, 22, 'ib')],
     'hst_finish-lead': [(763, 334, 24, 21, 'ib'), (763, 364, 24, 21, 'ib'), (763, 394, 24, 21, 'ib'),
                         (763, 498, 24, 21, 'ib'), (763, 524, 24, 21, 'ib'), (763, 552, 24, 21, 'ib')],
 }
@@ -360,7 +368,7 @@ def to_items(det, raw, rawkey, pslug):
     if rawkey in ('hst_linking', 'drill_linking') or rawkey.startswith('holes_linking'):
         det = plane_ticks(det, os.path.join(raw, rawkey + '.jpg'))
     for d in det:
-        if d['k'] == 't':
+        if d['k'] == 't' and not re.match(r'\d-Drill parameter #\d+$', d['text']):
             d['text'] = fix_label(d['text'])
             d['text'] = AFTER.get((rawkey.split('_')[0], d['text']), d['text'])
         elif d['k'] == 'bt' and d.get('val'):
@@ -434,6 +442,9 @@ def to_items(det, raw, rawkey, pslug):
     for d in det:
         if d['k'] == 'im' and d['w'] <= 9 and 26 <= d['h'] <= 31:
             d['x'] -= 11; d['w'] = 30
+    # a scrap of picture lying on a line of text is part of the letters
+    txt = [d for d in det if d['k'] == 't']
+    det = [d for d in det if not (d['k'] == 'im' and d['w'] * d['h'] < 400 and any(t['x'] - 2 <= d['x'] and d['x'] + d['w'] <= t['x'] + t['w'] + 2 and t['y'] - 4 <= d['y'] and d['y'] + d['h'] <= t['y'] + t['h'] + 5 for t in txt))]
     # a figure standing alone under / over a box of the same column is a white box whose faint border was missed
     for t in [d for d in det if d['k'] == 't' and re.fullmatch(r'-?[\d.]+', d['text'])]:
         cy = t['y'] + t['h'] / 2
@@ -450,7 +461,8 @@ def to_items(det, raw, rawkey, pslug):
         for b_ in bx:
             if a_ is b_ or id(a_) in gone or id(b_) in gone:
                 continue
-            if abs(a_['x'] - b_['x']) <= 3 and abs(a_['y'] - b_['y']) <= 3 and len(str(a_.get('val', ''))) >= len(str(b_.get('val', ''))):
+            ov = min(a_['x'] + a_['w'], b_['x'] + b_['w']) - max(a_['x'], b_['x'])
+            if abs(a_['y'] - b_['y']) <= 3 and ov >= 0.4 * min(a_['w'], b_['w']) and len(str(a_.get('val', ''))) >= len(str(b_.get('val', ''))):
                 gone.add(id(b_))
     det = [d for d in det if id(d) not in gone]
     # a grey box walked too far right: stop it at the next thing on its row, or inside its frame
@@ -524,8 +536,9 @@ def to_items(det, raw, rawkey, pslug):
             while xr < min(G.shape[1] - 2, t['x'] + 320) and G[yt + 1, xr + 1] >= 243:
                 xr += 1
             mark = G[yt + 4:yb - 3, max(xr - 22, t['x'] + t['w'] + 2):xr]
-            arrow = (mark < 225).sum() >= 4
-            t.update({'k': 'box', 'arrow': arrow, 'x': xl, 'y': yt, 'w': xr - xl + 1, 'h': yb - yt + 1, 'val': t['text'], 'dis': True, 'grey': True})
+            if (mark < 225).sum() < 4:
+                continue  # grey words on a light strip with no chevron: plain text ("No Shape Defined")
+            t.update({'k': 'box', 'arrow': True, 'x': xl, 'y': yt, 'w': xr - xl + 1, 'h': yb - yt + 1, 'val': t['text'], 'dis': True, 'grey': True})
             continue
         # the right end: a chevron (grey marks) inside the light area means a drop-down
         mark = G[y0 + 3:y1 - 2, x1:x1 + 14]  # a chevron is a few grey marks just where the light area ends
@@ -534,8 +547,7 @@ def to_items(det, raw, rawkey, pslug):
             while xr < x1 + 34 and G[y0 + 3:y1 - 2, xr].mean() >= 238:
                 xr += 1
             t.update({'k': 'box', 'arrow': True, 'x': x0 + 1, 'y': y0 + 1, 'w': xr - x0 - 1, 'h': h, 'val': t['text'], 'dis': True, 'grey': True})
-        elif x1 - x0 > t['w'] + 12:
-            t.update({'k': 'box', 'arrow': False, 'x': x0 + 1, 'y': y0 + 1, 'w': x1 - x0 - 1, 'h': h, 'val': t['text'], 'dis': True, 'grey': True})
+
     # a "box" holding words is a button (Show…, Check Collisions); two letters on a small square, a picture button.
     # Read-only results with words (Climb, CW on Thread Mill) stay boxes.
     for d in det:
@@ -780,7 +792,9 @@ def same_pic(pa, pb):
     except OSError:
         return True
     from PIL import ImageChops, ImageStat
-    return ImageStat.Stat(ImageChops.difference(A, B)).mean[0] < 6
+    D = ImageChops.difference(A, B)
+    # same picture = almost no pixel really different (a few dashed lines make another picture)
+    return sum(D.histogram()[40:]) < 0.004 * A.size[0] * A.size[1]
 
 
 TITLES = {'pocket': '2D Toolpaths - Pocket', 'chamfer-drill': '2D Toolpaths - Chamfer Drill'}  # where the title OCR stumbles
