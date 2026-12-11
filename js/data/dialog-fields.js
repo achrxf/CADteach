@@ -19,7 +19,7 @@ def('solid-model', ['Solid model', 'Show'],
   'A solid the toolpath can check against. "Show…" highlights which bodies are selected.', 'Mostly used by Model Chamfer and the hole toolpaths to read depths and avoid the part.');
 def('side-clearance', ['Side clearance', 'Side dearance'], 'Gap the tool keeps from the walls of the selected solid model.', '', '0');
 def('avoidance-model', ['Avoidance model', 'Avoidance geometry', 'Avoidance mode'], 'Geometry the tool must stay away from: clamps, bosses, a finished wall. Picked with the arrow, cleared with the crossed-out button.', 'Pick the vice jaws and clamps as avoidance: cheaper than a crash.');
-def('avoidance-clearance', ['Clearance'], 'How far the tool stays from the avoidance / workholding geometry.', 'A few mm on clamps.', '0', { under: ['Avoidance model', 'Workholding geometry', 'Avoidance geometry'] });
+def('avoidance-clearance', ['Clearance'], 'How far the tool stays from the avoidance / workholding geometry.', 'A few mm on clamps.', '0', { under: ['Avoidance model', 'Workholding geometry', 'Avoidance geometry', 'Avoidance regions'] });
 def('workholding', ['Workholding geometry'], 'Fixture and clamp models the toolpath avoids (they come from the Workholding set-up).', 'Set the workholding once in the machine group and every op can use it.');
 
 // ───────────────────────────── Tool page (also the Toolpath parameters tab of Engrave / wireframe)
@@ -206,7 +206,7 @@ def('min-burial', ['Minimize tool burial', 'Minimize burial'], 'Adds moves so th
 def('remach-overlap-tol', ['Tolerance for remachining and constant overlap spiral'], 'How finely the material between passes is computed for Constant Overlap Spiral and Remachining.', 'Smaller only if you see tiny islands left between passes.', '6.25 %');
 def('spiral-in-out', ['Spiral inside to outside'], 'The spiral starts in the middle and works out to the walls (instead of from the walls in).', 'On: chips go out, tool starts in the helix hole.', 'Off');
 def('roughing-angle', ['Roughing angle'], 'Direction of Zigzag / One Way passes, degrees from X.', 'Along the longest side of the pocket.', '0');
-def('trochoidal', ['Trochoidal cuts', 'Full material only', 'Entire pocket', 'Loop radius', 'Loop spacing'], 'Adds looping (trochoidal) motion where the tool would otherwise cut full width: only there (Full material only) or everywhere. Loop radius and spacing size the loops.', 'Full material only, with a High Speed pattern.', 'Off', { on: ['pocket/roughing'] });
+def('trochoidal', ['Trochoidal cuts', 'Off', 'Full material only', 'Entire pocket', 'Loop radius', 'Loop spacing'], 'Adds looping (trochoidal) motion where the tool would otherwise cut full width: only there (Full material only) or everywhere. Loop radius and spacing size the loops.', 'Full material only, with a High Speed pattern.', 'Off', { on: ['pocket/roughing'] });
 def('corner-smoothing', ['Corner smoothing radius'], 'For the High Speed method: rounds the inside corners of the pattern.', '', '2', { on: ['pocket/roughing'] });
 
 // Entry motion (pocket)
@@ -287,7 +287,7 @@ def('contour-wall', ['Radius of tool that shaped the stock', 'Min toolpath radiu
 def('peel-style', ['Cutting style', 'Dynamic peel'], 'How peel mill moves: dynamic peel (trochoidal) or a plain back-and-forth (other choices: to check).', '', 'Dynamic peel');
 def('extend-entry-exit', ['Extend Entry', 'Extend Exit', 'Additional entry distance', 'Additional exit distance'], 'Starts the cut before the slot and ends it after, by these distances.', 'Open-ended slots.', 'Off');
 def('single-chain', ['Single chain only', 'Align', 'Left', 'Center', 'Right', 'Slot width'], 'With one chain: the slot width, and whether the chain is its left edge, centre or right edge.', '', 'Center', { on: ['peel/'] });
-def('blend-cut', ['First pass feed', 'Max. stepover', 'Across', 'Along', '% of stepover'], 'Blend Mill passes morph from one chain to the other: across (passes run between the chains) or along (parallel to them), the max stepover, and the first pass feed.', 'Across for most channels.', 'Across', { on: ['blend/'] });
+def('blend-cut', ['Distance', 'First pass feed', 'Max. stepover', 'Across', 'Along', '% of stepover'], 'Blend Mill passes morph from one chain to the other: across (passes run between the chains) or along (parallel to them), the max stepover, and the first pass feed.', 'Across for most channels.', 'Across', { on: ['blend/'] });
 
 // ───────────────────────────── Engrave
 def('engrave-tabs', ['Toolpath parameters', 'Engraving parameters', 'Roughing/Finishing'], 'The three tabs of the Engrave dialog: the tool, the heights and cutting settings, and the rough/finish strategy.', '', '', { on: ['engrave/'] });
@@ -315,7 +315,9 @@ def('peck', ['First peck', 'Peck', 'Subsequent peck', 'Peck clearance', 'Retract
 def('dwell', ['Dwell'], 'Pause at the bottom of the hole (P, in seconds or ms depending on the post).', '0.2–0.5 s for counterbores and spot drills.', '0');
 def('shift', ['Shift'], 'For Fine Bore: how far the bar moves off the wall after the spindle orients, before rapiding out.', '0.2–0.3 mm.', '0');
 def('custom-drill', ['Apply custom drill parameters', 'Drill parameter', 'AutoDrill parameter', 'Drill parameter #10', 'parameter #10', 'parameter #3', 'parameter #5', 'parameter #7', 'parameter #8', 'parameter #2'], 'Ten extra values sent to the post for custom cycles. They do nothing unless your post reads them.', 'Only when the post documentation says so.', 'Off');
-def('drill-stock', ['Use Stock', 'Define stock from', 'Stock Model', 'Stock Setup', 'Use stock definition for', 'Feed position', 'Both'], 'Uses the stock (stock model or stock setup) to set where feeding starts and / or the depth, so drilling starts at the real stock top.', 'On with a stock model of an uneven casting.', 'Off', { on: ['drill/stock'] });
+// the ten boxes as each cycle labels them: "2-Drill parameter #4" = cycle 2 (Peck), parameter 4
+for (let c = 1; c <= 8; c++) for (let n = 1; n <= 10; n++) F['custom-drill'].l.push(`${c}-Drill parameter #${n}`);
+def('drill-stock', ['Depth', 'Use Stock', 'Define stock from', 'Stock Model', 'Stock Setup', 'Use stock definition for', 'Feed position', 'Both'], 'Uses the stock (stock model or stock setup) to set where feeding starts and / or the depth, so drilling starts at the real stock top.', 'On with a stock model of an uneven casting.', 'Off', { on: ['drill/stock'] });
 def('tool-axis', ['Output format', 'Tool axis control', 'Plane', 'Backplot rotary axis', 'X axis'], 'Output format: 3 axis, 4 axis or 5 axis for this hole op, how the tool axis is controlled (by the plane, or by lines), and which rotary axis the backplot uses.', '3 axis for a 3-axis mill.', '3 axis', { on: ['drill/tool-axis'] });
 def('limits', ['X axis', 'Y axis', 'Z axis', 'Minimum', 'Maximum', 'Limit actions', 'DELETE motion that exceeds limits', 'MODIFY motion that exceeds limits'], 'Axis limits for this op: motion outside them is deleted or clipped to the limit.', 'Keep moves inside the travel of a small machine.', 'Off', { on: ['drill/limits'] });
 def('hole-segments', ['Hole type', 'Active Segments', 'Segment', 'Major', 'Taper', 'Length'], 'For solid holes: the segments of the picked hole (diameter, taper, length) and the hole type. The op machines the active segments.', '', '', { on: ['drill/hole-segments'] });
