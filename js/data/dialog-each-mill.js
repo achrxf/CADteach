@@ -17,7 +17,7 @@ export const EACH_MILL = {
     'Max. stepover': 'Biggest gap allowed between two passes. Blend passes fan out where the chains spread apart.',
     'Across': 'Passes run from one chain to the other, crossing the channel.',
     'Along': 'Passes run alongside the chains, morphing from the first to the second.',
-    '% of stepover': 'The same max stepover typed as a % of the tool diameter.',
+    '% of stepover': 'With Along: the same gap as a % of the max stepover above (greyed with Across).',
   },
   'chain-preview': {
     'Preview chains': 'Draw the picked regions on screen, coloured by type, before you calculate.',
@@ -78,7 +78,7 @@ export const EACH_MILL = {
   },
   'entry-direction': {
     'Direction': 'Which way the helix turns.',
-    'CCW': 'Counter-clockwise helix.',
+    'CCW': 'Counter-clockwise helix (G3): climb on the helix wall with an M3 spindle.',
     'Entry feed rate': 'Which feed the entry runs at.',
     'Plunge rate': 'Use the plunge rate for the helix or ramp.',
     'Feed rate': 'Use the cutting feed for the helix or ramp.',
@@ -206,7 +206,7 @@ export const EACH_MILL = {
   'plunge-angle': {
     'Plunge angle': 'How steep the helix or ramp goes down.',
     'Plunge zig angle': 'Angle on the down leg of the ramp.',
-    'Plunge zag angle': 'Angle on the way back (90° = straight back, no drop).',
+    'Plunge zag angle': 'Angle on the way back along the ramp. Same as the zig angle = it drops evenly both ways.',
   },
   'pocket-linearize': { 'Linearization tolerance': 'How close the lines stay to the arcs when arcs have to be broken up.' },
   'ramp-angles': {
@@ -323,7 +323,7 @@ EACH_MILL['slot-finish']['Spring passes'] = 'Extra passes at the same size to ta
 EACH_MILL['custom-drill']['Drill parameter #10'] = 'Custom value #10 for this cycle. Only does something if your post reads it.';
 EACH_MILL['m3-stepover-dyn'] = { ...EACH_MILL['m3-stepover-dyn'], 'Maximize engagement': 'Keep the cutter as loaded as the stepover allows, so it spends less time in thin, rubbing cuts (to check on your part).' };
 EACH_MILL['finish-passes-count'] = { ...EACH_MILL['finish-passes-count'], 'Number of passes': 'How many finish passes along the wall.' };
-EACH_MILL['blend-cut'].Distance = 'Gap between passes across the channel, as a distance.';
+EACH_MILL['blend-cut'].Distance = 'With Along: the gap between passes as a distance (greyed with Across).';
 EACH_MILL['drill-stock'] = { ...EACH_MILL['drill-stock'], Depth: 'The stock sets the depth of the holes (to check).' };
 
 EACH_MILL['adv-adjust'] = { ...EACH_MILL['adv-adjust'], Type: 'How this segment is pecked: not at all, or by the peck values below (to check).' };

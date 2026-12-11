@@ -191,6 +191,7 @@ export const EACH = {
     'Multi Pass linking': 'How the tool goes from one pass to the next.',
     'Plunge rate': 'Feed into the next pass.',
     'Rapid': 'Rapid to the next pass.',
+    'Feed rate': 'Feed to the next pass, at the cutting feed.',
   },
   'wire-common': {
     'Across cut distance': 'Distance between passes across the shape. This sets the scallop: small for finish.',

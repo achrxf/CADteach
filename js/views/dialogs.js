@@ -24,7 +24,7 @@ const firstVariant = (pk) => (VARIANTS[pk] ? VARIANTS[pk].options.find(([, v]) =
 
 // The label to show for a hotspot: the exact label Mastercam prints there when we know it.
 // Some labels in dialog-fields.js are OCR spellings kept so the matcher finds the box: never show those.
-const OCR_SPELLING = /^Stock t CO$|dearance|^Ostop$|^Bld o|rough ster$|^Gouae|^Oclimb|^OConv|^Cyde$|^Clockw$|^Counte$|^First-peck|^Retrack|^Rigid$/;
+const OCR_SPELLING = /^Stock t CO$|dearance|^Ostop$|^Bld o|rough ster$|^Gouae|^Oclimb|^OConv|^Cyde$|^Clockw$|^Counte$|^First-peck|^Retrack|^Rigid$|^flumber|^Plungerate$|smailer|dockwise|^Propertes|Maxirnum|^Distributi$|^Seament|^Roughparameters|^Direc$|^distanc$|^Selecte$|arcs int$|^Ooff$/i;
 const clean = (l) => /^[A-Z0-9*#]/.test(l) && l.length >= 3 && !/[@]/.test(l) && !OCR_SPELLING.test(l);
 const labelOf = (fid, li) => {
   const f = FIELDS[fid];
@@ -185,8 +185,8 @@ function index() {
     html: html`
       <header class="dlg-hero">
         <h1 class="page-title">Mastercam windows</h1>
-        <p class="lede">Every 2D toolpath window from Mastercam 2025, page by page, as you see it on your screen. Each one also lives in its toolpath guide, under the Mastercam window tab. Point at a field (tap it on a phone) and it tells you what it does, when to change it and what people get wrong.</p>
-        <dl class="counters dlg-counters"><div><dt>Toolpath windows</dt><dd>${DIALOGS.length}</dd></div><div><dt>Pages</dt><dd>${allPages}</dd></div><div><dt>Fields explained</dt><dd>${allFields}</dd></div></dl>
+        <p class="lede">Every 2D and 3D Mill toolpath window from Mastercam 2025, page by page, as you see it on your screen. Each one also lives in its toolpath guide, under the Mastercam window tab. Point at a field (tap it on a phone) and it tells you what it does, when to change it and what people get wrong.</p>
+        <dl class="counters dlg-counters"><div><dt>Toolpath windows</dt><dd>${DIALOGS.length}</dd></div><div><dt>Pages</dt><dd>${allPages}</dd></div><div><dt>Fields you can click</dt><dd>${allFields}</dd></div></dl>
         <div class="dlg-find">
           <label for="dlg-q" class="visually-hidden">Find a field</label>
           <span class="dlg-find-ic" aria-hidden="true">${raw(ui.search)}</span>
@@ -201,7 +201,7 @@ function index() {
           <div class="x-grid dlg-grid">
             ${DIALOGS.filter((d) => d.group === g).map((d) => html`<a class="x-card" href="${windowHref(d)}">
               <span class="x-ic">${raw(ui.dialog)}</span>
-              <span class="x-t"><b>${d.name}</b><span>${pagesOf(d).length} pages, ${fieldCount(d)} fields</span></span>
+              <span class="x-t"><b>${d.name}</b><span>${pagesOf(d).length} page${pagesOf(d).length === 1 ? "" : "s"}, ${fieldCount(d)} field${fieldCount(d) === 1 ? "" : "s"}</span></span>
               <span class="x-go" aria-hidden="true">${raw(ui.chev)}</span></a>`)}
           </div>
         </section>`)}

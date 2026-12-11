@@ -34,7 +34,7 @@ export function render() {
         <div class="machine-body">
           <div class="hero-text">
             <h1>Every Mastercam field, explained like you’re at the machine.</h1>
-            <p class="lede">Open a toolpath, flip through its pages like the real dialog, and see what each field does to the part. Values for aluminium, steel and titanium, and the mistakes that end with a scrapped part and a long chat with the shift lead.</p>
+            <p class="lede">Open a toolpath, click through its Mastercam window, and see what each field does to the part. Values for aluminium, steel and titanium, and the mistakes that end with a scrapped part and a long chat with the shift lead.</p>
             <div class="actions">
               <a class="btn btn-cycle" href="#/op/contour"><span class="cycle-dot" aria-hidden="true"></span>Cycle start: Contour</a>
               <button class="btn ghost" type="button" data-search>${t('search')} <kbd>/</kbd></button>

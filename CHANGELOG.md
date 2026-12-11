@@ -2,6 +2,15 @@
 
 Versions follow `MAJOR.MINOR.PATCH`: a new product area or app platform is a major version, new toolpaths or tools are minor, fixes and content corrections are patches.
 
+## 2.4.1 — 2026-12-11
+
+- **Every 2D Mill window checked control by control against the Mastercam 2025 captures.** Greyed drop-downs, read-only boxes, greyed tick boxes and the Plane Display column now look and behave like Mastercam; text the screen reader got wrong is fixed ("Cyde", "Roughing Too!", "0)"…); stray boxes and icon scraps are gone; Pocket type is now rebuilt live too.
+- Pages that change with a drop-down only pair labels with the controls you can see, so each setting lights up on its own after a switch. Option buttons always take their own group's explanation (the Feed rate button of Thread Mill's Multi Pass linking was showing the override text).
+- Drop-downs with no list of their own find theirs by their words, so every one of them explains its choices.
+- Corrections: CW / CCW helix (CCW = climb with M3 inside a pocket), Blend Mill stepover, the plunge zag angle, Helix Bore finish direction, and per-cycle custom drill parameters.
+- A link to a guide page that does not exist any more opens the window instead of an old page. The page meter no longer pushes the hero text off a phone screen when a toolpath has many pages.
+- Practice shop jobs are listed easiest first in each level, with the no-hint tests last. The About page, home and Mastercam windows texts say what the app covers today (2D and 3D Mill, live windows); the roadmap drops what is done.
+
 ## 2.4.0 — 2026-12-11
 
 - **The whole 2D Mill menu now teaches in its live Mastercam window, like Contour.** Facing, Pocket, Slot Mill, Blend Mill, Dynamic Mill, Dynamic Contour, Area Mill, Peel Mill, Model Chamfer, Drill, Chamfer Drill, Advanced Drill, Circle Mill, Helix Bore and Thread Mill each open on their real 2025 window, page tree and all. Their guide pages and setting links open the window on that page with the setting picked.
