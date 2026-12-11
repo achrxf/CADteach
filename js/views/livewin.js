@@ -5,7 +5,8 @@
 import { esc, store, raw, toast } from '../util.js';
 import { dialogFor, liveCard, paramFor, guidePageId, fieldLabel, dialogRow } from './dialogs.js';
 import { FIELDS } from '../data/dialog-fields.js';
-import { choicesFor } from '../data/live/choices.js';
+import { choicesFor, registerChoices } from '../data/live/choices.js';
+import { FIELD_CHOICES } from '../data/live/field-choices.js';
 import { statusIn } from '../data/versions.js';
 import { vnotes, vhistory } from './vnotes.js';
 import { markVisited } from './progress.js';
@@ -423,9 +424,21 @@ export function liveWindow(op, params, deep = {}) {
       };
       // the field behind a unit: its control's, with the label picked by the unit's own words
       const norm = (x) => String(x).toLowerCase().replace(/[^a-z0-9]/g, '');
+      // no hotspot under the control: the field whose label is the unit's words, scoped to this page when it can be
+      const byLabel = (label) => {
+        const L = norm(label || ''); if (L.length < 3) return null;
+        const k = keyFor().split('@')[0], inScope = (f) => f.on?.some((o) => k.startsWith(o) || o === '*/' + k.split('/')[1]);
+        let hit = null, rank = 0;
+        for (const [fid, f] of Object.entries(FIELDS)) {
+          const li = f.l.findIndex((x) => norm(x) === L); if (li < 0) continue;
+          const r = inScope(f) ? 3 : !f.on && !f.under ? 2 : 0;
+          if (r > rank) { rank = r; hit = { fid, li }; }
+        }
+        return hit;
+      };
       const unitF = (u) => {
         if (!u) return null;
-        const f0 = fids[u.i] || u.m.map((m) => fids[m]).find(Boolean);
+        const f0 = fids[u.i] || u.m.map((m) => fids[m]).find(Boolean) || byLabel(u.label);
         if (!f0) return null;
         const p = u.m.map((m) => items[m].o?.p).find(Boolean) || f0.p;
         const fl = FIELDS[f0.fid]?.l || [], L = norm(u.label);
@@ -439,11 +452,57 @@ export function liveWindow(op, params, deep = {}) {
       };
       const unitAt = (el) => { const i = els.indexOf(el?.closest?.('[data-i]')); return i >= 0 ? uOf[i] : null; };
       const light = (u, cls) => { pageEl.querySelectorAll('.' + cls).forEach((n) => n.classList.remove(cls)); u?.m.forEach((m) => els[m]?.classList.add(cls)); };
+      // generated pages: a drop-down captured with one value gets its real list, option groups their texts
+      const cslug = (x) => String(x).toLowerCase().replace(/[^a-z0-9]+/g, '');
+      const fcFor = (u) => { const f = unitF(u); if (!f) return null; return FIELD_CHOICES[`${f.fid}:${cslug(u.label)}`] || FIELD_CHOICES[f.fid] || null; };
+      const asChoices = (fc, map = (v) => v) => ({ viz: fc.viz, o: Object.fromEntries(fc.opts.map(([t, v, one, more]) => [map(v), [one || '', more || '', t]])) });
+      // the control's words (OCR, may be a letter off) against the choice texts
+      const findOpt = (opts, w) => {
+        const W = cslug(w || ''); if (!W) return null;
+        return opts.find(([t]) => cslug(t) === W) || (W.length >= 4 && opts.find(([t]) => { const T = cslug(t); return T.length >= 4 && (T.startsWith(W) || W.startsWith(T)); })) || null;
+      };
+      const fieldChoices = () => {
+        const groups = {};
+        units.forEach((u) => {
+          const it = items[u.i], fc = fcFor(u);
+          if (it[0] === 'rb' && it.o?.g) { const gr = (groups[it.o.g] ||= { fcs: [], rbs: [] }); if (fc && !gr.fcs.includes(fc)) gr.fcs.push(fc); gr.rbs.push([it, u.label]); }
+          if (!fc) return;
+          if (it[0] === 'co' && it.o?.id && !CHOICES_SEEN.has(it.o.id)) {
+            if ((it.o.opts?.length || 0) <= 1) {
+              // captured with one value: the real list, with the captured value picked
+              const had = it.o.opts?.[0]?.[0] || '';
+              it.o.opts = fc.opts.map(([t, v]) => [t, v]);
+              const hit = findOpt(fc.opts, had);
+              if (hit && (st[it.o.id] == null || !fc.opts.some(([, v]) => v === st[it.o.id]))) st[it.o.id] = hit[1];
+              registerChoices(it.o.id, asChoices(fc));
+            } else {
+              // the list is in the capture (variant switches): explain each by its text
+              const o = {}, vm = {};
+              for (const [t, v] of it.o.opts) { const hit = findOpt(fc.opts, t); if (hit) { o[v] = [hit[2] || '', hit[3] || '', t]; vm[v] = fc.viz?.[2]?.[hit[1]] ?? hit[1]; } }
+              if (Object.keys(o).length) registerChoices(it.o.id, { viz: fc.viz && [fc.viz[0], fc.viz[1], vm], o });
+            }
+            CHOICES_SEEN.add(it.o.id);
+          }
+        });
+        for (const [g, { fcs, rbs }] of Object.entries(groups)) {
+          if (CHOICES_SEEN.has(g) || !fcs.length) continue;
+          const opts = fcs.flatMap((fc) => fc.opts), viz = fcs.find((fc) => fc.viz)?.viz;
+          const o = {}, vm = {};
+          for (const [rb, ul] of rbs) {
+            // no words of its own: the label of the box right beside it (Top offset [ 0.0 ])
+            const right = () => { const n = units.find((v) => { const c = items[v.i]; return c !== rb && c[1] > rb[1] && c[1] - rb[1] < 40 && Math.abs(rowC(c) - rowC(rb)) <= 6; }); return n?.label; };
+            const hit = findOpt(opts, rb[3]) || findOpt(opts, ul) || findOpt(opts, right());
+            if (hit) { o[rb.o.id] = [hit[2] || '', hit[3] || '', hit[0]]; vm[rb.o.id] = viz?.[2]?.[hit[1]] ?? hit[1]; }
+          }
+          if (Object.keys(o).length >= 2) { registerChoices(g, { viz: viz && [viz[0], viz[1], vm], o }); CHOICES_SEEN.add(g); }
+        }
+      };
+      const CHOICES_SEEN = new Set();
       const build = () => {
         const ps = pageSpec();
         treeEl.innerHTML = treeHtml(spec, cur, open, st);
         const pick = wrap.querySelector('[data-pick]'); if (pick) pick.value = cur;
-        items = []; els = []; fids = [];
+        items = []; els = []; fids = []; units = []; uOf = [];
         if (!ps) { pageEl.innerHTML = ''; return; }
         if (ps.shot) {
           // no live spec yet: the capture of the panel, with its hotspots
@@ -457,6 +516,7 @@ export function liveWindow(op, params, deep = {}) {
         pageEl.innerHTML = items.map((it, i) => itemHtml(it, i)).join('');
         els = items.map((_, i) => pageEl.querySelector(`[data-i="${i}"]`));
         fids = items.map((it) => fieldFor(it)); buildUnits();
+        fieldChoices();
         // typed values survive a page change
         items.forEach((it, i) => { if (it[0] === 'ed' && it.o?.id && st[it.o.id] != null && els[i]) els[i].value = st[it.o.id]; });
         sync(false);
