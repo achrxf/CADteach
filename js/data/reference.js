@@ -195,7 +195,7 @@ export const glossary = [
   { en: 'Conventional milling', viz: 'climb-conv?m=conv', fr: 'Fraisage en opposition', def: 'Cutter rotation opposite to feed: chip starts thin. Used on worn machines and some hard skins.' },
   { en: 'Stepover (ae)', viz: 'stepover', fr: 'Engagement radial (ae)', def: 'Radial width of cut, often as % of tool diameter.' },
   { en: 'Step down (ap)', viz: 'depth-cuts', fr: 'Profondeur de passe (ap)', def: 'Axial depth of cut.' },
-  { en: 'Chip load (fz)', viz: 'speeds-calc', fr: 'Avance par dent (fz)', def: 'Feed per tooth: how much each flute advances per revolution.' },
+  { en: 'Chip load (fz)', viz: 'speeds-calc', fr: 'Avance par dent (fz)', def: 'Feed per tooth: how far the tool moves while one flute passes. F = fz × flutes × RPM.' },
   { en: 'Chip thinning', viz: 'engagement', fr: 'Amincissement du copeau', def: 'With stepover below 50% Ø the real chip is thinner than fz, so feed must go up to keep the right chip.' },
   { en: 'Surface speed (Vc / SFM)', viz: 'speeds-calc', fr: 'Vitesse de coupe (Vc)', def: 'Speed of the cutting edge in m/min or ft/min. RPM = Vc × 1000 / (π × D).' },
   { en: 'Cutter compensation', viz: 'comp-type', fr: 'Correction de rayon', def: 'Offsetting the tool by its radius, done by Mastercam (computer) or the control (G41/G42).' },
