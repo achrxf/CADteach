@@ -322,24 +322,57 @@ export const FIELD_CHOICES = {
     ],
   },
   'rest-material:restmaterial': {
+    opts: [['All groups', 'all', 'Leftover worked out from the ops of every toolpath group in the file (to check).', 'Pick a group in the list on the right to look at that one only (to check).']],
+  },
+  'rest-material:adjustmentstoremainingstock': {
     opts: [
-      ['All groups', 'all', 'Look at the ops of every machine group (to check).', ''],
-      ['Use as computed', 'computed', 'Use the leftover as Mastercam works it out.', 'The default.'],
-      ['Distance', 'dist', 'Grow or shrink the leftover by a distance.', 'A bit more to be safe on uneven roughing.'],
+      ['Use as computed', 'computed', 'Use the leftover exactly as Mastercam works it out.', 'The default.'],
+      ['Adjust remaining stock', 'adjust', 'Grow or shrink the leftover by the Distance below (to check).', 'A bit extra to be safe when the roughing was uneven.'],
     ],
   },
-  'tool-axis': {
+  'tool-axis:outputformat': {
     opts: [
       ['3 axis', '3', 'Plain 3-axis holes, along the tool plane.', 'A 3-axis mill.'],
       ['4 axis', '4', 'Holes round a 4th axis.', ''],
       ['5 axis', '5', 'Holes on any axis, by lines or points.', ''],
     ],
   },
+  'tool-axis:toolaxiscontrol': {
+    opts: [
+      ['Plane', 'plane', 'Every hole is drilled along the tool plane of the op.', 'The normal case on a 3-axis job.'],
+      ['Line', 'line', 'Each hole follows a line you pick (to check).', 'Holes at different angles in one op, on a 5-axis.'],
+    ],
+  },
+  'tool-axis:backplotrotaryaxis': {
+    opts: [
+      ['X axis', 'x', 'The backplot turns the part around X (to check).', 'Match it to the 4th axis of your machine.'],
+      ['Y axis', 'y', 'The backplot turns the part around Y (to check).', ''],
+    ],
+  },
+  'safety-zone:axisofrotation': {
+    opts: [['5 axis', '5', 'Moves through the safety zone may turn on any axis (to check).', 'Only matters with a safety zone shape set.']],
+  },
   'comp-values:type': {
     opts: [
       ['None', 'none', 'No segment peck: the cycle pecks the same all the way.', ''],
       ['Depth', 'depth', 'Segments set by depth (to check).', ''],
     ],
+  },
+  'adv-adjust:type': {
+    opts: [
+      ['None', 'none', 'No pecking in this segment: the drill goes straight through it.', ''],
+      ['Peck', 'peck', 'Peck through this segment with the First / Nominal / Minimum peck values (to check).', 'Deep or stringy segments.'],
+    ],
+  },
+  'helix-finish:finishmethod': {
+    opts: [
+      ['Helix upwardly', 'up', 'The finish pass spirals up from the bottom.', 'Climb on a right-hand ID thread or bore: the usual choice.'],
+      ['Helix downwardly', 'down', 'The finish pass spirals down from the top (to check).', ''],
+      ['Circle', 'circle', 'A flat full circle at the bottom (to check).', ''],
+    ],
+  },
+  'hole-segments:holetype': {
+    opts: [['', 'none', 'Greyed until a solid hole is picked: then it shows the hole type Mastercam read from the model (to check).', '']],
   },
   'single-chain': {
     opts: [

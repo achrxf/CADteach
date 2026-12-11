@@ -326,6 +326,9 @@ EACH_MILL['finish-passes-count'] = { ...EACH_MILL['finish-passes-count'], 'Numbe
 EACH_MILL['blend-cut'].Distance = 'Gap between passes across the channel, as a distance.';
 EACH_MILL['drill-stock'] = { ...EACH_MILL['drill-stock'], Depth: 'The stock sets the depth of the holes (to check).' };
 
+EACH_MILL['adv-adjust'] = { ...EACH_MILL['adv-adjust'], Type: 'How this segment is pecked: not at all, or by the peck values below (to check).' };
+EACH_MILL['thread-multi'] = { ...EACH_MILL['thread-multi'], Rough: 'The roughing passes: how many, and the stepover between them.', Finish: 'The finish and spring passes after the roughing.' };
+
 // OCR spellings that are real labels of the field: same line as the clean one.
 const SAME = {
   'drill-cycle': { Cyde: 'Cycle' },
