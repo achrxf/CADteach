@@ -2,6 +2,15 @@
 
 Versions follow `MAJOR.MINOR.PATCH`: a new product area or app platform is a major version, new toolpaths or tools are minor, fixes and content corrections are patches.
 
+## 2.5.0 — 2026-12-14
+
+- **Speeds & feeds is now a job planner.** Pick the material, the tool (end mill, bull nose, ball, face mill, drill, tap: Ø, flutes, corner R, flute length, stick-out, carbide or HSS) and the machine (max rpm, max feed, spindle power, how rigid the setup is), then say what matters: **Cycle time**, **Balanced** or **Finish & tool life**. You get every stage of the job for that tool — slotting, classic roughing, dynamic roughing, semi-finish, wall and floor finish, 3D semi / shallow / steep finishing, facing rough and finish, spot, drill, peck, rigid tap — with ae, ap, Vc, rpm, fz, feed, plunge and entry feeds, stock to leave, removal rate and spindle power.
+- Open a stage to change any number (the rest follows), see the cut drawn (engagement, ball scallop, bull-nose corner, drill pecks, tap), the spindle against the machine max, **the Mastercam fields to type** (Tool page, Stepover, Maximum rough step, Plunge angle, Ramp feed rate, Stock to leave, Scallop height, Peck…), and **why each number is what it is**. It also estimates how much the tool bends, tool life against Balanced, and the feed for an inside corner.
+- The rules behind it, per material group: dynamic roughing gets more Vc in titanium, stainless and Inconel (the edge cools between cuts); the chip-thinning boost is limited on finish passes; a ball mill's rpm comes from the Ø actually cutting; when the machine hits its max feed, the rpm comes down to keep the chip; when spindle power runs out, the depth comes down.
+- **Titanium TA6V**: annealed and solution treated + aged (STA) are now separate materials, plus treated high-strength steel (35NCD16, 4340, 300M). Search by the names used in the shop: TA6V, Ti64, A-U4G1, A-Z5GU, 35NCD16, Z2CN18-10, Z6CNU17-04, NC19FeNb, AMS numbers…
+- A “How to choose” guide under the planner: roughing → semi → finish, fast vs a good surface (what Vc, fz, ae, ap, stick-out and a spring pass each cost), plunge / ramp / helix / retract feeds, inside corners, a table of what to change at the machine (chatter, bad finish, chipping, burning, built-up edge, rubbing…), and tips for the chosen material group.
+- Practice-part tool lists use the same rules, and their “Tweak ›” links open the planner on that stage with the job's machine.
+
 ## 2.4.1 — 2026-12-11
 
 - **Every 2D Mill window checked control by control against the Mastercam 2025 captures.** Greyed drop-downs, read-only boxes, greyed tick boxes and the Plane Display column now look and behave like Mastercam; text the screen reader got wrong is fixed ("Cyde", "Roughing Too!", "0)"…); stray boxes and icon scraps are gone; Pocket type is now rebuilt live too.
