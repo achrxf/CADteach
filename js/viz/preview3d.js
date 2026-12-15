@@ -956,14 +956,15 @@ export async function mountPreview(el, kind, { autoRotate = true, onTick = null 
   }
 
   // ---- the player: runs on the stage's on-demand loop only while playing
-  const HOLD = 2.2; // seconds on the finished part before the cycle starts again
+  // the cycle runs once and stops on the finished part (Play runs it again): nothing keeps the GPU busy
+  // while you read
   let playing = motion, speed = 1, clock = 0, running = false;
   const frame = (now, dt) => {
     if (!playing) { running = false; return false; }
     if (auto) controls.rotate(dt * 0.12, 0);
     clock += dt * speed;
-    if (clock > total + HOLD) clock = 0;
-    place(Math.min(clock, total), dt);
+    if (clock >= total) { clock = total; place(total, dt); playing = false; running = false; sync(); st.invalidate(); return false; }
+    place(clock, dt);
     tool.rotation.z -= dt * 22 * Math.min(speed, 2); // M03: clockwise seen from the spindle
     return true;
   };

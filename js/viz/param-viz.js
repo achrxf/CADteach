@@ -263,10 +263,13 @@ specs.linking = {
         d -= sg.len;
       }
       g.setAttribute('transform', `translate(${p.x},${p.y})`);
-      raf = requestAnimationFrame(tick);
+      raf = on ? requestAnimationFrame(tick) : 0;
     };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
+    // runs only while the drawing is on screen
+    let on = false;
+    const io = new IntersectionObserver(([e]) => { on = e.isIntersecting; if (on && !raf) raf = requestAnimationFrame(tick); });
+    io.observe(svg);
+    return () => { io.disconnect(); on = false; cancelAnimationFrame(raf); };
   },
   caption(st) {
     let c = 'Amber dashed = rapid, blue = feed. The tool rapids down to the <b>Feed plane</b>, feeds to <b>Depth</b>, then goes up to ';

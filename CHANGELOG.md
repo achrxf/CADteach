@@ -2,6 +2,14 @@
 
 Versions follow `MAJOR.MINOR.PATCH`: a new product area or app platform is a major version, new toolpaths or tools are minor, fixes and content corrections are patches.
 
+## 2.7.0 — 2026-12-15
+
+- **Faster everywhere.** Pages now load only what they show: the home page went from about 4 MB to 1.7 MB, Fix a problem, Glossary, Quiz and the tool pages to about 1 MB. The search index loads the first time you search. The 3D hero and the backplots start once the page has painted, and only when they are on screen.
+- **Smoother scrolling.** The page background no longer repaints on every scroll, and the sticky bars (page tabs, phone top bar and tab bar) are solid instead of live-blurred. While you scroll, a running 3D animation draws less often so the page keeps up.
+- **Backplots run once and stop on the finished part** (Play runs them again) instead of looping forever and keeping the graphics card busy while you read. The Linking drawing only animates while it is on screen. Page and card entrances are quicker.
+- **28 new 3D shop jobs: ten per level now.** Beginner: coaster mould, mouse core, earbud case core, spoon coining die, bracket forming punch, cable clip mould, badge stamp. Intermediate: headlamp reflector core, access panel doubler die, bottle blow mould, connector housing cavity, bike saddle core, bellmouth punch, wing-tip light housing core. Advanced: guide vane forging die, duct elbow mandrel, tank end-cap die, radome and winglet layup tools, two-cavity knob mould with its runner, wheel-well fairing die. Expert: fan blade forging die with its flash land, pitot probe mould, vane cluster EDM electrode in copper, lug forging die, spinner half-mould, joggled rib layup tool, titanium fin root fairing. Each one checked for tool reach and undercuts, with where it goes, its real material and our plan.
+- Fixes: a part using Equal Scallop no longer also lists Scallop; the home page says 2D & 3D Mill.
+
 ## 2.6.0 — 2026-12-14
 
 - **The 3D High Speed toolpaths now teach in their live Mastercam window, like 2D.** Dynamic OptiRough, Area Roughing, Waterline, Scallop, Horizontal Area, Raster, Pencil, Spiral, Radial, Hybrid, Project, Equal Scallop and Blend each open on their real 2025 window with the whole tree: Toolpath Type, Model Geometry, Toolpath Control, Stock, Cut Parameters, Steep / Shallow, Linking, Entry Motion or First/Last Leads, Arc Filter / Tolerance and Toolpath Fillet. The classic Surface toolpaths keep their screenshot windows.

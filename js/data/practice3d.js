@@ -156,7 +156,7 @@ export const models3d = [
 export const opRules = [
   // 3D Mill first: their names hold words the 2D rules look for (Surface Rough Pocket, Surface Finish Contour)
   [/optirough/i, "optirough", "Dynamic OptiRough"], [/area roughing/i, "area-roughing", "Area Roughing"], [/waterline/i, "waterline", "Waterline"],
-  [/equal scallop/i, "equal-scallop", "Equal Scallop"], [/\bscallop\b/i, "scallop", "Scallop"], [/horizontal area/i, "horizontal-area", "Horizontal Area"],
+  [/equal scallop/i, "equal-scallop", "Equal Scallop"], [/(?<!equal )\bscallop\b/i, "scallop", "Scallop"], [/horizontal area/i, "horizontal-area", "Horizontal Area"],
   [/\braster\b/i, "raster", "Raster"], [/\bpencil\b/i, "pencil", "Pencil"], [/\bspiral \(/i, "spiral", "Spiral"], [/\bradial\b/i, "radial", "Radial"],
   [/\bhybrid\b/i, "hybrid", "Hybrid"], [/^\s*project \(|\+\s*project \(/i, "project-3d", "Project (3D)"], [/^\s*blend \(|\+\s*blend \(/i, "blend-3d", "Blend (3D)"],
   [/surface rough pocket/i, "surf-rough-pocket", "Surface Rough Pocket"], [/surface rough parallel/i, "surf-rough-parallel", "Surface Rough Parallel"],

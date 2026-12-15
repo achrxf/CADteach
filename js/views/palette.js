@@ -2,7 +2,9 @@
 import { esc } from '../util.js';
 import { t } from '../i18n.js';
 import { ui } from '../icons.js';
-import { search, highlight } from '../search.js';
+// the search index pulls in every data file: load it on first use
+let searchMod = null;
+export const loadSearch = () => (searchMod ||= import('../search.js'));
 
 let open = false;
 
@@ -69,6 +71,8 @@ export function openSearch(initial = '') {
     if (a) { e.preventDefault(); go(a.getAttribute('href')); }
   });
   input.value = initial;
-  draw();
   input.focus();
+  let search = () => [], highlight = (s) => esc(s);
+  list.innerHTML = '<li class="muted" style="padding:10px">Loading…</li>';
+  loadSearch().then((m) => { search = m.search; highlight = m.highlight; if (open) draw(); });
 }

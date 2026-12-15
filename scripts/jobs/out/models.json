@@ -5614,5 +5614,1395 @@
    "op": null,
    "product": "mill-3d"
   }
+ },
+ "114": {
+  "id": 114,
+  "file": "models/part114.json",
+  "name": "Part 114 \u2014 Drinks coaster mould",
+  "mat": "Al 6061-T6",
+  "size": "110 \u00d7 110 \u00d7 24",
+  "stock": [
+   115,
+   115,
+   27,
+   3
+  ],
+  "ops": 5,
+  "test": false,
+  "holes": [
+   [
+    0.003,
+    22.0,
+    3.003
+   ],
+   [
+    -19.05,
+    -11.0,
+    3.003
+   ],
+   [
+    19.055,
+    -11.0,
+    3.003
+   ]
+  ],
+  "feats": [
+   [
+    "A",
+    0,
+    0,
+    -6,
+    "Cavity \u00d890, 6 deep, 10\u00b0 draft, R4 floor",
+    "Area Roughing (\u00d810 end mill) + Waterline (\u00d88 ball) + Horizontal Area (\u00d810 bull nose R1)"
+   ],
+   [
+    "B",
+    0.0,
+    22.0,
+    0,
+    "3 \u00d7 \u00d86 ejector holes thru the floor",
+    "Drill \u2014 \u00d86 drill"
+   ]
+  ],
+  "meta": {
+   "name": "Drinks coaster mould",
+   "level": "beginner",
+   "mat": "Al 6061-T6",
+   "blurb": "A \u00d890 coaster cavity 6 deep with a 10\u00b0 wall and an R4 floor round: rough it, run the wall once, sweep the flat floor. Three ejector holes go through the floor.",
+   "test": false,
+   "tier": null,
+   "op": null,
+   "product": "mill-3d"
+  }
+ },
+ "115": {
+  "id": 115,
+  "file": "models/part115.json",
+  "name": "Part 115 \u2014 Computer mouse core",
+  "mat": "Al 7075-T6",
+  "size": "130 \u00d7 90 \u00d7 30",
+  "stock": [
+   135,
+   95,
+   33,
+   3
+  ],
+  "ops": 5,
+  "test": false,
+  "holes": [
+   [
+    -56.997,
+    -37.0,
+    3.303
+   ],
+   [
+    57.003,
+    -37.0,
+    3.303
+   ],
+   [
+    -56.997,
+    37.0,
+    3.303
+   ],
+   [
+    57.003,
+    37.0,
+    3.303
+   ]
+  ],
+  "feats": [
+   [
+    "A",
+    -10.0,
+    0.0,
+    -0.0,
+    "Mouse body 100 \u00d7 60, crowned top, 4\u00b0 draft",
+    "OptiRough (\u00d812 bull nose R1) + Scallop (\u00d88 ball) + Waterline (\u00d88 ball)"
+   ],
+   [
+    "B",
+    -57.0,
+    -37.0,
+    0,
+    "4 \u00d7 \u00d86.6 thru, mould screws",
+    "Drill \u2014 \u00d86.6 drill"
+   ]
+  ],
+  "meta": {
+   "name": "Computer mouse core",
+   "level": "beginner",
+   "mat": "Al 7075-T6",
+   "blurb": "The B-side core of a mouse shell: a drafted body whose top crowns down to the back and sides. OptiRough round it, Scallop the crown, Waterline the steep sides.",
+   "test": false,
+   "tier": null,
+   "op": null,
+   "product": "mill-3d"
+  }
+ },
+ "116": {
+  "id": 116,
+  "file": "models/part116.json",
+  "name": "Part 116 \u2014 Earbud case core",
+  "mat": "Al 6061-T6",
+  "size": "100 \u00d7 80 \u00d7 28",
+  "stock": [
+   105,
+   85,
+   31,
+   3
+  ],
+  "ops": 6,
+  "test": false,
+  "holes": [
+   [
+    -40.997,
+    0.0,
+    3.003
+   ],
+   [
+    41.003,
+    0.0,
+    3.003
+   ]
+  ],
+  "feats": [
+   [
+    "A",
+    0,
+    0,
+    0,
+    "Core 64 \u00d7 46 R20, 20 high, 3\u00b0 draft, R10 top",
+    "Area Roughing (\u00d810 end mill) + Equal Scallop (\u00d86 ball) + Horizontal Area (\u00d810 bull nose R1)"
+   ],
+   [
+    "B",
+    -41.0,
+    0.0,
+    0,
+    "2 \u00d7 \u00d86 H7 dowel holes",
+    "Drill \u2014 \u00d85.8 drill + ream \u00d86"
+   ]
+  ],
+  "meta": {
+   "name": "Earbud case core",
+   "level": "beginner",
+   "mat": "Al 6061-T6",
+   "blurb": "A pebble-shaped core: 64 \u00d7 46, 20 high, rounded R10 all over the top. Equal Scallop keeps the passes even from the flat top down the roll-over.",
+   "test": false,
+   "tier": null,
+   "op": null,
+   "product": "mill-3d"
+  }
+ },
+ "117": {
+  "id": 117,
+  "file": "models/part117.json",
+  "name": "Part 117 \u2014 Spoon coining die",
+  "mat": "Al 6082-T6",
+  "size": "140 \u00d7 70 \u00d7 26",
+  "stock": [
+   145,
+   75,
+   29,
+   3
+  ],
+  "ops": 6,
+  "test": false,
+  "holes": [],
+  "feats": [
+   [
+    "A",
+    -28,
+    0,
+    -12,
+    "Bowl 80 \u00d7 44 oval, 12 deep, 8\u00b0 draft, R8 bottom",
+    "Area Roughing (\u00d810 end mill) + Raster (\u00d88 ball) + Waterline (\u00d88 ball)"
+   ],
+   [
+    "B",
+    40,
+    0,
+    -3,
+    "Handle channel 14 wide, 3 deep, open at the end",
+    "Area Roughing (\u00d88 end mill) + Horizontal Area (\u00d88 bull nose R1)"
+   ]
+  ],
+  "meta": {
+   "name": "Spoon coining die",
+   "level": "beginner",
+   "mat": "Al 6082-T6",
+   "blurb": "The lower die that presses a spoon: an oval bowl 12 deep with an R8 bottom, and the handle channel running off the edge. A prototype die, so aluminium.",
+   "test": false,
+   "tier": null,
+   "op": null,
+   "product": "mill-3d"
+  }
+ },
+ "118": {
+  "id": 118,
+  "file": "models/part118.json",
+  "name": "Part 118 \u2014 Bracket forming punch",
+  "mat": "Al 7075-T6",
+  "size": "120 \u00d7 80 \u00d7 34",
+  "stock": [
+   125,
+   85,
+   37,
+   3
+  ],
+  "ops": 5,
+  "test": false,
+  "holes": [
+   [
+    -51.996,
+    0.0,
+    4.254
+   ],
+   [
+    52.004,
+    0.0,
+    4.254
+   ]
+  ],
+  "feats": [
+   [
+    "A",
+    -22,
+    0,
+    0,
+    "Base 90 \u00d7 50, 12 high + step 40 \u00d7 40, 12 higher, 3\u00b0 draft",
+    "OptiRough (\u00d812 bull nose R1) + Waterline (\u00d88 ball) + Horizontal Area (\u00d812 bull nose R1)"
+   ],
+   [
+    "B",
+    -52.0,
+    0.0,
+    0,
+    "2 \u00d7 \u00d88.5 thru, bolts to the press",
+    "Drill \u2014 \u00d88.5 drill"
+   ]
+  ],
+  "meta": {
+   "name": "Bracket forming punch",
+   "level": "beginner",
+   "mat": "Al 7075-T6",
+   "blurb": "A two-step punch that forms a sheet bracket: a drafted base with a higher step on one end, R3 everywhere the tool turns a corner. Rough, Waterline the walls, flat-finish both tops.",
+   "test": false,
+   "tier": null,
+   "op": null,
+   "product": "mill-3d"
+  }
+ },
+ "119": {
+  "id": 119,
+  "file": "models/part119.json",
+  "name": "Part 119 \u2014 Cable clip mould half",
+  "mat": "Al 6061-T6",
+  "size": "110 \u00d7 70 \u00d7 24",
+  "stock": [
+   115,
+   75,
+   27,
+   3
+  ],
+  "ops": 5,
+  "test": false,
+  "holes": [],
+  "feats": [
+   [
+    "A",
+    0,
+    18,
+    -5,
+    "2 half-round channels R5 across the part",
+    "Raster (\u00d88 ball)"
+   ],
+   [
+    "B",
+    0,
+    0,
+    -8,
+    "Clip body pocket 40 \u00d7 20 R6, 8 deep, 3\u00b0 draft, R2 floor",
+    "Area Roughing (\u00d86 end mill) + Waterline (\u00d86 ball) + Horizontal Area (\u00d86 bull nose R0.5)"
+   ]
+  ],
+  "meta": {
+   "name": "Cable clip mould half",
+   "level": "beginner",
+   "mat": "Al 6061-T6",
+   "blurb": "One half of a mould for a plastic cable clip: two R5 half-round channels run right across, and the clip body is a drafted pocket between them.",
+   "test": false,
+   "tier": null,
+   "op": null,
+   "product": "mill-3d"
+  }
+ },
+ "120": {
+  "id": 120,
+  "file": "models/part120.json",
+  "name": "Part 120 \u2014 Name badge stamp",
+  "mat": "Al 7075-T6",
+  "size": "100 \u00d7 70 \u00d7 20",
+  "stock": [
+   105,
+   75,
+   23,
+   3
+  ],
+  "ops": 4,
+  "test": false,
+  "holes": [],
+  "feats": [
+   [
+    "A",
+    0.0,
+    0.0,
+    -0.0,
+    "Oval badge 70 \u00d7 44, 10 high, crowned top, R2 foot",
+    "Area Roughing (\u00d810 end mill) + Scallop (\u00d86 ball) + Pencil (\u00d84 ball)"
+   ]
+  ],
+  "meta": {
+   "name": "Name badge stamp",
+   "level": "beginner",
+   "mat": "Al 7075-T6",
+   "blurb": "An oval badge 70 \u00d7 44 standing 10 proud with a soft crown: it presses a dome into a tin badge. Rough round it, Scallop the crown, Pencil the foot.",
+   "test": false,
+   "tier": null,
+   "op": null,
+   "product": "mill-3d"
+  }
+ },
+ "121": {
+  "id": 121,
+  "file": "models/part121.json",
+  "name": "Part 121 \u2014 Headlamp reflector core",
+  "mat": "P20 tool steel (1.2311)",
+  "size": "140 \u00d7 110 \u00d7 36",
+  "stock": [
+   145,
+   115,
+   39,
+   3
+  ],
+  "ops": 6,
+  "test": false,
+  "holes": [
+   [
+    -59.997,
+    -45.0,
+    3.403
+   ],
+   [
+    60.003,
+    -45.0,
+    3.403
+   ],
+   [
+    -59.997,
+    45.0,
+    3.403
+   ],
+   [
+    60.003,
+    45.0,
+    3.403
+   ]
+  ],
+  "feats": [
+   [
+    "A",
+    0.0,
+    0.0,
+    -0.0,
+    "Paraboloid 100 \u00d7 72, Z-4 to Z-22, 2\u00b0 skirt to Z-30",
+    "OptiRough (\u00d816 bull nose R1) + Spiral (\u00d810 ball) + Waterline (\u00d810 ball)"
+   ],
+   [
+    "B",
+    -60.0,
+    -45.0,
+    0,
+    "4 \u00d7 M8 for the clamp plate",
+    "Drill \u2014 \u00d86.8 drill + tap M8"
+   ]
+  ],
+  "meta": {
+   "name": "Headlamp reflector core",
+   "level": "intermediate",
+   "mat": "P20 tool steel (1.2311)",
+   "blurb": "The core that forms the inside of an oval headlamp reflector: a paraboloid 100 \u00d7 72 that drops 18 from its top. Spiral it from the top down: one pass, no seam on the reflective face.",
+   "test": false,
+   "tier": null,
+   "op": null,
+   "product": "mill-3d"
+  }
+ },
+ "122": {
+  "id": 122,
+  "file": "models/part122.json",
+  "name": "Part 122 \u2014 Access panel doubler die",
+  "mat": "Al 7075-T651",
+  "size": "140 \u00d7 100 \u00d7 32",
+  "stock": [
+   145,
+   105,
+   35,
+   3
+  ],
+  "ops": 6,
+  "test": false,
+  "holes": [
+   [
+    -59.995,
+    -40.0,
+    5.005
+   ],
+   [
+    60.005,
+    -40.0,
+    5.005
+   ],
+   [
+    -59.995,
+    40.0,
+    5.005
+   ],
+   [
+    60.005,
+    40.0,
+    5.005
+   ]
+  ],
+  "feats": [
+   [
+    "A",
+    0,
+    0,
+    -10,
+    "Pocket 100 \u00d7 60 R12, curved floor Z-14 to Z-10",
+    "Area Roughing (\u00d812 end mill) + Scallop (\u00d810 bull nose R1) + Waterline (\u00d810 bull nose R1)"
+   ],
+   [
+    "B",
+    -60.0,
+    -40.0,
+    0,
+    "4 \u00d7 \u00d810 H7 tooling holes",
+    "Drill \u2014 \u00d89.8 drill + ream \u00d810"
+   ]
+  ],
+  "meta": {
+   "name": "Access panel doubler die",
+   "level": "intermediate",
+   "mat": "Al 7075-T651",
+   "blurb": "A die that forms a doubler for an access panel: a pocket 100 \u00d7 60 whose floor bulges up 4 mm in the middle. The floor is 3D: Scallop it with a bull nose, don't step it with Z levels.",
+   "test": false,
+   "tier": null,
+   "op": null,
+   "product": "mill-3d"
+  }
+ },
+ "123": {
+  "id": 123,
+  "file": "models/part123.json",
+  "name": "Part 123 \u2014 Bottle blow mould half",
+  "mat": "Al 7075-T651",
+  "size": "150 \u00d7 80 \u00d7 40",
+  "stock": [
+   155,
+   85,
+   43,
+   3
+  ],
+  "ops": 6,
+  "test": false,
+  "holes": [
+   [
+    -61.996,
+    30.0,
+    4.004
+   ],
+   [
+    62.004,
+    -30.0,
+    4.004
+   ]
+  ],
+  "feats": [
+   [
+    "A",
+    -10,
+    0,
+    -20,
+    "Bottle cavity: R20 body, R9 neck open at the end",
+    "Area Roughing (\u00d812 end mill) + Raster (\u00d810 ball) + Pencil (\u00d86 ball)"
+   ],
+   [
+    "B",
+    -62.0,
+    30.0,
+    0,
+    "2 \u00d7 \u00d88 H7 guide pin holes",
+    "Drill \u2014 \u00d87.8 drill + ream \u00d88"
+   ]
+  ],
+  "meta": {
+   "name": "Bottle blow mould half",
+   "level": "intermediate",
+   "mat": "Al 7075-T651",
+   "blurb": "One half of a blow mould for a small bottle lying along X: round bottom, R20 body, shoulder, and an R9 neck open at the end. Aluminium, because it pulls the heat out of the plastic fast.",
+   "test": false,
+   "tier": null,
+   "op": null,
+   "product": "mill-3d"
+  }
+ },
+ "124": {
+  "id": 124,
+  "file": "models/part124.json",
+  "name": "Part 124 \u2014 Connector housing cavity",
+  "mat": "P20 tool steel (1.2311)",
+  "size": "120 \u00d7 80 \u00d7 32",
+  "stock": [
+   125,
+   85,
+   35,
+   3
+  ],
+  "ops": 8,
+  "test": false,
+  "holes": [
+   [
+    -31.997,
+    -15.0,
+    3.003
+   ],
+   [
+    32.003,
+    -15.0,
+    3.003
+   ],
+   [
+    -31.997,
+    15.0,
+    3.003
+   ],
+   [
+    32.003,
+    15.0,
+    3.003
+   ]
+  ],
+  "feats": [
+   [
+    "A",
+    0,
+    18,
+    -10,
+    "Outer pocket 80 \u00d7 44 R6, 10 deep, 2\u00b0 draft, R2 floor",
+    "Area Roughing (\u00d88 end mill) + Waterline (\u00d86 ball) + Horizontal Area (\u00d86 bull nose R0.5)"
+   ],
+   [
+    "B",
+    0,
+    0,
+    -18,
+    "Inner well 50 \u00d7 24 R5, 8 deeper, R2 floor",
+    "Area Roughing (\u00d86 end mill) + Waterline (\u00d84 ball) + Pencil (\u00d84 ball)"
+   ],
+   [
+    "C",
+    -32.0,
+    -15.0,
+    0,
+    "4 \u00d7 \u00d86 ejector holes",
+    "Drill \u2014 \u00d86 drill"
+   ]
+  ],
+  "meta": {
+   "name": "Connector housing cavity",
+   "level": "intermediate",
+   "mat": "P20 tool steel (1.2311)",
+   "blurb": "The cavity of a two-level connector housing: a shallow 80 \u00d7 44 pocket with a deeper 50 \u00d7 24 well inside. Small radii (R2 in the floors), so the last tool in is a \u00d84 ball.",
+   "test": false,
+   "tier": null,
+   "op": null,
+   "product": "mill-3d"
+  }
+ },
+ "125": {
+  "id": 125,
+  "file": "models/part125.json",
+  "name": "Part 125 \u2014 Bike saddle core",
+  "mat": "Al 7075-T651",
+  "size": "180 \u00d7 100 \u00d7 33",
+  "stock": [
+   185,
+   105,
+   36,
+   3
+  ],
+  "ops": 4,
+  "test": false,
+  "holes": [],
+  "feats": [
+   [
+    "A",
+    -0.0,
+    0.0,
+    -0.0,
+    "Saddle 160 \u00d7 80, 25 high, flange at Z-28",
+    "OptiRough (\u00d816 bull nose R2) + Hybrid (\u00d810 ball) + Pencil (\u00d86 ball)"
+   ]
+  ],
+  "meta": {
+   "name": "Bike saddle core",
+   "level": "intermediate",
+   "mat": "Al 7075-T651",
+   "blurb": "The core a saddle shell is moulded over: wide at the back, narrow at the nose, rising 24 off the flange. Hybrid does the steep flanks and the gentle top in one toolpath.",
+   "test": false,
+   "tier": null,
+   "op": null,
+   "product": "mill-3d"
+  }
+ },
+ "126": {
+  "id": 126,
+  "file": "models/part126.json",
+  "name": "Part 126 \u2014 Throttle-body bellmouth punch",
+  "mat": "Al 7075-T651",
+  "size": "150 \u00d7 80 \u00d7 34.5",
+  "stock": [
+   155,
+   85,
+   37,
+   3
+  ],
+  "ops": 4,
+  "test": false,
+  "holes": [],
+  "feats": [
+   [
+    "A",
+    0.0,
+    0.0,
+    -0.5,
+    "Bellmouth \u00d830 \u2192 \u00d860, axis at Z-32",
+    "OptiRough (\u00d812 bull nose R1) + Waterline (\u00d88 ball) + Raster (\u00d88 ball)"
+   ]
+  ],
+  "meta": {
+   "name": "Throttle-body bellmouth punch",
+   "level": "intermediate",
+   "mat": "Al 7075-T651",
+   "blurb": "The top half of a bellmouth mandrel lying along X: \u00d830 tube flaring to \u00d860 at the mouth. All convex from above: OptiRough, Waterline the flanks, Raster along the axis.",
+   "test": false,
+   "tier": null,
+   "op": null,
+   "product": "mill-3d"
+  }
+ },
+ "127": {
+  "id": 127,
+  "file": "models/part127.json",
+  "name": "Part 127 \u2014 Wing-tip light housing core",
+  "mat": "Al 7075-T651",
+  "size": "160 \u00d7 90 \u00d7 32.1",
+  "stock": [
+   165,
+   95,
+   35,
+   3
+  ],
+  "ops": 4,
+  "test": false,
+  "holes": [],
+  "feats": [
+   [
+    "A",
+    -20.0,
+    0.0,
+    -0.1,
+    "Teardrop 24 high on a flange at Z-26",
+    "OptiRough (\u00d812 bull nose R1) + Equal Scallop (\u00d88 ball) + Horizontal Area (\u00d812 bull nose R1)"
+   ]
+  ],
+  "meta": {
+   "name": "Wing-tip light housing core",
+   "level": "intermediate",
+   "mat": "Al 7075-T651",
+   "blurb": "The core for a wing-tip navigation light housing: a teardrop that rises steeply at the front and runs out long at the back. Equal Scallop keeps the finish even on both.",
+   "test": false,
+   "tier": null,
+   "op": null,
+   "product": "mill-3d"
+  }
+ },
+ "128": {
+  "id": 128,
+  "file": "models/part128.json",
+  "name": "Part 128 \u2014 Guide vane forging die",
+  "mat": "Hardened tool steel 45 HRC",
+  "size": "170 \u00d7 80 \u00d7 34",
+  "stock": [
+   175,
+   85,
+   37,
+   3
+  ],
+  "ops": 4,
+  "test": false,
+  "holes": [],
+  "feats": [
+   [
+    "A",
+    -0.0,
+    0.0,
+    -12.0,
+    "Vane trough 150 span, up to 14 deep, twisting",
+    "Area Roughing (\u00d810 bull nose R1) + Scallop (\u00d88 ball) + Pencil (\u00d86 ball)"
+   ]
+  ],
+  "meta": {
+   "name": "Guide vane forging die",
+   "level": "advanced",
+   "mat": "Hardened tool steel 45 HRC",
+   "blurb": "The lower die for a forged guide vane: a cambered trough that twists along the 150 span. Hardened, so the rough is light and the Scallop finish carries the job.",
+   "test": false,
+   "tier": null,
+   "op": null,
+   "product": "mill-3d"
+  }
+ },
+ "129": {
+  "id": 129,
+  "file": "models/part129.json",
+  "name": "Part 129 \u2014 Duct elbow mandrel (top half)",
+  "mat": "P20 tool steel (1.2311)",
+  "size": "140 \u00d7 140 \u00d7 20",
+  "stock": [
+   145,
+   145,
+   23,
+   3
+  ],
+  "ops": 5,
+  "test": false,
+  "holes": [],
+  "feats": [
+   [
+    "A",
+    7.0,
+    7.0,
+    -0.0,
+    "\u00d832 tube bent on R45, legs to two edges, axis at Z-18",
+    "OptiRough (\u00d812 bull nose R1) + Waterline (\u00d88 ball) + Scallop (\u00d88 ball) + Pencil (\u00d86 ball)"
+   ]
+  ],
+  "meta": {
+   "name": "Duct elbow mandrel (top half)",
+   "level": "advanced",
+   "mat": "P20 tool steel (1.2311)",
+   "blurb": "The top half of a 90\u00b0 duct elbow mandrel: a \u00d832 tube bending on R45, with straight legs running off two sides. Bent tubes need every 3D move: rough, Waterline, Scallop, Pencil the foot.",
+   "test": false,
+   "tier": null,
+   "op": null,
+   "product": "mill-3d"
+  }
+ },
+ "130": {
+  "id": 130,
+  "file": "models/part130.json",
+  "name": "Part 130 \u2014 Tank end-cap stretch die",
+  "mat": "P20 tool steel (1.2311)",
+  "size": "150 \u00d7 150 \u00d7 45",
+  "stock": [
+   155,
+   155,
+   48,
+   3
+  ],
+  "ops": 6,
+  "test": false,
+  "holes": [
+   [
+    66.004,
+    0.0,
+    4.254
+   ],
+   [
+    33.004,
+    57.158,
+    4.254
+   ],
+   [
+    -32.996,
+    57.158,
+    4.254
+   ],
+   [
+    -65.996,
+    0.0,
+    4.254
+   ],
+   [
+    -32.996,
+    -57.158,
+    4.254
+   ],
+   [
+    33.004,
+    -57.158,
+    4.254
+   ]
+  ],
+  "feats": [
+   [
+    "A",
+    0,
+    0,
+    -27.5,
+    "Ellipsoidal dish \u00d8110 \u00d7 27.5 (2:1)",
+    "Area Roughing (\u00d816 bull nose R2) + Spiral (\u00d810 ball) + Waterline (\u00d810 ball)"
+   ],
+   [
+    "B",
+    66.0,
+    0.0,
+    0,
+    "6 \u00d7 M10 die-set screws",
+    "Drill \u2014 \u00d88.5 drill + tap M10"
+   ]
+  ],
+  "meta": {
+   "name": "Tank end-cap stretch die",
+   "level": "advanced",
+   "mat": "P20 tool steel (1.2311)",
+   "blurb": "The die a fuel-tank end cap is formed into: a 2:1 ellipsoidal dish \u00d8110, 27.5 deep. Spiral finishes it in one unbroken pass from the centre out.",
+   "test": false,
+   "tier": null,
+   "op": null,
+   "product": "mill-3d"
+  }
+ },
+ "131": {
+  "id": 131,
+  "file": "models/part131.json",
+  "name": "Part 131 \u2014 Radome layup tool",
+  "mat": "Invar 36",
+  "size": "130 \u00d7 130 \u00d7 46",
+  "stock": [
+   135,
+   135,
+   49,
+   3
+  ],
+  "ops": 5,
+  "test": false,
+  "holes": [
+   [
+    -52.996,
+    -53.0,
+    4.254
+   ],
+   [
+    53.004,
+    -53.0,
+    4.254
+   ],
+   [
+    -52.996,
+    53.0,
+    4.254
+   ],
+   [
+    53.004,
+    53.0,
+    4.254
+   ]
+  ],
+  "feats": [
+   [
+    "A",
+    0.0,
+    0.0,
+    0.0,
+    "Half-ellipsoid \u00d890 \u00d7 40 on a flange at Z-42",
+    "OptiRough (\u00d816 bull nose R2) + Waterline (\u00d810 ball) + Spiral (\u00d810 ball)"
+   ],
+   [
+    "B",
+    -53.0,
+    -53.0,
+    0,
+    "4 \u00d7 \u00d88.5 thru, bolt to the cure table",
+    "Drill \u2014 \u00d88.5 drill"
+   ]
+  ],
+  "meta": {
+   "name": "Radome layup tool",
+   "level": "advanced",
+   "mat": "Invar 36",
+   "blurb": "A small radome layup tool: a half-ellipsoid \u00d890 standing 40 high on a flange. Steep at the foot, flat at the tip: Waterline the flanks, Spiral the top.",
+   "test": false,
+   "tier": null,
+   "op": null,
+   "product": "mill-3d"
+  }
+ },
+ "132": {
+  "id": 132,
+  "file": "models/part132.json",
+  "name": "Part 132 \u2014 Winglet layup tool",
+  "mat": "Invar 36",
+  "size": "170 \u00d7 100 \u00d7 40.2",
+  "stock": [
+   175,
+   105,
+   43,
+   3
+  ],
+  "ops": 4,
+  "test": false,
+  "holes": [],
+  "feats": [
+   [
+    "A",
+    -0.0,
+    30.0,
+    -10.2,
+    "Swept-up face, Z-34 to Z-4, twisting",
+    "OptiRough (\u00d816 bull nose R2) + Hybrid (\u00d810 ball) + Raster (\u00d810 ball)"
+   ]
+  ],
+  "meta": {
+   "name": "Winglet layup tool",
+   "level": "advanced",
+   "mat": "Invar 36",
+   "blurb": "A layup tool for a winglet skin: the face sweeps up hard at one side and twists along the span. Hybrid deals with the change from gentle to steep in one go.",
+   "test": false,
+   "tier": null,
+   "op": null,
+   "product": "mill-3d"
+  }
+ },
+ "133": {
+  "id": 133,
+  "file": "models/part133.json",
+  "name": "Part 133 \u2014 Two-cavity knob mould",
+  "mat": "P20 tool steel (1.2311)",
+  "size": "130 \u00d7 80 \u00d7 36",
+  "stock": [
+   135,
+   85,
+   39,
+   3
+  ],
+  "ops": 6,
+  "test": false,
+  "holes": [
+   [
+    -54.995,
+    -30.0,
+    5.005
+   ],
+   [
+    55.005,
+    -30.0,
+    5.005
+   ],
+   [
+    -54.995,
+    30.0,
+    5.005
+   ],
+   [
+    55.005,
+    30.0,
+    5.005
+   ]
+  ],
+  "feats": [
+   [
+    "A",
+    -32,
+    0,
+    -14,
+    "2 cavities \u00d840 \u00d7 14 (spherical)",
+    "Area Roughing (\u00d88 end mill) + Spiral (\u00d88 ball)"
+   ],
+   [
+    "B",
+    0,
+    0,
+    -3,
+    "Runner R3 from cavity to cavity",
+    "Project (\u00d86 ball) \u2014 runner curve"
+   ],
+   [
+    "C",
+    -55.0,
+    -30.0,
+    0,
+    "4 \u00d7 \u00d810 guide pin holes",
+    "Drill \u2014 \u00d89.8 drill + ream \u00d810"
+   ]
+  ],
+  "meta": {
+   "name": "Two-cavity knob mould",
+   "level": "advanced",
+   "mat": "P20 tool steel (1.2311)",
+   "blurb": "Two dome cavities for plastic knobs and the R3 runner that feeds them from the sprue. The runner is a curve projected on the parting face: Project, with a ball its size.",
+   "test": false,
+   "tier": null,
+   "op": null,
+   "product": "mill-3d"
+  }
+ },
+ "134": {
+  "id": 134,
+  "file": "models/part134.json",
+  "name": "Part 134 \u2014 Wheel-well fairing die",
+  "mat": "Al 7075-T651",
+  "size": "160 \u00d7 110 \u00d7 27.8",
+  "stock": [
+   165,
+   115,
+   31,
+   3
+  ],
+  "ops": 4,
+  "test": false,
+  "holes": [],
+  "feats": [
+   [
+    "A",
+    -0.0,
+    0.0,
+    -7.8,
+    "Saddle face Z-6 to Z-22",
+    "Area Roughing (\u00d816 bull nose R2) + Scallop (\u00d810 ball) + Raster (\u00d810 ball)"
+   ]
+  ],
+  "meta": {
+   "name": "Wheel-well fairing die",
+   "level": "advanced",
+   "mat": "Al 7075-T651",
+   "blurb": "A die for a wheel-well fairing skin: a saddle face, rising along X and falling across Y. Slopes in every direction: Scallop keeps the cusp the same all over.",
+   "test": false,
+   "tier": null,
+   "op": null,
+   "product": "mill-3d"
+  }
+ },
+ "135": {
+  "id": 135,
+  "file": "models/part135.json",
+  "name": "Part 135 \u2014 Fan blade forging die (lower)",
+  "mat": "Hardened tool steel 52 HRC",
+  "size": "190 \u00d7 90 \u00d7 40",
+  "stock": [
+   195,
+   95,
+   43,
+   3
+  ],
+  "ops": 6,
+  "test": false,
+  "holes": [],
+  "feats": [
+   [
+    "A",
+    0,
+    28,
+    -2,
+    "Flash land 172 \u00d7 64 R10, 2 deep",
+    "Horizontal Area (\u00d810 bull nose R1) + Waterline (\u00d86 ball)"
+   ],
+   [
+    "B",
+    0,
+    0,
+    -14,
+    "Blade trough, 150 span, up to 14 deep",
+    "Area Roughing (\u00d810 bull nose R1) + Scallop (\u00d88 ball) + Pencil (\u00d86 ball)"
+   ]
+  ],
+  "meta": {
+   "name": "Fan blade forging die (lower)",
+   "level": "expert",
+   "mat": "Hardened tool steel 52 HRC",
+   "blurb": "The lower die for a forged fan blade: a flash land 2 deep, and the blade trough sunk in it, twisting and thinning to the tip. Machined hard: light rough, small steps, constant load.",
+   "test": false,
+   "tier": null,
+   "op": null,
+   "product": "mill-3d"
+  }
+ },
+ "136": {
+  "id": 136,
+  "file": "models/part136.json",
+  "name": "Part 136 \u2014 Pitot probe mould half",
+  "mat": "P20 tool steel (1.2311)",
+  "size": "150 \u00d7 60 \u00d7 30",
+  "stock": [
+   155,
+   65,
+   33,
+   3
+  ],
+  "ops": 6,
+  "test": false,
+  "holes": [
+   [
+    -61.997,
+    20.0,
+    3.003
+   ],
+   [
+    62.003,
+    -20.0,
+    3.003
+   ]
+  ],
+  "feats": [
+   [
+    "A",
+    -10,
+    0,
+    -6,
+    "Needle cavity R3 tip \u2192 R6 stem \u2192 R10 base, open at the end",
+    "Area Roughing (\u00d84 end mill) + Raster (\u00d86 ball) + Pencil (\u00d86 ball)"
+   ],
+   [
+    "B",
+    -62.0,
+    20.0,
+    0,
+    "2 \u00d7 \u00d86 H7 guide pin holes",
+    "Drill \u2014 \u00d85.8 drill + ream \u00d86"
+   ]
+  ],
+  "meta": {
+   "name": "Pitot probe mould half",
+   "level": "expert",
+   "mat": "P20 tool steel (1.2311)",
+   "blurb": "One half of the mould for a pitot probe cover: a long needle cavity, R3 at the tip, R6 along the stem, flaring to R10 at the base. The tip is the hard part: a \u00d86 ball just fits.",
+   "test": false,
+   "tier": null,
+   "op": null,
+   "product": "mill-3d"
+  }
+ },
+ "137": {
+  "id": 137,
+  "file": "models/part137.json",
+  "name": "Part 137 \u2014 Vane cluster EDM electrode",
+  "mat": "Copper (EDM electrode)",
+  "size": "110 \u00d7 90 \u00d7 24",
+  "stock": [
+   115,
+   95,
+   27,
+   3
+  ],
+  "ops": 4,
+  "test": false,
+  "holes": [],
+  "feats": [
+   [
+    "A",
+    0,
+    0,
+    0,
+    "3 airfoil bosses, chord 66, 16 high, 1\u00b0 draft, R2 foot",
+    "OptiRough (\u00d86 bull nose R0.5) + Waterline (\u00d84 ball) + Pencil (\u00d84 ball)"
+   ]
+  ],
+  "meta": {
+   "name": "Vane cluster EDM electrode",
+   "level": "expert",
+   "mat": "Copper (EDM electrode)",
+   "blurb": "A copper electrode that sinks three vane airfoils at once: three cambered bosses 16 high with 1\u00b0 draft, 24 apart. The gaps decide the tool: rough with a \u00d86, finish with a \u00d84 ball.",
+   "test": false,
+   "tier": null,
+   "op": null,
+   "product": "mill-3d"
+  }
+ },
+ "138": {
+  "id": 138,
+  "file": "models/part138.json",
+  "name": "Part 138 \u2014 Lug forging die",
+  "mat": "Hardened tool steel 52 HRC",
+  "size": "140 \u00d7 90 \u00d7 40",
+  "stock": [
+   145,
+   95,
+   43,
+   3
+  ],
+  "ops": 6,
+  "test": false,
+  "holes": [
+   [
+    -57.995,
+    -33.0,
+    5.105
+   ],
+   [
+    58.005,
+    -33.0,
+    5.105
+   ],
+   [
+    -57.995,
+    33.0,
+    5.105
+   ],
+   [
+    58.005,
+    33.0,
+    5.105
+   ]
+  ],
+  "feats": [
+   [
+    "A",
+    30,
+    0,
+    -14,
+    "Lug impression: eye \u00d850 + shank 70 \u00d7 28, 14 deep, 7\u00b0 draft, R4 floor",
+    "Area Roughing (\u00d810 bull nose R1) + Waterline (\u00d88 ball) + Scallop (\u00d88 ball)"
+   ],
+   [
+    "B",
+    -58.0,
+    -33.0,
+    0,
+    "4 \u00d7 M12 die-set screws",
+    "Drill \u2014 \u00d810.2 drill + tap M12"
+   ]
+  ],
+  "meta": {
+   "name": "Lug forging die",
+   "level": "expert",
+   "mat": "Hardened tool steel 52 HRC",
+   "blurb": "The cavity for a forged attachment lug: a round eye and a straight shank in one drafted 7\u00b0 impression, R4 in the floor. Hardened steel: rough it light, finish it in small steps.",
+   "test": false,
+   "tier": null,
+   "op": null,
+   "product": "mill-3d"
+  }
+ },
+ "139": {
+  "id": 139,
+  "file": "models/part139.json",
+  "name": "Part 139 \u2014 Spinner half-mould",
+  "mat": "P20 tool steel (1.2311)",
+  "size": "160 \u00d7 100 \u00d7 46",
+  "stock": [
+   165,
+   105,
+   49,
+   3
+  ],
+  "ops": 4,
+  "test": false,
+  "holes": [],
+  "feats": [
+   [
+    "A",
+    0,
+    0,
+    -30,
+    "Ogive cavity, R8 nose \u2192 \u00d876 base, 38 deep, open at the base",
+    "Area Roughing (\u00d816 bull nose R2) + Raster (\u00d810 ball) + Waterline (\u00d810 ball)"
+   ]
+  ],
+  "meta": {
+   "name": "Spinner half-mould",
+   "level": "expert",
+   "mat": "P20 tool steel (1.2311)",
+   "blurb": "One half of the mould for a propeller spinner: a long ogive cavity, R8 at the nose, opening to \u00d876 at the base, 38 deep. Deep and narrow at the nose: rough in steps, Raster along it, Waterline the steep sides.",
+   "test": false,
+   "tier": null,
+   "op": null,
+   "product": "mill-3d"
+  }
+ },
+ "140": {
+  "id": 140,
+  "file": "models/part140.json",
+  "name": "Part 140 \u2014 Joggled rib layup tool",
+  "mat": "Invar 36",
+  "size": "180 \u00d7 100 \u00d7 32.1",
+  "stock": [
+   185,
+   105,
+   35,
+   3
+  ],
+  "ops": 4,
+  "test": false,
+  "holes": [],
+  "feats": [
+   [
+    "A",
+    -0.0,
+    0.0,
+    -6.1,
+    "Joggled face, 12 step over 20, crowned 4 across",
+    "OptiRough (\u00d816 bull nose R2) + Hybrid (\u00d810 ball) + Raster (\u00d810 ball)"
+   ]
+  ],
+  "meta": {
+   "name": "Joggled rib layup tool",
+   "level": "expert",
+   "mat": "Invar 36",
+   "blurb": "A layup tool for a composite rib flange that joggles up 12 mm over 20 mm and is crowned across. The joggle is the test: a smooth step, no flat spots, no dig at the turn.",
+   "test": false,
+   "tier": null,
+   "op": null,
+   "product": "mill-3d"
+  }
+ },
+ "141": {
+  "id": 141,
+  "file": "models/part141.json",
+  "name": "Part 141 \u2014 Fin root fairing",
+  "mat": "Ti-6Al-4V (annealed)",
+  "size": "170 \u00d7 90 \u00d7 28",
+  "stock": [
+   175,
+   95,
+   31,
+   3
+  ],
+  "ops": 4,
+  "test": false,
+  "holes": [],
+  "feats": [
+   [
+    "A",
+    -20.0,
+    0.0,
+    -0.0,
+    "Ridge 20 high, narrowing along X, on a floor at Z-24",
+    "OptiRough (\u00d812 bull nose R1) + Hybrid (\u00d88 ball) + Pencil (\u00d86 ball)"
+   ]
+  ],
+  "meta": {
+   "name": "Fin root fairing",
+   "level": "expert",
+   "mat": "Ti-6Al-4V (annealed)",
+   "blurb": "A titanium fairing that smooths the root of a fin into the body: a ridge 20 high that narrows and drops off along its length. Titanium, so the ball must never rub: even steps and a steady load.",
+   "test": false,
+   "tier": null,
+   "op": null,
+   "product": "mill-3d"
+  }
  }
 }

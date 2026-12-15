@@ -5,8 +5,7 @@ import { operations as allOps, groups, opsIn } from '../data/index.js';
 import { symptoms } from '../data/reference.js';
 import { droHtml, droTicker } from './machine.js';
 import { opProgress, totals, bestScore, ring } from './progress.js';
-import { parts } from '../data/practice.js';
-import { stepParts } from '../data/step-parts.js';
+import { PRACTICE_TOTAL } from '../data/counts.js';
 
 const firstSentence = (s) => (s.match(/^.*?[.!?](\s|$)/) || [s])[0].trim();
 
@@ -28,7 +27,7 @@ export function render() {
       <section class="machine hero">
         <div class="machine-bar">
           <span class="lamp" aria-hidden="true"></span>
-          <span>Mastercam ${version}</span><span>2D Mill</span>
+          <span>Mastercam ${version}</span><span>2D &amp; 3D Mill</span>
           <span class="machine-bar-r">${tot.seen ? `${tot.seen} of ${tot.total} pages explored` : 'Ready when you are'}</span>
         </div>
         <div class="machine-body">
@@ -57,7 +56,7 @@ export function render() {
 
       <div class="x-grid doors-x">
         ${xCard('#/op/contour', ui.learn, 'Learn the toolpaths', `All ${operations.length}, page by page like the real dialog`, 'standard')}
-        ${xCard('#/practice', ui.part, 'Practice parts', `${stepParts.length + parts.filter((p) => p.level === 'single').length} real parts to program, from a bottle opener to a turbine disc`, 'dynamic')}
+        ${xCard('#/practice', ui.part, 'Practice parts', `${PRACTICE_TOTAL} real parts to program, from a bottle opener to a turbine disc`, 'dynamic')}
         ${xCard('#/tooling', ui.endmill, 'All things tools', 'Every tool type, field by field, with standards and cutting data', 'holes')}
         ${xCard('#/cad', ui.book, 'Design (CAD)', 'Every ribbon tab, and your first part drawn from nothing', 'surface')}
       </div>
@@ -125,10 +124,13 @@ export function render() {
       const stage = root.querySelector('#hero-stage');
       let dispose = () => {};
       let cancelled = false;
-      import('../viz/preview3d.js')
+      // the 3D hero starts once the page has painted and the browser is idle
+      const idle = (f) => (window.requestIdleCallback ? requestIdleCallback(f, { timeout: 900 }) : setTimeout(f, 200));
+      new Promise((res) => idle(res))
+        .then(() => (cancelled ? Promise.reject(new Error('left')) : import('../viz/preview3d.js')))
         .then((m) => m.mountPreview(stage, 'contour', { onTick: droTicker(root, 'contour') }))
         .then((d) => { if (cancelled) d(); else dispose = d; })
-        .catch(() => { stage.innerHTML = '<p class="empty">3D preview needs WebGL.</p>'; });
+        .catch((e) => { if (!cancelled) stage.innerHTML = '<p class="empty">3D preview needs WebGL.</p>'; });
       return () => { cancelled = true; dispose(); };
     },
   };

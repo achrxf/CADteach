@@ -155,7 +155,7 @@ kbd { border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4p
   .topbar {
     display: flex; align-items: center; gap: 8px; position: sticky; top: 0; z-index: 15;
     padding: 8px 12px 8px 16px; background: color-mix(in srgb, var(--surface) 92%, transparent);
-    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
   }
   .topbar .brand { padding: 0; flex: 1; min-width: 0; }
   .topbar .brand-name { font-size: 1.3rem; }

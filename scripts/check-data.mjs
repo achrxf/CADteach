@@ -53,6 +53,12 @@ for (const p of parts) {
   for (const f of p.features) if (!opById[f.op]) err(`practice ${p.id}/${f.id}: unknown op ${f.op}`);
   if (!img(`parts/${p.id}.dxf`)) err(`practice ${p.id}: parts/${p.id}.dxf missing (run node scripts/build-parts.mjs)`);
 }
+{
+  const { stepParts } = await import('../js/data/step-parts.js');
+  const { PRACTICE_TOTAL } = await import('../js/data/counts.js');
+  const n = stepParts.length + parts.filter((p) => p.level === 'single').length;
+  if (n !== PRACTICE_TOTAL) err(`js/data/counts.js: PRACTICE_TOTAL is ${PRACTICE_TOTAL}, the parts add up to ${n}`);
+}
 let cadCmds = 0;
 for (const t of cadTabs) {
   if (t.ribbon && !img(`img/mc2025/cad/${t.ribbon}.png`)) err(`cad ${t.id}: missing ribbon image`);

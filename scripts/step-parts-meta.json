@@ -1030,5 +1030,285 @@
   "tier": null,
   "op": null,
   "product": "mill-3d"
+ },
+ "part114": {
+  "name": "Drinks coaster mould",
+  "level": "beginner",
+  "mat": "Al 6061-T6",
+  "blurb": "A \u00d890 coaster cavity 6 deep with a 10\u00b0 wall and an R4 floor round: rough it, run the wall once, sweep the flat floor. Three ejector holes go through the floor.",
+  "test": false,
+  "tier": null,
+  "op": null,
+  "product": "mill-3d"
+ },
+ "part115": {
+  "name": "Computer mouse core",
+  "level": "beginner",
+  "mat": "Al 7075-T6",
+  "blurb": "The B-side core of a mouse shell: a drafted body whose top crowns down to the back and sides. OptiRough round it, Scallop the crown, Waterline the steep sides.",
+  "test": false,
+  "tier": null,
+  "op": null,
+  "product": "mill-3d"
+ },
+ "part116": {
+  "name": "Earbud case core",
+  "level": "beginner",
+  "mat": "Al 6061-T6",
+  "blurb": "A pebble-shaped core: 64 \u00d7 46, 20 high, rounded R10 all over the top. Equal Scallop keeps the passes even from the flat top down the roll-over.",
+  "test": false,
+  "tier": null,
+  "op": null,
+  "product": "mill-3d"
+ },
+ "part117": {
+  "name": "Spoon coining die",
+  "level": "beginner",
+  "mat": "Al 6082-T6",
+  "blurb": "The lower die that presses a spoon: an oval bowl 12 deep with an R8 bottom, and the handle channel running off the edge. A prototype die, so aluminium.",
+  "test": false,
+  "tier": null,
+  "op": null,
+  "product": "mill-3d"
+ },
+ "part118": {
+  "name": "Bracket forming punch",
+  "level": "beginner",
+  "mat": "Al 7075-T6",
+  "blurb": "A two-step punch that forms a sheet bracket: a drafted base with a higher step on one end, R3 everywhere the tool turns a corner. Rough, Waterline the walls, flat-finish both tops.",
+  "test": false,
+  "tier": null,
+  "op": null,
+  "product": "mill-3d"
+ },
+ "part119": {
+  "name": "Cable clip mould half",
+  "level": "beginner",
+  "mat": "Al 6061-T6",
+  "blurb": "One half of a mould for a plastic cable clip: two R5 half-round channels run right across, and the clip body is a drafted pocket between them.",
+  "test": false,
+  "tier": null,
+  "op": null,
+  "product": "mill-3d"
+ },
+ "part120": {
+  "name": "Name badge stamp",
+  "level": "beginner",
+  "mat": "Al 7075-T6",
+  "blurb": "An oval badge 70 \u00d7 44 standing 10 proud with a soft crown: it presses a dome into a tin badge. Rough round it, Scallop the crown, Pencil the foot.",
+  "test": false,
+  "tier": null,
+  "op": null,
+  "product": "mill-3d"
+ },
+ "part121": {
+  "name": "Headlamp reflector core",
+  "level": "intermediate",
+  "mat": "P20 tool steel (1.2311)",
+  "blurb": "The core that forms the inside of an oval headlamp reflector: a paraboloid 100 \u00d7 72 that drops 18 from its top. Spiral it from the top down: one pass, no seam on the reflective face.",
+  "test": false,
+  "tier": null,
+  "op": null,
+  "product": "mill-3d"
+ },
+ "part122": {
+  "name": "Access panel doubler die",
+  "level": "intermediate",
+  "mat": "Al 7075-T651",
+  "blurb": "A die that forms a doubler for an access panel: a pocket 100 \u00d7 60 whose floor bulges up 4 mm in the middle. The floor is 3D: Scallop it with a bull nose, don't step it with Z levels.",
+  "test": false,
+  "tier": null,
+  "op": null,
+  "product": "mill-3d"
+ },
+ "part123": {
+  "name": "Bottle blow mould half",
+  "level": "intermediate",
+  "mat": "Al 7075-T651",
+  "blurb": "One half of a blow mould for a small bottle lying along X: round bottom, R20 body, shoulder, and an R9 neck open at the end. Aluminium, because it pulls the heat out of the plastic fast.",
+  "test": false,
+  "tier": null,
+  "op": null,
+  "product": "mill-3d"
+ },
+ "part124": {
+  "name": "Connector housing cavity",
+  "level": "intermediate",
+  "mat": "P20 tool steel (1.2311)",
+  "blurb": "The cavity of a two-level connector housing: a shallow 80 \u00d7 44 pocket with a deeper 50 \u00d7 24 well inside. Small radii (R2 in the floors), so the last tool in is a \u00d84 ball.",
+  "test": false,
+  "tier": null,
+  "op": null,
+  "product": "mill-3d"
+ },
+ "part125": {
+  "name": "Bike saddle core",
+  "level": "intermediate",
+  "mat": "Al 7075-T651",
+  "blurb": "The core a saddle shell is moulded over: wide at the back, narrow at the nose, rising 24 off the flange. Hybrid does the steep flanks and the gentle top in one toolpath.",
+  "test": false,
+  "tier": null,
+  "op": null,
+  "product": "mill-3d"
+ },
+ "part126": {
+  "name": "Throttle-body bellmouth punch",
+  "level": "intermediate",
+  "mat": "Al 7075-T651",
+  "blurb": "The top half of a bellmouth mandrel lying along X: \u00d830 tube flaring to \u00d860 at the mouth. All convex from above: OptiRough, Waterline the flanks, Raster along the axis.",
+  "test": false,
+  "tier": null,
+  "op": null,
+  "product": "mill-3d"
+ },
+ "part127": {
+  "name": "Wing-tip light housing core",
+  "level": "intermediate",
+  "mat": "Al 7075-T651",
+  "blurb": "The core for a wing-tip navigation light housing: a teardrop that rises steeply at the front and runs out long at the back. Equal Scallop keeps the finish even on both.",
+  "test": false,
+  "tier": null,
+  "op": null,
+  "product": "mill-3d"
+ },
+ "part128": {
+  "name": "Guide vane forging die",
+  "level": "advanced",
+  "mat": "Hardened tool steel 45 HRC",
+  "blurb": "The lower die for a forged guide vane: a cambered trough that twists along the 150 span. Hardened, so the rough is light and the Scallop finish carries the job.",
+  "test": false,
+  "tier": null,
+  "op": null,
+  "product": "mill-3d"
+ },
+ "part129": {
+  "name": "Duct elbow mandrel (top half)",
+  "level": "advanced",
+  "mat": "P20 tool steel (1.2311)",
+  "blurb": "The top half of a 90\u00b0 duct elbow mandrel: a \u00d832 tube bending on R45, with straight legs running off two sides. Bent tubes need every 3D move: rough, Waterline, Scallop, Pencil the foot.",
+  "test": false,
+  "tier": null,
+  "op": null,
+  "product": "mill-3d"
+ },
+ "part130": {
+  "name": "Tank end-cap stretch die",
+  "level": "advanced",
+  "mat": "P20 tool steel (1.2311)",
+  "blurb": "The die a fuel-tank end cap is formed into: a 2:1 ellipsoidal dish \u00d8110, 27.5 deep. Spiral finishes it in one unbroken pass from the centre out.",
+  "test": false,
+  "tier": null,
+  "op": null,
+  "product": "mill-3d"
+ },
+ "part131": {
+  "name": "Radome layup tool",
+  "level": "advanced",
+  "mat": "Invar 36",
+  "blurb": "A small radome layup tool: a half-ellipsoid \u00d890 standing 40 high on a flange. Steep at the foot, flat at the tip: Waterline the flanks, Spiral the top.",
+  "test": false,
+  "tier": null,
+  "op": null,
+  "product": "mill-3d"
+ },
+ "part132": {
+  "name": "Winglet layup tool",
+  "level": "advanced",
+  "mat": "Invar 36",
+  "blurb": "A layup tool for a winglet skin: the face sweeps up hard at one side and twists along the span. Hybrid deals with the change from gentle to steep in one go.",
+  "test": false,
+  "tier": null,
+  "op": null,
+  "product": "mill-3d"
+ },
+ "part133": {
+  "name": "Two-cavity knob mould",
+  "level": "advanced",
+  "mat": "P20 tool steel (1.2311)",
+  "blurb": "Two dome cavities for plastic knobs and the R3 runner that feeds them from the sprue. The runner is a curve projected on the parting face: Project, with a ball its size.",
+  "test": false,
+  "tier": null,
+  "op": null,
+  "product": "mill-3d"
+ },
+ "part134": {
+  "name": "Wheel-well fairing die",
+  "level": "advanced",
+  "mat": "Al 7075-T651",
+  "blurb": "A die for a wheel-well fairing skin: a saddle face, rising along X and falling across Y. Slopes in every direction: Scallop keeps the cusp the same all over.",
+  "test": false,
+  "tier": null,
+  "op": null,
+  "product": "mill-3d"
+ },
+ "part135": {
+  "name": "Fan blade forging die (lower)",
+  "level": "expert",
+  "mat": "Hardened tool steel 52 HRC",
+  "blurb": "The lower die for a forged fan blade: a flash land 2 deep, and the blade trough sunk in it, twisting and thinning to the tip. Machined hard: light rough, small steps, constant load.",
+  "test": false,
+  "tier": null,
+  "op": null,
+  "product": "mill-3d"
+ },
+ "part136": {
+  "name": "Pitot probe mould half",
+  "level": "expert",
+  "mat": "P20 tool steel (1.2311)",
+  "blurb": "One half of the mould for a pitot probe cover: a long needle cavity, R3 at the tip, R6 along the stem, flaring to R10 at the base. The tip is the hard part: a \u00d86 ball just fits.",
+  "test": false,
+  "tier": null,
+  "op": null,
+  "product": "mill-3d"
+ },
+ "part137": {
+  "name": "Vane cluster EDM electrode",
+  "level": "expert",
+  "mat": "Copper (EDM electrode)",
+  "blurb": "A copper electrode that sinks three vane airfoils at once: three cambered bosses 16 high with 1\u00b0 draft, 24 apart. The gaps decide the tool: rough with a \u00d86, finish with a \u00d84 ball.",
+  "test": false,
+  "tier": null,
+  "op": null,
+  "product": "mill-3d"
+ },
+ "part138": {
+  "name": "Lug forging die",
+  "level": "expert",
+  "mat": "Hardened tool steel 52 HRC",
+  "blurb": "The cavity for a forged attachment lug: a round eye and a straight shank in one drafted 7\u00b0 impression, R4 in the floor. Hardened steel: rough it light, finish it in small steps.",
+  "test": false,
+  "tier": null,
+  "op": null,
+  "product": "mill-3d"
+ },
+ "part139": {
+  "name": "Spinner half-mould",
+  "level": "expert",
+  "mat": "P20 tool steel (1.2311)",
+  "blurb": "One half of the mould for a propeller spinner: a long ogive cavity, R8 at the nose, opening to \u00d876 at the base, 38 deep. Deep and narrow at the nose: rough in steps, Raster along it, Waterline the steep sides.",
+  "test": false,
+  "tier": null,
+  "op": null,
+  "product": "mill-3d"
+ },
+ "part140": {
+  "name": "Joggled rib layup tool",
+  "level": "expert",
+  "mat": "Invar 36",
+  "blurb": "A layup tool for a composite rib flange that joggles up 12 mm over 20 mm and is crowned across. The joggle is the test: a smooth step, no flat spots, no dig at the turn.",
+  "test": false,
+  "tier": null,
+  "op": null,
+  "product": "mill-3d"
+ },
+ "part141": {
+  "name": "Fin root fairing",
+  "level": "expert",
+  "mat": "Ti-6Al-4V (annealed)",
+  "blurb": "A titanium fairing that smooths the root of a fin into the body: a ridge 20 high that narrows and drops off along its length. Titanium, so the ball must never rub: even steps and a steady load.",
+  "test": false,
+  "tier": null,
+  "op": null,
+  "product": "mill-3d"
  }
 }

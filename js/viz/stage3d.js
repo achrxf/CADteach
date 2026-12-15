@@ -37,6 +37,10 @@ export const isDarkTheme = () => {
 // critically damped spring, like iOS (damping 1, response ~0.45 s): position at time t (0..1 of the way)
 const springAt = (t, response = 0.45) => { const w = (2 * Math.PI) / response; return 1 - (1 + w * t) * Math.exp(-w * t); };
 
+// one page-wide flag: true while the page is scrolling (animations then draw less often)
+let scrolling = false, scrollT = 0;
+if (typeof window !== 'undefined') addEventListener('scroll', () => { scrolling = true; clearTimeout(scrollT); scrollT = setTimeout(() => { scrolling = false; }, 140); }, { passive: true, capture: true });
+
 export async function createStage(el, opts = {}) {
   await three();
   const coarse = matchMedia('(pointer: coarse)').matches;
@@ -82,6 +86,8 @@ export async function createStage(el, opts = {}) {
     last = now;
     let more = false;
     for (const fn of [...anims]) { if (fn(now, dt)) more = true; else anims.delete(fn); }
+    // while the page scrolls, a running animation draws at ~15 fps: the scroll keeps the frames
+    if (more && !dirty && scrolling && now - lastDraw < 66) { kick(); return; }
     const rendered = dirty || more;
     streak = rendered && now - lastDraw < 40 ? streak + 1 : 0;
     if (rendered) lastDraw = now;

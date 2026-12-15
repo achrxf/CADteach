@@ -227,7 +227,14 @@ export function render(r) {
           .then((d) => { if (cancelled || my !== gen) d(); else dispose3d = d; })
           .catch(() => { stage.innerHTML = '<p class="empty">3D preview needs WebGL.</p>'; });
       };
-      mount3d(op.preview);
+      // the first backplot starts once it is (nearly) on screen and the page has painted: the window and
+      // the text come first
+      if (stage) {
+        const idle = (f) => (window.requestIdleCallback ? requestIdleCallback(f, { timeout: 700 }) : setTimeout(f, 150));
+        const io3 = new IntersectionObserver(([e]) => { if (e.isIntersecting) { io3.disconnect(); idle(() => { if (!cancelled && !gen) mount3d(op.preview); }); } }, { rootMargin: '200px' });
+        io3.observe(stage);
+        cleanups.push(() => io3.disconnect());
+      }
       // switch the backplot to another option of this toolpath (Zigzag, Chip break, Ramp…)
       const onVar = (e) => {
         const b = e.target.closest('[data-bpv]');

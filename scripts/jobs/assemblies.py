@@ -139,6 +139,35 @@ A[78] = lambda: [('Bottom half of the mandrel', blk(-85, 85, -40, 40, -76, -40))
 A[79] = lambda: [('Upper punch (press open)', open_above(160, 90, 40, 50)), ('Die set shoe', plate_under(160, 90, 40, 25, 25))]
 A[80] = lambda: [('Wing rib', blk(-95, -89, -70, 70, -80, -40)), ('Wing rib', blk(89, 95, -70, 70, -80, -40)), ('Stringer', blk(-100, 100, -3, 3, -46, -40))]
 
+A[114] = lambda: [('Back plate', plate_under(110, 110, 24, 12, 0)), ('Resin coaster (cast in the mould)', cyl(44, -5.5, -0.5))]
+A[115] = lambda: [('Cavity plate (A side, mould open)', open_above(130, 90, 30, 30)), ('Clamp plate', plate_under(130, 90, 34, 20, 20))]
+A[116] = lambda: [('Cavity plate (A side, mould open)', open_above(100, 80, 26, 30)), ('Clamp plate', plate_under(100, 80, 28, 18, 15))]
+A[117] = lambda: [('Upper die (press open)', open_above(140, 70, 30, 40)), ('Steel spoon blank', blk(-55, 70, -12, 12, 30, 32).fuse(cyl(20, 30, 32, -28, 0)))]
+A[118] = lambda: [('Sheet blank (being formed)', blk(-70, 70, -45, 45, 20, 21.6)), ('Press bolster', plate_under(120, 80, 34, 25, 25))]
+A[119] = lambda: [('Other mould half (mould open)', open_above(110, 70, 24, 40)), ('Back plate', plate_under(110, 70, 24, 12, 0))]
+A[120] = lambda: [('Tin badge blank', cyl(40, 12, 12.5)), ('Press bolster', plate_under(100, 70, 22, 20, 20))]
+A[121] = lambda: [('Cavity plate (A side, mould open)', open_above(140, 110, 40, 40)), ('Clamp plate', plate_under(140, 110, 40, 25, 20))]
+A[122] = lambda: [('Doubler sheet (formed)', blk(-60, 60, -40, 40, 15, 16.6)), ('Press table', plate_under(140, 100, 32, 25, 25))]
+A[123] = lambda: [('Other mould half (closes on it)', open_above(150, 80, 40, 40)), ('Back plate', plate_under(150, 80, 40, 15, 0))]
+A[124] = lambda: [('Core plate (B side, mould open)', open_above(120, 80, 30, 40)), ('Clamp plate', plate_under(120, 80, 32, 20, 20))]
+A[125] = lambda: [('Saddle shell (moulded over it)', open_above(160, 70, 2, 8)), ('Base plate', plate_under(180, 100, 36, 15, 10))]
+A[126] = lambda: [('Bottom half of the mandrel', blk(-75, 75, -40, 40, -66, -34)), ('Base plate', plate_under(150, 80, 66, 15, 15))]
+A[127] = lambda: [('Cavity plate (A side, mould open)', open_above(160, 90, 30, 35)), ('Clamp plate', plate_under(160, 90, 34, 20, 20))]
+A[128] = lambda: [('Upper die (press open)', open_above(170, 80, 40, 45)), ('Die holder', plate_under(170, 80, 36, 30, 25))]
+A[129] = lambda: [('Bottom half of the mandrel', blk(-70, 70, -70, 70, -54, -22)), ('Base plate', plate_under(140, 140, 54, 15, 15))]
+A[130] = lambda: [('Blank holder (press open)', open_above(150, 150, 25, 40).cut(cyl(56, 39, 66))), ('Steel blank (before forming)', cyl(70, 20, 22)), ('Die shoe', plate_under(150, 150, 45, 30, 25))]
+A[131] = lambda: [('Cure table', plate_under(130, 130, 48, 15, 30)), ('Radome shell (cured)', open_above(100, 100, 2, 6))]
+A[132] = lambda: [('Cure table', plate_under(170, 100, 44, 15, 30)), ('Carbon skin (cured)', open_above(150, 90, 2, 8))]
+A[133] = lambda: [('Core plate (B side, mould open)', open_above(130, 80, 30, 40)), ('Clamp plate', plate_under(130, 80, 36, 20, 20))]
+A[134] = lambda: [('Upper die (press open)', open_above(160, 110, 35, 40)), ('Press table', plate_under(160, 110, 34, 25, 25))]
+A[135] = lambda: [('Upper die (press open)', open_above(190, 90, 40, 50)), ('Die holder', plate_under(190, 90, 40, 30, 25))]
+A[136] = lambda: [('Other mould half (closes on it)', open_above(150, 60, 30, 35)), ('Clamp plate', plate_under(150, 60, 30, 20, 15))]
+A[137] = lambda: [('Electrode holder plate', plate_under(110, 90, 24, 12, 0)), ('Workpiece being sunk (vane ring segment)', blk(-60, 60, -50, 50, 30, 60))]
+A[138] = lambda: [('Upper die (press open)', open_above(140, 90, 40, 50)), ('Die holder', plate_under(140, 90, 40, 30, 25))]
+A[139] = lambda: [('Other mould half (closes on it)', open_above(160, 100, 46, 40)), ('Clamp plate', plate_under(160, 100, 46, 20, 20))]
+A[140] = lambda: [('Cure table', plate_under(180, 100, 40, 15, 30)), ('Carbon rib flange (cured)', open_above(160, 70, 2, 10))]
+A[141] = lambda: [('Fin root (bonded over it)', blk(-70, 70, -3, 3, 4, 70)), ('Machining fixture', plate_under(170, 90, 32, 25, 20))]
+
 # what it is and where it sits (shown on the job page)
 WHERE = {
  1: ('Fixture locating block', 'Bolted to the fixture plate on the machine table; the workpiece sits on its steps and the angled shoulder.'),
@@ -193,6 +222,34 @@ WHERE = {
  78: ('Bell nozzle forming mandrel', 'Two halves bolted face to face make the mandrel the nozzle liner is formed and welded on.'),
  79: ('Intake lip forming die', 'In the press die set: the punch forms the aluminium lip sheet into the trough.'),
  80: ('Wing skin panel', 'Riveted over the ribs and stringers; the pockets take weight out where the load is low.'),
+ 114: ('Drinks coaster mould', 'Screwed to a back plate; resin is poured in, and the ejector pins push the coaster out.'),
+ 115: ('Computer mouse shell core (B side)', 'In the injection mould: the A side closes over it and the top shell forms in the gap.'),
+ 116: ('Earbud case lid core', 'In the injection mould, B side: the lid shell is moulded round it.'),
+ 117: ('Spoon coining die (lower)', 'In a coining press: the upper die comes down on a flat steel blank and squeezes the bowl in.'),
+ 118: ('Sheet bracket forming punch', 'Bolted to the press bolster: the sheet is pressed down over the two steps.'),
+ 119: ('Cable clip mould (one half)', 'Two halves face to face in a small mould; the cable channels and the clip body fill with plastic.'),
+ 120: ('Badge doming punch', 'On a hand press: the tin blank sits on a rubber pad and the punch domes it.'),
+ 121: ('Headlamp reflector core', 'In the injection mould, B side; the reflector is moulded over it, then metallised.'),
+ 122: ('Access panel doubler die', 'On the press table: the doubler sheet is pressed into the pocket and takes the bulge.'),
+ 123: ('Bottle blow mould (one half)', 'Two halves close round a hot plastic preform; air blows it out against the cavity.'),
+ 124: ('Connector housing mould cavity', 'In the injection mould, A side: the core plate closes into it and the housing forms in the gap.'),
+ 125: ('Bike saddle shell core', 'On a base plate: the carbon or nylon shell is laid up or moulded over it.'),
+ 126: ('Throttle-body bellmouth mandrel (top half)', 'Two halves bolted together make the mandrel the inlet duct is spun or laid up on.'),
+ 127: ('Wing-tip light housing core', 'In the injection mould, B side: the polycarbonate housing forms over it.'),
+ 128: ('Guide vane forging die (lower)', 'In the forging press: a hot bar is laid in the trough and the upper die hammers the vane shape.'),
+ 129: ('Duct elbow mandrel (top half)', 'Two halves bolted face to face: the composite duct is laid up round the bent tube.'),
+ 130: ('Tank end-cap forming die', 'In the press: the blank holder clamps a steel disc and the punch draws it into the dish.'),
+ 131: ('Radome layup tool', 'Bolted on the cure table: glass or quartz plies are laid over it, bagged and cured.'),
+ 132: ('Winglet skin layup tool', 'On the cure table: carbon plies laid over the face, bagged and cured in the autoclave.'),
+ 133: ('Two-cavity knob mould (A side)', 'In the injection mould: plastic comes in at the sprue, runs along the runner and fills both cavities.'),
+ 134: ('Wheel-well fairing die', 'On the press table: the aluminium skin is pressed onto the saddle face.'),
+ 135: ('Fan blade forging die (lower)', 'In the forging press with the upper die; extra metal squeezes out onto the flash land.'),
+ 136: ('Pitot probe cover mould (one half)', 'Two halves close; the probe cover is injected into the needle cavity.'),
+ 137: ('Vane cluster EDM electrode', 'Held in the sinker EDM chuck; it is sparked down into the hardened vane ring to make three vane slots.'),
+ 138: ('Attachment lug forging die (lower)', 'In the forging press with the upper die; a hot billet is hammered into the lug shape.'),
+ 139: ('Propeller spinner mould (one half)', 'Two halves close; the spinner shell is laid up or injected in the ogive.'),
+ 140: ('Composite rib layup tool', 'On the cure table: the rib flange plies go over the joggle and are cured in place.'),
+ 141: ('Fin root fairing', 'Bonded and screwed over the fin root, smoothing the airflow into the body.'),
 }
 
 # the real material and its calculator group (Speeds & feeds)
@@ -249,4 +306,32 @@ MATERIAL = {
  78: ('P20 (1.2311) pre-hardened ~30 HRC', 'tool-steel', 'Forming mandrels: tough pre-hardened tool steel.'),
  79: ('Hardened tool steel ~52 HRC', 'hard-55', 'Forming dies are hardened so the sheet does not wear them; finish after hardening.'),
  80: ('Al 7075-T651', 'al-7075', 'Upper wing skins are 7075 for compression strength.'),
+ 114: ('Al 6061-T6', 'al', 'Casting resin does not wear a mould: aluminium is plenty.'),
+ 115: ('Al 7075-T6 (prototype mould)', 'al-7075', 'Prototype and low-volume moulds are aluminium: fast to cut, quick to cool.'),
+ 116: ('Al 6061-T6 (prototype mould)', 'al', 'A few hundred shots: aluminium does it.'),
+ 117: ('Al 6082-T6 (prototype die)', 'al', 'Prototype die for trials; the production die is hardened tool steel.'),
+ 118: ('Al 7075-T6', 'al-7075', 'Short-run forming punch for thin aluminium sheet.'),
+ 119: ('Al 6061-T6', 'al', 'Small prototype mould.'),
+ 120: ('Al 7075-T6', 'al-7075', 'Tin is soft: a 7075 punch lasts.'),
+ 121: ('P20 (1.2311) pre-hardened ~30 HRC', 'tool-steel', 'Production core; it polishes well for the reflective face.'),
+ 122: ('Al 7075-T651', 'al-7075', 'Forming dies for aluminium doublers on short runs.'),
+ 123: ('Al 7075-T651', 'al-7075', 'Blow moulds are aluminium: it pulls the heat out of the plastic fast.'),
+ 124: ('P20 (1.2311) pre-hardened ~30 HRC', 'tool-steel', 'The standard cavity steel.'),
+ 125: ('Al 7075-T651', 'al-7075', 'Layup and moulding cores for small runs.'),
+ 126: ('Al 7075-T651', 'al-7075', 'Mandrels for low-temperature layups.'),
+ 127: ('Al 7075-T651 (prototype mould)', 'al-7075', 'Prototype housing mould.'),
+ 128: ('Hot-work tool steel ~45 HRC', 'hard-45', 'Forging dies are hot-work steel, hardened, then finished.'),
+ 129: ('P20 (1.2311) pre-hardened ~30 HRC', 'tool-steel', 'Mandrels that see heat and many layups.'),
+ 130: ('P20 (1.2311) pre-hardened ~30 HRC', 'tool-steel', 'Short-run deep-drawing die; long runs need a hardened insert.'),
+ 131: ('Invar 36', 'invar', 'Invar grows like the composite when it cures: the radome comes off the right size.'),
+ 132: ('Invar 36', 'invar', 'Autoclave tooling for carbon parts.'),
+ 133: ('P20 (1.2311) pre-hardened ~30 HRC', 'tool-steel', 'Production mould steel.'),
+ 134: ('Al 7075-T651', 'al-7075', 'Forming die for prototype fairings.'),
+ 135: ('Hot-work tool steel ~52 HRC', 'hard-55', 'Hardened forging die; finish after heat treatment.'),
+ 136: ('P20 (1.2311) pre-hardened ~30 HRC', 'tool-steel', 'Production mould steel.'),
+ 137: ('Electrolytic copper', 'copper', 'Copper electrodes wear little and spark a fine finish (graphite is the other choice).'),
+ 138: ('Hot-work tool steel ~52 HRC', 'hard-55', 'Hardened forging die; finish after heat treatment.'),
+ 139: ('P20 (1.2311) pre-hardened ~30 HRC', 'tool-steel', 'Production mould steel.'),
+ 140: ('Invar 36', 'invar', 'Autoclave tooling: Invar keeps the joggle where the drawing says after the cure.'),
+ 141: ('Ti-6Al-4V (annealed)', 'ti', 'Fairings near hot or highly loaded zones are titanium.'),
 }

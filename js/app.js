@@ -5,24 +5,12 @@ import { operations, groups, versions, products, opById, defaultPageIndex, opsIn
 import { versionList, changes as vchanges, BASE_VERSION } from './data/versions.js';
 import { where as vwhere } from './views/versions.js';
 import { openSearch } from './views/palette.js';
-import * as home from './views/home.js';
-import * as opView from './views/op.js';
-import * as fix from './views/fix.js';
-import * as tools from './views/tools.js';
-import * as tooling from './views/tooling.js';
-import * as misc from './views/misc.js';
-import * as quiz from './views/quiz.js';
-import * as practice from './views/practice.js';
-import * as cad from './views/cad.js';
-import * as versionsView from './views/versions.js';
-import * as stepParts from './views/stepparts.js';
-import * as dialogsView from './views/dialogs.js';
-import { dialogFor } from './views/dialogs.js';
 import { DIALOGS } from './data/dialogs.js';
+const dialogFor = (opId) => DIALOGS.find((d) => d.op === opId) || null;
 import { cadTabs } from './data/cad.js';
 import { selectGuides } from './data/select.js';
 
-export const APP_VERSION = '2.6.0';
+export const APP_VERSION = '2.7.0';
 
 // ---------- theme ----------
 const applyTheme = (th) => {
@@ -42,17 +30,31 @@ function parse() {
   return { parts: path.split('/').filter(Boolean).map(decodeURIComponent), query: new URLSearchParams(query), anchor: anchor && decodeURIComponent(anchor) };
 }
 
-const routes = {
-  '': home, learn: home, op: opView, fix, tools, tooling, glossary: misc, saved: misc, about: misc, quiz, practice, cad, versions: versionsView, myparts: stepParts, dialogs: dialogsView,
+// views load on first visit (each pulls its own data and drawings), so the first page only pays for itself
+const lazy = (f) => { let p = null; return () => (p ||= f()); };
+const V = {
+  home: lazy(() => import('./views/home.js')), op: lazy(() => import('./views/op.js')), fix: lazy(() => import('./views/fix.js')),
+  tools: lazy(() => import('./views/tools.js')), tooling: lazy(() => import('./views/tooling.js')), misc: lazy(() => import('./views/misc.js')),
+  quiz: lazy(() => import('./views/quiz.js')), practice: lazy(() => import('./views/practice.js')), cad: lazy(() => import('./views/cad.js')),
+  versions: lazy(() => import('./views/versions.js')), myparts: lazy(() => import('./views/stepparts.js')), dialogs: lazy(() => import('./views/dialogs.js')),
 };
+const routes = {
+  '': V.home, learn: V.home, op: V.op, fix: V.fix, tools: V.tools, tooling: V.tooling, glossary: V.misc, saved: V.misc, about: V.misc,
+  quiz: V.quiz, practice: V.practice, cad: V.cad, versions: V.versions, myparts: V.myparts, dialogs: V.dialogs,
+};
+let renderSeq = 0;
 
 let cleanup = () => {};
 let lastKey = '';
 
-function render() {
+async function render() {
+  const seq = ++renderSeq;
   const r = parse();
   const top = r.parts[0] || '';
-  const view = routes[top] || misc;
+  const load = routes[top] || V.misc;
+  let view;
+  try { view = await load(); } catch (e) { console.error(e); toast('Could not load this page. Check your connection and try again.'); return; }
+  if (seq !== renderSeq) return; // a newer navigation won
   const key = r.parts.slice(0, 2).join('/') + '?' + r.query;
   const content = $('#content');
   const samePage = key === lastKey && top === 'op' && r.parts[2] === lastPage;
@@ -88,7 +90,7 @@ const GRIDS = '.tt-grid, .strip, .quiz-pick, .part-grid, .tl-grid, .rule-grid, .
 function enhance(root) {
   // page enters with a short rise
   root.classList.remove('page-in'); void root.offsetWidth; root.classList.add('page-in');
-  setTimeout(() => root.classList.remove('page-in'), 700);
+  setTimeout(() => root.classList.remove('page-in'), 420);
   if (reduced()) return () => {};
   // card grids cascade in as they come into view
   const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });

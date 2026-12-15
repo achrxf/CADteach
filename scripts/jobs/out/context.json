@@ -414,5 +414,229 @@
   "matId": "al-7075",
   "why": "Upper wing skins are 7075 for compression strength.",
   "asm": true
+ },
+ "114": {
+  "what": "Drinks coaster mould",
+  "where": "Screwed to a back plate; resin is poured in, and the ejector pins push the coaster out.",
+  "mat": "Al 6061-T6",
+  "matId": "al",
+  "why": "Casting resin does not wear a mould: aluminium is plenty.",
+  "asm": true
+ },
+ "115": {
+  "what": "Computer mouse shell core (B side)",
+  "where": "In the injection mould: the A side closes over it and the top shell forms in the gap.",
+  "mat": "Al 7075-T6 (prototype mould)",
+  "matId": "al-7075",
+  "why": "Prototype and low-volume moulds are aluminium: fast to cut, quick to cool.",
+  "asm": true
+ },
+ "116": {
+  "what": "Earbud case lid core",
+  "where": "In the injection mould, B side: the lid shell is moulded round it.",
+  "mat": "Al 6061-T6 (prototype mould)",
+  "matId": "al",
+  "why": "A few hundred shots: aluminium does it.",
+  "asm": true
+ },
+ "117": {
+  "what": "Spoon coining die (lower)",
+  "where": "In a coining press: the upper die comes down on a flat steel blank and squeezes the bowl in.",
+  "mat": "Al 6082-T6 (prototype die)",
+  "matId": "al",
+  "why": "Prototype die for trials; the production die is hardened tool steel.",
+  "asm": true
+ },
+ "118": {
+  "what": "Sheet bracket forming punch",
+  "where": "Bolted to the press bolster: the sheet is pressed down over the two steps.",
+  "mat": "Al 7075-T6",
+  "matId": "al-7075",
+  "why": "Short-run forming punch for thin aluminium sheet.",
+  "asm": true
+ },
+ "119": {
+  "what": "Cable clip mould (one half)",
+  "where": "Two halves face to face in a small mould; the cable channels and the clip body fill with plastic.",
+  "mat": "Al 6061-T6",
+  "matId": "al",
+  "why": "Small prototype mould.",
+  "asm": true
+ },
+ "120": {
+  "what": "Badge doming punch",
+  "where": "On a hand press: the tin blank sits on a rubber pad and the punch domes it.",
+  "mat": "Al 7075-T6",
+  "matId": "al-7075",
+  "why": "Tin is soft: a 7075 punch lasts.",
+  "asm": true
+ },
+ "121": {
+  "what": "Headlamp reflector core",
+  "where": "In the injection mould, B side; the reflector is moulded over it, then metallised.",
+  "mat": "P20 (1.2311) pre-hardened ~30 HRC",
+  "matId": "tool-steel",
+  "why": "Production core; it polishes well for the reflective face.",
+  "asm": true
+ },
+ "122": {
+  "what": "Access panel doubler die",
+  "where": "On the press table: the doubler sheet is pressed into the pocket and takes the bulge.",
+  "mat": "Al 7075-T651",
+  "matId": "al-7075",
+  "why": "Forming dies for aluminium doublers on short runs.",
+  "asm": true
+ },
+ "123": {
+  "what": "Bottle blow mould (one half)",
+  "where": "Two halves close round a hot plastic preform; air blows it out against the cavity.",
+  "mat": "Al 7075-T651",
+  "matId": "al-7075",
+  "why": "Blow moulds are aluminium: it pulls the heat out of the plastic fast.",
+  "asm": true
+ },
+ "124": {
+  "what": "Connector housing mould cavity",
+  "where": "In the injection mould, A side: the core plate closes into it and the housing forms in the gap.",
+  "mat": "P20 (1.2311) pre-hardened ~30 HRC",
+  "matId": "tool-steel",
+  "why": "The standard cavity steel.",
+  "asm": true
+ },
+ "125": {
+  "what": "Bike saddle shell core",
+  "where": "On a base plate: the carbon or nylon shell is laid up or moulded over it.",
+  "mat": "Al 7075-T651",
+  "matId": "al-7075",
+  "why": "Layup and moulding cores for small runs.",
+  "asm": true
+ },
+ "126": {
+  "what": "Throttle-body bellmouth mandrel (top half)",
+  "where": "Two halves bolted together make the mandrel the inlet duct is spun or laid up on.",
+  "mat": "Al 7075-T651",
+  "matId": "al-7075",
+  "why": "Mandrels for low-temperature layups.",
+  "asm": true
+ },
+ "127": {
+  "what": "Wing-tip light housing core",
+  "where": "In the injection mould, B side: the polycarbonate housing forms over it.",
+  "mat": "Al 7075-T651 (prototype mould)",
+  "matId": "al-7075",
+  "why": "Prototype housing mould.",
+  "asm": true
+ },
+ "128": {
+  "what": "Guide vane forging die (lower)",
+  "where": "In the forging press: a hot bar is laid in the trough and the upper die hammers the vane shape.",
+  "mat": "Hot-work tool steel ~45 HRC",
+  "matId": "hard-45",
+  "why": "Forging dies are hot-work steel, hardened, then finished.",
+  "asm": true
+ },
+ "129": {
+  "what": "Duct elbow mandrel (top half)",
+  "where": "Two halves bolted face to face: the composite duct is laid up round the bent tube.",
+  "mat": "P20 (1.2311) pre-hardened ~30 HRC",
+  "matId": "tool-steel",
+  "why": "Mandrels that see heat and many layups.",
+  "asm": true
+ },
+ "130": {
+  "what": "Tank end-cap forming die",
+  "where": "In the press: the blank holder clamps a steel disc and the punch draws it into the dish.",
+  "mat": "P20 (1.2311) pre-hardened ~30 HRC",
+  "matId": "tool-steel",
+  "why": "Short-run deep-drawing die; long runs need a hardened insert.",
+  "asm": true
+ },
+ "131": {
+  "what": "Radome layup tool",
+  "where": "Bolted on the cure table: glass or quartz plies are laid over it, bagged and cured.",
+  "mat": "Invar 36",
+  "matId": "invar",
+  "why": "Invar grows like the composite when it cures: the radome comes off the right size.",
+  "asm": true
+ },
+ "132": {
+  "what": "Winglet skin layup tool",
+  "where": "On the cure table: carbon plies laid over the face, bagged and cured in the autoclave.",
+  "mat": "Invar 36",
+  "matId": "invar",
+  "why": "Autoclave tooling for carbon parts.",
+  "asm": true
+ },
+ "133": {
+  "what": "Two-cavity knob mould (A side)",
+  "where": "In the injection mould: plastic comes in at the sprue, runs along the runner and fills both cavities.",
+  "mat": "P20 (1.2311) pre-hardened ~30 HRC",
+  "matId": "tool-steel",
+  "why": "Production mould steel.",
+  "asm": true
+ },
+ "134": {
+  "what": "Wheel-well fairing die",
+  "where": "On the press table: the aluminium skin is pressed onto the saddle face.",
+  "mat": "Al 7075-T651",
+  "matId": "al-7075",
+  "why": "Forming die for prototype fairings.",
+  "asm": true
+ },
+ "135": {
+  "what": "Fan blade forging die (lower)",
+  "where": "In the forging press with the upper die; extra metal squeezes out onto the flash land.",
+  "mat": "Hot-work tool steel ~52 HRC",
+  "matId": "hard-55",
+  "why": "Hardened forging die; finish after heat treatment.",
+  "asm": true
+ },
+ "136": {
+  "what": "Pitot probe cover mould (one half)",
+  "where": "Two halves close; the probe cover is injected into the needle cavity.",
+  "mat": "P20 (1.2311) pre-hardened ~30 HRC",
+  "matId": "tool-steel",
+  "why": "Production mould steel.",
+  "asm": true
+ },
+ "137": {
+  "what": "Vane cluster EDM electrode",
+  "where": "Held in the sinker EDM chuck; it is sparked down into the hardened vane ring to make three vane slots.",
+  "mat": "Electrolytic copper",
+  "matId": "copper",
+  "why": "Copper electrodes wear little and spark a fine finish (graphite is the other choice).",
+  "asm": true
+ },
+ "138": {
+  "what": "Attachment lug forging die (lower)",
+  "where": "In the forging press with the upper die; a hot billet is hammered into the lug shape.",
+  "mat": "Hot-work tool steel ~52 HRC",
+  "matId": "hard-55",
+  "why": "Hardened forging die; finish after heat treatment.",
+  "asm": true
+ },
+ "139": {
+  "what": "Propeller spinner mould (one half)",
+  "where": "Two halves close; the spinner shell is laid up or injected in the ogive.",
+  "mat": "P20 (1.2311) pre-hardened ~30 HRC",
+  "matId": "tool-steel",
+  "why": "Production mould steel.",
+  "asm": true
+ },
+ "140": {
+  "what": "Composite rib layup tool",
+  "where": "On the cure table: the rib flange plies go over the joggle and are cured in place.",
+  "mat": "Invar 36",
+  "matId": "invar",
+  "why": "Autoclave tooling: Invar keeps the joggle where the drawing says after the cure.",
+  "asm": true
+ },
+ "141": {
+  "what": "Fin root fairing",
+  "where": "Bonded and screwed over the fin root, smoothing the airflow into the body.",
+  "mat": "Ti-6Al-4V (annealed)",
+  "matId": "ti",
+  "why": "Fairings near hot or highly loaded zones are titanium.",
+  "asm": true
  }
 }
