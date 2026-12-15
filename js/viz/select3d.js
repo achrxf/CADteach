@@ -84,12 +84,43 @@ export async function mount3d(el, data) {
     line.renderOrder = 3; line.userData.id = id; entGroup.add(line);
     objs[id] = { line, v };
   }
+  // faces (3D High Speed scenes): picked by clicking inside them; lit on hover, tinted in the role colour when picked
+  const faceObjs = {};
+  for (const [id, f] of Object.entries(data.faces3 || {})) {
+    const flat = (pts) => pts.map(([x, y]) => new T.Vector2(x, y));
+    const outer = flat(f.outer), holes = f.holes.map(flat);
+    if (T.ShapeUtils.isClockWise(outer)) outer.reverse();
+    holes.forEach((h) => { if (!T.ShapeUtils.isClockWise(h)) h.reverse(); });
+    const tris = T.ShapeUtils.triangulateShape(outer, holes);
+    const all = [...f.outer, ...f.holes.flat()].map((p) => (f.curved ? [p[0], p[1], 0] : p));
+    let pos = [];
+    if (f.curved) {
+      // a curved face (the dome): reuse the part's own surface under its outline for the pick mesh
+      const n = 28, c = f.outer.reduce((a, p) => [a[0] + p[0] / f.outer.length, a[1] + p[1] / f.outer.length], [0, 0]);
+      const R = Math.max(...f.outer.map((p) => Math.hypot(p[0] - c[0], p[1] - c[1])));
+      const zAt = f.z || (() => 0);
+      for (let i = 0; i < n; i++) for (let k = 0; k < 48; k++) {
+        const q = (ri, ak) => { const r = (ri / n) * R, a = (ak / 48) * Math.PI * 2, x = c[0] + r * Math.cos(a), y = c[1] + r * Math.sin(a); return [x, y, zAt(x, -y) + 0.25]; };
+        pos.push(...q(i, k), ...q(i + 1, k), ...q(i + 1, k + 1), ...q(i, k), ...q(i + 1, k + 1), ...q(i, k + 1));
+      }
+    } else for (const [a, b, c] of tris) for (const v of [a, b, c]) pos.push(all[v][0], all[v][1], all[v][2] + 0.15);
+    const geo = new T.BufferGeometry(); geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); geo.computeVertexNormals();
+    const mat = new T.MeshBasicMaterial({ color: 0xf2a300, transparent: true, opacity: 0, side: T.DoubleSide, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+    const mesh = new T.Mesh(geo, mat); mesh.userData.id = id; mesh.renderOrder = 1; entGroup.add(mesh);
+    faceObjs[id] = mesh;
+  }
   const tubeR = size * 0.004;
   let state = { picked: new Map(), hint: new Set(), done: false, hover: null };
   const Y = new T.Vector3(0, 1, 0);
   const basic = (col, op = 1) => new T.MeshBasicMaterial({ color: col, transparent: true, opacity: op, depthTest: false });
   function redraw() {
     deco.traverse((o) => { o.geometry?.dispose(); o.material?.dispose?.(); }); deco.clear();
+    for (const [id, m] of Object.entries(faceObjs)) {
+      const p = state.picked.get(id);
+      const col = p ? data.roleCols[p.role] : state.hint.has(id) ? 0x1e9e5a : 0xf2a300;
+      m.material.color.set(col);
+      m.material.opacity = state.done ? 0 : p ? 0.5 : state.hint.has(id) ? 0.35 : id === state.hover ? 0.3 : 0;
+    }
     for (const [id, o] of Object.entries(objs)) {
       const p = state.picked.get(id);
       const col = state.done ? 0x8e98a3 : p ? data.roleCols[p.role] : state.hint.has(id) ? 0x1e9e5a : id === state.hover ? 0xf2a300 : INK;
@@ -123,10 +154,13 @@ export async function mount3d(el, data) {
     ray.setFromCamera(ndc, camera);
     const wall = ray.intersectObject(solid, true).find((h) => h.object.isMesh);
     const lim = wall ? wall.distance + size * 0.03 : Infinity;
-    const h = ray.intersectObjects(entGroup.children, false).find((x) => x.distance <= lim);
+    const hits = ray.intersectObjects(entGroup.children, false).filter((x) => x.distance <= lim);
+    // a chain lying on a face wins over the face under it
+    const h = hits.find((x) => !x.object.isMesh) || hits[0];
     if (!h) return null;
-    const id = h.object.userData.id, n = ents[id].length;
-    return { id, idx: Math.min(n - 1, h.index ?? 0) };
+    const id = h.object.userData.id;
+    if (h.object.isMesh) return { id, idx: 0, face: true };
+    return { id, idx: Math.min(ents[id].length - 1, h.index ?? 0) };
   };
   // where a 3D point is on screen (used by the tests)
   el.__proj = (x, y, z) => { const v = new T.Vector3(x, y, z).project(camera), r = renderer.domElement.getBoundingClientRect(); return [r.left + ((v.x + 1) / 2) * r.width, r.top + ((1 - v.y) / 2) * r.height]; };

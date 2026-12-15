@@ -127,7 +127,58 @@ const engraveScene = {
   },
 };
 
-export const scenes = { plate, peel, sweep2d, sweep3d, revolve, loft, ruled, coons, chamfer, engrave: engraveScene };
+// ---------------------------------------------------------------- 3D parts (top views; faces are picked, not lines)
+// A drafted core on a floor, with a small pad already finished, seen from the top. Heights in mm (Z0 = floor):
+// core top Z40 (150..270 × 85..175), its foot 120..300 × 60..200 (draft walls), pad 330..380 × 180..225 at Z10.
+export const CORE = { top: [150, 85, 270, 175], foot: [120, 60, 300, 200], pad: [330, 180, 380, 225], h: 40, padH: 10, stock: [20, 20, 400, 240] };
+export const coreH = (x, y) => {
+  const ax = (Math.abs(x - 210) - 60) / 30, ay = (Math.abs(y - 130) - 45) / 25;
+  const t = Math.max(ax, ay);
+  if (t < 1) return CORE.h * (1 - Math.max(0, t));
+  if (x >= 330 && x <= 380 && y >= 180 && y <= 225) return CORE.padH;
+  return 0;
+};
+const box = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
+const core = {
+  faces: true,
+  decor: '',
+  ents: {
+    floor: { face: true, shade: 'floor', pts: box(20, 20, 400, 240), holes: [box(120, 60, 300, 200), box(330, 180, 380, 225)], at: [60, 228], label: [26, 254, 'floor (Z0)'], why: 'That is the floor round the core.' },
+    top: { face: true, shade: 'top', pts: box(150, 85, 270, 175), at: [176, 102], label: [176, 134, 'core top (Z40)'], why: 'That is the flat top of the core.' },
+    wN: { face: true, shade: 'wN', pts: [[120, 60], [300, 60], [270, 85], [150, 85]], at: [210, 72], why: 'A draft wall of the core.' },
+    wE: { face: true, shade: 'wE', pts: [[300, 60], [300, 200], [270, 175], [270, 85]], at: [285, 130], why: 'A draft wall of the core.' },
+    wS: { face: true, shade: 'wS', pts: [[150, 175], [270, 175], [300, 200], [120, 200]], at: [210, 188], label: [168, 216, 'draft walls'], why: 'A draft wall of the core.' },
+    wW: { face: true, shade: 'wW', pts: [[120, 60], [150, 85], [150, 175], [120, 200]], at: [135, 130], why: 'A draft wall of the core.' },
+    pad: { face: true, shade: 'top', pts: box(330, 180, 380, 225), at: [355, 202], label: [300, 252, 'finished pad (Z10)'], why: 'That is the pad, already finished by an earlier op.' },
+    bound: { pts: rr(96, 36, 324, 224, 12), closed: true, dash: true, label: [100, 30, 'boundary chain (Z0)'], why: 'That is the boundary chain drawn round the core.' },
+    stockEdge: { pts: ccwr(box(20, 20, 400, 240)), closed: true, why: 'That is the outline of the stock.' },
+    curve: { pts: curve((t) => [162 + t * 96, 130 + 24 * Math.sin(t * Math.PI * 2)]), label: [176, 112, 'curve to engrave'], why: 'That is the curve drawn over the core top.' },
+    rail1: { pts: line([60, 36], [360, 36], 20), label: [300, 30, 'chain 1'], why: 'Chain 1.' },
+    rail2: { pts: line([60, 224], [360, 224], 20), label: [300, 236, 'chain 2'], why: 'Chain 2.' },
+  },
+};
+export const CORE_FACES = ['floor', 'top', 'wN', 'wE', 'wS', 'wW', 'pad'];
+const coreAll = ['floor', 'top', 'wN', 'wE', 'wS', 'wW'];
+const walls = ['wN', 'wE', 'wS', 'wW'];
+// A round boss with a domed top (spherical cap, radius 90 at its foot, 36 high), on a floor.
+export const DOME = { c: [210, 130], R: 90, h: 36 };
+export const domeH = (x, y) => {
+  const r = Math.hypot(x - DOME.c[0], y - DOME.c[1]); if (r >= DOME.R) return 0;
+  const Rs = (DOME.R ** 2 + DOME.h ** 2) / (2 * DOME.h);
+  return Math.sqrt(Rs * Rs - r * r) - (Rs - DOME.h);
+};
+const dome = {
+  faces: true,
+  decor: '',
+  ents: {
+    floor: { face: true, shade: 'floor', pts: box(20, 20, 400, 240), holes: [circ(210, 130, 90, 48)], at: [60, 228], label: [26, 254, 'floor (Z0)'], why: 'That is the floor round the dome.' },
+    dome: { face: true, shade: 'dome', pts: circ(210, 130, 90, 48), at: [180, 120], label: [176, 104, 'domed top'], why: 'That is the domed top.' },
+    centre: { pts: circ(210, 130, 3.5, 12), closed: true, center: [210, 130], noArrow: true, point: true, label: [218, 144, 'centre point'], why: 'That is the point at the centre of the dome.' },
+    bound: { pts: circ(210, 130, 100, 48), closed: true, dash: true, label: [262, 30, 'boundary chain'], why: 'That is the boundary chain round the dome.' },
+  },
+};
+
+export const scenes = { plate, peel, sweep2d, sweep3d, revolve, loft, ruled, coons, chamfer, engrave: engraveScene, core, dome };
 
 // ---------------------------------------------------------------- guides
 const CH = 'Chaining (Wireframe)';
@@ -440,3 +491,281 @@ export const selectGuides = {
     tips: ['Every corner must be a shared endpoint.'],
   },
 };
+
+// ---------------------------------------------------------------- 3D Mill
+// 3D High Speed: the window opens on Toolpath Type; Machining Geometry is on Model Geometry (select arrow →
+// pick faces → End Selection), the boundary on Toolpath Control. Classic Surface toolpaths ask for the drive
+// surfaces first, then show the Toolpath/surface selection window.
+const HST = '3D High Speed Toolpath — Model Geometry';
+const hstWhere = 'Opens when you pick the toolpath in the 3D gallery; Model Geometry and Toolpath Control are pages of its tree';
+const SURF = 'Toolpath/surface selection';
+const surfWhere = 'Shows after you pick the drive surfaces';
+const endSel = { say: 'Press End Selection (the green tick at the top of the graphics window, or Enter) to go back to the dialog.', short: 'End Selection', btn: 'OK' };
+const hstReal = (...more) => real('Toolpaths tab → 3D gallery → the toolpath.', 'Model Geometry page: in Machining Geometry, click the select arrow (name to check).', ...more);
+const hstTips = ['Picking the whole solid instead of faces is fine: Steep / Shallow angles and the containment then decide where it cuts.', 'Wall Stock / Floor Stock are per group in the Model Geometry table: a second group lets one face keep more stock.'];
+const facesOk = { say: 'All picked faces show in the Machining Geometry group. Press OK on the dialog to calculate.', short: 'OK', btn: 'OK' };
+const boundStep = (say) => ({ say: say || 'Toolpath Control page: under Containment boundary press the select arrow of Boundary chains, then click the boundary chain round the core.', short: 'Boundary: the chain round the core', pick: ['bound'], role: 'c', wrong: { stockEdge: 'That is the stock outline. Pick the chain drawn round the core.' } });
+const wrongFlat = { floor: 'Flat floor: a Waterline does not cut flats. Leave it to Horizontal Area.', top: 'Flat top: leave it to Horizontal Area or Raster. Waterline wants the steep walls.', pad: 'The pad is finished: never pick it as machining geometry.' };
+
+Object.assign(selectGuides, {
+  optirough: {
+    scene: 'core', dialog: HST, where: hstWhere,
+    roles: { a: 'Machining geometry', c: 'Containment boundary' },
+    steps: [
+      { say: 'Model Geometry › Machining Geometry: press the select arrow, then drag a window round the whole part. Every face is machining geometry: OptiRough clears all the stock above them.', short: 'Window the whole part', pick: CORE_FACES, all: true, btn: 'Window' },
+      endSel,
+      { say: 'Toolpath Control: Boundary chains — click the outline of the stock. With Strategy From outside the tool comes in from the air round it.', short: 'Boundary: the stock outline', pick: ['stockEdge'], role: 'c', wrong: { bound: 'That chain only covers the core. For roughing the whole block, chain the stock outline.' } },
+      facesOk,
+    ],
+    finish: 'Done: all the faces, contained by the stock outline, From outside. OptiRough steps down in big depths and climbs back to clean the steps.',
+    real: hstReal('Drag a window over the part (or click the solid body), then End Selection.', 'Toolpath Control: Boundary chains select arrow → chain the stock outline → OK; Strategy: From outside.', 'OK on the dialog.'),
+    tips: [...hstTips, 'No stock outline drawn? Tick Include stock under Automatic boundary (to check) or draw a rectangle on its own level.'],
+  },
+  'area-roughing': {
+    scene: 'core', dialog: HST, where: hstWhere,
+    roles: { a: 'Machining geometry', c: 'Containment boundary' },
+    steps: [
+      { say: 'Machining Geometry: select arrow, then a window round the whole part.', short: 'Window the whole part', pick: CORE_FACES, all: true, btn: 'Window' },
+      endSel,
+      { say: 'Toolpath Control: Boundary chains — click the stock outline.', short: 'Boundary: the stock outline', pick: ['stockEdge'], role: 'c', wrong: { bound: 'That only covers the core. Chain the stock outline to rough the whole block.' } },
+      facesOk,
+    ],
+    finish: 'Done: Area Roughing clears each Z level with offsets from the stock outline in to the core.',
+    real: hstReal('Window the part, End Selection.', 'Toolpath Control: chain the stock outline; Strategy From outside.', 'OK.'),
+    tips: hstTips,
+  },
+  waterline: {
+    scene: 'core', dialog: HST, where: hstWhere,
+    roles: { a: 'Machining geometry', c: 'Containment boundary' },
+    steps: [
+      { say: 'Machining Geometry: select arrow, then click the four draft walls of the core. Waterline is for steep faces.', short: 'Pick the four draft walls', pick: walls, all: true, wrong: wrongFlat },
+      endSel,
+      boundStep(),
+      facesOk,
+    ],
+    finish: 'Done: four walls, one boundary. Waterline runs a loop round the core at each Z.',
+    real: hstReal('Click the four walls (Ctrl not needed: each click adds a face), End Selection.', 'Toolpath Control: chain the boundary.', 'OK.'),
+    tips: ['Or pick everything and set Steep / Shallow 45–90°: same result, and it follows if the model changes.', ...hstTips],
+  },
+  scallop: {
+    scene: 'core', dialog: HST, where: hstWhere,
+    roles: { a: 'Machining geometry', c: 'Containment boundary' },
+    steps: [
+      { say: 'Machining Geometry: select arrow, then the core top, its four walls and the floor. Not the pad: it is finished.', short: 'Core, walls and floor (not the pad)', pick: coreAll, all: true, wrong: { pad: 'The pad is finished: leave it out (or put it in Avoidance Geometry).' } },
+      endSel,
+      boundStep('Toolpath Control: Boundary chains — click the chain round the core. The scallop passes start from it and step in.'),
+      facesOk,
+    ],
+    finish: 'Done: Scallop offsets in from the boundary, the same 3D distance on the slopes as on the flats.',
+    real: hstReal('Click the faces, End Selection.', 'Toolpath Control: chain the boundary.', 'OK.'),
+    tips: hstTips,
+  },
+  'horizontal-area': {
+    scene: 'core', dialog: HST, where: hstWhere,
+    roles: { a: 'Machining geometry', c: 'Containment boundary' },
+    steps: [
+      { say: 'Machining Geometry: select arrow, then the core top, its walls and the floor. Horizontal Area finds the flats by itself.', short: 'Core, walls and floor', pick: coreAll, all: true, wrong: { pad: 'The pad is finished: leave it out.' } },
+      endSel,
+      boundStep(),
+      facesOk,
+    ],
+    finish: 'Done: only the flats get passes: the core top at Z40 and the floor round the core at Z0.',
+    real: hstReal('Click the faces, End Selection.', 'Toolpath Control: chain the boundary.', 'OK.'),
+    tips: ['Use a flat or bull nose tool: a ball leaves scallops on a flat.', ...hstTips],
+  },
+  raster: {
+    scene: 'core', dialog: HST, where: hstWhere,
+    roles: { a: 'Machining geometry', b: 'Avoidance geometry', c: 'Containment boundary' },
+    steps: [
+      { say: 'Machining Geometry: select arrow, then the core top, its walls and the floor.', short: 'Core, walls and floor', pick: coreAll, all: true, wrong: { pad: 'The pad goes in Avoidance Geometry, next step.' } },
+      endSel,
+      { say: 'Avoidance Geometry: press its select arrow and click the finished pad. The passes keep off it by the avoidance stock.', short: 'Avoidance: the pad', pick: ['pad'], role: 'b' },
+      endSel,
+      facesOk,
+    ],
+    finish: 'Done: parallel passes over the whole area, lifting over the pad. No boundary needed: the stock is the limit.',
+    real: hstReal('Click the faces, End Selection.', 'Avoidance Geometry: select arrow → the pad → End Selection.', 'OK.'),
+    tips: ['Avoidance faces are gouge-checked but never cut: the old "check surfaces".', ...hstTips],
+  },
+  pencil: {
+    scene: 'core', dialog: HST, where: hstWhere,
+    roles: { a: 'Machining geometry', c: 'Containment boundary' },
+    steps: [
+      { say: 'Machining Geometry: select arrow, then the faces that make the corners: the four walls and the floor.', short: 'Walls and floor', pick: ['floor', ...walls], all: true, wrong: { top: 'The top makes only convex edges: Pencil cleans inside corners. You can leave it out.', pad: 'The pad is finished: leave it out.' } },
+      endSel,
+      facesOk,
+    ],
+    finish: 'Done: one pass in the corner where the walls meet the floor, what the bigger tool could not reach.',
+    real: hstReal('Click the faces, End Selection.', 'Cut Parameters: Reference tool diameter = the tool used before.', 'OK.'),
+    tips: hstTips,
+  },
+  spiral: {
+    scene: 'dome', dialog: HST, where: hstWhere,
+    roles: { a: 'Machining geometry', d: 'Center point' },
+    steps: [
+      { say: 'Machining Geometry: select arrow, then click the domed top.', short: 'Pick the dome', pick: ['dome'], wrong: { floor: 'The floor is flat: Horizontal Area does it. Pick the dome.' } },
+      endSel,
+      { say: 'Cut Parameters › Center point: press its select arrow and click the point at the centre of the dome.', short: 'Center point: the dome centre', pick: ['centre'], role: 'd' },
+      facesOk,
+    ],
+    finish: 'Done: one spiral from the centre out, dropped onto the dome. No lift, no scallop line.',
+    real: hstReal('Click the dome, End Selection.', 'Cut Parameters: Center point select arrow → the point (or type X / Y).', 'OK.'),
+    tips: ['No point drawn? Type the X / Y of the centre on Cut Parameters.', ...hstTips],
+  },
+  radial: {
+    scene: 'dome', dialog: HST, where: hstWhere,
+    roles: { a: 'Machining geometry', d: 'Center point' },
+    steps: [
+      { say: 'Machining Geometry: select arrow, then the domed top.', short: 'Pick the dome', pick: ['dome'], wrong: { floor: 'The floor is flat. Pick the dome.' } },
+      endSel,
+      { say: 'Cut Parameters › Center point: select arrow, then the centre point.', short: 'Center point: the dome centre', pick: ['centre'], role: 'd' },
+      facesOk,
+    ],
+    finish: 'Done: spokes from the centre out over the dome.',
+    real: hstReal('Click the dome, End Selection.', 'Cut Parameters: Center point → the point.', 'OK.'),
+    tips: ['The spokes spread apart going out: set the stepover for the outer edge, or add an Inner radius.', ...hstTips],
+  },
+  hybrid: {
+    scene: 'core', dialog: HST, where: hstWhere,
+    roles: { a: 'Machining geometry', c: 'Containment boundary' },
+    steps: [
+      { say: 'Machining Geometry: select arrow, then the core top, its walls and the floor: Hybrid does steep and shallow in one go.', short: 'Core, walls and floor', pick: coreAll, all: true, wrong: { pad: 'The pad is finished: leave it out.' } },
+      endSel,
+      boundStep(),
+      facesOk,
+    ],
+    finish: 'Done: Z levels on the steep walls, 3D passes on the top and floor.',
+    real: hstReal('Click the faces, End Selection.', 'Toolpath Control: chain the boundary.', 'OK.'),
+    tips: hstTips,
+  },
+  'project-3d': {
+    scene: 'core', dialog: HST, where: hstWhere,
+    roles: { a: 'Machining geometry', c: 'Curves' },
+    steps: [
+      { say: 'Machining Geometry: select arrow, then the core top: the face the curve is engraved into.', short: 'Pick the core top', pick: ['top'] },
+      endSel,
+      { say: 'Toolpath Control › Curves: press its select arrow and chain the curve drawn over the top. Projection type on Cut Parameters: Curves.', short: 'Curves: the engraving curve', pick: ['curve'], role: 'c' },
+      facesOk,
+    ],
+    finish: 'Done: the curve dropped onto the core top, the tool riding the surface.',
+    real: hstReal('Click the face, End Selection.', 'Toolpath Control: Curves select arrow → chain the curve → OK.', 'Cut Parameters: Projection type Curves.', 'OK.'),
+    tips: ['Projection type NCI projects an existing 2D toolpath instead: pick it in the tree on Cut Parameters.', ...hstTips],
+  },
+  'equal-scallop': {
+    scene: 'core', dialog: HST, where: hstWhere,
+    roles: { a: 'Machining geometry', c: 'Containment boundary' },
+    steps: [
+      { say: 'Machining Geometry: select arrow, then the core top, walls and floor.', short: 'Core, walls and floor', pick: coreAll, all: true, wrong: { pad: 'The pad is finished: leave it out.' } },
+      endSel,
+      boundStep('Toolpath Control: Boundary chains — the chain round the core. The passes are offsets of it, kept at an equal 3D distance.'),
+      facesOk,
+    ],
+    finish: 'Done: passes offset from the boundary at an equal scallop over the whole shape.',
+    real: hstReal('Click the faces, End Selection.', 'Toolpath Control: chain the boundary (or Curves to offset from).', 'OK.'),
+    tips: hstTips,
+  },
+  'blend-3d': {
+    scene: 'core', dialog: HST, where: hstWhere,
+    roles: { a: 'Machining geometry', b: 'Chain 1', c: 'Chain 2' },
+    steps: [
+      { say: 'Machining Geometry: select arrow, then the core top, walls and floor.', short: 'Core, walls and floor', pick: coreAll, all: true, wrong: { pad: 'The pad is finished: leave it out.' } },
+      endSel,
+      { say: 'Toolpath Control › Curves: select arrow, then click chain 1 near its left end.', short: 'Curves: chain 1', pick: ['rail1'], role: 'b' },
+      { say: 'Then chain 2, near its left end too, so both run the same way.', short: 'Chain 2, same direction', pick: ['rail2'], role: 'c', sameDir: true },
+      facesOk,
+    ],
+    finish: 'Done: passes that blend from chain 1 to chain 2, dropped over the core.',
+    real: hstReal('Click the faces, End Selection.', 'Toolpath Control: Curves select arrow → chain 1, chain 2 (same direction) → OK.', 'OK.'),
+    tips: ['Chains pointing opposite ways twist the passes: Reverse one.', ...hstTips],
+  },
+  'surf-rough-pocket': {
+    scene: 'core', dialog: SURF, where: surfWhere,
+    roles: { a: 'Drive surfaces', b: 'Check surfaces', c: 'Containment' },
+    steps: [
+      { say: 'Mastercam asks you to select the drive surfaces: drag a window round the whole part.', short: 'Drive: window the part', pick: CORE_FACES, all: true, btn: 'Window' },
+      { say: 'Press End Selection. The Toolpath/surface selection window opens.', short: 'End Selection', btn: 'OK' },
+      { say: 'Containment: press its select arrow and chain the stock outline.', short: 'Containment: the stock outline', pick: ['stockEdge'], role: 'c', wrong: { bound: 'That covers only the core: chain the stock outline to rough the whole block.' } },
+      { say: 'Press OK on the Toolpath/surface selection window. The parameters open.', short: 'OK', btn: 'OK' },
+    ],
+    finish: 'Done: pocket-style roughing at each Z inside the stock outline.',
+    real: real('Toolpaths → 3D → Roughing → Pocket (classic, may need unhiding in the gallery — to check).', 'Select drive surfaces → End Selection.', 'Toolpath/surface selection: Containment select arrow → chain → OK.', 'OK.'),
+    tips: ['Check surfaces: faces it must not gouge, e.g. a finished pad.'],
+  },
+  'surf-rough-parallel': {
+    scene: 'core', dialog: SURF, where: surfWhere,
+    roles: { a: 'Drive surfaces', b: 'Check surfaces', c: 'Containment' },
+    steps: [
+      { say: 'Boss or cavity? This part is a boss (the core sticks up): answer Boss. Then window the faces as drive surfaces.', short: 'Boss, then window the part', pick: CORE_FACES, all: true, btn: 'Window' },
+      { say: 'End Selection.', short: 'End Selection', btn: 'OK' },
+      { say: 'Containment: chain the stock outline.', short: 'Containment: the stock outline', pick: ['stockEdge'], role: 'c' },
+      { say: 'OK.', short: 'OK', btn: 'OK' },
+    ],
+    finish: 'Done: parallel roughing passes plunging level by level.',
+    real: real('Toolpaths → 3D → Roughing → Parallel (classic).', 'Answer Boss / Cavity (names to check).', 'Select drive surfaces → End Selection → Containment → OK.'),
+    tips: ['Cavity answers the opposite way: it plunges into a hollow.'],
+  },
+  'surf-rough-project': {
+    scene: 'core', dialog: SURF, where: surfWhere,
+    roles: { a: 'Drive surfaces', c: 'Curves' },
+    steps: [
+      { say: 'Boss / Cavity: Boss. Then click the core top as drive surface.', short: 'Drive: the core top', pick: ['top'] },
+      { say: 'End Selection.', short: 'End Selection', btn: 'OK' },
+      { say: 'Curves: press its select arrow and chain the curve.', short: 'Curves: the curve', pick: ['curve'], role: 'c' },
+      { say: 'OK.', short: 'OK', btn: 'OK' },
+    ],
+    finish: 'Done: the curve projected down onto the top, in roughing steps.',
+    real: real('Toolpaths → 3D → Roughing → Project (classic).', 'Drive surfaces → End Selection → Curves (or the source NCI on the parameters) → OK.'),
+    tips: ['Projecting an NCI instead: pick the source op on the Rough project parameters tab.'],
+  },
+  'surf-rough-plunge': {
+    scene: 'core', dialog: SURF, where: surfWhere,
+    roles: { a: 'Drive surfaces', c: 'Containment' },
+    steps: [
+      { say: 'Boss / Cavity: Boss. Then window the part as drive surfaces.', short: 'Window the part', pick: CORE_FACES, all: true, btn: 'Window' },
+      { say: 'End Selection.', short: 'End Selection', btn: 'OK' },
+      { say: 'Containment: chain the stock outline.', short: 'Containment: the stock outline', pick: ['stockEdge'], role: 'c' },
+      { say: 'OK. Mastercam then asks for the grid corners of the plunge area (to check).', short: 'OK', btn: 'OK' },
+    ],
+    finish: 'Done: straight plunges on a grid, down to the surface.',
+    real: real('Toolpaths → 3D → Roughing → Plunge (classic).', 'Drive surfaces → End Selection → Containment / grid corners → OK.'),
+    tips: ['Use a plunge mill or a centre-cutting drill-type cutter.'],
+  },
+  'multisurface-pocket': {
+    scene: 'core', dialog: SURF, where: surfWhere,
+    roles: { a: 'Drive surfaces', c: 'Containment' },
+    steps: [
+      { say: 'Window the part as drive surfaces.', short: 'Window the part', pick: CORE_FACES, all: true, btn: 'Window' },
+      { say: 'End Selection.', short: 'End Selection', btn: 'OK' },
+      { say: 'Containment: chain the stock outline.', short: 'Containment: the stock outline', pick: ['stockEdge'], role: 'c' },
+      { say: 'OK.', short: 'OK', btn: 'OK' },
+    ],
+    finish: 'Done: pocket roughing over several surfaces at once.',
+    real: real('Toolpaths → 3D → Roughing → Multisurface pocket (classic, to check).', 'Drive surfaces → End Selection → Containment → OK.'),
+    tips: [],
+  },
+  'surf-finish-contour': {
+    scene: 'core', dialog: SURF, where: surfWhere,
+    roles: { a: 'Drive surfaces', b: 'Check surfaces', c: 'Containment' },
+    steps: [
+      { say: 'Click the four draft walls as drive surfaces.', short: 'Drive: the four walls', pick: walls, all: true, wrong: { top: 'Flat top: contour finishing does walls.', floor: 'Flat floor: contour finishing does walls.' } },
+      { say: 'End Selection.', short: 'End Selection', btn: 'OK' },
+      { say: 'Check surfaces: click the finished pad so the tool keeps off it.', short: 'Check: the pad', pick: ['pad'], role: 'b' },
+      { say: 'OK.', short: 'OK', btn: 'OK' },
+    ],
+    finish: 'Done: constant-Z loops round the walls.',
+    real: real('Toolpaths → 3D → Finishing → Contour (classic).', 'Drive surfaces → End Selection → Check surfaces select arrow → End Selection → OK.'),
+    tips: ['The 3D High Speed Waterline does the same job better.'],
+  },
+  'surf-flowline': {
+    scene: 'core', dialog: SURF, where: surfWhere,
+    roles: { a: 'Drive surface' },
+    steps: [
+      { say: 'Click one face to follow: the north draft wall.', short: 'Drive: one wall', pick: ['wN'], wrong: { wE: 'Any wall works, but this guide does the north one.', wS: 'Any wall works, but this guide does the north one.', wW: 'Any wall works, but this guide does the north one.' } },
+      { say: 'End Selection. In the Flowline data panel set the cut direction and the start corner, then OK.', short: 'End Selection, Flowline data', btn: 'OK' },
+      { say: 'OK on Toolpath/surface selection.', short: 'OK', btn: 'OK' },
+    ],
+    finish: 'Done: passes that follow the flow lines of the wall, across its width.',
+    real: real('Toolpaths → 3D → Finishing → Flowline (classic).', 'Pick the surface → End Selection.', 'Flowline data: Cut direction, Step direction, Start (names to check) → OK.', 'OK.'),
+    tips: ['Flowline works best on one smooth face or a set of joined faces with the same flow.'],
+  },
+});

@@ -22,7 +22,7 @@ import { DIALOGS } from './data/dialogs.js';
 import { cadTabs } from './data/cad.js';
 import { selectGuides } from './data/select.js';
 
-export const APP_VERSION = '2.5.0';
+export const APP_VERSION = '2.6.0';
 
 // ---------- theme ----------
 const applyTheme = (th) => {
@@ -375,6 +375,8 @@ function bind() {
   document.addEventListener('change', (e) => {
     if (!e.target.matches('[data-product]')) return;
     store.set('product', e.target.value);
+    store.set('practiceProduct', e.target.value); // the practice list follows
+    if (location.hash.startsWith('#/practice') && !/model-|\/p\d/.test(location.hash)) window.dispatchEvent(new HashChangeEvent('hashchange'));
     const p = products.find((x) => x.id === e.target.value);
     toast(`${p ? p.name : ''} toolpaths in the menu`);
     // leaving a toolpath of the other product: go to its first toolpath

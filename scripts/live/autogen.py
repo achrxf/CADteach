@@ -61,7 +61,9 @@ def rects_from(hs, vs, tol=3, need_top=True):
     return out
 
 
-def detect(path, panel=PANEL):
+def detect(path, panel=PANEL, soft=False):
+    """soft: a 3D window made by compose3d.py — its panel was scaled down from a zoomed capture, so box
+    borders are a little lighter than in a real 1:1 capture."""
     im = Image.open(path).convert('RGB')
     a = np.asarray(im).astype(int)
     R, G, B = a[..., 0], a[..., 1], a[..., 2]
@@ -100,12 +102,16 @@ def detect(path, panel=PANEL):
 
     # ── white boxes: edits, drop-downs, buttons, lists (inside is lighter than the window)
     white = (g > 244) & (sat < 14) & win & ~used
+    def ring_strict(x, y, w, h):
+        ring = np.concatenate([g[y - 1, x:x + w], g[y + h, x:x + w], g[y:y + h, x - 1], g[y:y + h, x + w]])
+        return (ring < 236).mean() >= 0.55
     def bordered(x, y, w, h):
         # a real box has a frame: most pixels just outside the white area are darker than the window
         ring = np.concatenate([g[y - 1, x:x + w], g[y + h, x:x + w], g[y:y + h, x - 1], g[y:y + h, x + w]])
-        return (ring < 236).mean() >= 0.55
+        return (ring < (240 if soft else 236)).mean() >= (0.5 if soft else 0.55)
     for x, y, w, h, _ in comps(nd.binary_opening(nd.binary_fill_holes(white), iterations=1))[0]:  # the text inside is a hole
-        if w >= 24 and 12 <= h <= 30 and bordered(x, y, w, h):
+        # composites: a border only the looser test accepts must be a real box's width (words are narrower)
+        if w >= 24 and 12 <= h <= 30 and bordered(x, y, w, h) and (not soft or w >= 70 or (ring_strict(x, y, w, h))):
             # text that starts at the very edge cuts the white area short: walk out to the frame
             def frame_col(cx):
                 col = g[y:y + h, cx]

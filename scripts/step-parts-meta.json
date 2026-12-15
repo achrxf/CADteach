@@ -580,5 +580,455 @@
   "test": false,
   "tier": 2,
   "op": "coons"
+ },
+ "part69": {
+  "name": "Soap mould core",
+  "level": "beginner",
+  "mat": "Al 6061-T6",
+  "blurb": "The B-side core of a soap-bar mould: a drafted bar with a round top, on a flat parting face. One rough, one wall finish, one flat finish: the three moves every 3D job is built from.",
+  "test": false,
+  "tier": null,
+  "op": null,
+  "product": "mill-3d"
+ },
+ "part70": {
+  "name": "Door knob punch",
+  "level": "beginner",
+  "mat": "Al 6061-T6",
+  "blurb": "The punch that presses a knob shell: a \u00d870 dome 18 high on a base. Rough round it, then one spiral finishes the whole dome with no scallop line.",
+  "test": false,
+  "tier": null,
+  "op": null,
+  "product": "mill-3d"
+ },
+ "part71": {
+  "name": "Ice-cube tray mould",
+  "level": "beginner",
+  "mat": "Al 6082-T6",
+  "blurb": "Six drafted cups 18 deep with round bottoms: the cavity side of a silicone tray mould. Rough them all in one go, finish the walls, then the round bottoms.",
+  "test": false,
+  "tier": null,
+  "op": null,
+  "product": "mill-3d"
+ },
+ "part72": {
+  "name": "Reflector mould cavity",
+  "level": "intermediate",
+  "mat": "P20 tool steel (1.2311)",
+  "blurb": "A \u00d890 spherical bowl 28 deep in pre-hardened mould steel: a lamp reflector. Rough it in steps, then a spiral from the centre out leaves a mirror-ready finish.",
+  "test": false,
+  "tier": null,
+  "op": null,
+  "product": "mill-3d"
+ },
+ "part73": {
+  "name": "Window stretch-form punch",
+  "level": "intermediate",
+  "mat": "Al 7075-T651",
+  "blurb": "The punch an aircraft window frame skin is stretched over: a crowned pillow 100 \u00d7 60 standing 22 high with drafted sides. Raster the crown, Waterline the sides.",
+  "test": false,
+  "tier": null,
+  "op": null,
+  "product": "mill-3d"
+ },
+ "part74": {
+  "name": "Battery cover cavity",
+  "level": "intermediate",
+  "mat": "P20 tool steel (1.2311)",
+  "blurb": "The cavity for a moulded battery cover: a drafted pocket 14 deep with two stiffening-rib slots in its floor and R3 corners all round. Pencil cleans what the finish ball could not reach.",
+  "test": false,
+  "tier": null,
+  "op": null,
+  "product": "mill-3d"
+ },
+ "part76": {
+  "name": "Compressor blade (suction side)",
+  "level": "advanced",
+  "mat": "Ti-6Al-4V (annealed)",
+  "blurb": "One side of a compressor blade machined on top of a titanium block: a cambered surface that twists along the span. Ball nose, light steps, steady load \u2014 titanium punishes a tool that rubs.",
+  "test": false,
+  "tier": null,
+  "op": null,
+  "product": "mill-3d"
+ },
+ "part77": {
+  "name": "Fairing layup tool",
+  "level": "advanced",
+  "mat": "Invar 36",
+  "blurb": "A small composite layup tool: the carbon is laid over a streamlined fairing 140 long that rises to 26 high, on a flat flange. Invar so the tool grows like the carbon when it cures.",
+  "test": false,
+  "tier": null,
+  "op": null,
+  "product": "mill-3d"
+ },
+ "part78": {
+  "name": "Bell nozzle mandrel (top half)",
+  "level": "expert",
+  "mat": "P20 tool steel (1.2311)",
+  "blurb": "Half a rocket bell nozzle lying along X: the throat necks down to \u00d824 and the bell opens to \u00d864. Everything is convex from the top, so 3 axes do it: OptiRough, Waterline the flanks, Raster along the axis.",
+  "test": false,
+  "tier": null,
+  "op": null,
+  "product": "mill-3d"
+ },
+ "part79": {
+  "name": "Intake lip die",
+  "level": "expert",
+  "mat": "Hardened tool steel 52 HRC",
+  "blurb": "The die that forms an engine intake lip: a wandering trough 22 deep with rolled edges, open at both ends. The block is already hardened, so the rough is light and the finish is everything: small stepovers, constant load.",
+  "test": false,
+  "tier": null,
+  "op": null,
+  "product": "mill-3d"
+ },
+ "part80": {
+  "name": "Curved skin panel with pockets",
+  "level": "expert",
+  "mat": "Al 7075-T651",
+  "blurb": "A wing skin segment: the outer face is a cylinder R400, and four weight pockets follow the curve underneath with 3 mm floors and R6 corners. The pocket floors are 3D: Scallop them, don't step them.",
+  "test": false,
+  "tier": null,
+  "op": null,
+  "product": "mill-3d"
+ },
+ "part81": {
+  "name": "Drafted block core",
+  "level": "single",
+  "mat": "Al 6061-T6",
+  "blurb": "A 50 \u00d7 34 core 20 high with 3\u00b0 draft: rough it from a block in deep, even levels.",
+  "test": false,
+  "tier": 1,
+  "op": "optirough",
+  "product": "mill-3d"
+ },
+ "part82": {
+  "name": "Twin-boss core",
+  "level": "single",
+  "mat": "Al 7075-T6",
+  "blurb": "Two bosses of different heights close together: the gap between them is where the tool load jumps.",
+  "test": false,
+  "tier": 2,
+  "op": "optirough",
+  "product": "mill-3d"
+ },
+ "part83": {
+  "name": "Drafted pocket",
+  "level": "single",
+  "mat": "Al 6061-T6",
+  "blurb": "A 60 \u00d7 40 cavity 18 deep with 4\u00b0 draft: Area Roughing clears it level by level.",
+  "test": false,
+  "tier": 1,
+  "op": "area-roughing",
+  "product": "mill-3d"
+ },
+ "part84": {
+  "name": "Cavity with a core",
+  "level": "single",
+  "mat": "Al 7075-T6",
+  "blurb": "A drafted cavity with a drafted island in the middle: the levels wrap round the island and step out to the walls.",
+  "test": false,
+  "tier": 2,
+  "op": "area-roughing",
+  "product": "mill-3d"
+ },
+ "part85": {
+  "name": "Drafted boss walls",
+  "level": "single",
+  "mat": "Al 6061-T6",
+  "blurb": "Steep 8\u00b0 walls round a 50 \u00d7 30 boss: constant-Z passes are what they want.",
+  "test": false,
+  "tier": 1,
+  "op": "waterline",
+  "product": "mill-3d"
+ },
+ "part86": {
+  "name": "Round tower",
+  "level": "single",
+  "mat": "Al 7075-T6",
+  "blurb": "A \u00d840 tower 30 high with 3\u00b0 draft and an R5 top: the passes get closer as the top rolls over \u2014 add cuts.",
+  "test": false,
+  "tier": 2,
+  "op": "waterline",
+  "product": "mill-3d"
+ },
+ "part87": {
+  "name": "Crowned pad",
+  "level": "single",
+  "mat": "Al 6061-T6",
+  "blurb": "A gentle crown over a 70 \u00d7 50 pad: Scallop keeps the same cusp on every slope.",
+  "test": false,
+  "tier": 1,
+  "op": "scallop",
+  "product": "mill-3d"
+ },
+ "part88": {
+  "name": "Saddle hump",
+  "level": "single",
+  "mat": "Al 7075-T6",
+  "blurb": "A saddle that rises on two corners and dips on the others: slopes in every direction.",
+  "test": false,
+  "tier": 2,
+  "op": "scallop",
+  "product": "mill-3d"
+ },
+ "part89": {
+  "name": "Three terraces",
+  "level": "single",
+  "mat": "Al 6061-T6",
+  "blurb": "Three flat steps joined by drafted risers: only the flats are cut.",
+  "test": false,
+  "tier": 1,
+  "op": "horizontal-area",
+  "product": "mill-3d"
+ },
+ "part90": {
+  "name": "Pocket with two floors",
+  "level": "single",
+  "mat": "Al 7075-T6",
+  "blurb": "A drafted pocket whose floor steps down: two flats at two depths, and the walls left alone.",
+  "test": false,
+  "tier": 2,
+  "op": "horizontal-area",
+  "product": "mill-3d"
+ },
+ "part91": {
+  "name": "Gentle ramp",
+  "level": "single",
+  "mat": "Al 6061-T6",
+  "blurb": "A face that rises 12 over 80 with a soft crown: parallel passes along the slope.",
+  "test": false,
+  "tier": 1,
+  "op": "raster",
+  "product": "mill-3d"
+ },
+ "part92": {
+  "name": "Wave face",
+  "level": "single",
+  "mat": "Al 7075-T6",
+  "blurb": "Three waves 8 high across the face: run the passes across them, not along.",
+  "test": false,
+  "tier": 2,
+  "op": "raster",
+  "product": "mill-3d"
+ },
+ "part93": {
+  "name": "Cavity corners",
+  "level": "single",
+  "mat": "Al 6061-T6",
+  "blurb": "A drafted cavity finished with a \u00d810 ball leaves R5 in the R3 corners: Pencil cleans them.",
+  "test": false,
+  "tier": 1,
+  "op": "pencil",
+  "product": "mill-3d"
+ },
+ "part94": {
+  "name": "Core foot fillet",
+  "level": "single",
+  "mat": "Al 7075-T6",
+  "blurb": "An R3 round where a drafted core meets the floor: the bigger ball left a step there.",
+  "test": false,
+  "tier": 2,
+  "op": "pencil",
+  "product": "mill-3d"
+ },
+ "part95": {
+  "name": "Shallow dish",
+  "level": "single",
+  "mat": "Al 6061-T6",
+  "blurb": "A \u00d870 dish 10 deep: one spiral from the centre out, no lifts, no seam.",
+  "test": false,
+  "tier": 1,
+  "op": "spiral",
+  "product": "mill-3d"
+ },
+ "part96": {
+  "name": "Dome",
+  "level": "single",
+  "mat": "Al 7075-T6",
+  "blurb": "A \u00d864 dome 16 high on a floor: the spiral rides over it from the top down.",
+  "test": false,
+  "tier": 2,
+  "op": "spiral",
+  "product": "mill-3d"
+ },
+ "part97": {
+  "name": "Lamp-shade cone",
+  "level": "single",
+  "mat": "Al 6061-T6",
+  "blurb": "A cone \u00d870 at the foot to \u00d820 at the top, 22 high: spokes run straight down its slope.",
+  "test": false,
+  "tier": 1,
+  "op": "radial",
+  "product": "mill-3d"
+ },
+ "part98": {
+  "name": "Domed boss",
+  "level": "single",
+  "mat": "Al 7075-T6",
+  "blurb": "A \u00d856 boss with a domed top 10 high: spokes from the centre, tight at the middle, wide at the edge.",
+  "test": false,
+  "tier": 2,
+  "op": "radial",
+  "product": "mill-3d"
+ },
+ "part99": {
+  "name": "Flat-top core",
+  "level": "single",
+  "mat": "Al 6061-T6",
+  "blurb": "A core with steep walls and a flat top: Z levels on the walls, 3D passes on the top \u2014 one toolpath.",
+  "test": false,
+  "tier": 1,
+  "op": "hybrid",
+  "product": "mill-3d"
+ },
+ "part100": {
+  "name": "Mixed slopes",
+  "level": "single",
+  "mat": "Al 7075-T6",
+  "blurb": "A hill steep on one side and gentle on the other: Hybrid switches style at the limiting angle.",
+  "test": false,
+  "tier": 2,
+  "op": "hybrid",
+  "product": "mill-3d"
+ },
+ "part101": {
+  "name": "Groove on a crown",
+  "level": "single",
+  "mat": "Al 6061-T6",
+  "blurb": "An R2 groove wandering over a crowned top: Project drops a 2D curve onto the surface.",
+  "test": false,
+  "tier": 1,
+  "op": "project-3d",
+  "product": "mill-3d"
+ },
+ "part102": {
+  "name": "Spiral groove on a dome",
+  "level": "single",
+  "mat": "Al 7075-T6",
+  "blurb": "A spiral oil groove pressed into a dome: Project an existing 2D spiral onto it.",
+  "test": false,
+  "tier": 2,
+  "op": "project-3d",
+  "product": "mill-3d"
+ },
+ "part103": {
+  "name": "Rounded core",
+  "level": "single",
+  "mat": "Al 6061-T6",
+  "blurb": "A soft core rounded everywhere: Equal Scallop keeps the passes evenly spaced over it all.",
+  "test": false,
+  "tier": 1,
+  "op": "equal-scallop",
+  "product": "mill-3d"
+ },
+ "part104": {
+  "name": "Free-form button",
+  "level": "single",
+  "mat": "Al 7075-T6",
+  "blurb": "A button that is steep on one side and flat on top: the passes must stay even on both.",
+  "test": false,
+  "tier": 2,
+  "op": "equal-scallop",
+  "product": "mill-3d"
+ },
+ "part105": {
+  "name": "Curved channel floor",
+  "level": "single",
+  "mat": "Al 6061-T6",
+  "blurb": "A channel whose floor curves up at both ends, between two wavy walls: Blend morphs from one wall to the other.",
+  "test": false,
+  "tier": 1,
+  "op": "blend-3d",
+  "product": "mill-3d"
+ },
+ "part106": {
+  "name": "Twisted ramp",
+  "level": "single",
+  "mat": "Al 7075-T6",
+  "blurb": "A ramp face whose slope turns along its length: pick the two edge curves and let Blend lay passes across.",
+  "test": false,
+  "tier": 2,
+  "op": "blend-3d",
+  "product": "mill-3d"
+ },
+ "part107": {
+  "name": "Mould cavity (classic rough)",
+  "level": "single",
+  "mat": "Al 6061-T6",
+  "blurb": "A drafted cavity roughed with the classic Surface Rough Pocket: compare it with Area Roughing.",
+  "test": false,
+  "tier": 1,
+  "op": "surf-rough-pocket",
+  "product": "mill-3d"
+ },
+ "part108": {
+  "name": "Boss on a block (classic rough)",
+  "level": "single",
+  "mat": "Al 6061-T6",
+  "blurb": "Parallel roughing round a drafted boss, level by level.",
+  "test": false,
+  "tier": 1,
+  "op": "surf-rough-parallel",
+  "product": "mill-3d"
+ },
+ "part109": {
+  "name": "Projected slot (classic)",
+  "level": "single",
+  "mat": "Al 6061-T6",
+  "blurb": "A slot curve projected onto a crowned top and roughed down 3 deep.",
+  "test": false,
+  "tier": 1,
+  "op": "surf-rough-project",
+  "product": "mill-3d"
+ },
+ "part110": {
+  "name": "Deep cavity (plunge rough)",
+  "level": "single",
+  "mat": "Steel 42CrMo4 (Q+T)",
+  "blurb": "A deep drafted cavity in steel: plunge roughing pushes the load along the spindle.",
+  "test": false,
+  "tier": 1,
+  "op": "surf-rough-plunge",
+  "product": "mill-3d"
+ },
+ "part111": {
+  "name": "Two-level cavity",
+  "level": "single",
+  "mat": "Al 6061-T6",
+  "blurb": "A cavity made of several faces at two depths: one multisurface pocket roughs them together.",
+  "test": false,
+  "tier": 1,
+  "op": "multisurface-pocket",
+  "product": "mill-3d"
+ },
+ "part112": {
+  "name": "Drafted wall (classic finish)",
+  "level": "single",
+  "mat": "Al 6061-T6",
+  "blurb": "Steep drafted walls finished with the classic Surface Finish Contour.",
+  "test": false,
+  "tier": 1,
+  "op": "surf-finish-contour",
+  "product": "mill-3d"
+ },
+ "part113": {
+  "name": "Single smooth ramp (flowline)",
+  "level": "single",
+  "mat": "Al 6061-T6",
+  "blurb": "One smooth face that bends along its length: Flowline passes follow it.",
+  "test": false,
+  "tier": 1,
+  "op": "surf-flowline",
+  "product": "mill-3d"
+ },
+ "part75": {
+  "name": "Turbine blade soft jaw",
+  "level": "advanced",
+  "mat": "Al 6082-T6",
+  "blurb": "A soft jaw that holds a turbine blade by its airfoil: the blade shape sunk 12 deep with 2\u00b0 draft and an R3 floor round. The jaw is only as good as the fit: finish the walls with a small ball.",
+  "test": false,
+  "tier": null,
+  "op": null,
+  "product": "mill-3d"
  }
 }

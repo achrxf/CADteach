@@ -131,7 +131,7 @@ console.log(`${operations.length} operations, ${params} parameters, ${symptoms.l
     for (const [fid, , , , , li] of p.s) { n++; if (!DF[fid]) err(`dialog spots ${k}: unknown field ${fid}`); else if (li != null && !DF[fid].l[li]) err(`dialog spots ${k}: ${fid} has no label ${li}`); }
   }
   for (const [id, f] of Object.entries(DF)) if (!f.w) err(`dialog field ${id}: no explanation`);
-  for (const [id, m] of Object.entries(EACH)) for (const l of Object.keys(m)) if (!DF[id]?.l.includes(l)) err(`dialog-each ${id}: label ${l} is not a label of that field`);
+  for (const [id, m] of Object.entries(EACH)) for (const l of Object.keys(m)) if (!DF[id]?.l.some((x) => x === l || x.replace(/[:;]$/, '') === l)) err(`dialog-each ${id}: label ${l} is not a label of that field`);
   console.log(`${DIALOGS.length} dialogs, ${Object.keys(SPOTS).length} pages, ${n} hotspots, ${Object.keys(DF).length} field texts`);
 }
 if (errors) { console.error(`${errors} problem(s)`); process.exit(1); } else console.log('✓ content checks passed');

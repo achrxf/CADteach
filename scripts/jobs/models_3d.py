@@ -1,0 +1,297 @@
+"""3D Mill practice parts (69+): shop jobs by level, and one 3D toolpath at a time. Same rules as the 2D ones:
+work zero at the centre of the part's box, Z0 on the finished top, cut with 3-axis tools from the top.
+Every concave round is at least the radius of the ball or bull nose named in the toolpath text."""
+import math
+import cadquery as cq
+from lib import *
+
+D3 = []
+
+
+def job3(n, name, level, mat, blurb, **kw):
+    p = Part(n, name, level, mat, blurb, **kw); p.product = 'mill-3d'; D3.append(p); return p
+
+
+def single3(n, op, tier, name, mat, blurb, X, Y, H, r=2):
+    p = Part(n, name, 'single', mat, blurb, tier=tier, op=op); p.product = 'mill-3d'; D3.append(p)
+    p.body(prism(sk_rrect(X, Y, r), 0, -H)); return p
+
+
+def block(X, Y, H, r=0):
+    return prism(sk_rrect(X, Y, r), 0, -H)
+
+
+def drafted(sk, z0, h, draft=0, rtop=0, rvert=0):
+    """A solid standing on z0, h high, walls leaning in by `draft` degrees, top edges rounded rtop."""
+    s = W('XY').workplane(offset=z0).placeSketch(sk).extrude(h, taper=draft).val()
+    if rtop:
+        try: s = W().add(s).faces('>Z').edges().fillet(rtop).val()
+        except Exception: pass
+    return s
+
+
+def foot_round(solid, z, r, box=200):
+    """Round the concave edges where walls meet the floor at z (what a bull nose / ball leaves)."""
+    try:
+        out = W().add(solid).edges(cq.selectors.BoxSelector((-box, -box, z - 0.05), (box, box, z + 0.05))).fillet(r).val()
+        return out if out.isValid() else solid
+    except Exception:
+        return solid
+
+
+def around(X, Y, H, z_floor, keep, foot=0, r=0):
+    """The material taken off round raised shapes: the block above z_floor minus what stays (keep: solids standing on
+    the floor). foot rounds the concave edges at the floor."""
+    after = block(X, Y, H, r).cut(prism(sk_rrect(X + 2, Y + 2), UP, z_floor))
+    for k in keep: after = after.fuse(k)
+    after = after.clean()
+    if foot: after = foot_round(after, z_floor, foot, max(X, Y))
+    return block(X, Y, H, r).cut(after)
+
+
+def cavity(sk, depth, draft=0, rbot=0, z=0):
+    """A drafted pocket from z down `depth`, floor edges rounded rbot, open to the top (+UP)."""
+    s = W('XY').workplane(offset=z).placeSketch(sk).extrude(-depth, taper=draft).val()
+    if rbot:
+        try: s = W().add(s).faces('<Z').edges().fillet(rbot).val()
+        except Exception: pass
+    return s.fuse(prism(sk, z + UP, z - 0.01)).clean()
+
+
+def cavity_face(f, depth, draft=0, rbot=0, z=0):
+    """cavity() from a face (outlines a Sketch cannot round, like an airfoil)."""
+    s = W('XY').add(f.translate(cq.Vector(0, 0, z))).wires().toPending().extrude(-depth, taper=draft).val()
+    if rbot:
+        try: s = W().add(s).faces('<Z').edges().fillet(rbot).val()
+        except Exception: pass
+    return s.fuse(face_prism(f, z + UP, z - 0.01)).clean()
+
+
+def above(X, Y, zf, nx=9, ny=7, zmin=None):
+    """The material above a smooth surface z = zf(x, y) over an X × Y box (a loft through spline sections)."""
+    secs = []
+    for k in range(nx):
+        x = -X / 2 + X * k / (nx - 1)
+        pts = [cq.Vector(x, -Y / 2 + Y * j / (ny - 1), zf(x, -Y / 2 + Y * j / (ny - 1))) for j in range(ny)]
+        top = [cq.Vector(x, Y / 2, UP), cq.Vector(x, -Y / 2, UP)]
+        e = cq.Edge.makeSpline(pts)
+        secs.append(cq.Wire.assembleEdges([e, cq.Edge.makeLine(pts[-1], top[0]), cq.Edge.makeLine(top[0], top[1]), cq.Edge.makeLine(top[1], pts[0])]))
+    return cq.Solid.makeLoft(secs, False)
+
+
+def cap(d, h, z0):
+    """A spherical cap: base circle Ø d on z0, h high."""
+    R = ((d / 2) ** 2 + h ** 2) / (2 * h)
+    return cq.Solid.makeSphere(R, cq.Vector(0, 0, z0 + h - R), angleDegrees1=-90).intersect(prism(sk_circle(d + 0.02), z0 + h + 1, z0))
+
+
+def dish(d, h, z0=0):
+    """A spherical dish: Ø d at z0, h deep, open to the top."""
+    R = ((d / 2) ** 2 + h ** 2) / (2 * h)
+    return cq.Solid.makeSphere(R, cq.Vector(0, 0, z0 - h + R), angleDegrees1=-90).intersect(prism(sk_circle(d + 0.02), z0 + 0.01, z0 - h - 1)).fuse(prism(sk_circle(d), z0 + UP, z0 - 0.01)).clean()
+
+
+def ball_track(pts, r, step=1.5):
+    """What a ball end mill leaves following a 3D path: a ball at every step with its shank above it."""
+    e = W('XY').spline([cq.Vector(*q) for q in pts], includeCurrent=False).val(); n = max(2, int(e.Length() / step))
+    out = []
+    for k in range(n + 1):
+        c = e.positionAt(k / n)
+        out.append(cq.Solid.makeSphere(r, c, angleDegrees1=-90).fuse(cq.Solid.makeCylinder(r, UP - c.z + 0.5, c)))
+    return out
+
+
+def revolve_x(profile, x0, x1):
+    """A solid of revolution round the X axis: profile(x) = radius, cut in half by the XY plane (top half)."""
+    pts = [(x0, 0)] + [(x0 + (x1 - x0) * k / 24, profile(x0 + (x1 - x0) * k / 24)) for k in range(25)] + [(x1, 0)]
+    s = W('XZ').polyline(pts).close().revolve(360, (0, 0, 0), (1, 0, 0)).val()
+    return s
+
+
+HOLES4 = lambda X, Y, m=8: [(-X / 2 + m, -Y / 2 + m), (X / 2 - m, -Y / 2 + m), (-X / 2 + m, Y / 2 - m), (X / 2 - m, Y / 2 - m)]
+
+
+# ======================================================================== shop jobs
+# ------------------------------------------------------------ beginner
+p = job3(69, 'Soap mould core', 'beginner', 'Al 6061-T6',
+         'The B-side core of a soap-bar mould: a drafted bar with a round top, on a flat parting face. One rough, one wall finish, one flat finish: the three moves every 3D job is built from.')
+X, Y, H = 120, 90, 30
+core = drafted(sk_rrect(76, 50, 14), -16, 16, 5, rtop=5)
+p.body(block(X, Y, H))
+p.cut('Core 76 × 50, 16 high, 5° draft, R5 top, R3 foot', 'OptiRough (Ø12 bull nose R1) + Waterline (Ø8 ball) + Horizontal Area (Ø12 bull nose R1)', around(X, Y, H, -16, [core], foot=3), at=(0, 25, -8))
+p.cut('4 × Ø6.6 thru, mould screws', 'Drill — Ø6.6 drill', holes(HOLES4(X, Y), 6.6, H + 1), kind='hole')
+
+p = job3(70, 'Door knob punch', 'beginner', 'Al 6061-T6',
+         'The punch that presses a knob shell: a Ø70 dome 18 high on a base. Rough round it, then one spiral finishes the whole dome with no scallop line.')
+X, Y, H = 110, 110, 32
+p.body(block(X, Y, H, 6))
+p.cut('Dome Ø70 × 18 on the floor', 'Area Roughing (Ø12 bull nose R1) + Spiral (Ø8 ball) + Horizontal Area (Ø12 bull nose R1)', around(X, Y, H, -18, [cap(70, 18, -18)], foot=3, r=6), at=(0, 0, 0))
+p.cut('4 × Ø8.5 thru', 'Drill — Ø8.5 drill', holes(HOLES4(X, Y, 10), 8.5, H + 1), kind='hole')
+
+p = job3(71, 'Ice-cube tray mould', 'beginner', 'Al 6082-T6',
+         'Six drafted cups 18 deep with round bottoms: the cavity side of a silicone tray mould. Rough them all in one go, finish the walls, then the round bottoms.')
+X, Y, H = 130, 90, 28
+p.body(block(X, Y, H))
+cups = [cavity(sk_rrect(30, 30, 7, x, y), 18, 4, rbot=5) for x in (-38, 0, 38) for y in (-18, 18)]
+p.cut('6 cups 30 × 30 R7, 18 deep, 4° draft, R5 floor', 'Area Roughing (Ø8 end mill) + Waterline (Ø8 ball) + Raster (Ø8 ball)', cups, at=(-38, -18, -18))
+
+# ------------------------------------------------------------ intermediate
+p = job3(72, 'Reflector mould cavity', 'intermediate', 'P20 tool steel (1.2311)',
+         'A Ø90 spherical bowl 28 deep in pre-hardened mould steel: a lamp reflector. Rough it in steps, then a spiral from the centre out leaves a mirror-ready finish.')
+X, Y, H = 130, 130, 45
+p.body(block(X, Y, H, 6))
+p.cut('Bowl Ø90 × 28 (spherical)', 'Area Roughing (Ø16 bull nose R1) + Waterline (Ø10 ball) + Spiral (Ø10 ball)', dish(90, 28), at=(0, 0, -28))
+p.cut('4 × M8 for the clamp plate', 'Drill — Ø6.8 drill + tap M8', holes(HOLES4(X, Y, 12), 6.8, 20), kind='hole')
+
+p = job3(73, 'Window stretch-form punch', 'intermediate', 'Al 7075-T651',
+         'The punch an aircraft window frame skin is stretched over: a crowned pillow 100 × 60 standing 22 high with drafted sides. Raster the crown, Waterline the sides.')
+X, Y, H = 140, 100, 40
+pillow_top = lambda x, y: -8 + 8 * max(0.0, 1 - (x / 62) ** 2) * max(0.0, 1 - (y / 40) ** 2)
+pillow = drafted(sk_rrect(100, 60, 14), -22, 22, 6).cut(above(104, 64, pillow_top))
+p.body(block(X, Y, H))
+p.cut('Crowned pillow 100 × 60, 22 high, 6° draft', 'OptiRough (Ø16 bull nose R2) + Raster (Ø10 ball) + Waterline (Ø10 ball)', around(X, Y, H, -22, [pillow], foot=4), at=(0, 0, 0))
+p.cut('2 × Ø10 H7 dowel holes', 'Drill — Ø9.8 drill + ream Ø10', holes([(-60, 0), (60, 0)], 10, 16, z_face=-22), kind='hole')
+
+p = job3(74, 'Battery cover cavity', 'intermediate', 'P20 tool steel (1.2311)',
+         'The cavity for a moulded battery cover: a drafted pocket 14 deep with two stiffening-rib slots in its floor and R3 corners all round. Pencil cleans what the finish ball could not reach.')
+X, Y, H = 130, 90, 35
+p.body(block(X, Y, H))
+p.cut('Cavity 96 × 56 R10, 14 deep, 3° draft, R4 floor', 'Area Roughing (Ø10 end mill) + Waterline (Ø8 ball) + Horizontal Area (Ø10 bull nose R1)', cavity(sk_rrect(96, 56, 10), 14, 3, rbot=4), at=(0, 0, -14))
+p.cut('2 rib slots 6 wide, 5 deep in the floor', 'Area Roughing (Ø5 end mill) + Pencil (Ø6 ball)', [cavity(sk_rrect(70, 6, 2.9, 0, y), 5, 0, rbot=0, z=-14) for y in (-12, 12)], at=(0, 12, -19))
+
+# ------------------------------------------------------------ advanced
+airfoil = lambda c, t, x0=0, y0=0, n=24: [(x0 - c / 2 + c * (1 - math.cos(math.pi * k / n)) / 2, y0 + t * 5 * (0.2969 * math.sqrt((1 - math.cos(math.pi * k / n)) / 2) - 0.126 * (1 - math.cos(math.pi * k / n)) / 2 - 0.3516 * ((1 - math.cos(math.pi * k / n)) / 2) ** 2 + 0.2843 * ((1 - math.cos(math.pi * k / n)) / 2) ** 3 - 0.1036 * ((1 - math.cos(math.pi * k / n)) / 2) ** 4)) for k in range(n + 1)]
+
+
+def airfoil_sk(c, t, x0=0, y0=0, camber=0.06):
+    up = [(x, y + camber * c * math.sin(math.pi * (x - x0 + c / 2) / c)) for x, y in airfoil(c, t * c, x0, y0)]
+    lo = [(x, 2 * y0 - y + camber * c * math.sin(math.pi * (x - x0 + c / 2) / c)) for x, y in reversed(airfoil(c, t * c, x0, y0))]
+    pts = up + lo[1:-1]
+    return cq.Sketch().polygon([(round(x, 4), round(y, 4)) for x, y in pts] + [pts[0]])
+
+
+p = job3(75, 'Turbine blade soft jaw', 'advanced', 'Al 6082-T6',
+         'A soft jaw that holds a turbine blade by its airfoil: the blade shape sunk 12 deep with 2° draft and an R3 floor round. The jaw is only as good as the fit: finish the walls with a small ball.')
+X, Y, H = 150, 80, 40
+p.body(block(X, Y, H))
+p.cut('Airfoil pocket, chord 110, 12 deep, 2° draft, R3 floor', 'OptiRough (Ø8 bull nose R0.5) + Waterline (Ø6 ball) + Pencil (Ø6 ball)', cavity_face(round_face(sk_faces(airfoil_sk(110, 0.16, 0, -4))[0], 3, 'open')[0], 12, 2, rbot=3), at=(0, -4, -12))
+p.cut('2 × M8 jaw screws, c\'bore Ø14 × 9', 'Drill — Ø9 drill + Ø14 counterbore', holes([(-62, 25), (62, 25)], 9, H + 1) + holes([(-62, 25), (62, 25)], 14, 9), kind='hole')
+
+p = job3(76, 'Compressor blade (suction side)', 'advanced', 'Ti-6Al-4V (annealed)',
+         'One side of a compressor blade machined on top of a titanium block: a cambered surface that twists along the span. Ball nose, light steps, steady load — titanium punishes a tool that rubs.')
+X, Y, H = 140, 70, 40
+blade_top = lambda x, y: -14 + 12 * math.exp(-((y - 6 * x / 70) / 22) ** 2) * (1 - (x / 80) ** 2)
+p.body(block(X, Y, H))
+p.cut('Blade surface over the 140 span, twisting, down to Z-14 at the edges', 'OptiRough (Ø12 bull nose R1) + Hybrid (Ø8 ball) + Raster (Ø8 ball)', above(X + 2, Y + 2, blade_top, 11, 9), at=(0, 0, -2))
+
+p = job3(77, 'Fairing layup tool', 'advanced', 'Invar 36',
+         'A small composite layup tool: the carbon is laid over a streamlined fairing 140 long that rises to 26 high, on a flat flange. Invar so the tool grows like the carbon when it cures.')
+X, Y, H = 180, 90, 45
+bump = lambda u: (1 - u * u) ** 2 if abs(u) < 1 else 0.0
+fair_top = lambda x, y: -26 + 26 * bump(x / 86) * bump(y / 40)
+p.body(block(X, Y, H))
+p.cut('Fairing 168 × 72, up to 26 high, flange at Z-26', 'OptiRough (Ø16 bull nose R2) + Hybrid (Ø10 ball) + Pencil (Ø6 ball)', above(X + 2, Y + 2, fair_top, 19, 15), at=(0, 0, 0))
+p.cut('6 × Ø8.5 thru, bolt to the cure table', 'Drill — Ø8.5 drill', holes([(x, y) for x in (-80, 0, 80) for y in (-38, 38)], 8.5, H + 1), kind='hole')
+
+# ------------------------------------------------------------ expert
+p = job3(78, 'Bell nozzle mandrel (top half)', 'expert', 'P20 tool steel (1.2311)',
+         'Half a rocket bell nozzle lying along X: the throat necks down to Ø24 and the bell opens to Ø64. Everything is convex from the top, so 3 axes do it: OptiRough, Waterline the flanks, Raster along the axis.')
+X, Y, H = 170, 80, 40
+bell = lambda x: 12 + 0.0026 * (x + 20) ** 2 if x > -20 else 12 + 0.012 * (x + 20) ** 2
+half = revolve_x(lambda x: min(32, bell(x)), -75, 75).translate(cq.Vector(0, 0, -36)).intersect(prism(sk_rrect(160, 80), -36 + 34, -36))
+p.body(block(X, Y, H))
+p.cut('Bell profile Ø24 throat → Ø64 exit, axis at Z-36', 'OptiRough (Ø16 bull nose R2) + Waterline (Ø10 ball) + Raster (Ø10 ball) + Pencil (Ø6 ball)', around(X, Y, H, -36, [half], foot=3), at=(0, 0, -4))
+
+p = job3(79, 'Intake lip die', 'expert', 'Hardened tool steel 52 HRC',
+         'The die that forms an engine intake lip: a wandering trough 22 deep with rolled edges, open at both ends. The block is already hardened, so the rough is light and the finish is everything: small stepovers, constant load.')
+X, Y, H = 160, 90, 40
+p.body(block(X, Y, H))
+p.cut('Lip trough 22 deep, open both ends, rolled edges', 'Area Roughing (Ø16 bull nose R2) + Equal Scallop (Ø10 ball) + Raster (Ø10 ball)', above(X + 2, Y + 2, lambda x, y: -22 * math.exp(-((y + 6 * math.sin(x / 45)) / 20) ** 2), 13, 11), at=(0, 0, -22))
+p.cut('4 × M10 die-set screws', 'Drill — Ø8.5 drill + tap M10', holes(HOLES4(X, Y, 10), 8.5, 22), kind='hole')
+
+p = job3(80, 'Curved skin panel with pockets', 'expert', 'Al 7075-T651',
+         'A wing skin segment: the outer face is a cylinder R400, and four weight pockets follow the curve underneath with 3 mm floors and R6 corners. The pocket floors are 3D: Scallop them, don\'t step them.')
+X, Y, H = 180, 120, 40
+skin = lambda x, y: -(400 - math.sqrt(400 ** 2 - x ** 2))
+p.body(block(X, Y, H))
+p.cut('Top face: cylinder R400 along Y', 'Raster (Ø16 bull nose R2)', above(X + 2, Y + 2, skin, 13, 3), at=(0, 0, 0))
+pk = [cavity(sk_rrect(70, 44, 10, x, y), 1, 0) for x in (-44, 44) for y in (-28, 28)]
+floor_tool = lambda x0, y0: prism(sk_rrect(70, 44, 10, x0, y0), UP, -40).intersect(above(X + 2, Y + 2, lambda x, y: skin(x, y) - 10, 13, 3))
+p.cut('4 pockets 70 × 44 R10, floor 10 below the skin (curved)', 'Area Roughing (Ø12 end mill) + Scallop (Ø12 bull nose R2) + Waterline (Ø12 bull nose R2)', [floor_tool(x, y) for x in (-44, 44) for y in (-28, 28)], at=(44, 28, -14))
+
+# ======================================================================== one 3D toolpath at a time
+sm = 'Al 6061-T6'
+p = single3(81, 'optirough', 1, 'Drafted block core', sm, 'A 50 × 34 core 20 high with 3° draft: rough it from a block in deep, even levels.', 100, 70, 26)
+p.cut('Core 50 × 34 R8, 20 high, 3° draft', 'OptiRough (Ø10 bull nose R1)', around(100, 70, 26, -20, [drafted(sk_rrect(50, 34, 8), -20, 20, 3, rtop=2)], foot=2), at=(0, 25, -10))
+p = single3(82, 'optirough', 2, 'Twin-boss core', 'Al 7075-T6', 'Two bosses of different heights close together: the gap between them is where the tool load jumps.', 120, 80, 32)
+p.cut('Bosses Ø36 × 28 and 40 × 30 × 18, 2° draft', 'OptiRough (Ø12 bull nose R1)', around(120, 80, 32, -28, [drafted(sk_circle(36, -28, 0), -28, 28, 2, rtop=3), drafted(sk_rrect(40, 30, 6, 30, 0), -28, 10, 2, rtop=3)], foot=2), at=(0, 30, -14))
+p = single3(83, 'area-roughing', 1, 'Drafted pocket', sm, 'A 60 × 40 cavity 18 deep with 4° draft: Area Roughing clears it level by level.', 90, 70, 26)
+p.cut('Cavity 60 × 40 R8, 18 deep, 4° draft, R2 floor', 'Area Roughing (Ø10 end mill)', cavity(sk_rrect(60, 40, 8), 18, 4, rbot=2), at=(0, 0, -18))
+p = single3(84, 'area-roughing', 2, 'Cavity with a core', 'Al 7075-T6', 'A drafted cavity with a drafted island in the middle: the levels wrap round the island and step out to the walls.', 110, 80, 30)
+p.cut('Cavity 80 × 56 R10, 20 deep, round a 30 × 20 island', 'Area Roughing (Ø10 end mill)', cavity(sk_rrect(80, 56, 10), 20, 3, rbot=2).cut(drafted(sk_rrect(30, 20, 5), -21, 21, 3)), at=(0, 20, -20))
+p = single3(85, 'waterline', 1, 'Drafted boss walls', sm, 'Steep 8° walls round a 50 × 30 boss: constant-Z passes are what they want.', 90, 70, 24)
+p.cut('Boss 50 × 30 R6, 18 high, 8° draft', 'Waterline (Ø8 ball)', around(90, 70, 24, -18, [drafted(sk_rrect(50, 30, 6), -18, 18, 8)], foot=4), at=(0, 20, -9))
+p = single3(86, 'waterline', 2, 'Round tower', 'Al 7075-T6', 'A Ø40 tower 30 high with 3° draft and an R5 top: the passes get closer as the top rolls over — add cuts.', 90, 90, 36)
+p.cut('Tower Ø40, 30 high, 3° draft, R5 top', 'Waterline (Ø8 ball)', around(90, 90, 36, -30, [drafted(sk_circle(40), -30, 30, 3, rtop=5)], foot=4), at=(0, 25, -15))
+p = single3(87, 'scallop', 1, 'Crowned pad', sm, 'A gentle crown over a 70 × 50 pad: Scallop keeps the same cusp on every slope.', 90, 70, 24)
+p.cut('Crown, 10 high', 'Scallop (Ø8 ball)', above(92, 72, lambda x, y: -10 + 10 * (1 - (x / 46) ** 2) * (1 - (y / 36) ** 2)), at=(0, 0, 0))
+p = single3(88, 'scallop', 2, 'Saddle hump', 'Al 7075-T6', 'A saddle that rises on two corners and dips on the others: slopes in every direction.', 100, 80, 30)
+p.cut('Saddle top, Z0 to Z-20', 'Scallop (Ø8 ball)', above(102, 82, lambda x, y: -10 + 10 * (x / 50) * (y / 40)), at=(0, 0, -10))
+p = single3(89, 'horizontal-area', 1, 'Three terraces', sm, 'Three flat steps joined by drafted risers: only the flats are cut.', 100, 60, 26)
+p.cut('Terraces at Z0, Z-8, Z-16, 5° risers', 'Horizontal Area (Ø10 bull nose R1)', [cavity(sk_rrect(70, 62, 0, 16, 0), 8, 5, rbot=1), cavity(sk_rrect(36, 62, 0, 33, 0), 8, 5, rbot=1, z=-8)], at=(30, 0, -16))
+p = single3(90, 'horizontal-area', 2, 'Pocket with two floors', 'Al 7075-T6', 'A drafted pocket whose floor steps down: two flats at two depths, and the walls left alone.', 100, 70, 28)
+p.cut('Pocket 80 × 50, floors at Z-10 and Z-18', 'Horizontal Area (Ø10 bull nose R1)', [cavity(sk_rrect(80, 50, 8), 10, 3, rbot=1), cavity(sk_rrect(34, 30, 6, 16, 0), 8, 3, rbot=1, z=-10)], at=(16, 0, -18))
+p = single3(91, 'raster', 1, 'Gentle ramp', sm, 'A face that rises 12 over 80 with a soft crown: parallel passes along the slope.', 90, 60, 22)
+p.cut('Ramp Z-14 to Z-2, crowned', 'Raster (Ø8 ball)', above(92, 62, lambda x, y: -8 + 6 * x / 45 + 2 * (1 - (y / 30) ** 2)), at=(0, 0, -6))
+p = single3(92, 'raster', 2, 'Wave face', 'Al 7075-T6', 'Three waves 8 high across the face: run the passes across them, not along.', 100, 70, 26)
+p.cut('Wave face, 3 waves 8 high', 'Raster (Ø8 ball)', above(102, 72, lambda x, y: -12 + 4 * math.cos(2 * math.pi * x / 34), 15, 5), at=(0, 0, -8))
+p = single3(93, 'pencil', 1, 'Cavity corners', sm, 'A drafted cavity finished with a Ø10 ball leaves R5 in the R3 corners: Pencil cleans them.', 90, 70, 24)
+p.cut('Cavity 60 × 40 R8, 14 deep, R3 floor', 'Pencil (Ø6 ball)', cavity(sk_rrect(60, 40, 8), 14, 3, rbot=3), at=(0, 0, -14))
+p = single3(94, 'pencil', 2, 'Core foot fillet', 'Al 7075-T6', 'An R3 round where a drafted core meets the floor: the bigger ball left a step there.', 100, 70, 26)
+p.cut('Core 54 × 34, 18 high, R3 foot', 'Pencil (Ø6 ball)', around(100, 70, 26, -18, [drafted(sk_rrect(54, 34, 8), -18, 18, 4, rtop=3)], foot=3), at=(0, 22, -18))
+p = single3(95, 'spiral', 1, 'Shallow dish', sm, 'A Ø70 dish 10 deep: one spiral from the centre out, no lifts, no seam.', 90, 90, 20, r=6)
+p.cut('Dish Ø70 × 10', 'Spiral (Ø8 ball)', dish(70, 10), at=(0, 0, -10))
+p = single3(96, 'spiral', 2, 'Dome', 'Al 7075-T6', 'A Ø64 dome 16 high on a floor: the spiral rides over it from the top down.', 90, 90, 24, r=6)
+p.cut('Dome Ø64 × 16', 'Spiral (Ø8 ball)', around(90, 90, 24, -16, [cap(64, 16, -16)], foot=3, r=6), at=(0, 0, 0))
+p = single3(97, 'radial', 1, 'Lamp-shade cone', sm, 'A cone Ø70 at the foot to Ø20 at the top, 22 high: spokes run straight down its slope.', 90, 90, 28, r=6)
+p.cut('Cone Ø70 → Ø20, 22 high, R3 top', 'Radial (Ø8 ball)', around(90, 90, 28, -22, [drafted(sk_circle(70), -22, 22, math.degrees(math.atan(25 / 22)), rtop=3)], foot=3, r=6), at=(0, 0, 0))
+p = single3(98, 'radial', 2, 'Domed boss', 'Al 7075-T6', 'A Ø56 boss with a domed top 10 high: spokes from the centre, tight at the middle, wide at the edge.', 90, 90, 30, r=6)
+p.cut('Boss Ø56, 14 high, dome 10', 'Radial (Ø8 ball)', around(90, 90, 30, -24, [prism(sk_circle(56), -10, -24).fuse(cap(56, 10, -10))], foot=3, r=6), at=(0, 0, 0))
+p = single3(99, 'hybrid', 1, 'Flat-top core', sm, 'A core with steep walls and a flat top: Z levels on the walls, 3D passes on the top — one toolpath.', 100, 70, 26)
+p.cut('Core 56 × 36, 18 high, 10° draft, R6 top', 'Hybrid (Ø8 ball)', around(100, 70, 26, -18, [drafted(sk_rrect(56, 36, 8), -18, 18, 10, rtop=6)], foot=3), at=(0, 22, -9))
+p = single3(100, 'hybrid', 2, 'Mixed slopes', 'Al 7075-T6', 'A hill steep on one side and gentle on the other: Hybrid switches style at the limiting angle.', 110, 80, 32)
+p.cut('Hill 24 high, steep west, gentle east', 'Hybrid (Ø8 ball)', above(112, 82, lambda x, y: -24 + 24 * math.exp(-(((x + 20) / (14 if x < -20 else 34)) ** 2 + (y / 24) ** 2))), at=(-20, 0, 0))
+p = single3(101, 'project-3d', 1, 'Groove on a crown', sm, 'An R2 groove wandering over a crowned top: Project drops a 2D curve onto the surface.', 90, 70, 24)
+crown101 = lambda x, y: -8 + 8 * (1 - (x / 46) ** 2) * (1 - (y / 36) ** 2)
+p.cut('Crowned top', 'Scallop (Ø8 ball)', above(92, 72, crown101), at=(0, 0, 0))
+p.cut('R2 groove, 1 deep, following the crown', 'Project (Ø4 ball) — curves', ball_track([(x, 14 * math.sin(x / 12), crown101(x, 14 * math.sin(x / 12)) - 1) for x in range(-34, 35, 4)], 2), at=(0, 0, -1))
+p = single3(102, 'project-3d', 2, 'Spiral groove on a dome', 'Al 7075-T6', 'A spiral oil groove pressed into a dome: Project an existing 2D spiral onto it.', 90, 90, 26, r=6)
+p.cut('Dome Ø70 × 14', 'Spiral (Ø8 ball)', around(90, 90, 26, -14, [cap(70, 14, -14)], foot=3, r=6), at=(0, 0, 0))
+dz = lambda r: -14 + (math.sqrt(((35 ** 2 + 14 ** 2) / 28) ** 2 - r * r) - ((35 ** 2 + 14 ** 2) / 28 - 14))
+p.cut('Spiral groove R1.5, 0.8 deep', 'Project (Ø3 ball) — NCI of a 2D spiral', ball_track([(r * math.cos(r / 4), r * math.sin(r / 4), dz(r) - 0.8) for r in [4 + k * 1.2 for k in range(22)]], 1.5, 1.0), at=(0, 0, 0))
+p = single3(103, 'equal-scallop', 1, 'Rounded core', sm, 'A soft core rounded everywhere: Equal Scallop keeps the passes evenly spaced over it all.', 100, 70, 26)
+p.cut('Core 60 × 40, 16 high, R10 top', 'Equal Scallop (Ø8 ball)', around(100, 70, 26, -16, [drafted(sk_rrect(60, 40, 12), -16, 16, 5, rtop=10)], foot=4), at=(0, 0, 0))
+p = single3(104, 'equal-scallop', 2, 'Free-form button', 'Al 7075-T6', 'A button that is steep on one side and flat on top: the passes must stay even on both.', 100, 80, 28)
+p.cut('Button, 20 high, steep south face', 'Equal Scallop (Ø8 ball)', above(102, 82, lambda x, y: -20 + 20 * math.exp(-((x / 30) ** 4 + ((y - 6) / (14 if y < 6 else 30)) ** 2))), at=(0, 6, 0))
+p = single3(105, 'blend-3d', 1, 'Curved channel floor', sm, 'A channel whose floor curves up at both ends, between two wavy walls: Blend morphs from one wall to the other.', 110, 70, 26)
+w1 = [(x, -14 + 5 * math.sin(x / 16)) for x in range(-60, 61, 5)]; w2 = [(x, 14 + 5 * math.sin(x / 16)) for x in range(60, -61, -5)]
+p.cut('Channel between two wavy walls, open ends, floor Z-12 rising to Z-4', 'Blend (Ø8 ball) + Waterline (Ø8 ball)', prism(sk_poly(w1 + w2, 0), UP, -14).intersect(above(112, 72, lambda x, y: -12 + 8 * (x / 55) ** 2)), at=(0, 0, -12))
+p = single3(106, 'blend-3d', 2, 'Twisted ramp', 'Al 7075-T6', 'A ramp face whose slope turns along its length: pick the two edge curves and let Blend lay passes across.', 110, 70, 30)
+p.cut('Ramp, Z-20 to Z-2, twisting', 'Blend (Ø8 ball)', above(112, 72, lambda x, y: -11 + 9 * (y / 36) * (x / 56) - 2 * math.cos(x / 18)), at=(0, 0, -11))
+# classic surface toolpaths
+p = single3(107, 'surf-rough-pocket', 1, 'Mould cavity (classic rough)', sm, 'A drafted cavity roughed with the classic Surface Rough Pocket: compare it with Area Roughing.', 90, 70, 26)
+p.cut('Cavity 60 × 40 R8, 16 deep, 3° draft', 'Surface Rough Pocket (Ø10 end mill)', cavity(sk_rrect(60, 40, 8), 16, 3, rbot=2), at=(0, 0, -16))
+p = single3(108, 'surf-rough-parallel', 1, 'Boss on a block (classic rough)', sm, 'Parallel roughing round a drafted boss, level by level.', 100, 70, 26)
+p.cut('Boss 50 × 30, 18 high, 4° draft', 'Surface Rough Parallel (Ø10 end mill)', around(100, 70, 26, -18, [drafted(sk_rrect(50, 30, 6), -18, 18, 4)], foot=2), at=(0, 22, -9))
+p = single3(109, 'surf-rough-project', 1, 'Projected slot (classic)', sm, 'A slot curve projected onto a crowned top and roughed down 3 deep.', 90, 70, 24)
+crown109 = lambda x, y: -6 + 6 * (1 - (x / 46) ** 2) * (1 - (y / 36) ** 2)
+p.cut('Crowned top', 'Scallop (Ø8 ball)', above(92, 72, crown109), at=(0, 0, 0))
+p.cut('R3 slot following the crown, 3 deep', 'Surface Rough Project (Ø6 ball)', ball_track([(x, 0, crown109(x, 0) - 3) for x in range(-32, 33, 4)], 3), at=(0, 0, -3))
+p = single3(110, 'surf-rough-plunge', 1, 'Deep cavity (plunge rough)', 'Steel 42CrMo4 (Q+T)', 'A deep drafted cavity in steel: plunge roughing pushes the load along the spindle.', 90, 70, 40)
+p.cut('Cavity 50 × 34 R8, 30 deep, 2° draft', 'Surface Rough Plunge (Ø12 plunge mill)', cavity(sk_rrect(50, 34, 8), 30, 2, rbot=2), at=(0, 0, -30))
+p = single3(111, 'multisurface-pocket', 1, 'Two-level cavity', sm, 'A cavity made of several faces at two depths: one multisurface pocket roughs them together.', 100, 70, 28)
+p.cut('Cavity 76 × 50, steps to 20 deep', 'Multisurface Pocket (Ø10 end mill)', [cavity(sk_rrect(76, 50, 8), 10, 3, rbot=2), cavity(sk_rrect(34, 30, 6, 14, 0), 10, 3, rbot=2, z=-10)], at=(14, 0, -20))
+p = single3(112, 'surf-finish-contour', 1, 'Drafted wall (classic finish)', sm, 'Steep drafted walls finished with the classic Surface Finish Contour.', 90, 70, 24)
+p.cut('Boss 50 × 30, 18 high, 6° draft', 'Surface Finish Contour (Ø8 ball)', around(90, 70, 24, -18, [drafted(sk_rrect(50, 30, 6), -18, 18, 6)], foot=4), at=(0, 20, -9))
+p = single3(113, 'surf-flowline', 1, 'Single smooth ramp (flowline)', sm, 'One smooth face that bends along its length: Flowline passes follow it.', 100, 60, 24)
+p.cut('Ramp face, Z-16 to Z-2, curving', 'Surface Finish Flowline (Ø8 ball)', above(102, 62, lambda x, y: -9 + 7 * math.sin(x / 32)), at=(0, 0, -9))

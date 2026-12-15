@@ -154,6 +154,15 @@ export const models3d = [
 
 // Toolpath names in the feature notes -> the CADteach page that explains them.
 export const opRules = [
+  // 3D Mill first: their names hold words the 2D rules look for (Surface Rough Pocket, Surface Finish Contour)
+  [/optirough/i, "optirough", "Dynamic OptiRough"], [/area roughing/i, "area-roughing", "Area Roughing"], [/waterline/i, "waterline", "Waterline"],
+  [/equal scallop/i, "equal-scallop", "Equal Scallop"], [/\bscallop\b/i, "scallop", "Scallop"], [/horizontal area/i, "horizontal-area", "Horizontal Area"],
+  [/\braster\b/i, "raster", "Raster"], [/\bpencil\b/i, "pencil", "Pencil"], [/\bspiral \(/i, "spiral", "Spiral"], [/\bradial\b/i, "radial", "Radial"],
+  [/\bhybrid\b/i, "hybrid", "Hybrid"], [/^\s*project \(|\+\s*project \(/i, "project-3d", "Project (3D)"], [/^\s*blend \(|\+\s*blend \(/i, "blend-3d", "Blend (3D)"],
+  [/surface rough pocket/i, "surf-rough-pocket", "Surface Rough Pocket"], [/surface rough parallel/i, "surf-rough-parallel", "Surface Rough Parallel"],
+  [/surface rough project/i, "surf-rough-project", "Surface Rough Project"], [/surface rough plunge/i, "surf-rough-plunge", "Surface Rough Plunge"],
+  [/multisurface pocket/i, "multisurface-pocket", "Multisurface Pocket"], [/surface finish contour/i, "surf-finish-contour", "Surface Finish Contour"],
+  [/flowline/i, "surf-flowline", "Flowline"],
   [/dynamic contour/i, "dynamic-contour", "Dynamic Contour"], [/dynamic mill|dynamic peel|slice pockets/i, "dynamic-mill", "Dynamic Mill"],
   [/area mill/i, "area-mill", "Area Mill"], [/peel mill/i, "peel-mill", "Peel Mill"], [/slot mill/i, "slot-mill", "Slot Mill"],
   [/helix bore/i, "helix-bore", "Helix Bore"], [/thread mill/i, "thread-mill", "Thread Mill"], [/circle mill/i, "circle-mill", "Circle Mill"],

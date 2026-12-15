@@ -208,7 +208,8 @@ const trochoidal = {
   ],
 };
 
-const hstPages = (cut, { rough = false, angles = true, extra = [], control } = {}) => [
+// roughLinks: a finishing toolpath whose window still has the roughing Linking and Entry Motion pages (Horizontal Area)
+const hstPages = (cut, { rough = false, angles = true, extra = [], control, roughLinks = rough } = {}) => [
   modelGeometry,
   control || (rough ? controlRough : controlFinish),
   toolPage,
@@ -216,8 +217,8 @@ const hstPages = (cut, { rough = false, angles = true, extra = [], control } = {
   cut,
   ...extra,
   zDepths(!rough && angles),
-  rough ? linkingRough : linkingFinish,
-  rough ? entry3d : firstLast,
+  roughLinks ? linkingRough : linkingFinish,
+  roughLinks ? entry3d : firstLast,
   arcFilter3d,
   fillet,
   coolant,
@@ -284,6 +285,11 @@ export const areaRoughing = {
   ]), { rough: true, extra: [trochoidal] }),
 };
 
+// Toolpath Control with "Skip pockets smaller than" (Waterline, Horizontal Area)
+const controlSkip = { ...controlFinish, params: controlFinish.params.concat([P('skip-small', 'Skip pockets smaller than — Minimum pocket size, Tool diameter percent', 'Ignorer les petites poches',
+  'Leaves out closed areas smaller than a size in mm, or than a % of the tool diameter: holes and little pockets the finishing tool should not dive into.',
+  'Skip what a later, smaller tool will finish, or what is a drilled hole anyway.', '0 (off)', ['Leaving it at 0 on a part full of holes: the tool tries to finish inside every one.'])]) };
+
 export const waterline = {
   id: 'waterline', name: 'Waterline', fr: 'Contournage en Z (Waterline)', group: '3d-finish',
   path: 'Toolpaths → 3D → Finishing → Waterline', preview: 'waterline',
@@ -298,7 +304,7 @@ export const waterline = {
     P('stepdown', 'Stepdown / Add cuts (Allow partial cuts, Minimum stepdown, Maximum profile stepover)', 'Passe en Z',
       'Z distance between passes. Add cuts puts extra levels where the wall is not steep, so the 3D gap between passes stays under Maximum profile stepover.', '0.1–0.3 with a ball; add cuts on.', '0.2', ['Big stepdown on a 50° slope: the passes are far apart on the surface.'], 'steep-angle'),
     cornerRound, criticalDepths,
-  ], 'steep-angle')),
+  ], 'steep-angle'), { control: controlSkip }),
 };
 
 export const scallop = {
@@ -325,7 +331,7 @@ export const horizontalArea = {
     P('depth-cuts', 'Depth cuts — Number of depth cuts / Stepdown', 'Passes en Z', 'Takes the stock off each flat in several levels.', 'One pass for 0.2 stock; two when roughing left 0.5–1.', '1–2', [], 'depth-cuts'),
     P('xy-stepover', 'XY stepover — % of diameter, Minimum, Maximum', 'Pas latéral XY', 'Stepover in % of the tool, with min / max in mm.', '40–60 % with a bull nose.', '45 %', [], 'stepover'),
     cornerRound,
-  ]), { angles: false, extra: [trochoidal] }),
+  ]), { angles: false, extra: [trochoidal], roughLinks: true, control: controlSkip }),
 };
 
 export const raster = {
@@ -635,6 +641,12 @@ export const surfFlowline = {
     ],
   }),
 };
+
+// Down / up mill sits on the Cut Parameters page of these finishing toolpaths
+const downUp = P('down-up', 'Down / up mill — Overlap, Shallow angle', 'Descendant / montant',
+  'With a down-mill or up-mill cutting method every pass cuts downhill (or uphill) only. Overlap is how far the two halves overlap so no strip is missed; under the Shallow angle the slope is too flat for the direction to matter, so the passes are left alone. Greyed with One Way and Zigzag.',
+  'Down mill with a ball nose on steep-ish faces: the cutting edge works, not the dead centre.', 'Overlap 0.03, 5°', []);
+for (const op of [scallop, raster, pencil, spiral3d, radial, equalScallop, blend3d]) op.pages.find((p) => p.id === 'cut').params.push(downUp);
 
 export const mill3dOps = [optirough, areaRoughing, waterline, scallop, horizontalArea, raster, pencil, spiral3d, radial, hybrid, project3d, equalScallop, blend3d,
   surfRoughPocket, surfRoughParallel, surfRoughProject, surfRoughPlunge, multisurfacePocket, surfFinishContour, surfFlowline];

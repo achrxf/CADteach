@@ -3751,5 +3751,1868 @@
    "tier": 2,
    "op": "coons"
   }
+ },
+ "69": {
+  "id": 69,
+  "file": "models/part69.json",
+  "name": "Part 69 \u2014 Soap mould core",
+  "mat": "Al 6061-T6",
+  "size": "120 \u00d7 90 \u00d7 30",
+  "stock": [
+   125,
+   95,
+   33,
+   3
+  ],
+  "ops": 5,
+  "test": false,
+  "holes": [
+   [
+    -51.997,
+    -37.0,
+    3.303
+   ],
+   [
+    52.003,
+    -37.0,
+    3.303
+   ],
+   [
+    -51.997,
+    37.0,
+    3.303
+   ],
+   [
+    52.003,
+    37.0,
+    3.303
+   ]
+  ],
+  "feats": [
+   [
+    "A",
+    0,
+    25,
+    -8,
+    "Core 76 \u00d7 50, 16 high, 5\u00b0 draft, R5 top, R3 foot",
+    "OptiRough (\u00d812 bull nose R1) + Waterline (\u00d88 ball) + Horizontal Area (\u00d812 bull nose R1)"
+   ],
+   [
+    "B",
+    -52.0,
+    -37.0,
+    0,
+    "4 \u00d7 \u00d86.6 thru, mould screws",
+    "Drill \u2014 \u00d86.6 drill"
+   ]
+  ],
+  "meta": {
+   "name": "Soap mould core",
+   "level": "beginner",
+   "mat": "Al 6061-T6",
+   "blurb": "The B-side core of a soap-bar mould: a drafted bar with a round top, on a flat parting face. One rough, one wall finish, one flat finish: the three moves every 3D job is built from.",
+   "test": false,
+   "tier": null,
+   "op": null,
+   "product": "mill-3d"
+  }
+ },
+ "70": {
+  "id": 70,
+  "file": "models/part70.json",
+  "name": "Part 70 \u2014 Door knob punch",
+  "mat": "Al 6061-T6",
+  "size": "110 \u00d7 110 \u00d7 32",
+  "stock": [
+   115,
+   115,
+   35,
+   3
+  ],
+  "ops": 5,
+  "test": false,
+  "holes": [
+   [
+    -44.996,
+    -45.0,
+    4.254
+   ],
+   [
+    45.004,
+    -45.0,
+    4.254
+   ],
+   [
+    -44.996,
+    45.0,
+    4.254
+   ],
+   [
+    45.004,
+    45.0,
+    4.254
+   ]
+  ],
+  "feats": [
+   [
+    "A",
+    0,
+    0,
+    0,
+    "Dome \u00d870 \u00d7 18 on the floor",
+    "Area Roughing (\u00d812 bull nose R1) + Spiral (\u00d88 ball) + Horizontal Area (\u00d812 bull nose R1)"
+   ],
+   [
+    "B",
+    -45.0,
+    -45.0,
+    0,
+    "4 \u00d7 \u00d88.5 thru",
+    "Drill \u2014 \u00d88.5 drill"
+   ]
+  ],
+  "meta": {
+   "name": "Door knob punch",
+   "level": "beginner",
+   "mat": "Al 6061-T6",
+   "blurb": "The punch that presses a knob shell: a \u00d870 dome 18 high on a base. Rough round it, then one spiral finishes the whole dome with no scallop line.",
+   "test": false,
+   "tier": null,
+   "op": null,
+   "product": "mill-3d"
+  }
+ },
+ "71": {
+  "id": 71,
+  "file": "models/part71.json",
+  "name": "Part 71 \u2014 Ice-cube tray mould",
+  "mat": "Al 6082-T6",
+  "size": "130 \u00d7 90 \u00d7 28",
+  "stock": [
+   135,
+   95,
+   31,
+   3
+  ],
+  "ops": 4,
+  "test": false,
+  "holes": [],
+  "feats": [
+   [
+    "A",
+    -38,
+    -18,
+    -18,
+    "6 cups 30 \u00d7 30 R7, 18 deep, 4\u00b0 draft, R5 floor",
+    "Area Roughing (\u00d88 end mill) + Waterline (\u00d88 ball) + Raster (\u00d88 ball)"
+   ]
+  ],
+  "meta": {
+   "name": "Ice-cube tray mould",
+   "level": "beginner",
+   "mat": "Al 6082-T6",
+   "blurb": "Six drafted cups 18 deep with round bottoms: the cavity side of a silicone tray mould. Rough them all in one go, finish the walls, then the round bottoms.",
+   "test": false,
+   "tier": null,
+   "op": null,
+   "product": "mill-3d"
+  }
+ },
+ "72": {
+  "id": 72,
+  "file": "models/part72.json",
+  "name": "Part 72 \u2014 Reflector mould cavity",
+  "mat": "P20 tool steel (1.2311)",
+  "size": "130 \u00d7 130 \u00d7 45",
+  "stock": [
+   135,
+   135,
+   48,
+   3
+  ],
+  "ops": 6,
+  "test": false,
+  "holes": [
+   [
+    -52.997,
+    -53.0,
+    3.403
+   ],
+   [
+    53.003,
+    -53.0,
+    3.403
+   ],
+   [
+    -52.997,
+    53.0,
+    3.403
+   ],
+   [
+    53.003,
+    53.0,
+    3.403
+   ]
+  ],
+  "feats": [
+   [
+    "A",
+    0,
+    0,
+    -28,
+    "Bowl \u00d890 \u00d7 28 (spherical)",
+    "Area Roughing (\u00d816 bull nose R1) + Waterline (\u00d810 ball) + Spiral (\u00d810 ball)"
+   ],
+   [
+    "B",
+    -53.0,
+    -53.0,
+    0,
+    "4 \u00d7 M8 for the clamp plate",
+    "Drill \u2014 \u00d86.8 drill + tap M8"
+   ]
+  ],
+  "meta": {
+   "name": "Reflector mould cavity",
+   "level": "intermediate",
+   "mat": "P20 tool steel (1.2311)",
+   "blurb": "A \u00d890 spherical bowl 28 deep in pre-hardened mould steel: a lamp reflector. Rough it in steps, then a spiral from the centre out leaves a mirror-ready finish.",
+   "test": false,
+   "tier": null,
+   "op": null,
+   "product": "mill-3d"
+  }
+ },
+ "73": {
+  "id": 73,
+  "file": "models/part73.json",
+  "name": "Part 73 \u2014 Window stretch-form punch",
+  "mat": "Al 7075-T651",
+  "size": "140 \u00d7 100 \u00d7 40",
+  "stock": [
+   145,
+   105,
+   43,
+   3
+  ],
+  "ops": 6,
+  "test": false,
+  "holes": [
+   [
+    -59.995,
+    0.0,
+    5.005
+   ],
+   [
+    60.005,
+    0.0,
+    5.005
+   ]
+  ],
+  "feats": [
+   [
+    "A",
+    0,
+    0,
+    0,
+    "Crowned pillow 100 \u00d7 60, 22 high, 6\u00b0 draft",
+    "OptiRough (\u00d816 bull nose R2) + Raster (\u00d810 ball) + Waterline (\u00d810 ball)"
+   ],
+   [
+    "B",
+    -60.0,
+    0.0,
+    0,
+    "2 \u00d7 \u00d810 H7 dowel holes",
+    "Drill \u2014 \u00d89.8 drill + ream \u00d810"
+   ]
+  ],
+  "meta": {
+   "name": "Window stretch-form punch",
+   "level": "intermediate",
+   "mat": "Al 7075-T651",
+   "blurb": "The punch an aircraft window frame skin is stretched over: a crowned pillow 100 \u00d7 60 standing 22 high with drafted sides. Raster the crown, Waterline the sides.",
+   "test": false,
+   "tier": null,
+   "op": null,
+   "product": "mill-3d"
+  }
+ },
+ "74": {
+  "id": 74,
+  "file": "models/part74.json",
+  "name": "Part 74 \u2014 Battery cover cavity",
+  "mat": "P20 tool steel (1.2311)",
+  "size": "130 \u00d7 90 \u00d7 35",
+  "stock": [
+   135,
+   95,
+   38,
+   3
+  ],
+  "ops": 6,
+  "test": false,
+  "holes": [],
+  "feats": [
+   [
+    "A",
+    0,
+    0,
+    -14,
+    "Cavity 96 \u00d7 56 R10, 14 deep, 3\u00b0 draft, R4 floor",
+    "Area Roughing (\u00d810 end mill) + Waterline (\u00d88 ball) + Horizontal Area (\u00d810 bull nose R1)"
+   ],
+   [
+    "B",
+    0,
+    12,
+    -19,
+    "2 rib slots 6 wide, 5 deep in the floor",
+    "Area Roughing (\u00d85 end mill) + Pencil (\u00d86 ball)"
+   ]
+  ],
+  "meta": {
+   "name": "Battery cover cavity",
+   "level": "intermediate",
+   "mat": "P20 tool steel (1.2311)",
+   "blurb": "The cavity for a moulded battery cover: a drafted pocket 14 deep with two stiffening-rib slots in its floor and R3 corners all round. Pencil cleans what the finish ball could not reach.",
+   "test": false,
+   "tier": null,
+   "op": null,
+   "product": "mill-3d"
+  }
+ },
+ "76": {
+  "id": 76,
+  "file": "models/part76.json",
+  "name": "Part 76 \u2014 Compressor blade (suction side)",
+  "mat": "Ti-6Al-4V (annealed)",
+  "size": "140 \u00d7 70 \u00d7 38",
+  "stock": [
+   145,
+   75,
+   41,
+   3
+  ],
+  "ops": 4,
+  "test": false,
+  "holes": [],
+  "feats": [
+   [
+    "A",
+    0.0,
+    0.0,
+    -0.0,
+    "Blade surface over the 140 span, twisting, down to Z-14 at the edges",
+    "OptiRough (\u00d812 bull nose R1) + Hybrid (\u00d88 ball) + Raster (\u00d88 ball)"
+   ]
+  ],
+  "meta": {
+   "name": "Compressor blade (suction side)",
+   "level": "advanced",
+   "mat": "Ti-6Al-4V (annealed)",
+   "blurb": "One side of a compressor blade machined on top of a titanium block: a cambered surface that twists along the span. Ball nose, light steps, steady load \u2014 titanium punishes a tool that rubs.",
+   "test": false,
+   "tier": null,
+   "op": null,
+   "product": "mill-3d"
+  }
+ },
+ "77": {
+  "id": 77,
+  "file": "models/part77.json",
+  "name": "Part 77 \u2014 Fairing layup tool",
+  "mat": "Invar 36",
+  "size": "180 \u00d7 90 \u00d7 45",
+  "stock": [
+   185,
+   95,
+   48,
+   3
+  ],
+  "ops": 5,
+  "test": false,
+  "holes": [
+   [
+    -79.996,
+    -38.0,
+    4.254
+   ],
+   [
+    -79.996,
+    38.0,
+    4.254
+   ],
+   [
+    0.004,
+    -38.0,
+    4.254
+   ],
+   [
+    0.004,
+    38.0,
+    4.254
+   ],
+   [
+    80.004,
+    -38.0,
+    4.254
+   ],
+   [
+    80.004,
+    38.0,
+    4.254
+   ]
+  ],
+  "feats": [
+   [
+    "A",
+    0,
+    0,
+    0,
+    "Fairing 168 \u00d7 72, up to 26 high, flange at Z-26",
+    "OptiRough (\u00d816 bull nose R2) + Hybrid (\u00d810 ball) + Pencil (\u00d86 ball)"
+   ],
+   [
+    "B",
+    -80.0,
+    -38.0,
+    0,
+    "6 \u00d7 \u00d88.5 thru, bolt to the cure table",
+    "Drill \u2014 \u00d88.5 drill"
+   ]
+  ],
+  "meta": {
+   "name": "Fairing layup tool",
+   "level": "advanced",
+   "mat": "Invar 36",
+   "blurb": "A small composite layup tool: the carbon is laid over a streamlined fairing 140 long that rises to 26 high, on a flat flange. Invar so the tool grows like the carbon when it cures.",
+   "test": false,
+   "tier": null,
+   "op": null,
+   "product": "mill-3d"
+  }
+ },
+ "78": {
+  "id": 78,
+  "file": "models/part78.json",
+  "name": "Part 78 \u2014 Bell nozzle mandrel (top half)",
+  "mat": "P20 tool steel (1.2311)",
+  "size": "170 \u00d7 80 \u00d7 36",
+  "stock": [
+   175,
+   85,
+   39,
+   3
+  ],
+  "ops": 5,
+  "test": false,
+  "holes": [],
+  "feats": [
+   [
+    "A",
+    0.0,
+    0.0,
+    -0.0,
+    "Bell profile \u00d824 throat \u2192 \u00d864 exit, axis at Z-36",
+    "OptiRough (\u00d816 bull nose R2) + Waterline (\u00d810 ball) + Raster (\u00d810 ball) + Pencil (\u00d86 ball)"
+   ]
+  ],
+  "meta": {
+   "name": "Bell nozzle mandrel (top half)",
+   "level": "expert",
+   "mat": "P20 tool steel (1.2311)",
+   "blurb": "Half a rocket bell nozzle lying along X: the throat necks down to \u00d824 and the bell opens to \u00d864. Everything is convex from the top, so 3 axes do it: OptiRough, Waterline the flanks, Raster along the axis.",
+   "test": false,
+   "tier": null,
+   "op": null,
+   "product": "mill-3d"
+  }
+ },
+ "79": {
+  "id": 79,
+  "file": "models/part79.json",
+  "name": "Part 79 \u2014 Intake lip die",
+  "mat": "Hardened tool steel 52 HRC",
+  "size": "160 \u00d7 90 \u00d7 40",
+  "stock": [
+   165,
+   95,
+   43,
+   3
+  ],
+  "ops": 6,
+  "test": false,
+  "holes": [
+   [
+    -69.996,
+    -35.0,
+    4.254
+   ],
+   [
+    70.004,
+    -35.0,
+    4.254
+   ],
+   [
+    -69.996,
+    35.0,
+    4.254
+   ],
+   [
+    70.004,
+    35.0,
+    4.254
+   ]
+  ],
+  "feats": [
+   [
+    "A",
+    0.0,
+    0.0,
+    -22.0,
+    "Lip trough 22 deep, open both ends, rolled edges",
+    "Area Roughing (\u00d816 bull nose R2) + Equal Scallop (\u00d810 ball) + Raster (\u00d810 ball)"
+   ],
+   [
+    "B",
+    -70.0,
+    -35.0,
+    0,
+    "4 \u00d7 M10 die-set screws",
+    "Drill \u2014 \u00d88.5 drill + tap M10"
+   ]
+  ],
+  "meta": {
+   "name": "Intake lip die",
+   "level": "expert",
+   "mat": "Hardened tool steel 52 HRC",
+   "blurb": "The die that forms an engine intake lip: a wandering trough 22 deep with rolled edges, open at both ends. The block is already hardened, so the rough is light and the finish is everything: small stepovers, constant load.",
+   "test": false,
+   "tier": null,
+   "op": null,
+   "product": "mill-3d"
+  }
+ },
+ "80": {
+  "id": 80,
+  "file": "models/part80.json",
+  "name": "Part 80 \u2014 Curved skin panel with pockets",
+  "mat": "Al 7075-T651",
+  "size": "180 \u00d7 120 \u00d7 40",
+  "stock": [
+   185,
+   125,
+   43,
+   3
+  ],
+  "ops": 5,
+  "test": false,
+  "holes": [],
+  "feats": [
+   [
+    "A",
+    0,
+    0,
+    0,
+    "Top face: cylinder R400 along Y",
+    "Raster (\u00d816 bull nose R2)"
+   ],
+   [
+    "B",
+    44,
+    28,
+    -14,
+    "4 pockets 70 \u00d7 44 R10, floor 10 below the skin (curved)",
+    "Area Roughing (\u00d812 end mill) + Scallop (\u00d812 bull nose R2) + Waterline (\u00d812 bull nose R2)"
+   ]
+  ],
+  "meta": {
+   "name": "Curved skin panel with pockets",
+   "level": "expert",
+   "mat": "Al 7075-T651",
+   "blurb": "A wing skin segment: the outer face is a cylinder R400, and four weight pockets follow the curve underneath with 3 mm floors and R6 corners. The pocket floors are 3D: Scallop them, don't step them.",
+   "test": false,
+   "tier": null,
+   "op": null,
+   "product": "mill-3d"
+  }
+ },
+ "81": {
+  "id": 81,
+  "file": "models/part81.json",
+  "name": "Part 81 \u2014 Drafted block core",
+  "mat": "Al 6061-T6",
+  "size": "100 \u00d7 70 \u00d7 26",
+  "stock": [
+   105,
+   75,
+   29,
+   3
+  ],
+  "ops": 2,
+  "test": false,
+  "holes": [],
+  "feats": [
+   [
+    "A",
+    0,
+    25,
+    -10,
+    "Core 50 \u00d7 34 R8, 20 high, 3\u00b0 draft",
+    "OptiRough (\u00d810 bull nose R1)"
+   ]
+  ],
+  "meta": {
+   "name": "Drafted block core",
+   "level": "single",
+   "mat": "Al 6061-T6",
+   "blurb": "A 50 \u00d7 34 core 20 high with 3\u00b0 draft: rough it from a block in deep, even levels.",
+   "test": false,
+   "tier": 1,
+   "op": "optirough",
+   "product": "mill-3d"
+  }
+ },
+ "82": {
+  "id": 82,
+  "file": "models/part82.json",
+  "name": "Part 82 \u2014 Twin-boss core",
+  "mat": "Al 7075-T6",
+  "size": "120 \u00d7 80 \u00d7 32",
+  "stock": [
+   125,
+   85,
+   35,
+   3
+  ],
+  "ops": 2,
+  "test": false,
+  "holes": [],
+  "feats": [
+   [
+    "A",
+    0,
+    30,
+    -14,
+    "Bosses \u00d836 \u00d7 28 and 40 \u00d7 30 \u00d7 18, 2\u00b0 draft",
+    "OptiRough (\u00d812 bull nose R1)"
+   ]
+  ],
+  "meta": {
+   "name": "Twin-boss core",
+   "level": "single",
+   "mat": "Al 7075-T6",
+   "blurb": "Two bosses of different heights close together: the gap between them is where the tool load jumps.",
+   "test": false,
+   "tier": 2,
+   "op": "optirough",
+   "product": "mill-3d"
+  }
+ },
+ "83": {
+  "id": 83,
+  "file": "models/part83.json",
+  "name": "Part 83 \u2014 Drafted pocket",
+  "mat": "Al 6061-T6",
+  "size": "90 \u00d7 70 \u00d7 26",
+  "stock": [
+   95,
+   75,
+   29,
+   3
+  ],
+  "ops": 2,
+  "test": false,
+  "holes": [],
+  "feats": [
+   [
+    "A",
+    0,
+    0,
+    -18,
+    "Cavity 60 \u00d7 40 R8, 18 deep, 4\u00b0 draft, R2 floor",
+    "Area Roughing (\u00d810 end mill)"
+   ]
+  ],
+  "meta": {
+   "name": "Drafted pocket",
+   "level": "single",
+   "mat": "Al 6061-T6",
+   "blurb": "A 60 \u00d7 40 cavity 18 deep with 4\u00b0 draft: Area Roughing clears it level by level.",
+   "test": false,
+   "tier": 1,
+   "op": "area-roughing",
+   "product": "mill-3d"
+  }
+ },
+ "84": {
+  "id": 84,
+  "file": "models/part84.json",
+  "name": "Part 84 \u2014 Cavity with a core",
+  "mat": "Al 7075-T6",
+  "size": "110 \u00d7 80 \u00d7 30",
+  "stock": [
+   115,
+   85,
+   33,
+   3
+  ],
+  "ops": 2,
+  "test": false,
+  "holes": [],
+  "feats": [
+   [
+    "A",
+    0,
+    20,
+    -20,
+    "Cavity 80 \u00d7 56 R10, 20 deep, round a 30 \u00d7 20 island",
+    "Area Roughing (\u00d810 end mill)"
+   ]
+  ],
+  "meta": {
+   "name": "Cavity with a core",
+   "level": "single",
+   "mat": "Al 7075-T6",
+   "blurb": "A drafted cavity with a drafted island in the middle: the levels wrap round the island and step out to the walls.",
+   "test": false,
+   "tier": 2,
+   "op": "area-roughing",
+   "product": "mill-3d"
+  }
+ },
+ "85": {
+  "id": 85,
+  "file": "models/part85.json",
+  "name": "Part 85 \u2014 Drafted boss walls",
+  "mat": "Al 6061-T6",
+  "size": "90 \u00d7 70 \u00d7 24",
+  "stock": [
+   95,
+   75,
+   27,
+   3
+  ],
+  "ops": 2,
+  "test": false,
+  "holes": [],
+  "feats": [
+   [
+    "A",
+    0,
+    20,
+    -9,
+    "Boss 50 \u00d7 30 R6, 18 high, 8\u00b0 draft",
+    "Waterline (\u00d88 ball)"
+   ]
+  ],
+  "meta": {
+   "name": "Drafted boss walls",
+   "level": "single",
+   "mat": "Al 6061-T6",
+   "blurb": "Steep 8\u00b0 walls round a 50 \u00d7 30 boss: constant-Z passes are what they want.",
+   "test": false,
+   "tier": 1,
+   "op": "waterline",
+   "product": "mill-3d"
+  }
+ },
+ "86": {
+  "id": 86,
+  "file": "models/part86.json",
+  "name": "Part 86 \u2014 Round tower",
+  "mat": "Al 7075-T6",
+  "size": "90 \u00d7 90 \u00d7 36",
+  "stock": [
+   95,
+   95,
+   39,
+   3
+  ],
+  "ops": 2,
+  "test": false,
+  "holes": [],
+  "feats": [
+   [
+    "A",
+    0,
+    25,
+    -15,
+    "Tower \u00d840, 30 high, 3\u00b0 draft, R5 top",
+    "Waterline (\u00d88 ball)"
+   ]
+  ],
+  "meta": {
+   "name": "Round tower",
+   "level": "single",
+   "mat": "Al 7075-T6",
+   "blurb": "A \u00d840 tower 30 high with 3\u00b0 draft and an R5 top: the passes get closer as the top rolls over \u2014 add cuts.",
+   "test": false,
+   "tier": 2,
+   "op": "waterline",
+   "product": "mill-3d"
+  }
+ },
+ "87": {
+  "id": 87,
+  "file": "models/part87.json",
+  "name": "Part 87 \u2014 Crowned pad",
+  "mat": "Al 6061-T6",
+  "size": "90 \u00d7 70 \u00d7 24",
+  "stock": [
+   95,
+   75,
+   27,
+   3
+  ],
+  "ops": 2,
+  "test": false,
+  "holes": [],
+  "feats": [
+   [
+    "A",
+    0,
+    0,
+    0,
+    "Crown, 10 high",
+    "Scallop (\u00d88 ball)"
+   ]
+  ],
+  "meta": {
+   "name": "Crowned pad",
+   "level": "single",
+   "mat": "Al 6061-T6",
+   "blurb": "A gentle crown over a 70 \u00d7 50 pad: Scallop keeps the same cusp on every slope.",
+   "test": false,
+   "tier": 1,
+   "op": "scallop",
+   "product": "mill-3d"
+  }
+ },
+ "88": {
+  "id": 88,
+  "file": "models/part88.json",
+  "name": "Part 88 \u2014 Saddle hump",
+  "mat": "Al 7075-T6",
+  "size": "100 \u00d7 80 \u00d7 30",
+  "stock": [
+   105,
+   85,
+   33,
+   3
+  ],
+  "ops": 2,
+  "test": false,
+  "holes": [],
+  "feats": [
+   [
+    "A",
+    0,
+    0,
+    -10,
+    "Saddle top, Z0 to Z-20",
+    "Scallop (\u00d88 ball)"
+   ]
+  ],
+  "meta": {
+   "name": "Saddle hump",
+   "level": "single",
+   "mat": "Al 7075-T6",
+   "blurb": "A saddle that rises on two corners and dips on the others: slopes in every direction.",
+   "test": false,
+   "tier": 2,
+   "op": "scallop",
+   "product": "mill-3d"
+  }
+ },
+ "89": {
+  "id": 89,
+  "file": "models/part89.json",
+  "name": "Part 89 \u2014 Three terraces",
+  "mat": "Al 6061-T6",
+  "size": "100 \u00d7 60 \u00d7 26",
+  "stock": [
+   105,
+   65,
+   29,
+   3
+  ],
+  "ops": 2,
+  "test": false,
+  "holes": [],
+  "feats": [
+   [
+    "A",
+    30,
+    0,
+    -16,
+    "Terraces at Z0, Z-8, Z-16, 5\u00b0 risers",
+    "Horizontal Area (\u00d810 bull nose R1)"
+   ]
+  ],
+  "meta": {
+   "name": "Three terraces",
+   "level": "single",
+   "mat": "Al 6061-T6",
+   "blurb": "Three flat steps joined by drafted risers: only the flats are cut.",
+   "test": false,
+   "tier": 1,
+   "op": "horizontal-area",
+   "product": "mill-3d"
+  }
+ },
+ "90": {
+  "id": 90,
+  "file": "models/part90.json",
+  "name": "Part 90 \u2014 Pocket with two floors",
+  "mat": "Al 7075-T6",
+  "size": "100 \u00d7 70 \u00d7 28",
+  "stock": [
+   105,
+   75,
+   31,
+   3
+  ],
+  "ops": 2,
+  "test": false,
+  "holes": [],
+  "feats": [
+   [
+    "A",
+    16,
+    0,
+    -18,
+    "Pocket 80 \u00d7 50, floors at Z-10 and Z-18",
+    "Horizontal Area (\u00d810 bull nose R1)"
+   ]
+  ],
+  "meta": {
+   "name": "Pocket with two floors",
+   "level": "single",
+   "mat": "Al 7075-T6",
+   "blurb": "A drafted pocket whose floor steps down: two flats at two depths, and the walls left alone.",
+   "test": false,
+   "tier": 2,
+   "op": "horizontal-area",
+   "product": "mill-3d"
+  }
+ },
+ "91": {
+  "id": 91,
+  "file": "models/part91.json",
+  "name": "Part 91 \u2014 Gentle ramp",
+  "mat": "Al 6061-T6",
+  "size": "90 \u00d7 60 \u00d7 22",
+  "stock": [
+   95,
+   65,
+   25,
+   3
+  ],
+  "ops": 2,
+  "test": false,
+  "holes": [],
+  "feats": [
+   [
+    "A",
+    0,
+    0,
+    -6,
+    "Ramp Z-14 to Z-2, crowned",
+    "Raster (\u00d88 ball)"
+   ]
+  ],
+  "meta": {
+   "name": "Gentle ramp",
+   "level": "single",
+   "mat": "Al 6061-T6",
+   "blurb": "A face that rises 12 over 80 with a soft crown: parallel passes along the slope.",
+   "test": false,
+   "tier": 1,
+   "op": "raster",
+   "product": "mill-3d"
+  }
+ },
+ "92": {
+  "id": 92,
+  "file": "models/part92.json",
+  "name": "Part 92 \u2014 Wave face",
+  "mat": "Al 7075-T6",
+  "size": "100 \u00d7 70 \u00d7 18",
+  "stock": [
+   105,
+   75,
+   21,
+   3
+  ],
+  "ops": 2,
+  "test": false,
+  "holes": [],
+  "feats": [
+   [
+    "A",
+    0.0,
+    0.0,
+    -0.0,
+    "Wave face, 3 waves 8 high",
+    "Raster (\u00d88 ball)"
+   ]
+  ],
+  "meta": {
+   "name": "Wave face",
+   "level": "single",
+   "mat": "Al 7075-T6",
+   "blurb": "Three waves 8 high across the face: run the passes across them, not along.",
+   "test": false,
+   "tier": 2,
+   "op": "raster",
+   "product": "mill-3d"
+  }
+ },
+ "93": {
+  "id": 93,
+  "file": "models/part93.json",
+  "name": "Part 93 \u2014 Cavity corners",
+  "mat": "Al 6061-T6",
+  "size": "90 \u00d7 70 \u00d7 24",
+  "stock": [
+   95,
+   75,
+   27,
+   3
+  ],
+  "ops": 2,
+  "test": false,
+  "holes": [],
+  "feats": [
+   [
+    "A",
+    0,
+    0,
+    -14,
+    "Cavity 60 \u00d7 40 R8, 14 deep, R3 floor",
+    "Pencil (\u00d86 ball)"
+   ]
+  ],
+  "meta": {
+   "name": "Cavity corners",
+   "level": "single",
+   "mat": "Al 6061-T6",
+   "blurb": "A drafted cavity finished with a \u00d810 ball leaves R5 in the R3 corners: Pencil cleans them.",
+   "test": false,
+   "tier": 1,
+   "op": "pencil",
+   "product": "mill-3d"
+  }
+ },
+ "94": {
+  "id": 94,
+  "file": "models/part94.json",
+  "name": "Part 94 \u2014 Core foot fillet",
+  "mat": "Al 7075-T6",
+  "size": "100 \u00d7 70 \u00d7 26",
+  "stock": [
+   105,
+   75,
+   29,
+   3
+  ],
+  "ops": 2,
+  "test": false,
+  "holes": [],
+  "feats": [
+   [
+    "A",
+    0,
+    22,
+    -18,
+    "Core 54 \u00d7 34, 18 high, R3 foot",
+    "Pencil (\u00d86 ball)"
+   ]
+  ],
+  "meta": {
+   "name": "Core foot fillet",
+   "level": "single",
+   "mat": "Al 7075-T6",
+   "blurb": "An R3 round where a drafted core meets the floor: the bigger ball left a step there.",
+   "test": false,
+   "tier": 2,
+   "op": "pencil",
+   "product": "mill-3d"
+  }
+ },
+ "95": {
+  "id": 95,
+  "file": "models/part95.json",
+  "name": "Part 95 \u2014 Shallow dish",
+  "mat": "Al 6061-T6",
+  "size": "90 \u00d7 90 \u00d7 20",
+  "stock": [
+   95,
+   95,
+   23,
+   3
+  ],
+  "ops": 2,
+  "test": false,
+  "holes": [],
+  "feats": [
+   [
+    "A",
+    0,
+    0,
+    -10,
+    "Dish \u00d870 \u00d7 10",
+    "Spiral (\u00d88 ball)"
+   ]
+  ],
+  "meta": {
+   "name": "Shallow dish",
+   "level": "single",
+   "mat": "Al 6061-T6",
+   "blurb": "A \u00d870 dish 10 deep: one spiral from the centre out, no lifts, no seam.",
+   "test": false,
+   "tier": 1,
+   "op": "spiral",
+   "product": "mill-3d"
+  }
+ },
+ "96": {
+  "id": 96,
+  "file": "models/part96.json",
+  "name": "Part 96 \u2014 Dome",
+  "mat": "Al 7075-T6",
+  "size": "90 \u00d7 90 \u00d7 24",
+  "stock": [
+   95,
+   95,
+   27,
+   3
+  ],
+  "ops": 2,
+  "test": false,
+  "holes": [],
+  "feats": [
+   [
+    "A",
+    0,
+    0,
+    0,
+    "Dome \u00d864 \u00d7 16",
+    "Spiral (\u00d88 ball)"
+   ]
+  ],
+  "meta": {
+   "name": "Dome",
+   "level": "single",
+   "mat": "Al 7075-T6",
+   "blurb": "A \u00d864 dome 16 high on a floor: the spiral rides over it from the top down.",
+   "test": false,
+   "tier": 2,
+   "op": "spiral",
+   "product": "mill-3d"
+  }
+ },
+ "97": {
+  "id": 97,
+  "file": "models/part97.json",
+  "name": "Part 97 \u2014 Lamp-shade cone",
+  "mat": "Al 6061-T6",
+  "size": "90 \u00d7 90 \u00d7 28",
+  "stock": [
+   95,
+   95,
+   31,
+   3
+  ],
+  "ops": 2,
+  "test": false,
+  "holes": [],
+  "feats": [
+   [
+    "A",
+    0,
+    0,
+    0,
+    "Cone \u00d870 \u2192 \u00d820, 22 high, R3 top",
+    "Radial (\u00d88 ball)"
+   ]
+  ],
+  "meta": {
+   "name": "Lamp-shade cone",
+   "level": "single",
+   "mat": "Al 6061-T6",
+   "blurb": "A cone \u00d870 at the foot to \u00d820 at the top, 22 high: spokes run straight down its slope.",
+   "test": false,
+   "tier": 1,
+   "op": "radial",
+   "product": "mill-3d"
+  }
+ },
+ "98": {
+  "id": 98,
+  "file": "models/part98.json",
+  "name": "Part 98 \u2014 Domed boss",
+  "mat": "Al 7075-T6",
+  "size": "90 \u00d7 90 \u00d7 30",
+  "stock": [
+   95,
+   95,
+   33,
+   3
+  ],
+  "ops": 2,
+  "test": false,
+  "holes": [],
+  "feats": [
+   [
+    "A",
+    0,
+    0,
+    0,
+    "Boss \u00d856, 14 high, dome 10",
+    "Radial (\u00d88 ball)"
+   ]
+  ],
+  "meta": {
+   "name": "Domed boss",
+   "level": "single",
+   "mat": "Al 7075-T6",
+   "blurb": "A \u00d856 boss with a domed top 10 high: spokes from the centre, tight at the middle, wide at the edge.",
+   "test": false,
+   "tier": 2,
+   "op": "radial",
+   "product": "mill-3d"
+  }
+ },
+ "99": {
+  "id": 99,
+  "file": "models/part99.json",
+  "name": "Part 99 \u2014 Flat-top core",
+  "mat": "Al 6061-T6",
+  "size": "100 \u00d7 70 \u00d7 26",
+  "stock": [
+   105,
+   75,
+   29,
+   3
+  ],
+  "ops": 2,
+  "test": false,
+  "holes": [],
+  "feats": [
+   [
+    "A",
+    0,
+    22,
+    -9,
+    "Core 56 \u00d7 36, 18 high, 10\u00b0 draft, R6 top",
+    "Hybrid (\u00d88 ball)"
+   ]
+  ],
+  "meta": {
+   "name": "Flat-top core",
+   "level": "single",
+   "mat": "Al 6061-T6",
+   "blurb": "A core with steep walls and a flat top: Z levels on the walls, 3D passes on the top \u2014 one toolpath.",
+   "test": false,
+   "tier": 1,
+   "op": "hybrid",
+   "product": "mill-3d"
+  }
+ },
+ "100": {
+  "id": 100,
+  "file": "models/part100.json",
+  "name": "Part 100 \u2014 Mixed slopes",
+  "mat": "Al 7075-T6",
+  "size": "110 \u00d7 80 \u00d7 31.4",
+  "stock": [
+   115,
+   85,
+   34,
+   3
+  ],
+  "ops": 2,
+  "test": false,
+  "holes": [],
+  "feats": [
+   [
+    "A",
+    -20.0,
+    0.0,
+    0.6,
+    "Hill 24 high, steep west, gentle east",
+    "Hybrid (\u00d88 ball)"
+   ]
+  ],
+  "meta": {
+   "name": "Mixed slopes",
+   "level": "single",
+   "mat": "Al 7075-T6",
+   "blurb": "A hill steep on one side and gentle on the other: Hybrid switches style at the limiting angle.",
+   "test": false,
+   "tier": 2,
+   "op": "hybrid",
+   "product": "mill-3d"
+  }
+ },
+ "101": {
+  "id": 101,
+  "file": "models/part101.json",
+  "name": "Part 101 \u2014 Groove on a crown",
+  "mat": "Al 6061-T6",
+  "size": "90 \u00d7 70 \u00d7 24",
+  "stock": [
+   95,
+   75,
+   27,
+   3
+  ],
+  "ops": 3,
+  "test": false,
+  "holes": [],
+  "feats": [
+   [
+    "A",
+    0.0,
+    0.0,
+    0.0,
+    "Crowned top",
+    "Scallop (\u00d88 ball)"
+   ],
+   [
+    "B",
+    0.0,
+    0.0,
+    -1.0,
+    "R2 groove, 1 deep, following the crown",
+    "Project (\u00d84 ball) \u2014 curves"
+   ]
+  ],
+  "meta": {
+   "name": "Groove on a crown",
+   "level": "single",
+   "mat": "Al 6061-T6",
+   "blurb": "An R2 groove wandering over a crowned top: Project drops a 2D curve onto the surface.",
+   "test": false,
+   "tier": 1,
+   "op": "project-3d",
+   "product": "mill-3d"
+  }
+ },
+ "102": {
+  "id": 102,
+  "file": "models/part102.json",
+  "name": "Part 102 \u2014 Spiral groove on a dome",
+  "mat": "Al 7075-T6",
+  "size": "90 \u00d7 90 \u00d7 26",
+  "stock": [
+   95,
+   95,
+   29,
+   3
+  ],
+  "ops": 3,
+  "test": false,
+  "holes": [],
+  "feats": [
+   [
+    "A",
+    0,
+    0,
+    0,
+    "Dome \u00d870 \u00d7 14",
+    "Spiral (\u00d88 ball)"
+   ],
+   [
+    "B",
+    0,
+    0,
+    0,
+    "Spiral groove R1.5, 0.8 deep",
+    "Project (\u00d83 ball) \u2014 NCI of a 2D spiral"
+   ]
+  ],
+  "meta": {
+   "name": "Spiral groove on a dome",
+   "level": "single",
+   "mat": "Al 7075-T6",
+   "blurb": "A spiral oil groove pressed into a dome: Project an existing 2D spiral onto it.",
+   "test": false,
+   "tier": 2,
+   "op": "project-3d",
+   "product": "mill-3d"
+  }
+ },
+ "103": {
+  "id": 103,
+  "file": "models/part103.json",
+  "name": "Part 103 \u2014 Rounded core",
+  "mat": "Al 6061-T6",
+  "size": "100 \u00d7 70 \u00d7 26",
+  "stock": [
+   105,
+   75,
+   29,
+   3
+  ],
+  "ops": 2,
+  "test": false,
+  "holes": [],
+  "feats": [
+   [
+    "A",
+    0,
+    0,
+    0,
+    "Core 60 \u00d7 40, 16 high, R10 top",
+    "Equal Scallop (\u00d88 ball)"
+   ]
+  ],
+  "meta": {
+   "name": "Rounded core",
+   "level": "single",
+   "mat": "Al 6061-T6",
+   "blurb": "A soft core rounded everywhere: Equal Scallop keeps the passes evenly spaced over it all.",
+   "test": false,
+   "tier": 1,
+   "op": "equal-scallop",
+   "product": "mill-3d"
+  }
+ },
+ "104": {
+  "id": 104,
+  "file": "models/part104.json",
+  "name": "Part 104 \u2014 Free-form button",
+  "mat": "Al 7075-T6",
+  "size": "100 \u00d7 80 \u00d7 27.2",
+  "stock": [
+   105,
+   85,
+   30,
+   3
+  ],
+  "ops": 2,
+  "test": false,
+  "holes": [],
+  "feats": [
+   [
+    "A",
+    0.0,
+    6.0,
+    0.8,
+    "Button, 20 high, steep south face",
+    "Equal Scallop (\u00d88 ball)"
+   ]
+  ],
+  "meta": {
+   "name": "Free-form button",
+   "level": "single",
+   "mat": "Al 7075-T6",
+   "blurb": "A button that is steep on one side and flat on top: the passes must stay even on both.",
+   "test": false,
+   "tier": 2,
+   "op": "equal-scallop",
+   "product": "mill-3d"
+  }
+ },
+ "105": {
+  "id": 105,
+  "file": "models/part105.json",
+  "name": "Part 105 \u2014 Curved channel floor",
+  "mat": "Al 6061-T6",
+  "size": "110 \u00d7 70 \u00d7 26",
+  "stock": [
+   115,
+   75,
+   29,
+   3
+  ],
+  "ops": 3,
+  "test": false,
+  "holes": [],
+  "feats": [
+   [
+    "A",
+    0,
+    0,
+    -12,
+    "Channel between two wavy walls, open ends, floor Z-12 rising to Z-4",
+    "Blend (\u00d88 ball) + Waterline (\u00d88 ball)"
+   ]
+  ],
+  "meta": {
+   "name": "Curved channel floor",
+   "level": "single",
+   "mat": "Al 6061-T6",
+   "blurb": "A channel whose floor curves up at both ends, between two wavy walls: Blend morphs from one wall to the other.",
+   "test": false,
+   "tier": 1,
+   "op": "blend-3d",
+   "product": "mill-3d"
+  }
+ },
+ "106": {
+  "id": 106,
+  "file": "models/part106.json",
+  "name": "Part 106 \u2014 Twisted ramp",
+  "mat": "Al 7075-T6",
+  "size": "110 \u00d7 70 \u00d7 29.6",
+  "stock": [
+   115,
+   75,
+   33,
+   3
+  ],
+  "ops": 2,
+  "test": false,
+  "holes": [],
+  "feats": [
+   [
+    "A",
+    0.0,
+    0.0,
+    -10.6,
+    "Ramp, Z-20 to Z-2, twisting",
+    "Blend (\u00d88 ball)"
+   ]
+  ],
+  "meta": {
+   "name": "Twisted ramp",
+   "level": "single",
+   "mat": "Al 7075-T6",
+   "blurb": "A ramp face whose slope turns along its length: pick the two edge curves and let Blend lay passes across.",
+   "test": false,
+   "tier": 2,
+   "op": "blend-3d",
+   "product": "mill-3d"
+  }
+ },
+ "107": {
+  "id": 107,
+  "file": "models/part107.json",
+  "name": "Part 107 \u2014 Mould cavity (classic rough)",
+  "mat": "Al 6061-T6",
+  "size": "90 \u00d7 70 \u00d7 26",
+  "stock": [
+   95,
+   75,
+   29,
+   3
+  ],
+  "ops": 2,
+  "test": false,
+  "holes": [],
+  "feats": [
+   [
+    "A",
+    0,
+    0,
+    -16,
+    "Cavity 60 \u00d7 40 R8, 16 deep, 3\u00b0 draft",
+    "Surface Rough Pocket (\u00d810 end mill)"
+   ]
+  ],
+  "meta": {
+   "name": "Mould cavity (classic rough)",
+   "level": "single",
+   "mat": "Al 6061-T6",
+   "blurb": "A drafted cavity roughed with the classic Surface Rough Pocket: compare it with Area Roughing.",
+   "test": false,
+   "tier": 1,
+   "op": "surf-rough-pocket",
+   "product": "mill-3d"
+  }
+ },
+ "108": {
+  "id": 108,
+  "file": "models/part108.json",
+  "name": "Part 108 \u2014 Boss on a block (classic rough)",
+  "mat": "Al 6061-T6",
+  "size": "100 \u00d7 70 \u00d7 26",
+  "stock": [
+   105,
+   75,
+   29,
+   3
+  ],
+  "ops": 2,
+  "test": false,
+  "holes": [],
+  "feats": [
+   [
+    "A",
+    0,
+    22,
+    -9,
+    "Boss 50 \u00d7 30, 18 high, 4\u00b0 draft",
+    "Surface Rough Parallel (\u00d810 end mill)"
+   ]
+  ],
+  "meta": {
+   "name": "Boss on a block (classic rough)",
+   "level": "single",
+   "mat": "Al 6061-T6",
+   "blurb": "Parallel roughing round a drafted boss, level by level.",
+   "test": false,
+   "tier": 1,
+   "op": "surf-rough-parallel",
+   "product": "mill-3d"
+  }
+ },
+ "109": {
+  "id": 109,
+  "file": "models/part109.json",
+  "name": "Part 109 \u2014 Projected slot (classic)",
+  "mat": "Al 6061-T6",
+  "size": "90 \u00d7 70 \u00d7 24",
+  "stock": [
+   95,
+   75,
+   27,
+   3
+  ],
+  "ops": 3,
+  "test": false,
+  "holes": [],
+  "feats": [
+   [
+    "A",
+    0.0,
+    0.0,
+    0.0,
+    "Crowned top",
+    "Scallop (\u00d88 ball)"
+   ],
+   [
+    "B",
+    0.0,
+    0.0,
+    -3.0,
+    "R3 slot following the crown, 3 deep",
+    "Surface Rough Project (\u00d86 ball)"
+   ]
+  ],
+  "meta": {
+   "name": "Projected slot (classic)",
+   "level": "single",
+   "mat": "Al 6061-T6",
+   "blurb": "A slot curve projected onto a crowned top and roughed down 3 deep.",
+   "test": false,
+   "tier": 1,
+   "op": "surf-rough-project",
+   "product": "mill-3d"
+  }
+ },
+ "110": {
+  "id": 110,
+  "file": "models/part110.json",
+  "name": "Part 110 \u2014 Deep cavity (plunge rough)",
+  "mat": "Steel 42CrMo4 (Q+T)",
+  "size": "90 \u00d7 70 \u00d7 40",
+  "stock": [
+   95,
+   75,
+   43,
+   3
+  ],
+  "ops": 2,
+  "test": false,
+  "holes": [],
+  "feats": [
+   [
+    "A",
+    0,
+    0,
+    -30,
+    "Cavity 50 \u00d7 34 R8, 30 deep, 2\u00b0 draft",
+    "Surface Rough Plunge (\u00d812 plunge mill)"
+   ]
+  ],
+  "meta": {
+   "name": "Deep cavity (plunge rough)",
+   "level": "single",
+   "mat": "Steel 42CrMo4 (Q+T)",
+   "blurb": "A deep drafted cavity in steel: plunge roughing pushes the load along the spindle.",
+   "test": false,
+   "tier": 1,
+   "op": "surf-rough-plunge",
+   "product": "mill-3d"
+  }
+ },
+ "111": {
+  "id": 111,
+  "file": "models/part111.json",
+  "name": "Part 111 \u2014 Two-level cavity",
+  "mat": "Al 6061-T6",
+  "size": "100 \u00d7 70 \u00d7 28",
+  "stock": [
+   105,
+   75,
+   31,
+   3
+  ],
+  "ops": 2,
+  "test": false,
+  "holes": [],
+  "feats": [
+   [
+    "A",
+    14,
+    0,
+    -20,
+    "Cavity 76 \u00d7 50, steps to 20 deep",
+    "Multisurface Pocket (\u00d810 end mill)"
+   ]
+  ],
+  "meta": {
+   "name": "Two-level cavity",
+   "level": "single",
+   "mat": "Al 6061-T6",
+   "blurb": "A cavity made of several faces at two depths: one multisurface pocket roughs them together.",
+   "test": false,
+   "tier": 1,
+   "op": "multisurface-pocket",
+   "product": "mill-3d"
+  }
+ },
+ "112": {
+  "id": 112,
+  "file": "models/part112.json",
+  "name": "Part 112 \u2014 Drafted wall (classic finish)",
+  "mat": "Al 6061-T6",
+  "size": "90 \u00d7 70 \u00d7 24",
+  "stock": [
+   95,
+   75,
+   27,
+   3
+  ],
+  "ops": 2,
+  "test": false,
+  "holes": [],
+  "feats": [
+   [
+    "A",
+    0,
+    20,
+    -9,
+    "Boss 50 \u00d7 30, 18 high, 6\u00b0 draft",
+    "Surface Finish Contour (\u00d88 ball)"
+   ]
+  ],
+  "meta": {
+   "name": "Drafted wall (classic finish)",
+   "level": "single",
+   "mat": "Al 6061-T6",
+   "blurb": "Steep drafted walls finished with the classic Surface Finish Contour.",
+   "test": false,
+   "tier": 1,
+   "op": "surf-finish-contour",
+   "product": "mill-3d"
+  }
+ },
+ "113": {
+  "id": 113,
+  "file": "models/part113.json",
+  "name": "Part 113 \u2014 Single smooth ramp (flowline)",
+  "mat": "Al 6061-T6",
+  "size": "100 \u00d7 60 \u00d7 22",
+  "stock": [
+   105,
+   65,
+   25,
+   3
+  ],
+  "ops": 2,
+  "test": false,
+  "holes": [],
+  "feats": [
+   [
+    "A",
+    0.0,
+    0.0,
+    -7.0,
+    "Ramp face, Z-16 to Z-2, curving",
+    "Surface Finish Flowline (\u00d88 ball)"
+   ]
+  ],
+  "meta": {
+   "name": "Single smooth ramp (flowline)",
+   "level": "single",
+   "mat": "Al 6061-T6",
+   "blurb": "One smooth face that bends along its length: Flowline passes follow it.",
+   "test": false,
+   "tier": 1,
+   "op": "surf-flowline",
+   "product": "mill-3d"
+  }
+ },
+ "75": {
+  "id": 75,
+  "file": "models/part75.json",
+  "name": "Part 75 \u2014 Turbine blade soft jaw",
+  "mat": "Al 6082-T6",
+  "size": "150 \u00d7 80 \u00d7 40",
+  "stock": [
+   155,
+   85,
+   43,
+   3
+  ],
+  "ops": 6,
+  "test": false,
+  "holes": [
+   [
+    -61.996,
+    25.0,
+    4.504
+   ],
+   [
+    62.004,
+    25.0,
+    4.504
+   ],
+   [
+    -61.993,
+    25.0,
+    7.007
+   ],
+   [
+    62.007,
+    25.0,
+    7.007
+   ]
+  ],
+  "feats": [
+   [
+    "A",
+    0,
+    -4,
+    -12,
+    "Airfoil pocket, chord 110, 12 deep, 2\u00b0 draft, R3 floor",
+    "OptiRough (\u00d88 bull nose R0.5) + Waterline (\u00d86 ball) + Pencil (\u00d86 ball)"
+   ],
+   [
+    "B",
+    -62.0,
+    25.0,
+    0,
+    "2 \u00d7 M8 jaw screws, c'bore \u00d814 \u00d7 9",
+    "Drill \u2014 \u00d89 drill + \u00d814 counterbore"
+   ]
+  ],
+  "meta": {
+   "name": "Turbine blade soft jaw",
+   "level": "advanced",
+   "mat": "Al 6082-T6",
+   "blurb": "A soft jaw that holds a turbine blade by its airfoil: the blade shape sunk 12 deep with 2\u00b0 draft and an R3 floor round. The jaw is only as good as the fit: finish the walls with a small ball.",
+   "test": false,
+   "tier": null,
+   "op": null,
+   "product": "mill-3d"
+  }
  }
 }

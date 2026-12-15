@@ -202,11 +202,13 @@ export function liveWindow(op, params, deep = {}) {
       // Toolpath Type has no guide page: its guide is the op's chaining note
       const typePage = { id: null, name: 'Toolpath Type', intro: `Which toolpath this is, and the geometry it runs on. ${op.chaining || ''}`.trim(),
         params: [{ id: 'chaining', name: 'Chaining', what: op.chaining || '' }] };
-      const gpOf = (k = cur) => { const ps = spec.pages[k]; const id = ps && guidePageId(ps.key); return op.pages.find((g) => g.id === id) || (ps && /\/type$/.test(ps.key) ? typePage : null); };
+      const gpOf = (k = cur) => { const ps = spec.pages[k]; const id = ps && guidePageId(ps.key), own = ps && ps.key.split('/')[1]?.replace(/@.*/, ''); return op.pages.find((g) => g.id === id) || op.pages.find((g) => g.id === own) || (ps && /\/type$/.test(ps.key) ? typePage : null); };
       const paramOf = (f) => {
         const gp = gpOf(); if (!gp || !f) return null;
-        const g = spec.guide || {}, id = f.p || g[`${gp.id}|${f.fid}:${f.li}`] || g[`${gp.id}|${f.fid}`] || g[`${f.fid}:${f.li}`] || g[f.fid];
-        return (id && gp.params.find((q) => q.id === id)) || (f.fid && FIELDS[f.fid] ? paramFor(f.fid, f.li, gp.params) : null);
+        // the first guide entry this page has: a map value can list several ('Cut style' → cutting method, or directions)
+        const g = spec.guide || {}, ids = [f.p, g[`${gp.id}|${f.fid}:${f.li}`], g[`${gp.id}|${f.fid}`], g[`${f.fid}:${f.li}`], g[f.fid]].flat().filter(Boolean);
+        for (const id of ids) { const q = gp.params.find((x) => x.id === id); if (q) return q; }
+        return f.fid && FIELDS[f.fid] ? paramFor(f.fid, f.li, gp.params) : null;
       };
       const variantText = (it) => { const ps = pageSpec(); return ps.variant && it?.o?.sh ? (spec.optionText?.[st[ps.variant]] || st[ps.variant]) : ''; };
       const card = (fid, li, keep, it, p0, u) => {
@@ -734,7 +736,7 @@ export function liveWindow(op, params, deep = {}) {
         if (e.key === 'Escape' && pinned) unpin();
       };
 
-      wrap.mcwDebug = () => ({ items, fids, els, cur, p: fids.map((f) => paramOf(f)?.id || null), units: units.map((u) => ({ i: u.i, m: u.m, label: u.label, t: items[u.i][0], g: groupOf(items[u.i]), f: unitF(u), hidden: !!els[u.i]?.hidden })) }); // for the checks in scripts
+      wrap.mcwDebug = () => ({ items, fids, els, cur, p: fids.map((f) => paramOf(f)?.id || null), units: units.map((u) => ({ i: u.i, m: u.m, label: u.label, t: items[u.i][0], g: groupOf(items[u.i]), f: unitF(u), p: paramOf(unitF(u))?.id || null, hidden: !!els[u.i]?.hidden })), gp: gpOf()?.id || null, gparams: (gpOf()?.params || []).map((q) => q.id) }); // for the checks in scripts
       wrap.addEventListener('click', onClick);
       wrap.addEventListener('change', onChange);
       panel.addEventListener('input', onNote);

@@ -45,6 +45,8 @@ export function strategy(op, what = '', kind = 'endmill') {
   if (kind === 'ball') return 'ball';
   if (/^(dynamic|peel|area-mill|opti|blend)/.test(op)) return 'dynamic';
   if (/finish/i.test(what)) return 'finish';
+  // 3D finishing with a flat or bull nose (Horizontal Area flats, Waterline walls): light finishing passes
+  if (/^(horizontal-area|waterline|hybrid|scallop|equal-scallop|raster|pencil|spiral|radial|project-3d|blend-3d|surf-finish|surf-flowline)/.test(op)) return 'finish';
   if (op === 'slot-mill') return 'slot';
   if (op === 'helix-bore' || op === 'circle-mill') return 'helix';
   if (op === 'pocket') return 'pocket';

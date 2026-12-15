@@ -1,6 +1,7 @@
 // One line per label for the dialog fields that group several boxes under one explanation:
 // what THAT box does. The group text in dialog-fields.js stays as the context under it.
 import { EACH_MILL } from './dialog-each-mill.js';
+import { EACH_3D } from './dialog-each-3d.js';
 
 export const EACH = {
   'rotary-tabbed': {
@@ -401,3 +402,5 @@ export const EACH = {
 
 // 2D Mill live-window lines: added where this file has nothing for that label.
 for (const [f, m] of Object.entries(EACH_MILL)) EACH[f] = { ...m, ...EACH[f] };
+// 3D High Speed live-window lines, same rule.
+for (const [f, m] of Object.entries(EACH_3D)) EACH[f] = { ...m, ...EACH[f] };

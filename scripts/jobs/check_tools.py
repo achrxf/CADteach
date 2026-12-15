@@ -63,9 +63,15 @@ for n in only:
     near = box(-X / 2 - 3, -Y / 2 - 3, X / 2 + 3, Y / 2 + 3)  # stock corners far out do not count
     issues = {}; zs = np.arange(-1.013, -H + 0.25, -0.5)  # off the round numbers: never exactly on a floor
     prev_area = None; seen = {}; tseen = {}; holes = HOLES.get(str(n), [])
-    for z in zs:
-        mat = section(tri, z)
-        if mat.area < 0.02 * X * Y or (prev_area and mat.area < 0.6 * prev_area):  # slicing failed on a mesh seam: skip it
+    secs = [section(tri, z) for z in zs]
+    A = [m.area for m in secs]
+    # a slice whose area jumps away from both neighbours while they agree: the slicing failed on a mesh seam
+    # (or material shows up where the slices above and below are both air: a ring that did not close)
+    glitch = lambda i: 0 < i < len(A) - 1 and A[i + 1] > 0 and ((abs(A[i] - A[i - 1]) > 0.1 * A[i - 1] and abs(A[i] - A[i + 1]) > 0.1 * A[i + 1] and abs(A[i - 1] - A[i + 1]) < 0.05 * A[i + 1])
+                                                         or secs[i].intersection(stock.difference(secs[i - 1])).intersection(stock.difference(secs[i + 1])).area > 2.0)
+    for i, z in enumerate(zs):
+        mat = secs[i]
+        if mat.area < 0.02 * X * Y or (prev_area and mat.area < 0.6 * prev_area) or glitch(i):  # slicing failed on a mesh seam: skip it
             continue
         prev_area = mat.area
         air = stock.difference(mat)

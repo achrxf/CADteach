@@ -392,3 +392,185 @@ export const FIELD_CHOICES = {
     ],
   },
 };
+
+// ---- 3D High Speed windows (2025). Our words; what a capture did not show is marked "(to check)". ----
+const M3_CLIMB = [
+  ['Climb', 'climb', 'Climb: the tooth enters thick and leaves thin.', 'Best finish and tool life on a rigid CNC. The default on closed loops.'],
+  ['Conventional', 'conventional', 'Conventional: the tooth enters thin and rubs before it bites.', 'Old machines with backlash, or a hard skin on a casting.'],
+];
+const M3_OPEN = [
+  ['One Way', 'one-way', 'Every pass in the same direction; the tool comes back in the air.', 'Same cutting conditions on every pass: the most even finish.'],
+  ['Zigzag', 'zigzag', 'Passes go back and forth.', 'Least air time. Every other pass is conventional, so the finish can show it.'],
+];
+const M3 = {
+  type: {
+    opts: [
+      ['Roughing', 'roughing', 'The gallery shows the roughing toolpaths.', 'Area Roughing and Dynamic OptiRough: clear the bulk, leave an even skin.'],
+      ['Finishing', 'finishing', 'The gallery shows the finishing toolpaths.', 'Waterline, Scallop, Raster, Pencil… Click one and this op becomes it.'],
+    ],
+  },
+  cutting: {
+    opts: [...M3_CLIMB, ...M3_OPEN,
+      ['Down mill', 'down-mill', 'Every pass cuts downhill; the Down / up mill box below sets the overlap (to check).', 'A ball nose cutting downhill does not rub at its centre.'],
+      ['Up mill', 'up-mill', 'Every pass cuts uphill (to check).', 'Steep faces in hard material: the tool climbs into the cut.'],
+    ],
+  },
+  optimize: {
+    opts: [
+      ['By depth', 'by-depth', 'A whole level everywhere before the next one.', 'Even load and heat; more moves between areas.'],
+      ['Material', 'material', 'Finish one area top to bottom before moving to the next.', 'Separate cavities: much less travel.'],
+    ],
+  },
+  boundary: {
+    opts: [
+      ['None', 'none', 'No automatic boundary: only the chains you pick limit the toolpath.', 'The usual setting: draw the boundary you want.'],
+      ['Silhouette', 'silhouette', 'The outline of the machining geometry seen from the top (to check).', 'Quick when the whole model is to be cut.'],
+    ],
+  },
+  strategy: {
+    opts: [
+      ['From outside', 'outside', 'The tool starts outside the boundary and works in, entering in air.', 'Cores and open shapes: no helix needed.'],
+      ['Stay inside', 'inside', 'The tool never leaves the boundary and has to enter the material.', 'Cavities: set the helix on Entry Motion.'],
+    ],
+  },
+  contain: {
+    opts: [
+      ['Tool tip', 'tip', 'The boundary limits the centre of the tool end.', 'What you see is what you get on flat areas.'],
+      ['Tool contact point', 'contact', 'The boundary limits the point that touches the surface.', 'On a slope the contact point is off to the side: the tool reaches further, so a slope ends cleanly at the boundary.'],
+    ],
+  },
+  compensate: {
+    opts: [
+      ['Inside', 'inside', 'The whole tool stays inside the boundary.', 'Keeps off a wall or a finished face beside the boundary.'],
+      ['Center', 'center', 'The tool centre runs on the boundary.', 'The usual setting.'],
+      ['Outside', 'outside', 'The tool may run a full radius past the boundary.', 'Finish an edge right to the end with no step left.'],
+    ],
+  },
+  skip: {
+    opts: [
+      ['Skip all', 'all', 'Leave out every closed area the tool would have to plunge into.', 'Drill or rough them with another op.'],
+      ['Smaller than', 'smaller', 'Leave out only the closed areas smaller than the size given.', 'Small pockets a big tool cannot helix into.'],
+    ],
+  },
+  trimmed: {
+    opts: [
+      ['Closed offsets', 'closed', 'Every pass is a closed loop round the area.', 'No lifts: best on cavities and cores.'],
+      ['Trimmed offsets', 'trimmed', 'The loops are trimmed where they leave the area: open passes.', 'Areas open on one side.'],
+    ],
+  },
+  project: {
+    opts: [
+      ['2D', '2d', 'The chains are dropped straight down onto the model along the tool axis.', 'Chains drawn flat on the top view: the usual case.'],
+      ['3D', '3d', 'The chains are used as drawn in space (to check).', 'Chains drawn on the surface itself.'],
+    ],
+  },
+  critical: {
+    opts: [
+      ['Include flats', 'flats', 'A level is added exactly on every flat found.', 'No step left on flat shoulders.'],
+      ['Manual', 'manual', 'Levels only at the depths you pick with the arrow below (to check).', 'One shoulder that matters.'],
+    ],
+  },
+  depthorder: {
+    opts: [
+      ['By depth', 'by-depth', 'A whole level all round before the next one down.', 'Thin walls stay supported.'],
+      ['Optimize', 'optimize', 'One area top to bottom before the next.', 'Less travel between separate areas.'],
+    ],
+  },
+  regions: { opts: [['Regions', 'regions', 'Finish one area before moving to the next (other orders in the list — to check).', 'Less travel between islands.']] },
+  offsets: { opts: [['Closed offsets', 'closed', 'The shallow areas are cut with loops round each area (other methods in the list — to check).', 'Even finish with no lifts.']] },
+  flats: {
+    opts: [
+      ['Include flats', 'include', 'The flats are cut, with the Flat stepover.', 'Everything in one op.'],
+      ['Exclude flats', 'exclude', 'The flats are left out (to check).', 'Do them with Horizontal Area and a bull nose.'],
+    ],
+  },
+  contact: { opts: [['Flute contact', 'flute', 'The slope limit is judged where the flute touches the surface (other rules in the list — to check).', 'The usual setting.']] },
+  rest: {
+    opts: [
+      ['Previous operations', 'prev', 'The stock left by the ops ticked in the tree.', 'Roughing in the same file: the usual pick.'],
+      ['Roughing Tool', 'tool', 'The stock a tool you describe would leave (diameter, corner radius).', 'Works even if the roughing is in another file.'],
+      ['CAD file', 'cad', 'A stock model from a file (STL / solid).', 'A scanned casting or a stock saved from Verify.'],
+    ],
+  },
+  groups: { opts: [['All groups', 'all', 'The ops of every toolpath group in the file count (to check).', 'Pick a group in the tree to use that one only.']] },
+  leads: {
+    opts: [
+      ['Horizontal', 'horizontal', 'The lead arc lies in the plane of the pass.', 'Waterline and other passes that run round at one Z.'],
+      ['Vertical', 'vertical', 'The lead arc comes down from above onto the pass.', 'Raster and passes that run up and down the surface.'],
+    ],
+  },
+  firstlast: {
+    opts: [
+      ['None', 'none', 'No special lead on the first / last pass.', 'The usual setting.'],
+      ['Horizontal', 'horizontal', 'An arc in the plane of the pass (to check).', ''],
+      ['Vertical', 'vertical', 'An arc coming down from above (to check).', ''],
+    ],
+  },
+  entry: { opts: [['Helix', 'helix', 'Spiral down into the area with the Helix radius.', 'The gentlest entry. Other methods in the list use the loop and slot boxes (to check).']] },
+  linearc: {
+    opts: [
+      ['Use maximal tolerance value for both', 'max', 'Lines and arcs both get the full Line/Arc tolerance.', 'The default.'],
+      ['Tighten Line filtering tolerance', 'line', 'Lines get a smaller share of the tolerance.', 'Straight sections follow the model closer.'],
+      ['Tighten Arc filtering tolerance', 'arc', 'Arcs get a smaller share of the tolerance.', 'Round sections follow the model closer.'],
+    ],
+  },
+  fillet: {
+    opts: [
+      ['Simple Fillet', 'simple', 'Each sharp corner gets one radius.', 'Quick and enough on most paths.'],
+      ['Tool Shape Fillet', 'tool', 'Corners are rounded the way a tool of the given shape would leave them.', 'When the path must match a real cutter shape.'],
+    ],
+  },
+  leadson: {
+    opts: [
+      ['Open passes', 'open', 'Leads only on open passes.', 'Closed loops join on themselves.'],
+      ['Open and closed passes', 'all', 'Leads on every pass.', 'No mark where a closed loop starts.'],
+    ],
+  },
+  projection: {
+    opts: [
+      ['NCI', 'nci', 'Project an existing toolpath, picked in the tree.', 'Re-use a 2D path on the surface.'],
+      ['Curves', 'curves', 'Project the curves picked on Toolpath Control.', 'Engraving or a groove on a surface.'],
+      ['Points', 'points', 'Project the points picked on Toolpath Control.', 'Spot moves at points on the surface.'],
+    ],
+  },
+  rasterangle: {
+    opts: [
+      ['Custom', 'custom', 'You type the angle of the passes.', 'Run the passes along the length of the shape.'],
+      ['Automatic', 'auto', 'Mastercam picks the angle from the area.', ''],
+    ],
+  },
+  directions: { closed: { opts: M3_CLIMB }, open: { opts: M3_OPEN } },
+};
+Object.assign(FIELD_CHOICES, {
+  'm3-type': M3.type,
+  'm3-cutting': M3.cutting,
+  'm3-directions:closedcontourdirection': M3.directions.closed,
+  'm3-directions:opencontourdirection': M3.directions.open,
+  'm3-optimize-ud': M3.optimize,
+  'm3-boundary': M3.boundary,
+  'm3-strategy': M3.strategy,
+  'm3-contain': M3.contain,
+  'm3-compensate': M3.compensate,
+  'm3-skip': M3.skip,
+  'm3-trimmed': M3.trimmed,
+  'm3-curves': M3.project,
+  'm3-blend:project': M3.project,
+  'm3-critical': M3.critical,
+  'm3-cutorder': M3.depthorder,
+  'm3-cutorder:cutorder': M3.regions,
+  'm3-hybrid-3d': M3.offsets,
+  'm3-hybrid-smooth': M3.flats,
+  'm3-contact': M3.contact,
+  'm3-rest': M3.rest,
+  'm3-rough-tool': M3.rest,
+  'm3-cadfile': M3.rest,
+  'm3-rest:restmaterial': M3.groups,
+  'm3-leads': M3.leads,
+  'm3-firstlast': M3.firstlast,
+  'm3-entry': M3.entry,
+  'm3-linearc': M3.linearc,
+  'm3-fillet': M3.fillet,
+  'm3-transition': M3.leadson,
+  'm3-project': M3.projection,
+  'm3-angle': M3.rasterangle,
+});

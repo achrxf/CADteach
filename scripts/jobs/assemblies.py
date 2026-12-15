@@ -124,6 +124,21 @@ A[40] = lambda: [('Wheel bearing', tube(36, 25, -35, 0)),
                  ('Brake caliper', blk(-45, 45, 52, 80, 2, 40)),
                  ('Steering track rod', rot(cyl(6, 0, 150), (0, 1, 0), -90).translate(cq.Vector(-75, 15, -17)))]
 
+# ---------------------------------------------------------------- 3D Mill jobs (69-80), model coordinates (Z0 = block top)
+def open_above(X, Y, t, gap): return blk(-X / 2, X / 2, -Y / 2, Y / 2, gap, gap + t)
+A[69] = lambda: [('Cavity plate (A side, mould open)', open_above(120, 90, 30, 45).cut(blk(-40, 40, -27, 27, 44, 62))), ('Clamp plate', plate_under(120, 90, 30, 20, 25))]
+A[70] = lambda: [('Brass sheet being drawn', cyl(60, 22, 23.2)), ('Press bolster', plate_under(110, 110, 32, 20, 20))]
+A[71] = lambda: [('Back plate', plate_under(130, 90, 28, 12, 0)), ('Silicone tray (cast in the mould)', open_above(130, 90, 4, 35))]
+A[72] = lambda: [('Core plate (B side, mould open)', open_above(130, 130, 35, 50)), ('Clamp plate', plate_under(130, 130, 45, 25, 20))]
+A[73] = lambda: [('Aluminium skin being stretched', blk(-90, 90, -65, 65, 12, 13.6)), ('Stretch-press table', plate_under(140, 100, 40, 25, 30))]
+A[74] = lambda: [('Core plate (B side, mould open)', open_above(130, 90, 30, 45)), ('Clamp plate', plate_under(130, 90, 35, 20, 20))]
+A[75] = lambda: [('Vice fixed jaw', blk(-75, 75, 40, 70, -60, 0)), ('Vice body', blk(-90, 90, -60, 70, -100, -60))]
+A[76] = lambda: [('Machining fixture', plate_under(140, 70, 40, 25, 20)), ('Dovetail clamp', blk(-80, -70, -45, 45, -40, -25))]
+A[77] = lambda: [('Cure table', plate_under(180, 90, 45, 15, 30)), ('Carbon layup (cured shell)', open_above(170, 80, 2, 6))]
+A[78] = lambda: [('Bottom half of the mandrel', blk(-85, 85, -40, 40, -76, -40)), ('Base plate', plate_under(170, 80, 76, 20, 20))]
+A[79] = lambda: [('Upper punch (press open)', open_above(160, 90, 40, 50)), ('Die set shoe', plate_under(160, 90, 40, 25, 25))]
+A[80] = lambda: [('Wing rib', blk(-95, -89, -70, 70, -80, -40)), ('Wing rib', blk(89, 95, -70, 70, -80, -40)), ('Stringer', blk(-100, 100, -3, 3, -46, -40))]
+
 # what it is and where it sits (shown on the job page)
 WHERE = {
  1: ('Fixture locating block', 'Bolted to the fixture plate on the machine table; the workpiece sits on its steps and the angled shoulder.'),
@@ -166,6 +181,18 @@ WHERE = {
  38: ('Labyrinth seal ring', 'Bolted in the casing round the rotor shaft; the grooves slow the gas leaking past.'),
  39: ('Topology-optimised bracket', 'Bolted to the structure, carries an actuator through its lugs.'),
  40: ('Race car upright plate', 'Holds the wheel bearing and hub; the brake caliper bolts on the top bosses, the track rod on the arm slot.'),
+ 69: ('Soap mould core (B side)', 'Screwed to the clamp plate; the A-side cavity plate closes over it and the soap sets in the gap.'),
+ 70: ('Knob drawing punch', 'Bolted on the press bolster; the ram pushes a brass sheet over the dome to form the knob shell.'),
+ 71: ('Ice-cube tray mould', 'Screwed to a back plate; silicone is poured over it and peels off as a flexible tray.'),
+ 72: ('Reflector mould cavity (A side)', 'In the injection mould: the core closes into the bowl and the reflector forms in the gap, then gets metallised.'),
+ 73: ('Window-frame stretch-form punch', 'On the stretch press table: the skin is gripped at both ends and stretched over the pillow.'),
+ 74: ('Battery cover mould cavity', 'In the injection mould, A side: the core plate closes on it; the rib slots fill to make the cover ribs.'),
+ 75: ('Turbine blade soft jaw', 'Bolted to the vice moving jaw: the pocket holds the blade by its airfoil while the root is machined.'),
+ 76: ('Compressor blade (one side)', 'The blade is machined from a block on a fixture; this side is the suction face, the other side comes next.'),
+ 77: ('Composite fairing layup tool', 'Bolted on the cure table: carbon plies are laid over the fairing, bagged and cured in the autoclave.'),
+ 78: ('Bell nozzle forming mandrel', 'Two halves bolted face to face make the mandrel the nozzle liner is formed and welded on.'),
+ 79: ('Intake lip forming die', 'In the press die set: the punch forms the aluminium lip sheet into the trough.'),
+ 80: ('Wing skin panel', 'Riveted over the ribs and stringers; the pockets take weight out where the load is low.'),
 }
 
 # the real material and its calculator group (Speeds & feeds)
@@ -210,4 +237,16 @@ MATERIAL = {
  38: ('Ti-6Al-4V', 'ti', 'Compressor seals: titanium (Inconel in the hot section).'),
  39: ('Ti-6Al-4V', 'ti', 'Optimised brackets are usually titanium.'),
  40: ('Al 7075-T6', 'al-7075', 'Uprights are machined from 7075 plate.'),
+ 69: ('Al 6061-T6 (prototype mould)', 'al', 'Soap moulds see no pressure: aluminium is plenty.'),
+ 70: ('Al 6061-T6', 'al', 'Short-run drawing punches for soft brass: aluminium does it.'),
+ 71: ('Al 6082-T6', 'al', 'Silicone does not wear the mould: plain aluminium.'),
+ 72: ('P20 (1.2311) pre-hardened ~30 HRC', 'tool-steel', 'Production mould cavity steel; it polishes to a mirror.'),
+ 73: ('Al 7075-T651', 'al-7075', 'Stretch-form punches for prototypes; production ones are steel or zinc alloy.'),
+ 74: ('P20 (1.2311) pre-hardened ~30 HRC', 'tool-steel', 'The standard cavity steel.'),
+ 75: ('Al 6082-T6', 'al', 'Soft jaws are aluminium so they never mark the blade.'),
+ 76: ('Ti-6Al-4V (annealed)', 'ti', 'Fan and low-pressure compressor blades are titanium.'),
+ 77: ('Invar 36', 'invar', 'Invar grows almost as little as carbon fibre when it heats: the part comes off the right size.'),
+ 78: ('P20 (1.2311) pre-hardened ~30 HRC', 'tool-steel', 'Forming mandrels: tough pre-hardened tool steel.'),
+ 79: ('Hardened tool steel ~52 HRC', 'hard-55', 'Forming dies are hardened so the sheet does not wear them; finish after hardening.'),
+ 80: ('Al 7075-T651', 'al-7075', 'Upper wing skins are 7075 for compression strength.'),
 }

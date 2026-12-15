@@ -4,7 +4,7 @@
 //   tool: { r, type: 'flat'|'ball'|'chamfer'|'drill'|'face' }, note, solid: description of the part for 3D
 // Drawing units are treated as mm. The drawings are top views (Y down on screen), except Lofted
 // (oblique) and Revolved (side view), which give their own 2D projection.
-import { rr, circ, obround, loftProj, loftH, loftSec } from '../data/select.js';
+import { rr, circ, obround, loftProj, loftH, loftSec, CORE, coreH, DOME, domeH } from '../data/select.js';
 
 const TAU = Math.PI * 2;
 const top = (pts, z) => pts.map(([x, y, zz]) => [x, y, zz ?? z]);
@@ -421,6 +421,171 @@ G.coons = (sc) => {
   return { solid: surf(rows), moves: rowsMoves(rows), tool: { r: 4, type: 'ball' }, note: 'Ø8 ball: passes along the patch, stepping across, the shape blended from the four edges.' };
 };
 
+// ---------------------------------------------------------------- 3D Mill: toolpaths on the core and the dome
+// The part as a height field (drawing units = mm, Z0 = floor), with a skirt down to -20 so it reads as a block.
+function hfSolid(h, step = 4) {
+  const rows = [], [x0, y0, x1, y1] = CORE.stock;
+  const xs = []; for (let x = x0; x <= x1 + 0.01; x += step) xs.push(Math.min(x, x1));
+  const ys = []; for (let y = y0; y <= y1 + 0.01; y += step) ys.push(Math.min(y, y1));
+  const row = (y, z) => [[x0, -y, -20], ...xs.map((x) => [x, -y, z == null ? h(x, y) : z]), [x1, -y, -20]];
+  rows.push(row(y0, -20));
+  ys.forEach((y) => rows.push(row(y)));
+  rows.push(row(y1, -20));
+  return { kind: 'rows', rows };
+}
+const CORE_SOLID = hfSolid(coreH, 3), DOME_SOLID = hfSolid(domeH, 3);
+// Z of the tool tip for a ball of radius r touching the surface h at (x, y) (flat tool: ball = false)
+function tipZ(h, x, y, r, ball = true) {
+  let z = -1e9;
+  const st = Math.max(1.5, r / 3);
+  for (let dx = -r; dx <= r + 0.01; dx += st) for (let dy = -r; dy <= r + 0.01; dy += st) {
+    const d = Math.hypot(dx, dy); if (d > r) continue;
+    const hz = h(x + dx, y + dy) + (ball ? Math.sqrt(r * r - d * d) - r : 0);
+    if (hz > z) z = hz;
+  }
+  return z;
+}
+// a top-view polyline dropped onto the surface (tip Z), cut where keep() says no
+const drop = (h, pts, r, ball, keep = () => true) => clip(resample(pts, 3), keep).map((seg) => seg.map(([x, y]) => [x, y, tipZ(h, x, y, r, ball)]));
+const rectLoop = (x0, y0, x1, y1) => closeLoop([[x0, y0], [x1, y0], [x1, y1], [x0, y1]]);
+const SAFE = 60;
+// passes joined: up to the safe height and over when they are far apart, else a feed link in the cut
+function link(passes, { safe = SAFE, gap = 14 } = {}) {
+  const moves = [];
+  passes.filter((p) => p.length > 1).forEach((p, i, all) => {
+    const a = p[0];
+    if (!i) moves.push(mv([[a[0], a[1], safe], [a[0], a[1], a[2] + 3]], true), mv([[a[0], a[1], a[2] + 3], a]));
+    else {
+      const b = all[i - 1].at(-1);
+      if (Math.hypot(a[0] - b[0], a[1] - b[1]) > gap) moves.push(mv([b, [b[0], b[1], safe]], true), mv([[b[0], b[1], safe], [a[0], a[1], safe]], true), mv([[a[0], a[1], safe], [a[0], a[1], a[2] + 3]], true), mv([[a[0], a[1], a[2] + 3], a]));
+      else moves.push(mv([b, a]));
+    }
+    moves.push(mv(p));
+  });
+  const e = passes.filter((p) => p.length > 1).at(-1)?.at(-1);
+  if (e) moves.push(mv([e, [e[0], e[1], safe]], true));
+  return moves;
+}
+const inPad = (r) => ([x, y]) => !(x > CORE.pad[0] - r && x < CORE.pad[2] + r && y > CORE.pad[1] - r && y < CORE.pad[3] + r);
+// core section at height z (the draft walls lean in going up), grown by d
+const section = (z, d = 0) => { const t = Math.min(1, Math.max(0, z / CORE.h)); return [120 + 30 * t - d, 60 + 25 * t - d, 300 - 30 * t + d, 200 - 25 * t + d]; };
+const core3d = (o) => ({ solid: CORE_SOLID, view: '', ...o });
+
+// roughing: Z levels, offsets from the stock outline in to the core section (and round the pad below Z10)
+// dynamic: smooth (rounded) offsets, the corners kept round so the tool never stops; then step-ups climb the walls
+function roughLevels(R, dz, step, dynamic) {
+  const passes = [];
+  const loop = (x0, y0, x1, y1) => (dynamic ? closeLoop(rr(x0, y0, x1, y1, Math.min(R * 1.6, (x1 - x0) / 2 - 1, (y1 - y0) / 2 - 1), 6)) : rectLoop(x0, y0, x1, y1));
+  for (let z = CORE.h - dz + (dynamic ? 0 : dz); z >= 0.5; z -= dz) {
+    const [a0, b0, a1, b1] = section(z, R + 0.5);
+    for (let d = 0; ; d += step) {
+      const x0 = 20 - R * 0.4 + d, y0 = 20 - R * 0.4 + d, x1 = 400 + R * 0.4 - d, y1 = 240 + R * 0.4 - d;
+      if (x0 > a0 - 1 || y0 > b0 - 1 || x1 < a1 + 1 || y1 < b1 + 1) break;
+      for (const seg of clip(resample(loop(x0, y0, x1, y1), 3), z < CORE.padH ? inPad(R) : () => true)) passes.push(seg.map(([x, y]) => [x, y, z]));
+    }
+    passes.push(loop(a0, b0, a1, b1).map(([x, y]) => [x, y, z]));
+  }
+  if (dynamic) for (let z = CORE.h - dz / 2; z > 0; z -= dz) { const [a0, b0, a1, b1] = section(z, R + 0.5); passes.push(loop(a0, b0, a1, b1).map(([x, y]) => [x, y, z])); }
+  return link(passes, { gap: 30 });
+}
+G.optirough = () => core3d({ moves: roughLevels(8, 13, 12, true), tool: { r: 8, type: 'flat' }, note: 'Ø16 bull nose: three deep levels of smooth offsets from the outside in, then step-ups halfway between them clean the steps on the walls.' });
+G['area-roughing'] = () => core3d({ moves: roughLevels(8, 5, 10, false), tool: { r: 8, type: 'flat' }, note: 'Ø16 bull nose: one Z level at a time, offsets from the stock outline in to the core.' });
+G['surf-rough-pocket'] = () => ({ ...G['area-roughing'](), note: 'Ø16 end mill: pocket-style offsets at each Z, from the stock outline in to the core.' });
+G['multisurface-pocket'] = G['surf-rough-pocket'];
+G['surf-rough-parallel'] = () => {
+  const R = 8, passes = [];
+  for (let z = CORE.h; z >= 0.5; z -= 6) {
+    const [a0, b0, a1, b1] = section(z, R + 0.5);
+    for (let y = 24, i = 0; y <= 236; y += 12, i++) {
+      const row = i % 2 ? [[404, y], [16, y]] : [[16, y], [404, y]];
+      for (const seg of clip(resample(row, 3), ([x, yy]) => !(x > a0 && x < a1 && yy > b0 && yy < b1) && (z >= CORE.padH || inPad(R)([x, yy])))) passes.push(seg.map(([x]) => [x, y, z]));
+    }
+  }
+  return core3d({ moves: link(passes, { gap: 16 }), tool: { r: 8, type: 'flat' }, note: 'Ø16 end mill: parallel passes at each Z, stopping at the core.' });
+};
+G['surf-rough-plunge'] = () => {
+  const R = 8, moves = [];
+  for (let y = 28; y <= 232; y += 14) for (let x = 28; x <= 392; x += 14) {
+    const z = Math.max(0, tipZ(coreH, x, y, R, false));
+    moves.push(mv([[x, y, CORE.h + 6], [x, y, z + 3]], true), mv([[x, y, z + 3], [x, y, z]]), mv([[x, y, z], [x, y, CORE.h + 6]], true));
+  }
+  return core3d({ moves, tool: { r: 8, type: 'drill' }, note: 'Ø16 plunge mill: straight down on a grid to the surface, straight up.' });
+};
+G['surf-rough-project'] = (sc) => {
+  const C = sc.ents.curve.pts, passes = [];
+  for (let k = 0; k <= 4; k++) passes.push(resample(C, 3).map(([x, y]) => [x, y, tipZ(coreH, x, y, 1.5) + 2 - k]));
+  return core3d({ moves: link(passes, { gap: 8 }), tool: { r: 1.5, type: 'ball' }, note: 'Ø3 ball: the curve dropped onto the top in five steps, ending 2 deep.' });
+};
+
+const ballR = 5;
+G.waterline = () => {
+  const passes = [];
+  for (let z = CORE.h - 0.5; z >= 0.5; z -= 3) { const [a0, b0, a1, b1] = section(z, ballR * 0.8); passes.push(rectLoop(a0, b0, a1, b1).map(([x, y]) => [x, y, z])); }
+  return core3d({ moves: link(passes), tool: { r: ballR, type: 'ball' }, note: 'Ø10 ball: a loop round the walls every 3 mm in Z, walls only.' });
+};
+G['surf-finish-contour'] = () => ({ ...G.waterline(), note: 'Ø10 ball: constant-Z loops round the walls, keeping off the pad.' });
+const inBound = ([x, y]) => x > 96 && x < 324 && y > 36 && y < 224;
+function offsetsIn(x0, y0, x1, y1, step, h, r, keep = () => true) {
+  const passes = [];
+  for (let d = 0; x0 + d < x1 - d && y0 + d < y1 - d; d += step) passes.push(...drop(h, rectLoop(x0 + d, y0 + d, x1 - d, y1 - d), r, true, keep));
+  return passes;
+}
+G.scallop = () => core3d({ moves: link(offsetsIn(100, 40, 320, 220, 7, coreH, ballR)), tool: { r: ballR, type: 'ball' }, note: 'Ø10 ball: offsets stepping in from the boundary, dropped over the walls and the top.' });
+G['equal-scallop'] = () => ({ ...G.scallop(), note: 'Ø10 ball: passes offset from the boundary, kept at an equal scallop over the slopes and the flats.' });
+G['horizontal-area'] = () => {
+  const R = 6, passes = [];
+  for (let d = R; 150 + d < 270 - d && 85 + d < 175 - d; d += 9) passes.push(rectLoop(150 + d, 85 + d, 270 - d, 175 - d).map(([x, y]) => [x, y, CORE.h]));
+  for (let d = R + 1; 120 - d > 96 + R; d += 9) passes.push(rectLoop(120 - d, 60 - d, 300 + d, 200 + d).map(([x, y]) => [x, y, 0]));
+  return core3d({ moves: link(passes), tool: { r: R, type: 'flat' }, note: 'Ø12 bull nose: offsets on the flats only, the core top at Z40 and the floor at Z0.' });
+};
+G.raster = () => {
+  const passes = [];
+  for (let y = 24, i = 0; y <= 236; y += 6, i++) { const row = i % 2 ? [[400, y], [20, y]] : [[20, y], [400, y]]; passes.push(...drop(coreH, row, ballR, true, inPad(ballR + 3))); }
+  return core3d({ moves: link(passes, { gap: 10 }), tool: { r: ballR, type: 'ball' }, note: 'Ø10 ball: parallel passes over everything, lifting over the pad (avoidance).' });
+};
+G.pencil = () => {
+  const r = 3, passes = drop(coreH, rectLoop(120 - r * 0.4, 60 - r * 0.4, 300 + r * 0.4, 200 + r * 0.4), r, true);
+  return core3d({ moves: link(passes), tool: { r, type: 'ball' }, note: 'Ø6 ball: one pass in the corner where the walls meet the floor.' });
+};
+G.hybrid = () => {
+  const passes = [];
+  for (let z = CORE.h - 2; z >= 1; z -= 3) { const [a0, b0, a1, b1] = section(z, ballR * 0.8); passes.push(rectLoop(a0, b0, a1, b1).map(([x, y]) => [x, y, z])); }
+  passes.push(...offsetsIn(150, 85, 270, 175, 7, coreH, ballR));
+  for (let d = 8; 120 - d > 100; d += 7) passes.push(...drop(coreH, rectLoop(120 - d, 60 - d, 300 + d, 200 + d), ballR, true, inBound));
+  return core3d({ moves: link(passes), tool: { r: ballR, type: 'ball' }, note: 'Ø10 ball: Z levels on the steep walls, 3D offsets on the top and the floor.' });
+};
+G['project-3d'] = (sc) => {
+  const passes = drop(coreH, sc.ents.curve.pts, 1.5, true).map((p) => p.map(([x, y, z]) => [x, y, z - 0.5]));
+  return core3d({ moves: link(passes), tool: { r: 1.5, type: 'ball' }, note: 'Ø3 ball: the curve dropped onto the core top, 0.5 deep.' });
+};
+G['blend-3d'] = (sc, picks) => {
+  let A = sc.ents.rail1.pts, B = sc.ents.rail2.pts;
+  if (picks.rail1?.rev) A = A.slice().reverse();
+  if (picks.rail2?.rev) B = B.slice().reverse();
+  const passes = [];
+  for (let k = 0; k < A.length; k++) { const a = A[k], b = B[k]; passes.push(...drop(coreH, k % 2 ? [b, a] : [a, b], ballR, true, inPad(ballR + 3))); }
+  return core3d({ moves: link(passes, { gap: 20 }), tool: { r: ballR, type: 'ball' }, note: 'Ø10 ball: passes running from chain 1 to chain 2, dropped over the core.' });
+};
+G['surf-flowline'] = () => {
+  const passes = [];
+  for (let i = 0; i <= 10; i++) {
+    const t = i / 10, y = 60 + 25 * t, z = CORE.h * t, row = [[120 + 30 * t, y], [300 - 30 * t, y]];
+    passes.push((i % 2 ? row.reverse() : row).map(([x, yy]) => [x, yy - ballR * 0.6, z + ballR * 0.2]));
+  }
+  return core3d({ moves: link(passes, { gap: 20 }), tool: { r: ballR, type: 'ball' }, note: 'Ø10 ball: passes along the wall, stepping up its flow from the foot to the top.' });
+};
+const dome3d = (o) => ({ solid: DOME_SOLID, ...o });
+G.spiral = () => {
+  const [cx, cy] = DOME.c, pts = [];
+  for (let a = 0, r = 0; r <= DOME.R + 4; a += 0.12) { r = (a / (Math.PI * 2)) * 7; pts.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]); }
+  return dome3d({ moves: link(drop(domeH, pts, ballR, true)), tool: { r: ballR, type: 'ball' }, note: 'Ø10 ball: one spiral from the centre out, 7 mm apart, riding the dome.' });
+};
+G.radial = () => {
+  const [cx, cy] = DOME.c, passes = [];
+  for (let k = 0; k < 24; k++) { const a = (k / 24) * Math.PI * 2, e = [cx + (DOME.R + 4) * Math.cos(a), cy + (DOME.R + 4) * Math.sin(a)]; passes.push(...drop(domeH, k % 2 ? [e, [cx, cy]] : [[cx, cy], e], ballR, true)); }
+  return dome3d({ moves: link(passes, { gap: 30 }), tool: { r: ballR, type: 'ball' }, note: 'Ø10 ball: 24 spokes from the centre out over the dome.' });
+};
+
 export function buildResult(opId, scene, picks) {
   const g = G[opId];
   return g ? g(scene, picks) : null;
@@ -431,6 +596,8 @@ export function solidFor(opId, scene, sceneId) {
   if (sceneId === 'plate') return PLATE;
   if (sceneId === 'chamfer') return CHAMFER;
   if (sceneId === 'engrave') return ENGRAVE;
+  if (sceneId === 'core') return CORE_SOLID;
+  if (sceneId === 'dome') return DOME_SOLID;
   try { return G[opId](scene, {}).solid; } catch { return PLATE; }
 }
 
@@ -458,12 +625,30 @@ export function ents3d(sceneId, scene) {
   } else if (sceneId === 'loft') {
     [1, 2, 3].forEach((i) => { const n = E[`s${i}`].pts.length - 1; out[`s${i}`] = E[`s${i}`].pts.map((_, k) => loftSec(i, k / n)); });
   } else if (sceneId === 'ruled') { flat('c1', 0); flat('c2', 40); }
+  else if (sceneId === 'core' || sceneId === 'dome') {
+    const h = sceneId === 'core' ? coreH : domeH;
+    for (const [id, e] of Object.entries(E)) if (!e.face) out[id] = e.pts.map(([x, y]) => [x, -y, (id === 'centre' || id === 'curve' ? h(x, y) : 0) + 0.3]);
+  }
   else if (sceneId === 'coons') {
     const n = (id) => E[id].pts.length - 1;
     out.a1 = E.a1.pts.map(([x, y], i) => [x, -y, 30 + 10 * Math.sin((i / n('a1')) * Math.PI)]);
     out.a2 = E.a2.pts.map(([x, y], i) => [x, -y, 5 * Math.sin((i / n('a2')) * Math.PI)]);
     out.c1 = E.c1.pts.map(([x, y], i) => { const v = i / n('c1'); return [x, -y, lerp(30, 0, v) + 8 * Math.sin(v * Math.PI)]; });
     out.c2 = E.c2.pts.map(([x, y], i) => { const v = i / n('c2'); return [x, -y, lerp(30, 0, v) - 6 * Math.sin(v * Math.PI)]; });
+  }
+  return out;
+}
+
+// The faces of a 3D scene in 3D (outer loop and holes, [x, -y, z]), for picking faces in the 3D view.
+export function faces3d(sceneId, scene) {
+  if (sceneId !== 'core' && sceneId !== 'dome') return {};
+  const h = sceneId === 'core' ? coreH : domeH, out = {};
+  const lift = (pts, zf) => pts.map(([x, y]) => [x, -y, zf(x, y)]);
+  for (const [id, e] of Object.entries(scene.ents)) {
+    if (!e.face) continue;
+    const zf = id === 'floor' ? () => 0 : id === 'top' ? () => CORE.h : id === 'pad' ? () => CORE.padH
+      : /^w[NESW]$/.test(id) ? (x, y) => (x >= 150 && x <= 270 && y >= 85 && y <= 175 ? CORE.h : 0) : h;
+    out[id] = { outer: lift(e.pts, zf), holes: (e.holes || []).map((hp) => lift(hp, zf)), curved: id === 'dome', z: id === 'dome' ? h : null };
   }
   return out;
 }

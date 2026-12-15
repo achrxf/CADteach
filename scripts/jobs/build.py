@@ -68,7 +68,7 @@ for P in PARTS:
     db[str(P.n)] = dict(id=P.n, file=f'models/part{P.n}.json', name=f'Part {P.n} — {P.name}', mat=P.mat, size=size,
                         stock=[round(X + 5), round(Y + 5), round(H + P.stock_top), P.stock_top], ops=nops if not P.test else 'you decide',
                         test=P.test, holes=hl, feats=rows if not P.test else [r[:5] + ['Test: pick the toolpaths'] for r in rows],
-                        meta=dict(name=P.name, level=P.level, mat=P.mat, blurb=P.blurb, test=P.test, tier=P.tier, op=P.op))
+                        meta=dict(name=P.name, level=P.level, mat=P.mat, blurb=P.blurb, test=P.test, tier=P.tier, op=P.op, **({'product': P.product} if getattr(P, 'product', None) else {})))
     print(P.n, P.name, size, len(P.feats), 'features')
     db_path.write_text(json.dumps(db, indent=1))
 db_path.write_text(json.dumps(db, indent=1))

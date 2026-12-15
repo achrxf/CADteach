@@ -124,7 +124,7 @@ export function render(r) {
     title: `${op.name} — ${page.name}`,
     keepFocus: !!pageId,
     html: html`
-      <div class="crumbs"><a href="#/">Mastercam ${version}</a> › 2D Mill › ${nm(group)}</div>
+      <div class="crumbs"><a href="#/">Mastercam ${version}</a> › ${(group?.product || 'mill-2d') === 'mill-3d' ? '3D Mill' : '2D Mill'} › ${nm(group)}</div>
       <div class="op-head">
         <header class="machine op-machine" data-group="${op.group}">
           <div class="machine-bar">

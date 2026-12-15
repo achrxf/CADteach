@@ -8,7 +8,7 @@ import { partContext } from '../data/part-context.js';
 import { cutData } from '../data/cutting.js';
 import { html, raw, store, toast } from '../util.js';
 import { nm } from '../i18n.js';
-import { opById, groups, operations } from '../data/index.js';
+import { opById, groups, operations, productOf } from '../data/index.js';
 const opsOrder = operations.map((o) => o.id);
 import { parts, partById, machines, levels } from '../data/practice.js';
 import { svgPaths, geoBox } from '../practice-geom.js';
@@ -102,7 +102,7 @@ function modelDrawing(p, { small = false } = {}) {
   const [x, y, w, h] = t.vb, pad = Math.max(w, h) * (small ? 0.04 : 0.06), u = Math.max(w, h) / 120;
   const cx = x + w / 2, cy = -(y + h / 2);
   const tags = small ? '' : m.feats.map(([L, fx, fy]) => `<g class="dw-tag" data-f="${L}"><circle cx="${fmt(cx + fx)}" cy="${fmt(-(cy + fy))}" r="${fmt(3.6 * u)}"/><text x="${fmt(cx + fx)}" y="${fmt(-(cy + fy) + 1.4 * u)}" style="font-size:${fmt(3.9 * u)}px">${L}</text></g>`).join('');
-  return `<svg class="drawing" viewBox="${fmt(x - pad)} ${fmt(y - pad)} ${fmt(w + 2 * pad)} ${fmt(h + 2 * pad)}" role="img" aria-label="Top view of ${p.name}"><path class="dw-geo" d="${t.d}" style="stroke-width:${fmt((small ? 1.1 : 0.55) * u)}px"/>${tags}</svg>`;
+  return `<svg class="drawing" viewBox="${fmt(x - pad)} ${fmt(y - pad)} ${fmt(w + 2 * pad)} ${fmt(h + 2 * pad)}" role="img" aria-label="Top view of ${p.name}">${t.c ? `<path class="dw-iso" d="${t.c}" style="stroke-width:${fmt((small ? 0.7 : 0.35) * u)}px"/>` : ''}<path class="dw-geo" d="${t.d}" style="stroke-width:${fmt((small ? 1.1 : 0.55) * u)}px"/>${tags}</svg>`;
 }
 const modelCard = (p) => {
   const m = modelOf(p.n), ops = modelOps(p);
@@ -142,8 +142,11 @@ const opsN = (p) => { const n = opsOf(p); return typeof n === 'number' ? n : 99;
 export const shopJobs = () => stepParts.filter((p) => p.level !== 'single');
 export const singleParts = () => [...parts.filter((p) => p.level === 'single'), ...stepParts.filter((p) => p.level === 'single')];
 
+// 2D or 3D Mill: the practice list follows the Product picked in the sidebar, and has its own switch
+const prodOf = (p) => p.product || (p.level === 'single' ? productOf(opById[singleOp(p)]) : 'mill-2d');
 function list() {
   const LV = ['beginner', 'intermediate', 'advanced', 'expert'];
+  const prod = store.get('practiceProduct', store.get('product', 'mill-2d')) === 'mill-3d' ? 'mill-3d' : 'mill-2d';
   const lvHead = (lv, n) => html`<h3 class="part-group"><span class="level level-${lv}">${levels[lv]}</span><span class="muted" style="font:400 var(--t-sm) var(--f-body)">${n} part${n > 1 ? 's' : ''}</span></h3>`;
   const singles = singleParts(), order = (o) => opsOrder.indexOf(o);
   return {
@@ -151,16 +154,23 @@ function list() {
     html: html`
       <h1 class="page-title">Practice parts</h1>
       <p class="lede">Real parts from real things: a bottle opener, a bike chainring, a turbine disc, a race car upright. Grab the STEP, program it in your own Mastercam, then peek at how we’d do it. <a href="#/practice" data-jump="jobs">Shop jobs</a> go from Beginner to Expert; <a href="#/practice" data-jump="singles">one toolpath at a time</a> gives every toolpath its own little test piece.</p>
-      <h2 class="section-title" id="jobs">Shop jobs</h2>
-      <p class="muted">Each one arrives the way jobs really do: a solid model, a material, a place it has to fit. See where it bolts in, then program it. Start on a bottle opener, finish on a titanium wing fitting. Parts tagged test come with no hints at all.</p>
-      ${LV.map((lv) => { const ps = shopJobs().filter((p) => p.level === lv).sort((a, b) => !!a.test - !!b.test || opsN(a) - opsN(b)); /* easiest first, tests last */ return ps.length ? html`${lvHead(lv, ps.length)}<div class="part-grid big">${ps.map(modelCard)}</div>` : ''; })}
+      <div class="seg prod-seg" role="group" aria-label="Product"><button type="button" data-prod="mill-2d" aria-pressed="${prod === 'mill-2d'}">2D Mill</button><button type="button" data-prod="mill-3d" aria-pressed="${prod === 'mill-3d'}">3D Mill</button></div>
+      <h2 class="section-title" id="jobs">${prod === 'mill-3d' ? '3D shop jobs' : 'Shop jobs'}</h2>
+      <p class="muted">${prod === 'mill-3d'
+        ? 'Cores, cavities, punches and blades: the work a 3D programmer actually gets. Each one is a solid, a material and a place it goes. Rough it, finish the walls, finish the flats, clean the corners — and pick the tools that can reach.'
+        : 'Each one arrives the way jobs really do: a solid model, a material, a place it has to fit. See where it bolts in, then program it. Start on a bottle opener, finish on a titanium wing fitting. Parts tagged test come with no hints at all.'}</p>
+      ${LV.map((lv) => { const ps = shopJobs().filter((p) => p.level === lv && prodOf(p) === prod).sort((a, b) => !!a.test - !!b.test || opsN(a) - opsN(b)); /* easiest first, tests last */ return ps.length ? html`${lvHead(lv, ps.length)}<div class="part-grid big">${ps.map(modelCard)}</div>` : ''; })}
       <h2 class="section-title" id="singles">One toolpath at a time</h2>
-      <p class="muted">A small test piece for each of the ${opsOrder.length} toolpaths: a first one to learn the settings, a harder one to see where they break.</p>
-      ${groups.map((g) => { const ps = singles.filter((p) => groupOf(singleOp(p)) === g.id).sort((a, b) => order(singleOp(a)) - order(singleOp(b)) || (a.tier || 1) - (b.tier || 1)); return ps.length ? html`<h3 class="part-group" data-group="${g.id}"><span class="group-chip"></span>${nm(g)}</h3>
+      <p class="muted">A small test piece for each ${prod === 'mill-3d' ? '3D ' : ''}toolpath: a first one to learn the settings, a harder one to see where they break.</p>
+      ${groups.filter((g) => (g.product || 'mill-2d') === prod).map((g) => { const ps = singles.filter((p) => groupOf(singleOp(p)) === g.id).sort((a, b) => order(singleOp(a)) - order(singleOp(b)) || (a.tier || 1) - (b.tier || 1)); return ps.length ? html`<h3 class="part-group" data-group="${g.id}"><span class="group-chip"></span>${nm(g)}</h3>
         <div class="part-grid">${ps.map(singleCard)}</div>` : ''; })}
     `,
     mount(root) {
-      const onClick = (e) => { const a = e.target.closest('[data-jump]'); if (a) { e.preventDefault(); root.querySelector('#' + a.dataset.jump)?.scrollIntoView({ behavior: 'smooth' }); } };
+      const onClick = (e) => {
+        const pr = e.target.closest('[data-prod]');
+        if (pr) { store.set('practiceProduct', pr.dataset.prod); window.dispatchEvent(new HashChangeEvent('hashchange')); return; }
+        const a = e.target.closest('[data-jump]'); if (a) { e.preventDefault(); root.querySelector('#' + a.dataset.jump)?.scrollIntoView({ behavior: 'smooth' }); }
+      };
       root.addEventListener('click', onClick);
       return () => root.removeEventListener('click', onClick);
     },
@@ -361,7 +371,7 @@ const STDD = [2, 3, 4, 5, 6, 8, 10, 12, 16, 20];
 const CLEAR = { 2: 2.4, 2.5: 2.9, 3: 3.4, 4: 4.5, 5: 5.5, 6: 6.6, 8: 9, 10: 11, 12: 13.5, 16: 17.5, 20: 22 }; // clearance holes, medium fit
 const fitD = (max) => [...STDD].reverse().find((d) => d <= max) || 2;
 const fmtD = (x) => String(Math.round(x * 100) / 100);
-const OP_RANK = { facing: 0, 'dynamic-mill': 1, 'area-mill': 1, 'peel-mill': 1, pocket: 1, 'slot-mill': 1, 'fbm-mill': 1, contour: 2, 'dynamic-contour': 2, 'blend-mill': 2, 'swept-2d': 3, 'swept-3d': 3, revolved: 3, lofted: 3, ruled: 3, coons: 3, drill: 4, 'advanced-drill': 4, 'fbm-drill': 4, 'process-hole': 4, 'circle-mill': 4, 'helix-bore': 4, 'thread-mill': 4, 'chamfer-drill': 5, 'model-chamfer': 5, engrave: 6 };
+const OP_RANK = { facing: 0, 'dynamic-mill': 1, 'area-mill': 1, 'peel-mill': 1, pocket: 1, 'slot-mill': 1, 'fbm-mill': 1, contour: 2, 'dynamic-contour': 2, 'blend-mill': 2, 'swept-2d': 3, 'swept-3d': 3, revolved: 3, lofted: 3, ruled: 3, coons: 3, optirough: 1, 'area-roughing': 1, 'surf-rough-pocket': 1, 'surf-rough-parallel': 1, 'surf-rough-project': 1, 'surf-rough-plunge': 1, 'multisurface-pocket': 1, 'horizontal-area': 2.4, waterline: 2.5, hybrid: 2.5, 'surf-finish-contour': 2.5, scallop: 2.6, 'equal-scallop': 2.6, raster: 2.6, spiral: 2.6, radial: 2.6, 'blend-3d': 2.6, 'surf-flowline': 2.6, 'project-3d': 2.8, pencil: 2.9, drill: 4, 'advanced-drill': 4, 'fbm-drill': 4, 'process-hole': 4, 'circle-mill': 4, 'helix-bore': 4, 'thread-mill': 4, 'chamfer-drill': 5, 'model-chamfer': 5, engrave: 6 };
 const EXTRA_OPS = [[/advanced drill/i, 'advanced-drill'], [/process hole/i, 'process-hole'], [/fbm drill/i, 'fbm-drill'], [/fbm mill/i, 'fbm-mill'], [/swept 3d/i, 'swept-3d'], [/coons/i, 'coons'], [/start hole/i, 'drill']];
 function curatedPlan(p, m) {
   if (p.test || !m.feats.length || m.feats.some((f) => /^Test\b/.test(f[5]))) return null;

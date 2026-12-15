@@ -318,5 +318,101 @@
   "matId": "al-7075",
   "why": "Uprights are machined from 7075 plate.",
   "asm": true
+ },
+ "69": {
+  "what": "Soap mould core (B side)",
+  "where": "Screwed to the clamp plate; the A-side cavity plate closes over it and the soap sets in the gap.",
+  "mat": "Al 6061-T6 (prototype mould)",
+  "matId": "al",
+  "why": "Soap moulds see no pressure: aluminium is plenty.",
+  "asm": true
+ },
+ "70": {
+  "what": "Knob drawing punch",
+  "where": "Bolted on the press bolster; the ram pushes a brass sheet over the dome to form the knob shell.",
+  "mat": "Al 6061-T6",
+  "matId": "al",
+  "why": "Short-run drawing punches for soft brass: aluminium does it.",
+  "asm": true
+ },
+ "71": {
+  "what": "Ice-cube tray mould",
+  "where": "Screwed to a back plate; silicone is poured over it and peels off as a flexible tray.",
+  "mat": "Al 6082-T6",
+  "matId": "al",
+  "why": "Silicone does not wear the mould: plain aluminium.",
+  "asm": true
+ },
+ "72": {
+  "what": "Reflector mould cavity (A side)",
+  "where": "In the injection mould: the core closes into the bowl and the reflector forms in the gap, then gets metallised.",
+  "mat": "P20 (1.2311) pre-hardened ~30 HRC",
+  "matId": "tool-steel",
+  "why": "Production mould cavity steel; it polishes to a mirror.",
+  "asm": true
+ },
+ "73": {
+  "what": "Window-frame stretch-form punch",
+  "where": "On the stretch press table: the skin is gripped at both ends and stretched over the pillow.",
+  "mat": "Al 7075-T651",
+  "matId": "al-7075",
+  "why": "Stretch-form punches for prototypes; production ones are steel or zinc alloy.",
+  "asm": true
+ },
+ "74": {
+  "what": "Battery cover mould cavity",
+  "where": "In the injection mould, A side: the core plate closes on it; the rib slots fill to make the cover ribs.",
+  "mat": "P20 (1.2311) pre-hardened ~30 HRC",
+  "matId": "tool-steel",
+  "why": "The standard cavity steel.",
+  "asm": true
+ },
+ "75": {
+  "what": "Turbine blade soft jaw",
+  "where": "Bolted to the vice moving jaw: the pocket holds the blade by its airfoil while the root is machined.",
+  "mat": "Al 6082-T6",
+  "matId": "al",
+  "why": "Soft jaws are aluminium so they never mark the blade.",
+  "asm": true
+ },
+ "76": {
+  "what": "Compressor blade (one side)",
+  "where": "The blade is machined from a block on a fixture; this side is the suction face, the other side comes next.",
+  "mat": "Ti-6Al-4V (annealed)",
+  "matId": "ti",
+  "why": "Fan and low-pressure compressor blades are titanium.",
+  "asm": true
+ },
+ "77": {
+  "what": "Composite fairing layup tool",
+  "where": "Bolted on the cure table: carbon plies are laid over the fairing, bagged and cured in the autoclave.",
+  "mat": "Invar 36",
+  "matId": "invar",
+  "why": "Invar grows almost as little as carbon fibre when it heats: the part comes off the right size.",
+  "asm": true
+ },
+ "78": {
+  "what": "Bell nozzle forming mandrel",
+  "where": "Two halves bolted face to face make the mandrel the nozzle liner is formed and welded on.",
+  "mat": "P20 (1.2311) pre-hardened ~30 HRC",
+  "matId": "tool-steel",
+  "why": "Forming mandrels: tough pre-hardened tool steel.",
+  "asm": true
+ },
+ "79": {
+  "what": "Intake lip forming die",
+  "where": "In the press die set: the punch forms the aluminium lip sheet into the trough.",
+  "mat": "Hardened tool steel ~52 HRC",
+  "matId": "hard-55",
+  "why": "Forming dies are hardened so the sheet does not wear them; finish after hardening.",
+  "asm": true
+ },
+ "80": {
+  "what": "Wing skin panel",
+  "where": "Riveted over the ribs and stringers; the pockets take weight out where the load is low.",
+  "mat": "Al 7075-T651",
+  "matId": "al-7075",
+  "why": "Upper wing skins are 7075 for compression strength.",
+  "asm": true
  }
 }

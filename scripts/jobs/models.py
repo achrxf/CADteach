@@ -1,3 +1,4 @@
 from models_jobs import J
 from models_singles import S
-PARTS = J + S
+from models_3d import D3
+PARTS = J + S + D3

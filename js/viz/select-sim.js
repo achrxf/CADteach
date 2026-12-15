@@ -6,16 +6,18 @@
 //
 //   mountSelect(el, guide, scene, { opId, sceneId }) -> stop()
 
-import { buildResult, solidFor, ents3d } from './select-result.js';
+import { buildResult, solidFor, ents3d, faces3d } from './select-result.js';
 
 const f2 = (n) => +n.toFixed(1);
 const ptsD = (pts, closed) => 'M' + pts.map((p) => p.map(f2).join(',')).join('L') + (closed ? 'Z' : '');
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-const ROLE_COL = { a: '#f07b00', b: '#c2185b', c: '#1e9e5a' };
+const ROLE_COL = { a: '#f07b00', b: '#c2185b', c: '#1e9e5a', d: '#7b3fe4' };
 const VIEW = { revolve: 'Front', loft: 'Isometric' };
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 function panelKind(g) {
+  if (/3D High Speed/i.test(g.dialog)) return 'hst';
+  if (/surface selection/i.test(g.dialog)) return 'surf';
   if (/Chain Options/i.test(g.dialog)) return 'regions';
   if (/FBM/i.test(g.dialog)) return 'fbm';
   if (/Hole/i.test(g.dialog)) return 'holes';
@@ -41,12 +43,12 @@ export function mountSelect(el, guide, scene, opts = {}) {
     </div>
     <div class="mc-gfx">
       <svg class="ss-svg" viewBox="-36 -22 ${W + 72} ${H + 50}" role="img" aria-label="Graphics window: click the geometry to select it">
-        <defs><linearGradient id="mcbg-${opts.opId}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9aa6b3"/><stop offset="1" stop-color="#f2f4f6"/></linearGradient></defs>
+        <defs><linearGradient id="mcbg-${opts.opId}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9aa6b3"/><stop offset="1" stop-color="#f2f4f6"/></linearGradient><radialGradient id="mc-dome" cx=".42" cy=".4" r=".62"><stop offset="0" stop-color="#f1f3f5"/><stop offset=".7" stop-color="#cdd2d7"/><stop offset="1" stop-color="#9ea6ae"/></radialGradient></defs>
         <rect x="-60" y="-60" width="${W + 120}" height="${H + 120}" fill="url(#mcbg-${opts.opId})"/>
         <g class="ss-scene"></g><g class="ss-res"></g><g class="ss-gnomon"></g>
       </svg>
       <div class="mc-3d" hidden></div>
-      <div class="mc-hint3d" hidden>Click an edge to select it · wheel-drag: rotate · Shift+wheel-drag: pan · wheel: zoom</div>
+      <div class="mc-hint3d" hidden>${S.faces ? 'Click a face or a chain to select it' : 'Click an edge to select it'} · wheel-drag: rotate · Shift+wheel-drag: pan · wheel: zoom</div>
       <div class="mc-tools">
         <span class="mc-seg" role="group" aria-label="View"><button type="button" data-v="2d" aria-pressed="true">2D</button><button type="button" data-v="3d" aria-pressed="false">3D</button></span>
         <button type="button" class="mc-play" data-play hidden>▶ Play</button>
@@ -63,6 +65,9 @@ export function mountSelect(el, guide, scene, opts = {}) {
     : `<text x="${W + 30}" y="${H + 22}" text-anchor="end" class="mc-view">${view}</text>`;
 
   const step = () => guide.steps[k];
+  // a scene shared by many guides (the 3D parts) draws its faces always, its chains only where this guide uses them
+  const used = new Set(guide.steps.flatMap((st) => [...(st.pick || []), ...Object.keys(st.wrong || {})]));
+  const shown = (id) => !S.faces || S.ents[id].face || used.has(id);
   const ent = (id) => S.ents[id];
   const roleName = (r) => (guide.roles || {})[r] || 'Chain';
 
@@ -77,14 +82,18 @@ export function mountSelect(el, guide, scene, opts = {}) {
   function drawScene() {
     const cur = step();
     const want = new Set(cur && cur.pick ? cur.pick.filter((id) => !picked.has(id)) : []);
-    let o = S.decor || '';
-    for (const [id, e] of Object.entries(S.ents)) {
+    let o = S.decor || '', labs = '';
+    // faces first (they are areas you click inside), then the lines and chains over them
+    const order = Object.entries(S.ents).filter(([id]) => shown(id)).sort((a, b) => (b[1].face ? 1 : 0) - (a[1].face ? 1 : 0));
+    for (const [id, e] of order) {
       const p = picked.get(id);
-      const cls = ['ss-ent', p ? 'ss-on' : '', !p && want.has(id) && msg ? 'ss-hint' : '', e.faint ? 'ss-faint' : '', done ? 'ss-done' : ''].join(' ');
+      const cls = ['ss-ent', e.face ? `ss-face ss-sh-${e.shade || 'top'}` : '', e.dash ? 'ss-dash' : '', e.point ? 'ss-pt' : '', p && !(e.face && done) ? 'ss-on' : '', !p && want.has(id) && msg ? 'ss-hint' : '', e.faint ? 'ss-faint' : '', done ? 'ss-done' : ''].join(' ');
       const col = p ? `style="--ssc:${ROLE_COL[p.role]}"` : '';
-      const d = ptsD(e.pts, e.closed);
-      o += `<g class="${cls}" data-id="${id}" ${col}><path d="${d}" class="ss-hit"/><path d="${d}" class="ss-line"/></g>`;
-      if (e.label && !done) o += `<text x="${e.label[0]}" y="${e.label[1]}" class="ss-lab">${esc(e.label[2])}</text>`;
+      const d = ptsD(e.pts, e.closed || e.face) + (e.holes || []).map((h) => ptsD(h, true)).join('');
+      o += `<g class="${cls}" data-id="${id}" ${col}><path d="${d}" class="ss-hit"${e.holes ? ' fill-rule="evenodd"' : ''}/><path d="${d}" class="ss-line"${e.holes ? ' fill-rule="evenodd"' : ''}/></g>`;
+      if (e.label && !done) labs += `<text x="${e.label[0]}" y="${e.label[1]}" class="ss-lab">${esc(e.label[2])}</text>`;
+      if (e.face && p && !done) labs += `<text x="${e.at[0]}" y="${e.at[1] + 4}" text-anchor="middle" class="ss-num ss-fnum" style="--ssc:${ROLE_COL[p.role]}">${p.order}</text>`;
+      if (e.face) continue;
       if (p && !e.noArrow && !done) {
         const pts = orientPts(e, p);
         const a = pts[0], b = pts[Math.min(3, pts.length - 1)], ang = Math.atan2(b[1] - a[1], b[0] - a[0]);
@@ -95,7 +104,7 @@ export function mountSelect(el, guide, scene, opts = {}) {
       }
       if (p && guide.numbers && !done) { const c = e.at || e.center || e.pts[0]; o += `<text x="${c[0] + 9}" y="${c[1] - 9}" class="ss-num">${p.order}</text>`; }
     }
-    sceneG.innerHTML = o;
+    sceneG.innerHTML = o + labs;
     $('.mc-sel').textContent = `SELECTED ENTITIES: ${picked.size}`;
   }
 
@@ -155,14 +164,14 @@ export function mountSelect(el, guide, scene, opts = {}) {
         v3 = await mount3d(box3, {
           solid: result ? result.solid : solidFor(opts.opId, S, opts.sceneId), moves: result ? result.moves : [], tool: result?.tool,
           view: result?.view || (opts.sceneId === 'loft' ? 'oblique' : ''),
-          ents3: ents3d(opts.sceneId, S), roleCols: Object.fromEntries(Object.entries(ROLE_COL).map(([r, c]) => [r, hex(c)])),
+          ents3: Object.fromEntries(Object.entries(ents3d(opts.sceneId, S)).filter(([id]) => shown(id))), faces3: faces3d(opts.sceneId, S), roleCols: Object.fromEntries(Object.entries(ROLE_COL).map(([r, c]) => [r, hex(c)])),
           closed: Object.fromEntries(Object.entries(S.ents).map(([id, e]) => [id, !!e.closed])),
           noArrow: Object.fromEntries(Object.entries(S.ents).map(([id, e]) => [id, !!e.noArrow])),
-          onHover: (id) => { const t = $('.mc-hint3d'); if (done) return; t.textContent = id ? `${(S.ents[id].label || [0, 0, id])[2]}: click to select` : 'Click an edge to select it · wheel-drag: rotate · Shift+wheel-drag: pan · wheel: zoom'; },
+          onHover: (id) => { const t = $('.mc-hint3d'); if (done) return; t.textContent = id ? `${(S.ents[id].label || [0, 0, S.ents[id].why ? S.ents[id].why.replace(/^(That is |A )|\.$/g, '') : id])[2]}: click to select` : `${S.faces ? 'Click a face or a chain' : 'Click an edge'} to select it · wheel-drag: rotate · Shift+wheel-drag: pan · wheel: zoom`; },
           onPick: (h) => {
             if (done) return;
-            if (!h) { const cur = step(); if (cur && cur.pick) { msg = 'Nothing there: click right on an edge or a line. ' + cur.say; draw(); } return; }
-            const p2 = S.ents[h.id].pts[h.idx] || S.ents[h.id].pts[0];
+            if (!h) { const cur = step(); if (cur && cur.pick) { msg = (S.faces ? 'Nothing there: click on a face or right on a chain. ' : 'Nothing there: click right on an edge or a line. ') + cur.say; draw(); } return; }
+            const p2 = S.ents[h.id].face ? S.ents[h.id].at : S.ents[h.id].pts[h.idx] || S.ents[h.id].pts[0];
             click(h.id, p2[0], p2[1]);
           },
         });
@@ -188,6 +197,17 @@ export function mountSelect(el, guide, scene, opts = {}) {
       const rows = [['a', 'Machining regions'], ['b', 'Avoidance regions'], ['-', 'Air regions'], ['-', 'Containment region']];
       o += `<div class="mc-regions">${rows.map(([r, t]) => { const active = cur && cur.pick && (cur.role || 'a') === r; return `<div class="mc-reg ${active ? 'on' : ''}"><span class="mc-arrow" aria-hidden="true">➤</span><span>${t}</span><b>${r === '-' ? 0 : count(r)}</b></div>`; }).join('')}</div>`
         + `<div class="mc-row"><span class="mc-lbl">Region strategy</span><label class="mc-radio"><input type="radio" checked disabled> Stay inside</label><label class="mc-radio"><input type="radio" disabled> From outside</label></div>`;
+    } else if (kind === 'hst' || kind === 'surf') {
+      const R = guide.roles || {};
+      const rows = kind === 'hst'
+        ? [['a', 'Model Geometry', 'Machining Geometry', 'faces'], ['b', 'Model Geometry', 'Avoidance Geometry', 'faces'], ['c', 'Toolpath Control', R.c && /Chain|Curves/.test(R.c) ? 'Curves' : 'Containment boundary', 'chains'], ['d', 'Cut Parameters', 'Center point', 'point']]
+        : [['a', '', R.a || 'Drive surfaces', 'surfaces'], ['b', '', 'Check surfaces', 'surfaces'], ['c', '', R.c === 'Curves' ? 'Curves' : 'Containment', 'chains']];
+      o += `<div class="mc-regions">${rows.filter(([r]) => kind === 'surf' || r !== 'd' || R.d).map(([r, pg, t, u]) => {
+        const active = cur && cur.pick && (cur.role || 'a') === r;
+        const lab = r === 'c' && R.b === 'Chain 1' ? 'Curves' : t;
+        return `<div class="mc-reg ${active ? 'on' : ''}">${pg ? `<i class="mc-pg">${pg}</i>` : ''}<span class="mc-arrow" aria-hidden="true">➤</span><span>${lab} <em>${u}</em></span><b>${count(r) + (r === 'c' && R.b === 'Chain 1' ? count('b') : 0)}</b></div>`;
+      }).join('')}</div>`;
+      if (kind === 'hst') o += `<table class="mc-holes mc-mg"><thead><tr><th>Name</th><th>Entities</th><th>Wall</th><th>Floor</th></tr></thead><tbody><tr><td><i style="background:#2bb24c"></i>machining</td><td>${count('a')}</td><td>0.0</td><td>0.0</td></tr>${R.b && R.b !== 'Chain 1' ? `<tr><td><i style="background:#d62828"></i>avoidance</td><td>${count('b')}</td><td>0.0</td><td>0.0</td></tr>` : ''}</tbody></table>`;
     } else if (kind === 'holes') {
       o += `<div class="mc-row"><span class="mc-lbl">Select</span><span class="mc-chip on">Arcs / points</span><span class="mc-chip">Solid holes</span></div>`
         + `<table class="mc-holes"><thead><tr><th>#</th><th>Type</th><th>X</th><th>Y</th></tr></thead><tbody>${[...picked.entries()].sort((a, b) => a[1].order - b[1].order).map(([id, p]) => { const c = ent(id).center || ent(id).pts[0]; return `<tr><td>${p.order}</td><td>Arc</td><td>${f2(c[0] - 20)}</td><td>${f2(240 - c[1])}</td></tr>`; }).join('') || '<tr><td colspan="4" class="mc-none">No features yet</td></tr>'}</tbody></table>`;
@@ -203,7 +223,7 @@ export function mountSelect(el, guide, scene, opts = {}) {
 
     say.textContent = msg || (cur ? cur.say : guide.finish);
     say.className = 'mc-say' + (msg ? ' bad' : done ? ' ok' : '');
-    const needRev = kind === 'chain' || kind === 'regions';
+    const needRev = kind === 'chain' || kind === 'regions' || ((kind === 'hst' || kind === 'surf') && [...picked.keys()].some((id) => !ent(id).face && !ent(id).noArrow));
     pbtns.innerHTML = done
       ? `<button type="button" class="mc-btn" data-ss="reset">Start over</button>`
       : `<button type="button" class="mc-btn ok" data-ss="OK" title="OK">✓ OK</button>`
@@ -251,7 +271,7 @@ export function mountSelect(el, guide, scene, opts = {}) {
   const onSvg = (ev) => {
     if (done) return;
     const g = ev.target.closest('[data-id]'), p = toPoint(ev);
-    if (!g) { const cur = step(); if (cur && cur.pick) { msg = 'Nothing there: click right on a line or arc. ' + cur.say; draw(); } return; }
+    if (!g) { const cur = step(); if (cur && cur.pick) { msg = (S.faces ? 'Nothing there: click on a face or right on a chain. ' : 'Nothing there: click right on a line or arc. ') + cur.say; draw(); } return; }
     click(g.dataset.id, p.x, p.y);
   };
   const onBtn = (ev) => {

@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
-"""Generate the live Mastercam windows of the 2D Mill toolpaths from their captures.
+"""Generate the live Mastercam windows of the 2D and 3D Mill toolpaths from their captures.
 
-    python3 scripts/live/build_specs.py RAW_DIR [op …]
+    python3 scripts/live/build_specs.py WIN_DIR [op …]
+
+WIN_DIR = the captures with the 3D panels made into whole windows: python3 scripts/live/compose3d.py RAW_DIR WIN_DIR.
 
 For each toolpath (js/data/dialogs.js tree windows): every page not hand-built yet (contour.js holds
 Contour and the shared pages) is detected with autogen.py, turned into live items, and its pictures
@@ -26,6 +28,8 @@ from autogen import detect  # noqa: E402
 
 CACHE = os.path.join(HERE, 'cache')
 IMG = os.path.join(ROOT, 'img', 'mc2025', 'live', 'g')
+# capture prefixes of the 3D High Speed pages (composed windows, see compose3d.py)
+THREE_D = {'optirough', 'arearough', 'waterline', 'scallop', 'horizontal', 'raster', 'pencil', 'spiral', 'radial', 'hybrid', 'project', 'eqscallop', 'blend3d', 'hst3d'}
 HAND = {'contour/type', 'contour/cut', 'contour/depth', 'contour/lead', 'contour/multi', 'contour/tabs', 'contour/tab-cutoff',
         'common/tool', 'common/holder', 'common/linking', 'common/home', 'common/arc-filter', 'common/planes', 'common/coolant',
         'common/canned-text', 'common/misc-values', 'common/axis-combination', 'common/rotary-axis'}
@@ -77,6 +81,84 @@ PATCH = {
 }
 
 
+def _grey(x, y, w, h, val, arrow=False):
+    """A greyed box (arrow: a greyed drop-down) whose faint border detection missed."""
+    return {'k': 'box', 'x': x, 'y': y, 'w': w, 'h': h, 'val': val, 'arrow': arrow, 'dis': True, 'grey': True}
+
+
+def _dis(x, y, w, h, text):
+    return (x, y, {'k': 't', 'x': x, 'y': y, 'w': w, 'h': h, 'text': text, 'dis': True})
+
+
+def _ib(x, y, w, h):
+    return {'k': 'ib', 'x': x, 'y': y, 'w': w, 'h': h}
+
+
+# 3D High Speed pages (panels scaled down from 908 px: faint borders and greyed controls detection misses)
+_LINK3 = [  # Linking and Finish Linking share their upper half
+    (469, 256, {'k': 't', 'x': 486, 'y': 256, 'w': 74, 'h': 14, 'text': 'Arc fit radius:', 'dis': False}),
+    (None, None, {'k': 'cb', 'x': 470, 'y': 257, 'w': 13, 'h': 13, 'on': False, 'dis': False}),
+    _dis(485, 280, 50, 9, 'Feed rate:'),
+    (681, 279, _grey(676, 275, 104, 21, '2500.0')), (682, 279, None),
+    (1000, 153, _grey(1004, 154, 106, 20, 'Horizontal', True)),  # Lead Out follows Lead In ("Same lead in and out")
+]
+PATCH.update({
+    'hst3d_linking': _LINK3 + [
+        (1010, 371, _grey(1004, 366, 106, 20, 'Vertical', True)),
+        (898, 424, _grey(896, 422, 104, 21, '90.0')),
+        _dis(485, 550, 164, 11, 'Keep tool down between Z depths'), _dis(498, 578, 50, 10, 'Feed rate:'),
+        (482, 576, {'k': 'cb', 'x': 482, 'y': 576, 'w': 13, 'h': 13, 'on': False, 'dis': True, 'f': 'm3-microlift', 'li': 7}),
+        (683, 577, _grey(678, 572, 103, 21, '0.0'))],
+    'hst3d_finish-linking': _LINK3 + [
+        (1000, 363, _grey(1004, 364, 106, 20, 'Vertical', True)),
+        (1009, 426, _grey(1004, 421, 104, 21, '90.0')),
+        (681, 519, _grey(676, 514, 104, 21, '7.1625')), (681, 547, _grey(676, 542, 104, 21, '0.0')),
+        _dis(498, 589, 57, 11, 'Open passes'), _dis(498, 606, 112, 11, 'Open and closed passes')],
+    'hst3d_steep': [
+        (752, 367, {'k': 'bt', 'x': 743, 'y': 358, 'w': 72, 'h': 27, 'val': 'Detect limit', 'dis': True}), (713, 364, None),
+        (743, 270, {'k': 'bt', 'x': 743, 'y': 270, 'w': 72, 'h': 27, 'val': 'Detect limit', 'dis': True}),
+        _dis(540, 301, 129, 11, 'Automatically detect depth'), _dis(540, 319, 64, 9, 'Include stock'), _dis(540, 337, 118, 12, 'Adjust for stock to leave'),
+        (638, 366, _grey(633, 360, 58, 21, '0.0')), (715, 369, {'k': 'im', 'x': 711, 'y': 362, 'w': 13, 'h': 19})],
+    'hst3d_zdepth': [
+        (743, 257, {'k': 'bt', 'x': 743, 'y': 257, 'w': 72, 'h': 27, 'val': 'Detect limit', 'dis': True}),
+        (743, 345, {'k': 'bt', 'x': 743, 'y': 345, 'w': 72, 'h': 27, 'val': 'Detect limit', 'dis': True}),
+        _dis(540, 288, 129, 11, 'Automatically detect depth'), _dis(540, 306, 64, 9, 'Include stock'), _dis(540, 324, 119, 12, 'Adjust for stock to leave')],
+    'hst3d_arc-filter': [(491, 421, None), _dis(495, 496, 142, 12, 'Tighten Arc filtering tolerance'), _dis(691, 337, 42, 12, 'YZ (G19)'),
+                         _dis(836, 318, 128, 12, 'Use Fixed Segment Length'),
+                         (None, None, {'k': 't', 'x': 938, 'y': 174, 'w': 49, 'h': 12, 'text': 'Smoothing', 'dis': False}),
+                         (485, 524, _grey(480, 520, 58, 20, '0.0'))],  # the value of the slider below the options
+    'hst3d_first-last': [
+        (656, 115, _grey(656, 115, 105, 21, 'None', True)), (994, 115, _grey(994, 115, 106, 21, 'None', True)),
+        (656, 279, _grey(656, 279, 105, 21, 'None', True)), (994, 279, _grey(994, 279, 106, 21, 'None', True)),
+        (656, 226, _grey(657, 228, 102, 21, '0.0')), (655, 389, _grey(657, 390, 102, 21, '0.0')),
+        (476, 234, {'k': 't', 'x': 476, 'y': 234, 'w': 59, 'h': 12, 'text': 'Ramp angle:', 'dis': True}), (507, 233, None),
+        (484, 400, None), (826, 316, None),
+        _dis(831, 263, 99, 12, 'Secondary Lead Out'), _dis(832, 448, 50, 10, 'Feed rate:'), _dis(831, 478, 70, 11, 'Spindle speed:'),
+        _dis(492, 478, 69, 11, 'Spindle speed:'),
+        # the frames with a title tick box: detection puts their top line 3 px low (the tick sits on the line)
+        (455, 107, {'k': 'gb', 'x': 455, 'y': 104, 'w': 329, 'h': 409}), (795, 107, {'k': 'gb', 'x': 795, 'y': 104, 'w': 329, 'h': 409}),
+        (466, 270, {'k': 'gb', 'x': 466, 'y': 268, 'w': 308, 'h': 154}), (804, 270, {'k': 'gb', 'x': 804, 'y': 268, 'w': 309, 'h': 154})],
+    # the Avoidance / Machining / Workholding button rows: greyed buttons read as letters or scraps
+    'hst3d_model': [(1028, 343, _ib(1028, 343, 52, 27)), (643, 633, _ib(643, 633, 52, 26)),
+                    (924, 641, _ib(908, 632, 52, 26)), (985, 637, _ib(969, 632, 52, 26)), (None, None, _ib(1028, 632, 52, 26))],
+    'waterline_type': [(463, 120, {'k': 't', 'x': 476, 'y': 120, 'w': 41, 'h': 12, 'text': 'Finishing', 'dis': False})],
+    'project_cut': [(673, 249, {'k': 'ed', 'x': 673, 'y': 249, 'w': 89, 'h': 22, 'yel': True, 'val': '1.0', 'dis': False, 'f': 'm3-project', 'li': 12})],
+    'optirough_control': [(635, 120, {'k': 'im', 'x': 635, 'y': 120, 'w': 26, 'h': 28}),
+                          # Compensate to › Outside sits under Strategy's hotspot ('From outside')
+                          (481, 480, {'k': 'rb', 'x': 481, 'y': 480, 'w': 13, 'h': 13, 'on': False, 'dis': False, 'f': 'm3-compensate', 'li': 5})],
+    'arearough_cut': [(667, 575, _ib(650, 572, 49, 27)), (725, 586, _ib(710, 572, 49, 27))],
+    'arearough_trochoidal': [(None, None, {'k': 't', 'x': 772, 'y': 256, 'w': 7, 'h': 9, 'text': '=', 'dis': False}),
+                             (None, None, {'k': 't', 'x': 772, 'y': 316, 'w': 7, 'h': 9, 'text': '=', 'dis': False})],
+    'waterline_cut': [(658, 533, _ib(658, 533, 51, 27)), (733, 535, _ib(720, 533, 50, 27)),
+                      (636, 512, _grey(630, 506, 141, 20, 'Include flats', True))],
+    'radial_cut': [(677, 498, _grey(672, 492, 89, 20, '0.032')), (700, 498, None)],
+    'hybrid_cut': [(997, 423, _grey(994, 418, 86, 21, '0.01'))],
+    'blend3d_cut': [(1022, 374, None), (None, None, {'k': 'gb', 'x': 787, 'y': 359, 'w': 306, 'h': 64}),
+                    (582, 374, {'k': 'box', 'x': 582, 'y': 374, 'w': 90, 'h': 20, 'arrow': True, 'val': '2D', 'dis': False})],
+    'blend3d_control': [(959, 450, _grey(959, 450, 100, 21, '2D', True)), _dis(826, 496, 36, 11, 'Tool tip'), _dis(826, 514, 88, 11, 'Tool contact point')],
+})
+
+
 # Areas that are one picture, not controls (lists drawn as a tree): every detected item inside goes, the area is cut.
 PICTURE = {
     'pocket_cut_remachining': [(824, 160, 222, 118)],
@@ -84,7 +166,15 @@ PICTURE = {
     'advanced-drill_cut': [(1033, 555, 23, 22, 'ib'), (1061, 555, 23, 22, 'ib')],
     'hst_finish-lead': [(763, 334, 24, 21, 'ib'), (763, 364, 24, 21, 'ib'), (763, 394, 24, 21, 'ib'),
                         (763, 498, 24, 21, 'ib'), (763, 524, 24, 21, 'ib'), (763, 552, 24, 21, 'ib')],
+    # 3D: the slope drawing, the Z-depth drawings (their red lines run right of the shape), the slider tracks
+    'hst3d_steep': [(762, 130, 160, 95), (800, 296, 204, 64)],
+    'hst3d_zdepth': [(800, 285, 204, 68)],
+    'hst3d_arc-filter': [(645, 200, 97, 50), (850, 200, 80, 50), (640, 512, 115, 32)],
+    'hst3d_first-last': [(958, 532, 143, 41)],  # the greyed Fitting type picture drop-down
 }
+# 3D Type pages: the toolpath gallery and its picture
+for _op in THREE_D - {'hst3d'}:
+    PICTURE[_op + '_type'] = [(458, 134, 423, 192), (458, 340, 421, 253)]
 
 
 # Pages captured smaller than the others: their controls are read off a page laid out the same way, the pictures are
@@ -139,7 +229,8 @@ def cached(raw, key):
     from PIL import Image as _I
     if _I.open(path).size != (1136, 934):
         return None
-    items = detect(path)
+    # a 3D window made by compose3d.py: the Tool page never is one, and its panel border is the borrowed frame
+    items = detect(path, soft=key.split('_')[0] in THREE_D)
     json.dump(items, open(f, 'w'))
     return patched(key, items)
 
@@ -186,6 +277,22 @@ def quality(t):
     return sum(w.lower() in vocab() for w in ws) / len(ws) if ws else 0
 
 
+_SPELL = None
+
+
+def english(t):
+    """Every word a dictionary word ('Contain' yes; the OCR spelling 'dearance' kept in the labels for matching, no)."""
+    global _SPELL
+    if _SPELL is None:
+        try:
+            from spellchecker import SpellChecker
+            _SPELL = SpellChecker()
+        except ImportError:
+            return False
+    ws = [w.lower() for w in re.findall(r"[A-Za-z]{2,}", t)]
+    return bool(ws) and not _SPELL.unknown(ws)
+
+
 def fix_label(t):
     """Snap an OCR'd label to the closest well-spelled Mastercam label ('flumber of cuts:' → 'Number of cuts:')."""
     import difflib
@@ -194,6 +301,8 @@ def fix_label(t):
     tail = ':' if t[-1] in ':;' else ''
     core = re.sub(r'[;:.]+$', '', t).strip()
     cands = [l.rstrip(':') for l in known_labels()]
+    if core in cands and english(core):  # read right: a real label, even if its words are not in our texts ('Contain:')
+        return core + tail
     best = [(quality(c), difflib.SequenceMatcher(None, core.lower(), c.lower()).ratio(), c) for c in difflib.get_close_matches(core, cands, n=6, cutoff=0.8)]
     best = [b for b in best if abs(len(b[2]) - len(core)) <= 4]
     if best:
@@ -208,6 +317,7 @@ def fix_label(t):
 TEXTFIX = {'0)': '(0)', '(0': '(0)', 'Roughing Too!': 'Roughing Tool', 'Ext': 'Exit', 'ext': 'Exit', 'Cyde': 'Cycle', 'Cyde:': 'Cycle:', 'On fafailure only': 'On failure only', 'Revers': 'Reverse direction of last pass',
            'Eature 1 Zone 1-TOP': None, 'Ie}': None, 'Ie': None, 'Mf': None, 'Cdl': None, 'Fo': '%', 'fo': '%', 'Yo': '%', 'yo': '%', 'Lo': None, 'Clir': None,
            'cw': 'CW', 'Cw': 'CW', 'ccw': 'CCW', 'Ccw': 'CCW', 'cCW': 'CCW',
+           'Finishi': 'Finishing', '2 depth': 'Z depth',
            'Igram': None, 'Ney': None, 'Stal': None, 'nb': None, 'rer': None}
 
 
@@ -230,10 +340,30 @@ VALFIX = {'nb': 'Climb', 'rer': 'Never', 'Ney': 'Never', '9395': '5395', '2870.2
 
 
 GREY_COMBOS = {'None (ignore stock)', '5 axis', '4 axis', '3 axis'}
+# the 3D pages: values OCR reads wrong, and greyed drop-downs detection takes for buttons
+VALFIX3 = {'One Viay': 'One Way', 'One way': 'One Way', '$0.0': '90.0', 'Indude flats': 'Include flats'}
+GREY_COMBOS3 = {'Vertical', 'Horizontal', 'None', 'Include flats', 'Use as computed', 'Machine Entire Pass'}
+
+
+# (capture: [(tick box corner, area it greys out when ticked)]) — the inverse of the usual "ticked = on"
+_LEADS = [((895, 118), (998, 148, 125, 147)), ((895, 329), (998, 358, 125, 147))]
+INVERSE = {'hst3d_linking': _LEADS, 'hst3d_finish-linking': _LEADS}
+
+
+# picture drop-downs (a picture of the choice instead of words) kept as pictures but explained: by the label on their
+# row, or by capture and corner → (field, label index in dialog-fields.js)
+PICFIELD = {
+    'Tip compensation': ('m3-tipcomp', 0),
+    ('hst3d_linking', 638, 176): ('m3-retract-type', 0), ('hst3d_finish-linking', 638, 176): ('m3-retract-type', 0),
+    ('hst3d_finish-linking', 638, 441): ('m3-transition', 1),
+    ('hst3d_linking', 966, 530): ('m3-fitting', 9), ('hst3d_finish-linking', 966, 530): ('m3-fitting', 9),
+    ('hst3d_first-last', 958, 532): ('m3-fitting', 9),
+}
 
 
 # label snapping that went to the wrong known label on one toolpath: (toolpath, snapped) → right
-AFTER = {('model-chamfer', 'Bottom of list'): 'Bottom offset'}
+AFTER = {('model-chamfer', 'Bottom of list'): 'Bottom offset',
+         ('hst3d_arc-filter', 'Tolerance'): 'tolerance'}  # (or capture, snapped): the column heads 'Cut / tolerance'
 
 
 def clean_texts(det):
@@ -370,7 +500,7 @@ def to_items(det, raw, rawkey, pslug):
     for d in det:
         if d['k'] == 't' and not re.match(r'\d-Drill parameter #\d+$', d['text']):
             d['text'] = fix_label(d['text'])
-            d['text'] = AFTER.get((rawkey.split('_')[0], d['text']), d['text'])
+            d['text'] = AFTER.get((rawkey, d['text']), AFTER.get((rawkey.split('_')[0], d['text']), d['text']))
         elif d['k'] == 'bt' and d.get('val'):
             d['val'] = fix_label(d['val'])
             if d['w'] <= 60 and not re.search(r'[A-Za-z]{3}', d['val']):
@@ -403,15 +533,25 @@ def to_items(det, raw, rawkey, pslug):
     # greyed ones included (OCR reads their icons as letters)
     counts = [d for d in det if d['k'] == 't' and re.fullmatch(r'\(\d\)', d['text'])]
     cyf = lambda d: d['y'] + d['h'] / 2
-    colx = {}
-    for c in counts:
-        for b in det:
-            if b['k'] in ('ib', 'bt') and abs(cyf(b) - cyf(c)) <= 9 and 0 < b['x'] - c['x'] < 110 and b['w'] <= 40:
-                colx.setdefault(b['x'], (b['w'], b['h']))
-    xs = sorted(colx)
-    xs = [x for i, x in enumerate(xs) if i == 0 or x - xs[i - 1] > 6]
-    if len(counts) >= 2 and xs:
-        for c in counts:
+    # (button offsets are taken per column of counts: 3D Toolpath Control has one count beside Boundary chains and
+    # three more in the right-hand column, whose buttons must not land on the left one's rows)
+    clusters = []
+    for c in sorted(counts, key=lambda c: c['x']):
+        if clusters and c['x'] - clusters[-1][-1]['x'] <= 12:
+            clusters[-1].append(c)
+        else:
+            clusters.append([c])
+    for cl in clusters:
+        colx = {}
+        for c in cl:
+            for b in det:
+                if b['k'] in ('ib', 'bt') and abs(cyf(b) - cyf(c)) <= 9 and 0 < b['x'] - c['x'] < 110 and b['w'] <= 40:
+                    colx.setdefault(b['x'], (b['w'], b['h']))
+        xs = sorted(colx)
+        xs = [x for i, x in enumerate(xs) if i == 0 or x - xs[i - 1] > 6]
+        if len(cl) < 2 or not xs:
+            continue
+        for c in cl:
             for x in xs:
                 w, h = 27, 27
                 y = round(cyf(c) - h / 2)
@@ -419,8 +559,9 @@ def to_items(det, raw, rawkey, pslug):
                     continue
                 det = [d for d in det if not (d['k'] in ('t', 'im', 'bt', 'ib') and x - 3 <= d['x'] + d['w'] / 2 <= x + w + 3 and y - 3 <= cyf(d) <= y + h + 3)]
                 det.append({'k': 'ib', 'x': x, 'y': y, 'w': w, 'h': h})
-            if c['text'] == '(9)':
-                c['text'] = '(0)'  # no region list here holds nine
+    for c in counts if len(counts) >= 2 else []:
+        if c['text'] == '(9)':
+            c['text'] = '(0)'  # no region list here holds nine
     seen_ib = set()
     keep = []
     for d in det:
@@ -432,7 +573,7 @@ def to_items(det, raw, rawkey, pslug):
     det = keep
     # the "%" between a percentage box and a distance box: OCR reads it as 'Lo', 'Fo', 'Yo'…
     bxs = [d for d in det if d['k'] in ('ed', 'box')]
-    for t in [d for d in det if d['k'] == 't' and len(d['text']) <= 2]:
+    for t in [d for d in det if d['k'] == 't' and len(d['text']) <= 2 and d['text'] != '=']:
         cy = t['y'] + t['h'] / 2
         l = [b for b in bxs if abs(b['y'] + b['h'] / 2 - cy) <= 6 and 0 <= t['x'] - (b['x'] + b['w']) <= 14]
         r = [b for b in bxs if abs(b['y'] + b['h'] / 2 - cy) <= 6 and 0 <= b['x'] - (t['x'] + t['w']) <= 16]
@@ -486,9 +627,18 @@ def to_items(det, raw, rawkey, pslug):
             d['w'] = mates[len(mates) // 2]
         if d.get('val'):
             d['val'] = re.sub(r'(\d)[,.] ?(\d)', r'\1.\2', d['val'])
+    three = rawkey.split('_')[0] in THREE_D
     for d in det:
         if d['k'] in ('ed', 'box') and d.get('val'):
             d['val'] = VALFIX.get(d['val'], d['val'])
+        if three and d['k'] in ('ed', 'box', 'bt') and d.get('val'):
+            # the scaled-down 3D panels: a greyed drop-down's chevron reads as 'Vv' / 'W' after its value
+            m = re.match(r'^(.*?\S)\s+(?:[VvW]{1,2}|[vV]\s?[vV])$', d['val'])
+            if m and re.search(r'[A-Za-z]{3}|^\dD$', m.group(1)):
+                d['val'] = m.group(1); d['arrow'] = True; d['k'] = 'box'; d['dis'] = True; d['grey'] = True
+            d['val'] = VALFIX3.get(d['val'], d['val'])
+            if d['k'] == 'bt' and d['val'] in GREY_COMBOS3:
+                d['grey'] = True
 
     # a grey box with black figures is a read-only result (Max calculated finish step), not a greyed field
     _L = Image.open(os.path.join(raw, rawkey + '.jpg')).convert('L')
@@ -613,6 +763,19 @@ def to_items(det, raw, rawkey, pslug):
                 break
         else:
             groups.append({'fr': fr, 'm': [r]})
+    # a column of option buttons with a heading line between them is several groups
+    # (3D Toolpath Control: "Strategy:", "Contain:", "Compensate to:" in one frame)
+    heads = [t for t in det if t['k'] == 't']
+    split = []
+    for gr in groups:
+        ms = sorted(gr['m'], key=lambda q: q['y'])
+        cur = [ms[0]]
+        for a, b in zip(ms, ms[1:]):
+            if abs(a['x'] - b['x']) <= 4 and any(a['x'] - 30 <= t['x'] <= a['x'] + 2 and a['y'] + 6 < t['y'] < b['y'] - 4 for t in heads):
+                split.append({'fr': gr['fr'], 'm': cur}); cur = []
+            cur.append(b)
+        split.append({'fr': gr['fr'], 'm': cur})
+    groups = split
     # a lone option button: join another lone one in its column (labels above them: Top offset / Bottom offset);
     # still alone after that, it is a ticked square the corner test misread
     for gr in [g for g in groups if len(g['m']) == 1]:
@@ -677,13 +840,22 @@ def to_items(det, raw, rawkey, pslug):
             if b['k'] in ('ed', 'box') and not b.get('dep') and isgrey(b) and abs(center(b)[1] - center(t)[1]) <= 6 and 0 < b['x'] - t['x'] < 330:
                 b['dep'] = list(t['dep'])
 
+    # controls a tick box greys out when it is ticked ("Same lead in and out" → the Lead Out column)
+    for (cx, cy), (rx, ry, rw, rh) in INVERSE.get(rawkey, []):
+        cb = next(c for c in det if c['k'] == 'cb' and abs(c['x'] - cx) <= 3 and abs(c['y'] - cy) <= 3)
+        for d in det:
+            if d['k'] in ('ed', 'box', 'bt', 'ib', 'cb', 'rb') and rx <= center(d)[0] <= rx + rw and ry <= center(d)[1] <= ry + rh:
+                d['dep'].append('!' + cb['id'])
+
     # pictures and lists: cut from the capture
     os.makedirs(IMG, exist_ok=True)
     cap = Image.open(os.path.join(raw, rawkey + '.jpg')).convert('RGB')
     pics = 0
     out = []
 
-    def emit(tup, o):
+    def emit(tup, o, d=None):
+        if d and d.get('f'):  # a field set by hand in PATCH (the hotspot under it belongs to something else)
+            o['f'], o['li'] = d['f'], d.get('li')
         o = {k: v for k, v in o.items() if v not in (None, False, [], '') or k == 'cb'}
         out.append([tup, o])
 
@@ -694,7 +866,8 @@ def to_items(det, raw, rawkey, pslug):
         o = {}
         if dep:
             o['d'] = dep
-        off = any(not next((c for c in det if c.get('id') == x), {}).get('on') for x in dep)
+        val = lambda x: bool(next((c for c in det if c.get('id') == x.lstrip('!')), {}).get('on'))
+        off = any(val(x) if x.startswith('!') else not val(x) for x in dep)
         if dis and not off:
             o['dis'] = True
         if ink and off:
@@ -721,7 +894,7 @@ def to_items(det, raw, rawkey, pslug):
             o['id'] = d['id']
             if k == 'rb':
                 o['g'] = d['g']
-            emit([k, d['x'], d['y'], d['label'], bool(d.get('on'))], o)
+            emit([k, d['x'], d['y'], d['label'], bool(d.get('on'))], o, d)
         elif k in ('ed', 'box'):
             # a grey value read as its own line inside the box means the box is greyed
             grey_in = any(t.get('dis') and t['x'] >= d['x'] - 2 and t['x'] + t['w'] <= d['x'] + d['w'] + 2 and d['y'] <= t['y'] + t['h'] / 2 <= d['y'] + d['h'] for t in texts)
@@ -734,8 +907,8 @@ def to_items(det, raw, rawkey, pslug):
                 o['id'] = d['id']; o['opts'] = [[d.get('val', ''), slug(d.get('val', '')) or 'v']]
                 emit(['co', d['x'], d['y'], d['w'], d['h'], ''], o)
             else:
-                emit(['ed', d['x'], d['y'], d['w'], d['h'], d.get('val', '')], o)
-        elif k == 'bt' and d.get('val') in GREY_COMBOS:
+                emit(['ed', d['x'], d['y'], d['w'], d['h'], d.get('val', '')], o, d)
+        elif k == 'bt' and (d.get('val') in GREY_COMBOS or (rawkey.split('_')[0] in THREE_D and d.get('val') in GREY_COMBOS3)):
             # a greyed drop-down: no arrow drawn, so detection took it for a button
             o = rule(d, True); n['o'] += 1
             o['id'] = f"{pslug}-o{n['o']}x"; o['opts'] = [[d['val'], slug(d['val'])]]
@@ -752,7 +925,16 @@ def to_items(det, raw, rawkey, pslug):
             pics += 1
             name = f'{pslug}-{pics}'
             cap.crop((d['x'], d['y'], d['x'] + d['w'], d['y'] + d['h'])).save(os.path.join(IMG, name + '.webp'), quality=90, method=6)
-            emit(['im', d['x'], d['y'], d['w'], d['h'], f'img/mc2025/live/g/{name}.webp'], rule(d, False))
+            o = rule(d, False)
+            pf = PICFIELD.get((rawkey, d['x'], d['y']))
+            lab = ''
+            if 28 <= d['h'] <= 48 and 80 <= d['w'] <= 160:
+                lab = next((t['text'] for t in sorted(texts, key=lambda t: -t['x']) if abs(t['y'] + t['h'] / 2 - (d['y'] + d['h'] / 2)) <= 12 and t['x'] < d['x']), '')
+                pf = pf or PICFIELD.get(lab)
+            if pf:  # a picture drop-down: the picture stays, clicking it explains the field
+                o['f'], o['li'] = pf
+                o['label'] = re.sub(r'[:;.]+$', '', lab) or None
+            emit(['im', d['x'], d['y'], d['w'], d['h'], f'img/mc2025/live/g/{name}.webp'], o)
     state = {}
     for c in det:
         if c['k'] == 'cb':
@@ -825,7 +1007,7 @@ def frame(raw, rawkey):
 def main():
     raw = sys.argv[1]
     want = set(sys.argv[2:])
-    data = node_json("{ dialogs: d.DIALOGS.filter((x) => x.kind === 'tree' && x.op && m.productOf(m.opById[x.op]) === 'mill-2d'), variants: d.VARIANTS, names: Object.fromEntries(m.operations.map((o) => [o.id, o.name])) }")
+    data = node_json("{ dialogs: d.DIALOGS.filter((x) => x.kind === 'tree' && x.op && ['mill-2d', 'mill-3d'].includes(m.productOf(m.opById[x.op]))).map((x) => ({ ...x, product: m.productOf(m.opById[x.op]) })), variants: d.VARIANTS, names: Object.fromEntries(m.operations.map((o) => [o.id, o.name])) }")
     pages, ops = {}, {}
     for dl in data['dialogs']:
         op = dl['op']
@@ -835,6 +1017,7 @@ def main():
         for label, key, depth in dl['tree']:
             if not key or '(window)' in label or '(panel)' in label or '›' in label:
                 continue
+            label = re.sub(r' \(as on [^)]*\)$', '', label)  # the tree says what Mastercam says
             if key not in HAND and key not in pages:
                 variants = data['variants'].get(key)
                 if variants:
@@ -921,6 +1104,8 @@ def main():
         fr = frame(raw, typ.replace('/', '_')) if typ else None
         if fr and op in TITLES:
             fr['title'] = TITLES[op]
+        if fr and dl.get('product') == 'mill-3d':  # the frame was borrowed from a 2D window (compose3d.py)
+            fr['title'] = '3D High Speed Toolpath - ' + re.sub(r' \(3D\)$', '', dl['name'])
         ops[op] = {'name': data['names'].get(op, op), 'raw': first, 'tree': tree, 'start': start, **(fr or {}),
                    'open': [r['k'] for r in tree if r.get('kids')]}
     js = ['// Generated by scripts/live/build_specs.py from the Mastercam 2025 captures — do not edit by hand;',
@@ -928,7 +1113,7 @@ def main():
           'export const GEN_PAGES = ' + json.dumps(pages, separators=(',', ':')) + ';']
     open(os.path.join(ROOT, 'js', 'data', 'live', 'gen-pages.js'), 'w').write('\n'.join(js) + '\n')
     open(os.path.join(ROOT, 'js', 'data', 'live', 'gen-ops.js'), 'w').write(
-        '// Generated by scripts/live/build_specs.py — the 2D Mill windows (tree, start page); frames come from frame.py.\n'
+        '// Generated by scripts/live/build_specs.py — the 2D and 3D Mill windows (tree, start page, title, Quick View).\n'
         'export const GEN_OPS = ' + json.dumps(ops, indent=1) + ';\n')
     print(len(pages), 'pages,', len(ops), 'windows')
 
