@@ -16,7 +16,7 @@ Versions follow `MAJOR.MINOR.PATCH`: a new product area or app platform is a maj
 - Assemblies in 3D use the colours of their picture: your part in metal, the mating parts in blue, see-through where they cover it.
 - The 3D viewer page (section, edit model) is rebuilt in the site's design, with dark mode, and draws only when something moves.
 - How to select: the panel and the graphics area follow the site's design in both themes.
-- Screenshots: all 247 redone at twice the resolution, cleaned and sharpened. The CAD ribbons are no longer grey. A user name in one title bar was removed.
+- Screenshots: all 289 redone at twice the resolution, cleaned and sharpened. The CAD ribbons are no longer grey. A user name in one title bar was removed.
 - Classic windows (engrave, FBM, wireframe, classic surface): pages on the left, window in the middle, explanation on the right. Fields light up as you point, and "Mark every field" shows them all.
 - 24 drawing jobs got their picture.
 
