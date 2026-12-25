@@ -56,7 +56,7 @@ js/data/index.js        versions, products, operation list, what's new, roadmap
 scripts/check-data.mjs  content checks (ids, links, visuals)
 scripts/build-sw.mjs    regenerates the offline file list in sw.js
 vendor/                 three.js (r170)
-fonts/                  Barlow, Barlow Condensed, JetBrains Mono (OFL)
+fonts/                  Inter, JetBrains Mono, Selawik (OFL)
 ```
 
 ## Adding content

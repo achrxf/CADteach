@@ -54,10 +54,10 @@ for (const p of parts) {
   if (!img(`parts/${p.id}.dxf`)) err(`practice ${p.id}: parts/${p.id}.dxf missing (run node scripts/build-parts.mjs)`);
 }
 {
-  const { stepParts } = await import('../js/data/step-parts.js');
-  const { PRACTICE_TOTAL } = await import('../js/data/counts.js');
-  const n = stepParts.length + parts.filter((p) => p.level === 'single').length;
-  if (n !== PRACTICE_TOTAL) err(`js/data/counts.js: PRACTICE_TOTAL is ${PRACTICE_TOTAL}, the parts add up to ${n}`);
+  // the light index the home page, library and menus read must match the full data
+  const { execFileSync } = await import('node:child_process');
+  try { execFileSync(process.execPath, [new URL('./build-lite.mjs', import.meta.url).pathname, '--check'], { stdio: 'pipe' }); }
+  catch (e) { err(String(e.stderr).trim() || 'build-lite.mjs failed'); }
 }
 let cadCmds = 0;
 for (const t of cadTabs) {

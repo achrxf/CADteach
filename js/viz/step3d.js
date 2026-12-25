@@ -25,6 +25,8 @@ async function loadMesh(part) {
   return p;
 }
 
+// the part in the colour of its own metal
+const METAL = { brass: 0xd9b25c, copper: 0xd98a63, ti: 0xb5aca4, 'ti-sta': 0xb5aca4, inconel: 0xb8b0a4, invar: 0xbdb8b0, 'tool-steel': 0xaeb4bd, 'hard-45': 0x9aa1ab, 'hard-55': 0x8f96a1, 'steel-alloy': 0xa9afb7, plastic: 0xe6e6e2 };
 export async function mountStep(el, part, opts = {}) {
   T = await three();
   const { pos, idx } = await loadMesh(part);
@@ -42,7 +44,7 @@ export async function mountStep(el, part, opts = {}) {
   const clip = new T.Plane(new T.Vector3(0, 0, -1), 1e6);
   const base = { side: T.DoubleSide, clippingPlanes: [clip], polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 };
   // part: machined metal; selected faces: feed blue; hovered: amber (both glow a little)
-  const mats = [st.materials.metal(0xc9d0d8, base), st.materials.satin(0x0071e3, { ...base, emissive: 0x0071e3, emissiveIntensity: 0.35 }), st.materials.satin(0xff9f0a, { ...base, emissive: 0xff9f0a, emissiveIntensity: 0.3 })];
+  const mats = [st.materials.metal(METAL[opts.mat] || 0xc9d0d8, base), st.materials.satin(0x0071e3, { ...base, emissive: 0x0071e3, emissiveIntensity: 0.35 }), st.materials.satin(0xff9f0a, { ...base, emissive: 0xff9f0a, emissiveIntensity: 0.3 })];
 
   const geo = new T.BufferGeometry();
   geo.setAttribute('position', new T.BufferAttribute(pos, 3));

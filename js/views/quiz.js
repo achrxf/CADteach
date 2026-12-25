@@ -4,6 +4,7 @@ import { nm } from '../i18n.js';
 import { opById, operations, opsIn, groups } from '../data/index.js';
 import { opIcons } from '../icons.js';
 import { saveScore, bestScore } from './progress.js';
+import { lnav } from './opnav.js';
 import { symptoms } from '../data/reference.js';
 import { parts } from '../data/practice.js';
 
@@ -99,30 +100,18 @@ export function render(r) {
   if (!op) {
     return {
       title: 'Test yourself',
-      html: html`<h1 class="page-title">Test yourself</h1><p class="lede">Pick a toolpath, get eight questions: trouble at the machine, which toolpath for which job, what the fields really do. Nobody’s watching, and your best score stays on this device.</p>
-        ${(() => {
-          const ops = opsIn(store.get('version', '2025'));
-          const done = ops.filter((o) => bestScore(o.id)).length, perfect = ops.filter((o) => { const b = bestScore(o.id); return b && b.score === b.of; }).length;
-          const ring = (k) => { const c = 2 * Math.PI * 15; return raw(`<svg class="q-ring" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" class="q-ring-bg"/>${k > 0 ? `<circle cx="18" cy="18" r="15" class="q-ring-fg" stroke-dasharray="${(c * k).toFixed(1)} ${c.toFixed(1)}"/>` : ''}</svg>`); };
-          return html`<div class="q-sum">
-            <div><b data-count>${done}</b><span>of ${ops.length} toolpaths tried</span></div>
-            <div><b data-count>${perfect}</b><span>perfect scores</span></div>
-            <div class="q-sum-bar"><i style="width:${(done / ops.length) * 100}%"></i></div>
-          </div>
-          ${groups.filter((g) => ops.some((o) => o.group === g.id)).map((g) => html`<h2 class="section-title">${nm(g)}</h2>
-            <div class="quiz-pick">${ops.filter((o) => o.group === g.id).map((o) => { const b = bestScore(o.id); const k = b ? b.score / b.of : 0; return html`<a href="#/quiz/${o.id}" data-group="${o.group}" class="${b && b.score === b.of ? 'perfect' : ''}">
-              <span class="q-ic">${raw(opIcons[o.id] || '')}</span>
-              <span class="q-t"><strong>${nm(o)}</strong>${b ? html`<small>Best ${b.score}/${b.of}${b.score === b.of ? ' · perfect' : ''}</small>` : html`<small>Not tried yet · 8 questions</small>`}</span>
-              <span class="q-score">${ring(k)}<em>${b ? Math.round(k * 100) + '%' : '–'}</em></span>
-            </a>`; })}</div>`)}`;
-        })()}`,
+      html: (() => {
+        const ops = opsIn(store.get('version', '2025')), done = ops.filter((o) => bestScore(o.id)).length;
+        return html`<header class="phead"><h1>Test yourself</h1><p>Eight questions per toolpath: trouble at the machine, which toolpath for which job, what the fields really do. ${done ? `You have tried ${done} of ${ops.length}.` : 'Nobody’s watching, and your best score stays on this device.'}</p></header>
+          ${groups.filter((g) => ops.some((o) => o.group === g.id)).map((g) => html`<section class="lv"><h2>${nm(g)}</h2>
+            <ul class="plist qlist">${ops.filter((o) => o.group === g.id).map((o) => { const b = bestScore(o.id); return html`<li><a href="#/quiz/${o.id}">${nm(o)}${b ? html`<span class="${b.score === b.of ? 'full' : ''}">${b.score} of ${b.of}</span>` : ''}</a></li>`; })}</ul></section>`)}`;
+      })(),
     };
   }
   return {
     title: `Test yourself — ${op.name}`,
-    html: html`<div class="crumbs"><a href="#/op/${op.id}">${nm(op)}</a> › Test yourself</div>
-      <section class="machine quiz" data-group="${op.group}">
-        <div class="machine-bar"><span class="lamp" aria-hidden="true"></span><span>Test yourself</span><span class="machine-bar-r" data-qcount></span></div>
+    html: html`${lnav(op.id, 'quiz')}
+      <section class="quiz"><h1 class="visually-hidden">${nm(op)} quiz</h1><p class="quiz-count" data-qcount></p>
         <div class="quiz-body" data-quiz aria-live="polite"></div>
       </section>`,
     mount(root) {
@@ -183,7 +172,7 @@ export function render(r) {
             <div>
               <h1 class="quiz-q">${msg}</h1>
               <p class="muted">${better && prev ? `New best (was ${prev.score}/${prev.of}).` : prev ? `Your best is ${Math.max(prev.score, score)}/${of}.` : 'Your score is saved on this device.'}</p>
-              <div class="quiz-nav"><button class="btn btn-cycle" type="button" data-again><span class="cycle-dot" aria-hidden="true"></span>Try again</button><a class="btn ghost" href="#/op/${op.id}">Back to ${nm(op)}</a></div>
+              <div class="quiz-nav"><button class="btn" type="button" data-again>Try again</button><a class="btn ghost" href="#/op/${op.id}">Back to ${nm(op)}</a></div>
             </div>
           </div>
           ${missed.length ? html`<h2 class="quiz-missed-title">Review what you missed</h2><ul class="quiz-missed">${missed.map((q) => q.it ? html`<li><a href="#/op/${op.id}/${q.it.pg.id}/${q.it.p.id}">${q.it.p.name}</a> <span class="muted">· ${q.it.pg.name}</span></li>` : html`<li><a href="${q.href}">${q.hrefLabel}</a> <span class="muted">· choosing the toolpath</span></li>`)}</ul>` : ''}`);

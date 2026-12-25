@@ -1,137 +1,133 @@
+// Home: one picture, one machining sequence you drive with the scroll wheel, then the doors into the app.
+// Loads only the light index (lite.js) and images: no 3D, no guide data.
 import { html, raw, store } from '../util.js';
-import { t, nm } from '../i18n.js';
-import { opIcons, ui } from '../icons.js';
-import { operations as allOps, groups, opsIn } from '../data/index.js';
-import { symptoms } from '../data/reference.js';
-import { droHtml, droTicker } from './machine.js';
-import { opProgress, totals, bestScore, ring } from './progress.js';
-import { PRACTICE_TOTAL } from '../data/counts.js';
-
-const firstSentence = (s) => (s.match(/^.*?[.!?](\s|$)/) || [s])[0].trim();
+import { nm } from '../i18n.js';
+import { ui } from '../icons.js';
+import { opsIn, COUNTS, problems } from '../data/lite.js';
 
 // one card style for every "go somewhere" link in the app
-export const xCard = (href, icon, title, text, group = '') => html`<a class="x-card" href="${href}" ${group ? raw(`data-group="${group}"`) : ''}>
+export const xCard = (href, icon, title, text) => html`<a class="x-card" href="${href}">
   <span class="x-ic">${raw(icon)}</span><span class="x-t"><b>${title}</b><span>${text}</span></span><span class="x-go" aria-hidden="true">${raw(ui.chev)}</span></a>`;
+
+const FRAMES = 60, LAST = 55; // frame LAST = the finished part; the rest only turns it
+const frame = (i) => `img/home/seq/f${String(i).padStart(2, '0')}.webp`;
+// where each operation ends on the timeline (0..1), same shares as scripts/render/hero_geo.py
+const STEPS = [
+  { to: 0.13, op: 'facing', name: 'Facing', text: 'Clean up the top. This flat is your Z0 for everything that follows.' },
+  { to: 0.40, op: 'dynamic-mill', name: 'Dynamic Mill', text: 'Rough the outside. Light stepover, full flute, steady load.' },
+  { to: 0.73, op: 'pocket', name: 'Pocket', text: 'Clear the inside in two levels and leave the island standing.' },
+  { to: 0.82, op: 'helix-bore', name: 'Helix Bore', text: 'Open the bore from solid. The end mill spirals down, no drill needed.' },
+  { to: 0.90, op: 'drill', name: 'Drill', text: 'Two holes, straight through. The cycle decides how the chips get out.' },
+  { to: 1.0, op: 'contour', name: 'Contour', text: 'Finish the walls in one pass, all the way down.' },
+];
 
 export function render() {
   const version = store.get('version', '2025');
-  const operations = opsIn(version);
-  const paramCount = new Set(operations.flatMap((o) => o.pages.flatMap((p) => p.params))).size;
-  const recent = store.get('recent', []).map((id) => operations.find((o) => o.id === id)).filter(Boolean).slice(0, 4);
-  const tot = totals();
-  const path = ['facing', 'dynamic-mill', 'contour', 'pocket', 'drill'].map((id) => operations.find((o) => o.id === id));
-  const pathWhy = { facing: 'Clean up the top', 'dynamic-mill': 'Rough out the bulk', contour: 'Finish the walls', pocket: 'Clear the pockets', drill: 'Drill the holes' };
+  const ops = opsIn(version);
+  const recent = store.get('recent', []).map((id) => ops.find((o) => o.id === id)).filter(Boolean).slice(0, 4);
+  const pick = ['chatter', 'step', 'gouge', 'undersize', 'break'].map((w) => problems.find((p) => (p.id + ' ' + p.name).toLowerCase().includes(w))).filter(Boolean);
+  const list = [...new Set([...pick, ...problems])].slice(0, 5);
   return {
     title: '',
     html: html`
-      <section class="machine hero">
-        <div class="machine-bar">
-          <span class="lamp" aria-hidden="true"></span>
-          <span>Mastercam ${version}</span><span>2D &amp; 3D Mill</span>
-          <span class="machine-bar-r">${tot.seen ? `${tot.seen} of ${tot.total} pages explored` : 'Ready when you are'}</span>
-        </div>
-        <div class="machine-body">
-          <div class="hero-text">
-            <h1>Every Mastercam field, explained like you’re at the machine.</h1>
-            <p class="lede">Open a toolpath, click through its Mastercam window, and see what each field does to the part. Values for aluminium, steel and titanium, and the mistakes that end with a scrapped part and a long chat with the shift lead.</p>
-            <div class="actions">
-              <a class="btn btn-cycle" href="#/op/contour"><span class="cycle-dot" aria-hidden="true"></span>Cycle start: Contour</a>
-              <button class="btn ghost" type="button" data-search>${t('search')} <kbd>/</kbd></button>
-            </div>
-            <dl class="counters">
-              <div><dt>Toolpaths in ${version}</dt><dd>${operations.length}</dd></div>
-              <div><dt>Fields explained</dt><dd>${paramCount}</dd></div>
-              <div><dt>Shop problems</dt><dd>${symptoms.length}</dd></div>
-            </dl>
-          </div>
-          <div class="screen">
-            <div class="hero-stage" id="hero-stage" aria-label="3D preview of a contour toolpath around a part">
-              <div class="stage-legend"><span><i></i>feed</span><span><i class="rapid"></i>rapid</span></div>
-              <div class="stage-hint">${matchMedia('(pointer: coarse)').matches ? 'Two fingers to rotate' : 'Drag to rotate'}</div>
-            </div>
-            ${droHtml('contour')}
-          </div>
+      <section class="hh">
+        <h1>Know what every field does.</h1>
+        <p>Mastercam’s toolpaths, explained in their own windows by someone who runs them.</p>
+        <div class="hh-act"><a class="btn big" href="#/toolpaths">Browse toolpaths</a><button class="btn big ghost" type="button" data-search>Search</button></div>
+        ${recent.length ? html`<p class="hh-recent">Continue with ${recent.map((o, i) => html`${i ? ', ' : ''}<a href="#/op/${o.id}">${nm(o)}</a>`)}</p>` : ''}
+        <img class="hh-pic" src="img/home/hero.webp" srcset="img/home/hero-900.webp 900w, img/home/hero.webp 1800w" sizes="(max-width: 833px) 130vw, 1200px" width="1800" height="1000" alt="An end mill clearing the pocket of an aluminium part, its path drawn in blue" fetchpriority="high">
+      </section>
+
+      <section class="seq" aria-label="One part, six toolpaths">
+        <div class="seq-pin">
+          <div class="seq-head"><h2>One part. Six toolpaths.</h2></div>
+          <canvas class="seq-cv" width="1040" height="650" role="img" aria-label="A block of aluminium being machined into a finished part"></canvas>
+          <ol class="seq-steps">${STEPS.map((s, i) => html`<li data-i="${i}" class="${i ? '' : 'on'}"><a href="#/op/${s.op}"><b>${s.name}</b><span>${s.text}</span></a></li>`)}</ol>
+          <div class="seq-prog" aria-hidden="true"><i></i></div>
         </div>
       </section>
 
-      <div class="x-grid doors-x">
-        ${xCard('#/op/contour', ui.learn, 'Learn the toolpaths', `All ${operations.length}, page by page like the real dialog`, 'standard')}
-        ${xCard('#/practice', ui.part, 'Practice parts', `${PRACTICE_TOTAL} real parts to program, from a bottle opener to a turbine disc`, 'dynamic')}
-        ${xCard('#/tooling', ui.endmill, 'All things tools', 'Every tool type, field by field, with standards and cutting data', 'holes')}
-        ${xCard('#/cad', ui.book, 'Design (CAD)', 'Every ribbon tab, and your first part drawn from nothing', 'surface')}
-      </div>
-
-      ${recent.length
-        ? html`<h2 class="section-title">Continue</h2>
-          <div class="strip">${recent.map((o) => html`<a href="#/op/${o.id}" data-group="${o.group}"><h3>${nm(o)}</h3><p>${o.summary}</p></a>`)}</div>`
-        : ''}
-
-      <section class="first-part" aria-labelledby="fp-title">
-        <div class="fp-head">
-          <h2 class="section-title" id="fp-title">Never programmed a part? Start here</h2>
-          <p>Face, rough, finish, pocket, drill: the five toolpaths you’d run on a plate, in the order you’d run them.</p>
+      <section class="bento">
+        <h2>Everything on the way from the model to the machine.</h2>
+        <div class="bento-grid">
+          <a class="bt bt-w2 bt-win" href="#/op/pocket/window">
+            <div><h3>The window you already know.</h3><p>${COUNTS.fields} settings, explained where they sit. Open the drop-downs, tick the boxes, point at anything.</p></div>
+            <img src="img/home/window.webp" alt="The Pocket window of Mastercam 2025, rebuilt in the browser" width="1400" height="900" loading="lazy">
+          </a>
+          <a class="bt bt-sel" href="#/op/contour/select">
+            <div><h3>Pick it right the first time.</h3><p>Practise the selection, chain by chain. A wrong pick tells you why.</p></div>
+            <img src="img/home/select.webp" alt="A chain being picked on a part" width="800" height="700" loading="lazy">
+          </a>
+          <a class="bt bt-feeds" href="#/tools/feeds/ti/10/4/8/24.5/88/0.04/hem/endmill/12000">
+            <div><h3>Speeds and feeds, with reasons.</h3><p>Material, tool, machine. You get every stage of the job and why each number is what it is.</p></div>
+            <dl><div><dt>Ø10, 4 flutes, TA6V, dynamic roughing</dt></div><div class="n"><dt>Spindle</dt><dd data-n="n">2,801</dd><dt>rpm</dt></div><div class="n"><dt>Feed</dt><dd data-n="F">826</dd><dt>mm/min</dt></div></dl>
+          </a>
+          <a class="bt bt-w2 bt-parts" href="#/practice">
+            <div><h3>${COUNTS.parts} parts to program.</h3><p>From a bottle opener to a turbine disc. Take the STEP, program it, then look at our plan.</p></div>
+            <div class="bt-row">${['part13', 'part24', 'part137', 'part36'].map((id) => html`<img src="img/parts/${id}.webp" alt="" width="640" height="480" loading="lazy">`)}</div>
+          </a>
+          <div class="bt bt-w2 bt-fix">
+            <div><h3>Something wrong at the machine?</h3><p>Start from what you see. Every cause leads to the field that fixes it.</p></div>
+            <ul>${list.map((p) => html`<li><a href="#/fix/${p.id}">${p.name}${raw(ui.chev)}</a></li>`)}<li><a href="#/fix">All ${COUNTS.problems} problems${raw(ui.chev)}</a></li></ul>
+          </div>
+          <a class="bt bt-tool" href="#/tooling">
+            <div><h3>Know your tools.</h3><p>Every tool type, field by field, with holders, inserts and coatings.</p></div>
+            <img src="img/home/tools.webp" alt="Four cutting tools: end mill, ball mill, drill and face mill" width="800" height="700" loading="lazy">
+          </a>
         </div>
-        <ol class="fp-route">
-          ${path.map((o, i) => {
-            const pr = opProgress(o);
-            return html`<li data-group="${o.group}" class="${pr.seen ? 'is-started' : ''} ${pr.f === 1 ? 'is-done' : ''}">
-              <a href="#/op/${o.id}">
-                <span class="fp-node" aria-hidden="true">${raw(opIcons[o.id] || '')}</span>
-                <span class="fp-op">Op ${i + 1}</span>
-                <strong>${nm(o)}</strong>
-                <span class="fp-why">${pathWhy[o.id]}</span>
-                <span class="fp-state">${pr.f === 1 ? 'All pages opened' : pr.seen ? `${pr.seen} of ${pr.total} pages` : 'Not started'}</span>
-              </a>
-            </li>`;
-          })}
-        </ol>
-      </section>
-
-      <h2 class="section-title">Every toolpath in Mastercam ${version}</h2>
-      ${allOps.length > operations.length ? html`<p class="muted v-filter-note">${allOps.length - operations.length} toolpath${allOps.length - operations.length > 1 ? 's' : ''} hidden: not in ${version} (${allOps.filter((o) => !operations.includes(o)).map((o) => o.name).join(', ')}). Pick another version at the top to see them.</p>` : ''}
-      <div class="op-groups">
-        ${groups.filter((g) => operations.some((o) => o.group === g.id)).map(
-          (g) => html`<section class="op-group" data-group="${g.id}">
-            <h2><span class="group-chip" aria-hidden="true"></span>${nm(g)}</h2>
-            <p>${g.blurb}</p>
-            <div class="op-grid">
-              ${operations.filter((o) => o.group === g.id).map((o) => {
-                const pr = opProgress(o);
-                const best = bestScore(o.id);
-                return html`<a class="op-tile" href="#/op/${o.id}" data-group="${o.group}">
-                  <span class="op-icon">${raw(ring(pr.f))}${raw(opIcons[o.id] || '')}</span>
-                  <h3>${nm(o)}</h3>
-                  <p>${firstSentence(o.summary)}</p>
-                  ${pr.seen || best ? html`<span class="tile-meta">${pr.seen ? `${pr.seen}/${pr.total} pages` : ''}${best ? html`<span class="quiz-badge ${best.score === best.of ? 'perfect' : ''}">Quiz ${best.score}/${best.of}</span>` : ''}</span>` : ''}
-                </a>`;
-              })}
-            </div>
-          </section>`,
-        )}
-      </div>
-
-      <h2 class="section-title">On the machine</h2>
-      <div class="x-grid">
-        ${xCard('#/fix', ui.fix, t('fix'), 'Chatter, marks, oversize walls, broken tools: find the field behind it.')}
-        ${xCard('#/tools/feeds', ui.calc, t('feeds'), 'RPM, feed and chip thinning for dynamic stepovers, with the engagement drawn live.')}
-        ${xCard('#/tools/gcode', ui.gcode, t('gcode'), 'Paste a Fanuc or Haas program, read it line by line.')}
-        ${xCard('#/quiz', ui.check, 'Test yourself', 'Eight questions per toolpath. Your best score stays on this device.')}
-        ${xCard('#/glossary', ui.book, t('glossary'), 'English and French shop terms side by side, with drawings you can play with.')}
-        ${xCard('#/versions', ui.versions, 'Versions 2018–2026', 'What changed in each release, and what is different in yours.')}
-      </div>
-    `,
+      </section>`,
     mount(root) {
-      const stage = root.querySelector('#hero-stage');
-      let dispose = () => {};
-      let cancelled = false;
-      // the 3D hero starts once the page has painted and the browser is idle
-      const idle = (f) => (window.requestIdleCallback ? requestIdleCallback(f, { timeout: 900 }) : setTimeout(f, 200));
-      new Promise((res) => idle(res))
-        .then(() => (cancelled ? Promise.reject(new Error('left')) : import('../viz/preview3d.js')))
-        .then((m) => m.mountPreview(stage, 'contour', { onTick: droTicker(root, 'contour') }))
-        .then((d) => { if (cancelled) d(); else dispose = d; })
-        .catch((e) => { if (!cancelled) stage.innerHTML = '<p class="empty">3D preview needs WebGL.</p>'; });
-      return () => { cancelled = true; dispose(); };
+      const seq = root.querySelector('.seq'), cv = root.querySelector('.seq-cv'), ctx = cv.getContext('2d');
+      const steps = [...root.querySelectorAll('.seq-steps li')], bar = root.querySelector('.seq-prog i');
+      const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      // frames arrive as files (blobs), are decoded off the main thread, and only the ones near the scroll stay decoded
+      const blobs = new Array(FRAMES), bmps = new Map(), busy = new Set(), KEEP = 20;
+      let want = 0, shown = -1, tick = 0, live = true, phase = 0;
+      const fade = ctx.createLinearGradient(0, 0, 0, 130); fade.addColorStop(0, '#000'); fade.addColorStop(1, 'transparent');
+      const draw = () => {
+        tick = 0;
+        if (!live || !bmps.size) return;
+        const k = [...bmps.keys()].reduce((m, i) => (Math.abs(i - want) < Math.abs(m - want) ? i : m));
+        if (k === shown) return;
+        shown = k;
+        ctx.clearRect(0, 0, cv.width, cv.height);
+        ctx.drawImage(bmps.get(k), 0, 0, cv.width, cv.height);
+        ctx.globalCompositeOperation = 'destination-out'; // the holder fades out instead of ending at the picture's edge
+        ctx.fillStyle = fade; ctx.fillRect(0, 0, cv.width, 130);
+        ctx.globalCompositeOperation = 'source-over';
+      };
+      const ask = () => { tick ||= requestAnimationFrame(draw); };
+      const decode = async (i) => {
+        if (!blobs[i] || bmps.has(i) || busy.has(i)) return;
+        busy.add(i);
+        const bm = await createImageBitmap(blobs[i]).catch(() => null);
+        busy.delete(i);
+        if (!bm) return;
+        if (!live) { bm.close(); return; }
+        bmps.set(i, bm);
+        if (bmps.size > KEEP) { const far = [...bmps.keys()].reduce((m, x) => (Math.abs(x - want) > Math.abs(m - want) ? x : m)); if (far !== shown) { bmps.get(far).close(); bmps.delete(far); } }
+        ask();
+      };
+      const near = () => { for (let d = 0; d <= 6; d++) { decode(want + d); decode(want - d); } if (!blobs[want]) { const c = want - (want % 4); decode(c); decode(c + 4); } ask(); };
+      const fetchAll = async (list) => { const q = [...list]; await Promise.all(Array.from({ length: 5 }, async () => { while (live && q.length) { const i = q.shift(); if (blobs[i]) continue; try { const r = await fetch(frame(i)); if (r.ok) blobs[i] = await r.blob(); } catch { /* offline: the frames that arrived still play */ } if (Math.abs(i - want) < 7) near(); } })); };
+      const all = [...Array(FRAMES).keys()];
+      const setStep = (t) => { const i = Math.min(STEPS.findIndex((s) => t < s.to) + 1 || STEPS.length, STEPS.length) - 1; steps.forEach((li, k) => li.classList.toggle('on', k === i)); };
+      const onScroll = () => {
+        const b = seq.getBoundingClientRect(), run = b.height - innerHeight;
+        if (b.bottom < -200) return;
+        // the first scroll brings every 4th frame; the rest come when the part is on screen
+        if (phase === 0 && scrollY > 0) { phase = 1; fetchAll([0, ...all.filter((i) => i % 4 === 0), LAST]); }
+        if (phase === 1 && b.top < innerHeight * 0.4) { phase = 2; fetchAll([...all].sort((x, y) => Math.abs(x - want) - Math.abs(y - want))); }
+        if (b.top > innerHeight) return;
+        const f = Math.max(0, Math.min(1, -b.top / run));
+        want = Math.round(f * (FRAMES - 1));
+        setStep(Math.min(1, want / LAST));
+        bar.style.transform = `scaleX(${f.toFixed(3)})`;
+        near();
+      };
+      if (still) { seq.classList.add('still'); want = FRAMES - 1; fetchAll([want]); steps.forEach((li) => li.classList.add('on')); }
+      else { addEventListener('scroll', onScroll, { passive: true }); onScroll(); }
+      return () => { live = false; removeEventListener('scroll', onScroll); bmps.forEach((x) => x.close()); bmps.clear(); };
     },
   };
 }

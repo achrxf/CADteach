@@ -1,6 +1,6 @@
 // What the visitor has explored and how they did on the quizzes (this browser only).
 import { store } from '../util.js';
-import { operations } from '../data/index.js';
+import { ops as operations } from '../data/lite.js';
 
 export const markVisited = (opId, pageId) => {
   const v = store.get('visited', {});

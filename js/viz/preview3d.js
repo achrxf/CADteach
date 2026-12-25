@@ -804,7 +804,7 @@ function workZero(T, st) {
 // the 3D Mill toolpaths (mould core and dome), built from the same helpers
 Object.assign(scenes, scenes3d({ builder, hfTip, heightField, mesh, rrPoints, STOCK, SAFE }));
 
-export async function mountPreview(el, kind, { autoRotate = true, onTick = null } = {}) {
+export async function mountPreview(el, kind, { autoRotate = true, onTick = null, clean = false } = {}) {
   await load();
   const T = THREE;
   const make = scenes[kind] || scenes.contour;
@@ -838,7 +838,7 @@ export async function mountPreview(el, kind, { autoRotate = true, onTick = null 
   // the raw block as a thin outline, so you can see what has gone
   const eg = new T.EdgesGeometry(new T.BoxGeometry(STOCK.x, STOCK.y, STOCK.z)); eg.translate(cx, cy, STOCK.z / 2);
   scene.add(new T.LineSegments(eg, mats.stockEdge));
-  const wcs = workZero(T, st); wcs.position.set(cx, cy, STOCK.z); scene.add(wcs);
+  const wcs = workZero(T, st); wcs.position.set(cx, cy, STOCK.z); wcs.visible = !clean; scene.add(wcs);
   const chips = createChips(T, { size: Math.max(1.1, sc.toolR * 0.22) });
   scene.add(chips.points);
   const cutKind = sc.cut || 'flat', drawKind = sc.draw || cutKind;
@@ -1014,8 +1014,10 @@ export async function mountPreview(el, kind, { autoRotate = true, onTick = null 
   if (playing) run();
   else { clock = total; place(total, 0); st.invalidate(); } // reduced motion: show the finished part, ready to play
 
-  return () => {
+  const dispose = () => {
     if (bar) { bar.removeEventListener('pointerdown', onDown); bar.removeEventListener('pointermove', onMove); bar.removeEventListener('pointerup', onUp); bar.removeEventListener('pointercancel', onUp); }
     ctl.remove(); chips.dispose(); st.dispose();
   };
+  dispose.still = (fr) => { playing = false; seek(fr); sync(); st.invalidate(); }; // one frame of the cycle (library pictures)
+  return dispose;
 }

@@ -2,6 +2,33 @@
 
 Versions follow `MAJOR.MINOR.PATCH`: a new product area or app platform is a major version, new toolpaths or tools are minor, fixes and content corrections are patches.
 
+## 3.0.0 — 2026-12-24
+
+A new site around the same guide.
+
+**Look**
+- One typeface, one blue, white tiles on light grey (black in dark mode). The coloured trims, lamps, dot grid, outlines, cursor spotlights and count-ups are gone.
+- Every practice part has a photo-like picture in its own metal (aluminium, tool steel, titanium, brass, copper…) instead of a line drawing. The 3D view on the job page uses the metal's colour too.
+- Every toolpath has a picture: a frame of its own backplot.
+- New home page: one machining sequence, from raw block to finished part, that you drive by scrolling. Each step links to the toolpath doing the cut.
+
+**Finding things**
+- The side menu is gone. A slim top bar has Toolpaths, Practice, Speeds & feeds, Cutting tools, Fix a problem and More. Toolpaths opens one panel with all 46 by name, 2D and 3D side by side, plus the ones you opened last.
+- New Toolpaths page: pictures, a name filter, and "What are you cutting?", which names the toolpath to start with, the alternatives, and why.
+- Every toolpath has the same four places in a bar that stays on screen: Overview, How to select, Mastercam window, Quiz.
+- New overview: the backplot, when to use it, when not to, what to pick, every page of the window, parts to practise on, and the shop problems it can cause.
+- Practice parts: Shop jobs or One toolpath at a time, 2D or 3D, and "parts that use this toolpath".
+- Phone: Toolpaths, Practice, Search, Fix and More at the bottom. More is one short list.
+
+**Speed**
+- Pages open from this device's copy. A release now downloads only the files that changed (it used to fetch all 1,495 again), then offers an Update button instead of reloading under you.
+- Home, the toolpath list and the overviews read a small index (79 KB) instead of the whole guide. The home page has no 3D at all.
+- A job page loads its own drawing, not all 129.
+- About → Keep everything on this device: the whole site offline.
+
+**Removed**
+- The Product picker (both products are always in the menu), the page meter, the coloured problem buttons, the Tools page (its links are under More), the version list and old roadmap on About, seven font files and about 340 unused style rules.
+
 ## 2.7.0 — 2026-12-15
 
 - **Faster everywhere.** Pages now load only what they show: the home page went from about 4 MB to 1.7 MB, Fix a problem, Glossary, Quiz and the tool pages to about 1 MB. The search index loads the first time you search. The 3D hero and the backplots start once the page has painted, and only when they are on screen.

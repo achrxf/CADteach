@@ -1,4 +1,4 @@
-// All things tools: #/tooling (hub), #/tooling/<tool id> (one page per tool type, built live),
+// Cutting tools: #/tooling (hub), #/tooling/<tool id> (one page per tool type, built live),
 // #/tooling/<reference id> (build, threads, screws, fits, holders, inserts, materials, data, rules).
 import { html, raw, store, esc } from '../util.js';
 import { nm } from '../i18n.js';
@@ -37,7 +37,7 @@ export function render(r) {
   if (!id) return hub();
   if (toolById[id]) return toolPage(toolById[id]);
   if (refById[id]) return REF_VIEWS[id]();
-  return { title: 'Not found', html: html`<p class="empty">Nothing here. <a href="#/tooling">All things tools</a></p>` };
+  return { title: 'Not found', html: html`<p class="empty">Nothing here. <a href="#/tooling">Cutting tools</a></p>` };
 }
 
 // ---------------------------------------------------------------------------
@@ -54,11 +54,11 @@ const refIcon = (k) => {
 
 function hub() {
   return {
-    title: 'All things tools',
+    title: 'Cutting tools',
     html: html`
       <section class="tl-hero">
         <div>
-          <h1 class="page-title">All things tools</h1>
+          <h1 class="page-title">Cutting tools</h1>
           <p class="lede">Every tool you build in Mastercam: what each field means, standard sizes, the numbers to cut with, and the tables you keep taped to the machine. Pick a tool, type your sizes, and copy what goes in each box.</p>
           <div class="tl-steps">
             <a href="#/tooling/build"><b>1</b><span>Select tool type</span></a>
@@ -102,9 +102,9 @@ function toolPage(t) {
   const i = toolTypes.indexOf(t), prev = toolTypes[i - 1], next = toolTypes[i + 1];
   const grp = toolGroups.find((g) => g.id === t.group);
   return {
-    title: `${t.name} — All things tools`,
+    title: `${t.name} — Cutting tools`,
     html: html`
-      <div class="crumbs"><a href="#/tooling">All things tools</a> › ${grp.name}</div>
+      <div class="crumbs"><a href="#/tooling">Cutting tools</a> › ${grp.name}</div>
       <header class="tl-head">
         <h1 class="page-title">${t.name}</h1>
         <p class="tl-names"><span class="tag">Mastercam: ${t.mc}</span> <span class="tag soft">FR: ${t.fr}</span></p>
@@ -165,7 +165,7 @@ function toolPage(t) {
       </div>
 
       <nav class="pager sp-pager">
-        ${prev ? html`<a href="#/tooling/${prev.id}"><small>‹ Previous</small>${prev.name}</a>` : html`<a href="#/tooling"><small>‹ Back</small>All things tools</a>`}
+        ${prev ? html`<a href="#/tooling/${prev.id}"><small>‹ Previous</small>${prev.name}</a>` : html`<a href="#/tooling"><small>‹ Back</small>Cutting tools</a>`}
         ${next ? html`<a href="#/tooling/${next.id}" class="nx"><small>Next ›</small>${next.name}</a>` : html`<a href="#/tooling/build" class="nx"><small>Next ›</small>Build a tool in Mastercam</a>`}
       </nav>`,
     mount(root) {
@@ -272,11 +272,11 @@ function cutting(t, v, p) {
 
 // ---------------------------------------------------------------------------
 // Reference pages
-const refHead = (id, lede) => html`<div class="crumbs"><a href="#/tooling">All things tools</a> › <a href="#/tooling#shelf">Reference shelf</a></div>
+const refHead = (id, lede) => html`<div class="crumbs"><a href="#/tooling">Cutting tools</a> › <a href="#/tooling#shelf">Reference shelf</a></div>
   <h1 class="page-title">${refById[id].name}</h1><p class="lede">${lede}</p>`;
 const refPager = (id) => {
   const i = REFS.findIndex((r) => r.id === id), prev = REFS[i - 1], next = REFS[i + 1];
-  return html`<nav class="pager sp-pager">${prev ? html`<a href="#/tooling/${prev.id}"><small>‹ Previous</small>${prev.name}</a>` : html`<a href="#/tooling"><small>‹ Back</small>All things tools</a>`}${next ? html`<a href="#/tooling/${next.id}" class="nx"><small>Next ›</small>${next.name}</a>` : html`<a href="#/tooling" class="nx"><small>Back ›</small>All things tools</a>`}</nav>`;
+  return html`<nav class="pager sp-pager">${prev ? html`<a href="#/tooling/${prev.id}"><small>‹ Previous</small>${prev.name}</a>` : html`<a href="#/tooling"><small>‹ Back</small>Cutting tools</a>`}${next ? html`<a href="#/tooling/${next.id}" class="nx"><small>Next ›</small>${next.name}</a>` : html`<a href="#/tooling" class="nx"><small>Back ›</small>Cutting tools</a>`}</nav>`;
 };
 const seg = (name, opts, cur) => html`<div class="seg" role="group" aria-label="${name}">${opts.map(([v, l]) => html`<button type="button" data-${name}="${v}" aria-pressed="${String(String(v) === String(cur))}">${l}</button>`)}</div>`;
 
@@ -628,8 +628,8 @@ function decodeInsert(code) {
 
 // search index entries
 export const toolingSearch = () => [
-  { kind: 'All things tools', title: 'All things tools', alt: 'Outils coupants', text: 'tool library mastercam define tool geometry standards holders inserts coatings', href: '#/tooling', w: 2.5 },
+  { kind: 'Cutting tools', title: 'Cutting tools', alt: 'Outils coupants', text: 'tool library mastercam define tool geometry standards holders inserts coatings', href: '#/tooling', w: 2.5 },
   ...toolTypes.map((t) => ({ kind: 'Tool type', title: t.name, alt: t.fr, text: [t.mc, t.what, ...t.tips, ...t.std].join(' '), snip: t.what, href: `#/tooling/${t.id}`, w: 2.4 })),
-  ...REFS.map((r) => ({ kind: 'All things tools', title: r.name, alt: '', text: r.blurb, snip: r.blurb, href: `#/tooling/${r.id}`, w: 2.2 })),
+  ...REFS.map((r) => ({ kind: 'Cutting tools', title: r.name, alt: '', text: r.blurb, snip: r.blurb, href: `#/tooling/${r.id}`, w: 2.2 })),
 ];
 void esc;

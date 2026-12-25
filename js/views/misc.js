@@ -1,15 +1,44 @@
 import { mountViz } from '../viz/param-viz.js';
 import { html, raw, store, toast } from '../util.js';
 import { t, nm } from '../i18n.js';
+import { ui } from '../icons.js';
 import { glossary } from '../data/reference.js';
-import { operations, versions, whatsNew, roadmap, opById } from '../data/index.js';
+import { operations, whatsNew, roadmap, opById } from '../data/index.js';
 
 export function render(r) {
   const top = r.parts[0];
   if (top === 'glossary') return glossaryView();
   if (top === 'saved') return saved();
   if (top === 'about') return about();
+  if (top === 'more') return morePage();
   return { title: 'Not found', html: html`<h1 class="page-title">Nothing at this address</h1><p>The link may be old. <a href="#/">Back to all the toolpaths</a></p>` };
+}
+
+// Everything that is not a toolpath or a part, as one short list (the phone's More tab, and #/tools)
+export function morePage() {
+  const row = (href, icon, name, text) => html`<li><a href="${href}"><span class="ic">${raw(icon)}</span><span><b>${name}</b><small>${text}</small></span>${raw(ui.chev)}</a></li>`;
+  const big = store.get('bigText', false);
+  return {
+    title: 'More',
+    html: html`<header class="phead"><h1>More</h1></header>
+      <div class="lists">
+      <section><h2>At the machine</h2><ul class="rows">
+        ${row('#/tools/feeds', ui.calc, 'Speeds & feeds', 'Every stage of a job, with the numbers to type and why')}
+        ${row('#/tooling', ui.endmill, 'Cutting tools', 'Every tool type, field by field, holders, inserts, coatings')}
+        ${row('#/fix', ui.fix, 'Fix a problem', 'From what you see to the field that causes it')}
+        ${row('#/tools/gcode', ui.gcode, 'G-code explainer', 'Paste a program, read it line by line')}</ul></section>
+      <section><h2>Learn</h2><ul class="rows">
+        ${row('#/cad', ui.part, 'Design (CAD)', 'Every ribbon tab, and your first part drawn from nothing')}
+        ${row('#/quiz', ui.check, 'Test yourself', 'Eight questions per toolpath')}
+        ${row('#/glossary', ui.book, 'Glossary', 'Shop words in English and French')}
+        ${row('#/dialogs', ui.dialog, 'Mastercam windows', 'Every window, every field')}
+        ${row('#/versions', ui.versions, 'Versions 2018 to 2026', 'What changed in each one, and what yours has')}</ul></section>
+      <section><h2>Yours</h2><ul class="rows">
+        ${row('#/saved', ui.saved, 'Saved', 'Your bookmarks and notes')}
+        <li><button type="button" data-text-size aria-pressed="${big}"><span class="ic txt">Aa</span><span><b>Larger text</b><small>Scale up everything on the page</small></span><i class="tgl" aria-hidden="true"></i></button></li>
+        ${row('#/about', ui.learn, 'About CADteach', 'What it covers, what changed, how to get it on your phone')}</ul></section>
+      </div>`,
+  };
 }
 
 function glossaryView() {
@@ -156,12 +185,26 @@ function about() {
       <p>All toolpaths were checked by the author. Separately, <b>you</b> have marked ${done} of ${pages.length} pages as checked on your own machine with the button at the bottom of each page.</p>
       <p class="muted" style="font-size:var(--t-sm);max-width:70ch">Every window under Mastercam windows was captured from Mastercam 2025 (Mill Default MM template) and its field names read off the capture; the 2D Mill toolpaths are rebuilt live from those captures. Process Hole and Coons have no capture yet: uncertain field names there say “name to check”. Explanations are our own words, not copied from the Mastercam help. Field names and defaults can differ slightly between versions — when a page matches your install, mark it as checked. Typical values are starting points for carbide in a rigid setup; the tool maker’s data always wins.</p>
 
-      <h2 class="section-title">Versions</h2>
-      <ul class="timeline">${versions.map((v) => html`<li><span class="v">${v.id}</span><span>${v.name} — ${v.status === 'content' ? 'content available' : 'planned'}</span></li>`)}</ul>
+      <h2 class="section-title">Use it without internet</h2>
+      <p>Everything you open is kept on this device and opens again offline. To have it all, pictures, parts and drawings included, get the full copy (about <span data-off-size>50</span> MB).</p>
+      <p><button class="btn ghost" type="button" data-offline>Keep everything on this device</button> <span class="muted" data-off-say role="status"></span></p>
 
-      <h2 class="section-title">Roadmap</h2>
-      <ul class="timeline">${roadmap.map((x) => html`<li><span class="v">${x.v}</span><span>${x.text}</span></li>`)}</ul>
+      <h2 class="section-title">Next</h2>
+      <ul>${roadmap.map((x) => html`<li>${x}</li>`)}</ul>
 
       <p class="muted" style="font-size:var(--t-sm);margin-top:28px">Mastercam is a trademark of CNC Software, LLC. CADteach is an independent learning resource and is not affiliated with or endorsed by CNC Software.</p>`,
+    mount(root) {
+      const say = root.querySelector('[data-off-say]'), btn = root.querySelector('[data-offline]');
+      const sw = navigator.serviceWorker;
+      if (!sw?.controller) { btn.disabled = true; say.textContent = 'Available once the site is installed or reloaded over https.'; return () => {}; }
+      const on = (e) => {
+        if (e.data?.type === 'size') root.querySelector('[data-off-size]').textContent = Math.max(1, Math.round(e.data.bytes / 1e6));
+        if (e.data?.type === 'progress') { say.textContent = e.data.done < e.data.total ? `${e.data.done} of ${e.data.total} files` : e.data.failed ? `Done, but ${e.data.failed} files did not arrive. Try again.` : 'All here. You can go offline.'; btn.disabled = e.data.done < e.data.total; }
+      };
+      sw.addEventListener('message', on);
+      sw.controller.postMessage({ type: 'size' });
+      btn.addEventListener('click', () => { btn.disabled = true; sw.controller.postMessage({ type: 'all' }); });
+      return () => sw.removeEventListener('message', on);
+    },
   };
 }

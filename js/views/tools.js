@@ -3,28 +3,12 @@ import { t } from '../i18n.js';
 import { ui } from '../icons.js';
 import { gcodes, words } from '../data/reference.js';
 import { feeds } from './feeds.js';
-import { xCard } from './home.js';
 
-export function render(r) {
+export async function render(r) {
   const which = r.parts[1];
   if (which === 'feeds') return feeds(r.parts[2], r.parts.slice(3));
   if (which === 'gcode') return gcode(r);
-  return {
-    title: t('tools'),
-    html: html`<h1 class="page-title">${t('tools')}</h1>
-      <p class="lede">The sums you do between the CAM station and the machine, done for you.</p>
-      <div class="x-grid" style="margin-top:22px">
-        ${xCard('#/tools/feeds', ui.calc, t('feeds'), 'Every stage of a job, roughing to finishing and holes, with the numbers to type into Mastercam and why each one.')}
-        ${xCard('#/tooling', ui.endmill, 'All things tools', 'Every Mastercam tool type, field by field, with standards, holders, inserts and cutting data.')}
-        ${xCard('#/tools/gcode', ui.gcode, t('gcode'), 'Paste posted code and read what every line does, with warnings for risky blocks.')}
-        ${xCard('#/fix', ui.fix, t('fix'), 'Symptom, cause, the field that fixes it.')}
-        ${xCard('#/quiz', ui.check, 'Test yourself', 'Quizzes on every toolpath: problems at the machine, picking the toolpath, the fields.')}
-        ${xCard('#/glossary', ui.book, t('glossary'), 'EN / FR shop vocabulary with drawings.')}
-        ${xCard('#/cad', ui.part, 'Design (CAD)', 'Every ribbon tab explained, with the real panels.')}
-        ${xCard('#/versions', ui.versions, 'Versions 2018–2026', 'What changed in each Mastercam release, and what is different in yours.')}
-        ${xCard('#/saved', ui.saved, t('saved'), 'Your bookmarks and notes, with export and import.')}
-      </div>`,
-  };
+  return (await import('./misc.js')).morePage();
 }
 
 

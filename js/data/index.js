@@ -88,8 +88,7 @@ export const whatsNew = {
 };
 
 export const roadmap = [
-  { v: '2.x', text: 'Live windows for Engrave, the wireframe toolpaths and FBM; a report-a-mistake button on every setting; explanations in French' },
-  { v: '2.x', text: 'Multiaxis and Lathe toolpaths, and Mastercam 2026 differences' },
-  { v: '3.0', text: 'Arabic interface, Android/iOS app from the same code (PWA → store)' },
-  { v: 'Later', text: 'Other software: Vericut, CATIA V5 Machining, TopSolid' },
+  'Live windows for Engrave, the wireframe toolpaths and FBM',
+  'Multiaxis and Lathe toolpaths',
+  'Explanations in French, then Arabic',
 ];

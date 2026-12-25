@@ -20,12 +20,11 @@ function overview() {
     title: 'Design (CAD)',
     html: html`
       <section class="machine cad-head" data-group="dynamic">
-        <div class="machine-bar"><span class="lamp" aria-hidden="true"></span><span>Mastercam 2025</span><span>Design</span><span class="machine-bar-r">${nKey} functions explained</span></div>
         <div class="machine-body">
           <div>
             <h1>Draw it before you machine it.</h1>
             <p class="summary">Every ribbon tab of Mastercam’s CAD side: what each button does, when a programmer really reaches for it, and the traps waiting behind it. Wireframe and Transform in detail, the rest at the level you need for 2D work.</p>
-            <div class="head-actions"><a class="btn btn-cycle" href="#/cad/basics"><span class="cycle-dot" aria-hidden="true"></span>Start here: planes, levels, chaining</a><a class="btn ghost" href="#/cad/wireframe">Wireframe</a></div>
+            <div class="head-actions"><a class="btn" href="#/cad/basics">Start here: planes, levels, chaining</a><a class="btn ghost" href="#/cad/wireframe">Wireframe</a></div>
           </div>
           <div class="screen ribbon-screen">${shot('ribbon-wireframe', 'The Wireframe tab of the Mastercam 2025 ribbon', 'shot ribbon-shot')}</div>
         </div>
@@ -92,7 +91,6 @@ export function render(r) {
     html: html`
       <div class="crumbs"><a href="#/cad">Design (CAD)</a> › ${tab.name}</div>
       <section class="machine cad-head" data-group="dynamic">
-        <div class="machine-bar"><span class="lamp" aria-hidden="true"></span><span>${tab.guide ? 'Basics' : 'Ribbon tab'}</span><span class="machine-bar-r">${tab.groups.map((g) => g.name).join(' · ')}</span></div>
         <div class="machine-body ${tab.ribbon ? '' : 'single'}">
           <div><h1>${tab.name}</h1><p class="summary">${tab.intro}</p></div>
           ${tab.ribbon ? html`<div class="screen ribbon-screen">${shot(tab.ribbon, `The ${tab.name} tab of the Mastercam 2025 ribbon`, 'shot ribbon-shot')}<p class="ribbon-cap">The ${tab.name} tab in Mastercam 2025 · tap to enlarge</p></div>` : ''}

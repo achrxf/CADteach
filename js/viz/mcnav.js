@@ -196,9 +196,9 @@ function css() {
 .mcv-bar hr{border:0;border-top:1px solid var(--line,#d2d2d7);margin:2px 4px}
 .mcv-gn{position:absolute;left:10px;bottom:10px;pointer-events:none;z-index:3;display:flex;align-items:flex-end;gap:6px}
 .mcv-gn svg{overflow:visible}
-.mcv-gn b{font:600 11px/1 "Barlow",system-ui,sans-serif;color:var(--ink-2,#424245);background:color-mix(in srgb,var(--surface,#fff) 92%,transparent);border:1px solid var(--hair,rgba(0,0,0,.08));border-radius:999px;padding:4px 8px;letter-spacing:.01em}
+.mcv-gn b{font:600 11px/1 var(--f-body,system-ui);color:var(--ink-2,#424245);background:color-mix(in srgb,var(--surface,#fff) 92%,transparent);border:1px solid var(--hair,rgba(0,0,0,.08));border-radius:999px;padding:4px 8px;letter-spacing:.01em}
 .mcv-gn b:empty{display:none}
-.mcv-help{position:absolute;right:50px;top:50%;transform:translateY(-50%);background:var(--surface,#fff);border:1px solid var(--hair,rgba(0,0,0,.08));border-radius:12px;padding:10px 12px;font:12px/1.55 "Barlow",system-ui,sans-serif;color:var(--ink,#1d1d1f);z-index:5;width:260px;box-shadow:0 18px 40px -16px rgba(0,0,0,.35);animation:mcv-in .35s cubic-bezier(.2,.9,.25,1)}
+.mcv-help{position:absolute;right:50px;top:50%;transform:translateY(-50%);background:var(--surface,#fff);border:1px solid var(--hair,rgba(0,0,0,.08));border-radius:12px;padding:10px 12px;font:12px/1.55 var(--f-body,system-ui);color:var(--ink,#1d1d1f);z-index:5;width:260px;box-shadow:0 18px 40px -16px rgba(0,0,0,.35);animation:mcv-in .35s cubic-bezier(.2,.9,.25,1)}
 @keyframes mcv-in{from{opacity:0;transform:translateY(-50%) scale(.96)}}
 .mcv-help b{display:block;margin-bottom:3px}
 .mcv-help kbd{font:11px ui-monospace,monospace;background:var(--sunken,#f2f2f5);border:1px solid var(--line,#d2d2d7);border-radius:4px;padding:0 4px}

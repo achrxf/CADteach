@@ -3,7 +3,8 @@
 import { stepParts } from '../data/step-parts.js';
 import { plan as stepPlan } from './stepparts.js';
 import { models3d, opsInText } from '../data/practice3d.js';
-import { stepTops } from '../data/step-tops.js';
+const tops = {};
+const loadTop = async (id) => (tops[id] ||= await (await fetch(`js/data/tops/${id}.json`)).json());
 import { partContext } from '../data/part-context.js';
 import { cutData } from '../data/cutting.js';
 import { html, raw, store, toast } from '../util.js';
@@ -98,43 +99,17 @@ const modelSize = (p) => modelOf(p.n).size.replace(/ \(.*\)/, '');
 const modelFile = (p) => `Practice_${p.n}_${p.name.replace(/[^A-Za-z0-9]+/g, '_')}.step`;
 // top view with the feature letters, in the same style as the other drawings
 function modelDrawing(p, { small = false } = {}) {
-  const t = stepTops[p.id], m = modelOf(p.n);
+  const t = tops[p.id], m = modelOf(p.n);
   const [x, y, w, h] = t.vb, pad = Math.max(w, h) * (small ? 0.04 : 0.06), u = Math.max(w, h) / 120;
   const cx = x + w / 2, cy = -(y + h / 2);
   const tags = small ? '' : m.feats.map(([L, fx, fy]) => `<g class="dw-tag" data-f="${L}"><circle cx="${fmt(cx + fx)}" cy="${fmt(-(cy + fy))}" r="${fmt(3.6 * u)}"/><text x="${fmt(cx + fx)}" y="${fmt(-(cy + fy) + 1.4 * u)}" style="font-size:${fmt(3.9 * u)}px">${L}</text></g>`).join('');
   return `<svg class="drawing" viewBox="${fmt(x - pad)} ${fmt(y - pad)} ${fmt(w + 2 * pad)} ${fmt(h + 2 * pad)}" role="img" aria-label="Top view of ${p.name}">${t.c ? `<path class="dw-iso" d="${t.c}" style="stroke-width:${fmt((small ? 0.7 : 0.35) * u)}px"/>` : ''}<path class="dw-geo" d="${t.d}" style="stroke-width:${fmt((small ? 1.1 : 0.55) * u)}px"/>${tags}</svg>`;
 }
-const modelCard = (p) => {
-  const m = modelOf(p.n), ops = modelOps(p);
-  return html`<article class="part-card big" data-group="${groupOf(ops.find((o) => o !== 'facing') || ops[0])}">
-    <span class="part-thumb">${raw(modelDrawing(p, { small: true }))}</span>
-    <span class="part-info">
-      <strong><a class="card-link" href="#/practice/model-${p.n}">${p.name}</a>${p.test ? html` <span class="tier tier-2">test</span>` : ''}</strong>
-      ${p.test ? html`<span class="muted">No hints: you pick the toolpaths</span>` : chips(ops)}
-      <span class="part-meta">${p.mat} · ${modelSize(p)} mm · ${m.feats.length} features${typeof opsOf(p) === 'number' ? ` · ${opsOf(p)} operations` : ''}</span>
-      <span class="card-dl"><a href="parts/user/${p.id}.step" download="${modelFile(p)}">⬇ STEP</a></span>
-    </span>
-  </article>`;
-};
-
-// one card for the small "one toolpath" parts, whichever way they were made
-const singleCard = (p) => p.n ? html`<article class="part-card" data-group="${groupOf(p.op)}">
-    <span class="part-thumb">${raw(modelDrawing(p, { small: true }))}</span>
-    <span class="part-info">
-      <strong><a class="card-link" href="#/practice/model-${p.n}">${p.name}</a> <span class="tier tier-${p.tier || 1}">${p.tier === 2 ? 'harder' : 'first'}</span></strong>
-      <span class="muted">${nm(opById[p.op])}</span>
-      <span class="part-meta">${p.mat} · ${modelSize(p)} mm</span>
-      <span class="card-dl"><a href="parts/user/${p.id}.step" download="${modelFile(p)}">⬇ STEP</a></span>
-    </span>
-  </article>` : html`<article class="part-card" data-group="${groupOf(p.ops[0])}">
-    <span class="part-thumb">${raw(drawing(p, { small: true }))}</span>
-    <span class="part-info">
-      <strong><a class="card-link" href="#/practice/${p.id}">${p.name}</a> <span class="tier tier-${p.tier || 1}">${p.tier === 2 ? 'harder' : 'first'}</span></strong>
-      <span class="muted">${nm(opById[p.ops[0]])}</span>
-      <span class="part-meta">${p.material.split(',')[0]} · ${p.qty || p.brief.qty} pcs · target ${p.brief.cycle} min</span>
-      <span class="card-dl"><a href="parts/${p.id}.dxf" download>⬇ DXF</a><a href="parts/${p.id}.step" download>⬇ STEP</a></span>
-    </span>
-  </article>`;
+// one card for every part: a render of the finished part, its name, what it takes
+const card = (p, sub, href, n) => html`<a class="pp" href="${href}" data-ops="${n.join(' ')}"><span class="pp-pic"><img src="img/parts/${p.id}.webp" alt="" width="640" height="480" loading="lazy" decoding="async"></span><b>${p.name}</b><span>${sub}</span></a>`;
+const modelCard = (p) => { const ops = modelOps(p), n = opsOf(p);
+  return card(p, p.test ? 'Test: you pick the toolpaths' : `${p.mat.replace(/ \(.*\)/, '')}${typeof n === 'number' ? `, ${n} operations` : ''}`, `#/practice/model-${p.n}`, p.test ? [] : ops); };
+const singleCard = (p) => { const o = singleOp(p); return card(p, `${nm(opById[o])}, ${p.tier === 2 ? 'the harder one' : 'the first one'}`, p.n ? `#/practice/model-${p.n}` : `#/practice/${p.id}`, [o]); };
 const singleOp = (p) => (p.n ? p.op : p.ops[0]);
 // operations of a model job: its plan's steps (the counter, the list and the plan agree)
 const opsOf = (p) => { const m = modelOf(p.n); return m ? curatedPlan(p, m)?.length ?? m.ops : undefined; };
@@ -144,32 +119,37 @@ export const singleParts = () => [...parts.filter((p) => p.level === 'single'), 
 
 // 2D or 3D Mill: the practice list follows the Product picked in the sidebar, and has its own switch
 const prodOf = (p) => p.product || (p.level === 'single' ? productOf(opById[singleOp(p)]) : 'mill-2d');
-function list() {
+function list(r) {
   const LV = ['beginner', 'intermediate', 'advanced', 'expert'];
-  const prod = store.get('practiceProduct', store.get('product', 'mill-2d')) === 'mill-3d' ? 'mill-3d' : 'mill-2d';
-  const lvHead = (lv, n) => html`<h3 class="part-group"><span class="level level-${lv}">${levels[lv]}</span><span class="muted" style="font:400 var(--t-sm) var(--f-body)">${n} part${n > 1 ? 's' : ''}</span></h3>`;
-  const singles = singleParts(), order = (o) => opsOrder.indexOf(o);
+  const forOp = opById[r.query.get('op')] ? r.query.get('op') : '';
+  const byOp = (a, b) => opsOrder.indexOf(singleOp(a)) - opsOrder.indexOf(singleOp(b)) || (a.tier || 1) - (b.tier || 1);
+  const jobs = (prod, lv) => shopJobs().filter((p) => p.level === lv && prodOf(p) === prod).sort((a, b) => !!a.test - !!b.test || opsN(a) - opsN(b)); // easiest first, tests last
+  const say = { beginner: 'A few operations, soft metal, tools you already own.', intermediate: 'More setups to think about: islands, bores, threads.', advanced: 'Deep pockets, tight walls, real tolerances.', expert: 'Titanium, Inconel, hardened dies. Plan before you click.' };
+  const body = (prod, kind) => {
+    if (forOp) { // every part that uses one toolpath
+      const j = shopJobs().filter((p) => !p.test && modelOps(p).includes(forOp)), s = singleParts().filter((p) => singleOp(p) === forOp).sort(byOp);
+      return html`<section class="lv"><div class="pp-grid">${s.map(singleCard)}${LV.flatMap((l) => j.filter((p) => p.level === l)).map(modelCard)}</div></section>`;
+    }
+    if (kind === 'singles') return groups.filter((g) => (g.product || 'mill-2d') === prod).map((g) => { const ps = singleParts().filter((p) => groupOf(singleOp(p)) === g.id).sort(byOp);
+      return ps.length ? html`<section class="lv"><h2>${nm(g)}</h2><div class="pp-grid">${ps.map(singleCard)}</div></section>` : ''; });
+    return LV.map((lv) => { const ps = jobs(prod, lv); return ps.length ? html`<section class="lv" id="lv-${lv}"><h2>${levels[lv]}</h2><p>${say[lv]}</p><div class="pp-grid">${ps.map(modelCard)}</div></section>` : ''; });
+  };
+  let prod = store.get('practiceProduct', 'mill-2d') === 'mill-3d' ? 'mill-3d' : 'mill-2d', kind = store.get('practiceKind', 'jobs');
+  const seg = (k, cur, opts) => html`<div class="seg" role="group">${opts.map(([v, l]) => html`<button type="button" data-${raw(k)}="${v}" aria-pressed="${v === cur}">${l}</button>`)}</div>`;
   return {
     title: 'Practice parts',
     html: html`
-      <h1 class="page-title">Practice parts</h1>
-      <p class="lede">Real parts from real things: a bottle opener, a bike chainring, a turbine disc, a race car upright. Grab the STEP, program it in your own Mastercam, then peek at how we’d do it. <a href="#/practice" data-jump="jobs">Shop jobs</a> go from Beginner to Expert; <a href="#/practice" data-jump="singles">one toolpath at a time</a> gives every toolpath its own little test piece.</p>
-      <div class="seg prod-seg" role="group" aria-label="Product"><button type="button" data-prod="mill-2d" aria-pressed="${prod === 'mill-2d'}">2D Mill</button><button type="button" data-prod="mill-3d" aria-pressed="${prod === 'mill-3d'}">3D Mill</button></div>
-      <h2 class="section-title" id="jobs">${prod === 'mill-3d' ? '3D shop jobs' : 'Shop jobs'}</h2>
-      <p class="muted">${prod === 'mill-3d'
-        ? 'Cores, cavities, punches and blades: the work a 3D programmer actually gets. Each one is a solid, a material and a place it goes. Rough it, finish the walls, finish the flats, clean the corners — and pick the tools that can reach.'
-        : 'Each one arrives the way jobs really do: a solid model, a material, a place it has to fit. See where it bolts in, then program it. Start on a bottle opener, finish on a titanium wing fitting. Parts tagged test come with no hints at all.'}</p>
-      ${LV.map((lv) => { const ps = shopJobs().filter((p) => p.level === lv && prodOf(p) === prod).sort((a, b) => !!a.test - !!b.test || opsN(a) - opsN(b)); /* easiest first, tests last */ return ps.length ? html`${lvHead(lv, ps.length)}<div class="part-grid big">${ps.map(modelCard)}</div>` : ''; })}
-      <h2 class="section-title" id="singles">One toolpath at a time</h2>
-      <p class="muted">A small test piece for each ${prod === 'mill-3d' ? '3D ' : ''}toolpath: a first one to learn the settings, a harder one to see where they break.</p>
-      ${groups.filter((g) => (g.product || 'mill-2d') === prod).map((g) => { const ps = singles.filter((p) => groupOf(singleOp(p)) === g.id).sort((a, b) => order(singleOp(a)) - order(singleOp(b)) || (a.tier || 1) - (b.tier || 1)); return ps.length ? html`<h3 class="part-group" data-group="${g.id}"><span class="group-chip"></span>${nm(g)}</h3>
-        <div class="part-grid">${ps.map(singleCard)}</div>` : ''; })}
-    `,
+      <header class="phead"><h1>${forOp ? `Parts that use ${nm(opById[forOp])}` : 'Practice parts'}</h1>
+        <p>${forOp ? html`<a href="#/practice">All practice parts</a>` : 'Real parts from real things. Take the STEP, program it in your own Mastercam, then look at how we’d do it.'}</p></header>
+      ${forOp ? '' : html`<div class="bar">${seg('kind', kind, [['jobs', 'Shop jobs'], ['singles', 'One toolpath at a time']])}${seg('prod', prod, [['mill-2d', '2D Mill'], ['mill-3d', '3D Mill']])}</div>`}
+      <div data-body>${body(prod, kind)}</div>`,
     mount(root) {
       const onClick = (e) => {
-        const pr = e.target.closest('[data-prod]');
-        if (pr) { store.set('practiceProduct', pr.dataset.prod); window.dispatchEvent(new HashChangeEvent('hashchange')); return; }
-        const a = e.target.closest('[data-jump]'); if (a) { e.preventDefault(); root.querySelector('#' + a.dataset.jump)?.scrollIntoView({ behavior: 'smooth' }); }
+        const b = e.target.closest('[data-prod], [data-kind]');
+        if (!b) return;
+        if (b.dataset.prod) { prod = b.dataset.prod; store.set('practiceProduct', prod); } else { kind = b.dataset.kind; store.set('practiceKind', kind); }
+        b.parentElement.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+        root.querySelector('[data-body]').innerHTML = [].concat(body(prod, kind)).join('');
       };
       root.addEventListener('click', onClick);
       return () => root.removeEventListener('click', onClick);
@@ -179,7 +159,7 @@ function list() {
 
 export function render(r) {
   const id = r.parts[1];
-  if (!id) return list();
+  if (!id) return list(r);
   if (/^model-\d+$/.test(id)) return modelPage(+id.slice(6));
   const part = partById[id];
   if (!part) return { title: 'Not found', html: html`<p class="empty">No practice part called “${id}”. <a href="#/practice">All practice parts</a></p>` };
@@ -199,7 +179,6 @@ export function render(r) {
     html: html`
       <div class="crumbs"><a href="#/practice">Practice parts</a> › ${levels[part.level]}</div>
       <section class="machine part-head" data-group="${groupOf(part.ops[0])}">
-        <div class="machine-bar"><span class="lamp" aria-hidden="true"></span><span>Job card</span><span class="machine-bar-r">${levels[part.level]}</span></div>
         <div class="machine-body">
           <div>
             <h1>${part.name}</h1>
@@ -211,7 +190,7 @@ export function render(r) {
               <div><dt>Toolpaths</dt><dd>${new Set(part.ops).size}</dd></div>
             </dl>
             <div class="head-actions" style="margin-top:18px">
-              <a class="btn btn-cycle" href="parts/${part.id}.dxf" download><span class="cycle-dot" aria-hidden="true"></span>Download DXF</a>
+              <a class="btn" href="parts/${part.id}.dxf" download>Download DXF</a>
               <button class="btn ghost" type="button" data-stl>Mesh (STL)</button>
               <a class="btn ghost" href="parts/${part.id}.step" download>3D model (STEP)</a>
               <button class="btn ghost" type="button" data-svg>Drawing (SVG)</button>
@@ -448,9 +427,10 @@ const STD_CHECKS = [
   'Backplot, then Verify (or Vericut) with the real holder: look for gouges and rest material in corners.',
   'Every hole depth, thread and fit from the drawing, not only from the model.',
 ];
-function modelPage(n) {
+async function modelPage(n) {
   const p = stepParts.find((x) => x.n === n), m = modelOf(n);
   if (!p || !m) return { title: 'Not found', html: html`<p class="empty">No practice part ${n}. <a href="#/practice">All practice parts</a></p>` };
+  await loadTop(p.id);
   const ops = modelOps(p), steps = curatedPlan(p, m) || stepPlan(p).map((s) => (s.op === 'facing' ? { ...s, what: `Face the top flat: ${m.stock[3]} mm of stock to take off` } : s)), ctx = partContext[p.n];
   const LVO = ['beginner', 'intermediate', 'advanced', 'expert'];
   const seq = p.level === 'single' ? stepParts.filter((x) => x.level === 'single') : shopJobs().sort((a, b) => LVO.indexOf(a.level) - LVO.indexOf(b.level));
@@ -461,7 +441,6 @@ function modelPage(n) {
     html: html`
       <div class="crumbs"><a href="#/practice">Practice parts</a> › ${p.level === 'single' ? html`<a href="#/practice" data-jump="singles">One toolpath at a time</a> › ${nm(opById[p.op])}` : html`<a href="#/practice" data-jump="jobs">Shop jobs</a> › ${levels[p.level]}`}</div>
       <section class="machine part-head" data-group="${groupOf(ops.find((o) => o !== 'facing') || ops[0])}">
-        <div class="machine-bar"><span class="lamp" aria-hidden="true"></span><span>Job card</span><span class="machine-bar-r">${p.level === 'single' ? `One toolpath · ${p.tier === 2 ? 'harder' : 'first'}` : levels[p.level]}${p.test ? ' · test' : ''}</span></div>
         <div class="machine-body">
           <div>
             <h1>${p.name}</h1>
@@ -473,7 +452,7 @@ function modelPage(n) {
               <div><dt>Operations</dt><dd>${typeof m.ops === 'number' ? steps.length : '?'}</dd></div>
             </dl>
             <div class="head-actions" style="margin-top:18px">
-              <a class="btn btn-cycle" href="parts/user/${p.id}.step" download="${modelFile(p)}"><span class="cycle-dot" aria-hidden="true"></span>Download STEP</a>
+              <a class="btn" href="parts/user/${p.id}.step" download="${modelFile(p)}">Download STEP</a>
               <a class="btn ghost" href="viewer/index.html#part-${n}" target="_blank" rel="noopener">3D viewer: section, edit model ↗</a>
             </div>
           </div>
@@ -546,7 +525,7 @@ function modelPage(n) {
     mount(root) {
       const stage = root.querySelector('#part-stage');
       let viewer = null, cancelled = false;
-      import('../viz/step3d.js').then((mod) => mod.mountStep(stage, p, {})).then((v) => { if (cancelled) v.dispose(); else viewer = v; })
+      import('../viz/step3d.js').then((mod) => mod.mountStep(stage, p, { mat: matIdOf(p) })).then((v) => { if (cancelled) v.dispose(); else viewer = v; })
         .catch(() => { stage.innerHTML = '<p class="empty">3D preview needs WebGL.</p>'; });
       const light = (fid) => { root.querySelectorAll('[data-f].hl').forEach((e) => e.classList.remove('hl')); if (fid) root.querySelectorAll(`[data-f="${CSS.escape(fid)}"]`).forEach((e) => e.classList.add('hl')); };
       const over = (e) => { const f = e.target.closest('[data-f]'); if (f) light(f.dataset.f); };
@@ -555,7 +534,7 @@ function modelPage(n) {
       root.querySelector('.feat-table')?.addEventListener('focusin', over);
       const onClick = (e) => {
         if (e.target.closest('[data-home]')) viewer?.view('iso');
-        const a = e.target.closest('[data-jump]'); if (a) { e.preventDefault(); location.hash = '#/practice'; setTimeout(() => document.getElementById(a.dataset.jump)?.scrollIntoView(), 150); }
+        const a = e.target.closest('[data-jump]'); if (a) store.set('practiceKind', a.dataset.jump);
       };
       const onInput = (e) => {
         if (e.target.matches('[data-show="stock"]')) viewer?.stock(e.target.checked);

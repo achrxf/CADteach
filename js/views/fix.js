@@ -26,9 +26,8 @@ const linkLabel = ([o, pg, pa]) => {
 
 function detail(sym) {
   if (!sym) return html`<div class="fx-empty"><p><b>Pick a problem</b> on the left.</p><p class="muted">The causes come in the order we’d check them at the machine, each one linked to the field that fixes it.</p></div>`;
-  const A = areaOf(sym.area);
-  return html`<article class="fx-detail" style="--a:${A.col}" aria-live="polite">
-    <header><span class="fx-ic">${raw(A.icon)}</span><div><span class="fx-area">${sym.area}</span><h2>${nm(sym)}</h2></div></header>
+  return html`<article class="fx-detail" aria-live="polite">
+    <header><h2>${nm(sym)}</h2></header>
     <p class="muted fx-how">Check these in order: the first is the most common.</p>
     <ol class="fx-causes">${sym.causes.map((c, i) => html`<li>
       <span class="fx-n">${i + 1}</span>
@@ -46,17 +45,15 @@ export function render(r) {
   return {
     title: t('fix'),
     html: html`
-      <h1 class="page-title">${t('fix')}</h1>
-      <p class="lede">Chatter on the wall, a step on the floor, a tool that keeps snapping? Start from what you see on the part or hear at the machine; every cause points to the exact field to change.</p>
-      <div class="fx-areas" role="group" aria-label="Filter by area">
-        <button type="button" class="fx-area-btn" data-area="" aria-pressed="${String(!area)}" style="--a:var(--ink)"><span class="fx-ic">${raw(s('<path d="M4 6h16M4 12h16M4 18h16"/>'))}</span><b>All problems</b><small>${symptoms.length}</small></button>
-        ${areas.map((a) => html`<button type="button" class="fx-area-btn" data-area="${a}" aria-pressed="${String(a === area)}" style="--a:${AREAS[a].col}"><span class="fx-ic">${raw(AREAS[a].icon)}</span><b>${a}</b><small>${symptoms.filter((x) => x.area === a).length}</small></button>`)}
+      <header class="phead"><h1>${t('fix')}</h1><p>Start from what you see on the part or hear at the machine. Every cause points to the field to change.</p></header>
+      <div class="chipset fx-chips" role="group" aria-label="Filter by area">
+        <button type="button" data-area="" aria-pressed="${String(!area)}">All</button>
+        ${areas.map((a) => html`<button type="button" data-area="${a}" aria-pressed="${String(a === area)}">${a}</button>`)}
       </div>
       <div class="fx-search"><input class="input" type="search" placeholder="Or describe it: chatter, burr, oversize, snapped…" aria-label="Search problems" data-q></div>
       <div class="fx-layout">
-        <ul class="fx-list" data-list>${symptoms.map((sym) => { const A = areaOf(sym.area); return html`<li data-id="${sym.id}" data-a="${sym.area}">
-          <button type="button" class="fix-card" aria-pressed="${String(sym.id === openId)}" style="--a:${A.col}">
-            <span class="fx-ic">${raw(A.icon)}</span>
+        <ul class="fx-list" data-list>${symptoms.map((sym) => { return html`<li data-id="${sym.id}" data-a="${sym.area}">
+          <button type="button" class="fix-card" aria-pressed="${String(sym.id === openId)}">
             <span class="fx-t"><b>${nm(sym)}</b><small>${sym.area} · ${sym.causes.length} cause${sym.causes.length > 1 ? 's' : ''}</small></span>
             <span class="fx-chev" aria-hidden="true">›</span>
           </button></li>`; })}</ul>
