@@ -1,8 +1,8 @@
 // 3D preview of a practice part: the finished part, the stock as a ghost, and the workholding
-// (vise on parallels, or a vacuum table) on a machine table with T-slots.
+// (vise on parallels, toe clamps or a vacuum plate).
 import { slabs } from '../practice-geom.js';
 
-import { createStage, isDarkTheme, three } from './stage3d.js';
+import { createStage, isDarkTheme, three, metalOf } from './stage3d.js';
 let T = null;
 const css = (n, el) => getComputedStyle(el).getPropertyValue(n).trim() || '#888';
 
@@ -10,7 +10,7 @@ export async function mountPart(el, part, opts = {}) {
   T = await three();
   let shaded = true, partG = null;
   const st = await createStage(el, {
-    shadingButton: true,
+    shadingButton: true, fov: 24,
     fit: () => new T.Box3().setFromObject(partG),
     onShading: () => { shaded = !shaded; partG.traverse((o) => { if (o.isMesh) o.material.wireframe = !shaded; }); st.bar.setShading(shaded); st.invalidate(); },
     onTheme: () => themeCols(),
@@ -22,11 +22,9 @@ export async function mountPart(el, part, opts = {}) {
     edge: new T.LineBasicMaterial({ color: 0x0b1319, transparent: true, opacity: 0.4 }),
     stock: new T.LineBasicMaterial({ color: css('--rapid', el), transparent: true, opacity: 0.7 }),
     stockFill: new T.MeshBasicMaterial({ color: css('--rapid', el), transparent: true, opacity: 0.06, depthWrite: false }),
-    vise: new T.MeshStandardMaterial({ color: 0x1f2a36, metalness: 0.2, roughness: 0.6 }),
-    jaw: new T.MeshStandardMaterial({ color: 0x56616c, metalness: 0.7, roughness: 0.38 }),
-    table: new T.MeshStandardMaterial({ color: 0x15191d, metalness: 0.2, roughness: 0.7 }),
-    slot: new T.MeshStandardMaterial({ color: 0x1b2229, metalness: 0.2, roughness: 0.9 }),
-    board: new T.MeshStandardMaterial({ color: 0xb59a6d, metalness: 0, roughness: 0.9 }),
+    vise: new T.MeshStandardMaterial({ color: 0x7d8792, metalness: 0.35, roughness: 0.55 }),
+    jaw: new T.MeshStandardMaterial({ color: 0xaeb5bd, metalness: 0.6, roughness: 0.4 }),
+    board: new T.MeshStandardMaterial({ color: 0xdccfb8, metalness: 0, roughness: 0.9 }),
   };
   const box = (x0, x1, y0, y1, z0, z1, m) => { const g = new T.BoxGeometry(x1 - x0, y1 - y0, z1 - z0); g.translate((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); return new T.Mesh(g, m); };
 
@@ -67,7 +65,7 @@ export async function mountPart(el, part, opts = {}) {
   // workholding
   const fx = new T.Group();
   const hx = S.x / 2, hy = S.y / 2;
-  let tableZ;
+  
   if (part.fixture.type === 'vise') {
     const par = 25, jaw = Math.max(part.fixture.grip, 1) + par;
     const bodyZ = z0 - par;
@@ -82,7 +80,6 @@ export async function mountPart(el, part, opts = {}) {
     fx.add(new T.Mesh(screw, mats.jaw));
     const hex = new T.CylinderGeometry(14, 14, 18, 6); hex.translate(0, -hy - 215, bodyZ - 35);
     fx.add(new T.Mesh(hex, mats.jaw));
-    tableZ = bodyZ - 70;
   } else if (part.fixture.type === 'clamps') {
     // aluminium sub-plate with a spoilboard, four toe clamps on the stock corners
     const t = 12;
@@ -101,18 +98,14 @@ export async function mountPart(el, part, opts = {}) {
       const nut = new T.CylinderGeometry(9, 9, 7, 6); nut.rotateX(Math.PI / 2); nut.translate(cx + sx * 20, cy - sy * 9, zTop + 13.5);
       fx.add(new T.Mesh(nut, mats.jaw));
     }
-    tableZ = z0 - t - 30;
   } else {
     const t = 18;
     fx.add(box(-hx - 50, hx + 50, -hy - 40, hy + 40, z0 - t, z0, mats.board));
     fx.add(box(-hx - 70, hx + 70, -hy - 60, hy + 60, z0 - t - 40, z0 - t, mats.vise));
-    tableZ = z0 - t - 40;
   }
-  // machine table with T-slots
-  const TW = Math.max(420, S.x * 3), TD = 260 + S.y;
-  fx.add(box(-TW / 2, TW / 2, -TD / 2 - 60, TD / 2, tableZ - 40, tableZ, mats.table));
-  for (const y of [-100, 0, 100]) fx.add(box(-TW / 2, TW / 2, y - 9, y + 9, tableZ - 0.5, tableZ + 0.3, mats.slot));
   scene.add(fx);
+  const all = new T.Box3().setFromObject(fx).union(new T.Box3().setFromObject(stockG));
+  const shadow = st.contactShadow(all, { from: [fx, stockG], spread: 1.35 }); scene.add(shadow);
 
   // work zero triad at X0 Y0 Z0
   const ax = new T.Group();
@@ -125,14 +118,14 @@ export async function mountPart(el, part, opts = {}) {
 
   const themeCols = () => {
     const dark = isDarkTheme();
-    mats.part.color.set(dark ? 0xaab4be : 0xc9d0d8);
+    mats.part.color.set(metalOf(opts.mat));
     mats.edge.color.set(dark ? 0xffffff : 0x0b1319); mats.edge.opacity = dark ? 0.22 : 0.4;
     st.invalidate();
   };
   themeCols();
   // camera
   const R = Math.hypot(S.x, S.y) * 0.5 + 45;
-  const home = () => { camera.position.set(R * 1.15, -R * 1.9, R * 1.55); controls.target.set(0, -S.y * 0.08, z0 * 0.6); controls.update(); };
+  const home = () => { controls.target.set(0, -S.y * 0.08, z0 * 0.6); camera.position.set(R * 2.5, -R * 4, R * 3.9).add(controls.target); controls.update(); };
   home();
   const spin = opts.autoRotate !== false && !matchMedia('(prefers-reduced-motion: reduce)').matches;
   let auto = spin;
@@ -141,7 +134,7 @@ export async function mountPart(el, part, opts = {}) {
   if (spin) { const t0 = performance.now(); st.animate((now, dt) => { if (auto) controls.rotate(dt * 0.15 * Math.min(1, (14000 - (now - t0)) / 3000), 0); if (now - t0 > 14000) auto = false; return auto; }); }
 
   return {
-    show(what, on) { ({ stock: stockG, fixture: fx, part: partG })[what].visible = on; st.invalidate(); },
+    show(what, on) { ({ stock: stockG, fixture: fx, part: partG })[what].visible = on; if (what === 'fixture') shadow.visible = on; st.invalidate(); },
     home() { controls.flyTo(home); },
     stl() { return toSTL(partG); },
     dispose() { st.dispose();    },

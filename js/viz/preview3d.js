@@ -834,7 +834,7 @@ export async function mountPreview(el, kind, { autoRotate = true, onTick = null,
     part.traverse?.((o) => o.geometry?.dispose?.());
   }
   scene.add(vf.mesh);
-  scene.add(st.contactShadow(new T.Box3(new T.Vector3(0, 0, 0), new T.Vector3(STOCK.x, STOCK.y, STOCK.z)), { opacity: 0.32, spread: 1.5 }));
+  scene.add(st.contactShadow(new T.Box3(new T.Vector3(0, 0, 0), new T.Vector3(STOCK.x, STOCK.y, STOCK.z)), { spread: 1.4 }));
   // the raw block as a thin outline, so you can see what has gone
   const eg = new T.EdgesGeometry(new T.BoxGeometry(STOCK.x, STOCK.y, STOCK.z)); eg.translate(cx, cy, STOCK.z / 2);
   scene.add(new T.LineSegments(eg, mats.stockEdge));

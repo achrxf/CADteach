@@ -8,7 +8,7 @@ import { mountViz, hasViz } from '../viz/param-viz.js';
 import { drawing } from './practice.js';
 
 const shot = (name, alt, cls = 'shot') =>
-  html`<button type="button" class="${cls}" data-zoom="img/mc2025/cad/${name}.png" aria-label="Enlarge screenshot: ${alt}"><img src="img/mc2025/cad/${name}.png" alt="${alt}" loading="lazy"></button>`;
+  html`<button type="button" class="${cls}" data-zoom="img/mc2025/cad/${name}.webp" aria-label="Enlarge screenshot: ${alt}"><img src="img/mc2025/cad/${name}.webp" alt="${alt}" loading="lazy"></button>`;
 
 const lightbox = html`<dialog class="lightbox" aria-label="Screenshot"><form method="dialog" class="lightbox-bar"><span>Mastercam 2025 · scroll to see all of it</span><button class="icon-btn lightbox-close">Close</button></form><div class="lightbox-scroll"><img alt=""></div></dialog>`;
 
@@ -32,7 +32,7 @@ function overview() {
 
       <h2 class="section-title">The ribbon, tab by tab</h2>
       <div class="cad-grid">${tabs.map((t) => html`<a class="cad-card" href="#/cad/${t.id}">
-          <span class="cad-ribbon-thumb"><img src="img/mc2025/cad/${t.ribbon}.png" alt="" loading="lazy"></span>
+          <span class="cad-ribbon-thumb"><img src="img/mc2025/cad/${t.ribbon}.webp" alt="" loading="lazy"></span>
           <strong>${t.name}</strong><span class="muted">${(t.intro.match(/^.*?[.!?](\s|$)/) || [t.intro])[0].trim()}</span>
           <span class="part-meta">${t.groups.reduce((m, g) => m + g.cmds.length, 0)} functions · ${t.groups.map((g) => g.name).join(', ')}</span>
         </a>`)}</div>
@@ -52,7 +52,7 @@ function zoomable(root) {
   const lb = root.querySelector('.lightbox');
   const onClick = (e) => {
     const z = e.target.closest('[data-zoom]');
-    if (z) { lb.querySelector('img').src = z.dataset.zoom; lb.querySelector('img').alt = z.getAttribute('aria-label'); lb.showModal(); }
+    if (z) { lb.querySelector('img').srcset = z.dataset.zoom + ' 2x'; lb.querySelector('img').alt = z.getAttribute('aria-label'); lb.showModal(); }
     if (e.target === lb) lb.close();
   };
   root.addEventListener('click', onClick);

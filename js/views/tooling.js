@@ -1,3 +1,4 @@
+import { ui } from '../icons.js';
 // Cutting tools: #/tooling (hub), #/tooling/<tool id> (one page per tool type, built live),
 // #/tooling/<reference id> (build, threads, screws, fits, holders, inserts, materials, data, rules).
 import { html, raw, store, esc } from '../util.js';
@@ -56,33 +57,14 @@ function hub() {
   return {
     title: 'Cutting tools',
     html: html`
-      <section class="tl-hero">
-        <div>
-          <h1 class="page-title">Cutting tools</h1>
-          <p class="lede">Every tool you build in Mastercam: what each field means, standard sizes, the numbers to cut with, and the tables you keep taped to the machine. Pick a tool, type your sizes, and copy what goes in each box.</p>
-          <div class="tl-steps">
-            <a href="#/tooling/build"><b>1</b><span>Select tool type</span></a>
-            <a href="#/tooling/build"><b>2</b><span>Define tool geometry</span></a>
-            <a href="#/tooling/build"><b>3</b><span>Finish properties</span></a>
-          </div>
-        </div>
-        <div class="tl-hero-art" aria-hidden="true">${raw(toolSvg(toolById.bull, toolById.bull.def, { W: 300, H: 330 }))}</div>
-      </section>
-
-      ${toolGroups.map((g) => html`
-        <h2 class="section-title">${g.name}</h2>
-        <p class="muted tl-gblurb">${g.blurb}</p>
-        <div class="tt-grid">${toolTypes.filter((t) => t.group === g.id).map((t) => html`
-          <a class="tt-card" href="#/tooling/${t.id}">
-            <span class="tt-icon">${raw(toolIcon(t))}</span>
-            <span class="tt-text"><b>${t.name}</b><small>${t.mc.replace(' (name to check)', '')} · <i>${t.fr}</i></small><span>${blurb(t.what)}</span></span>
-          </a>`)}
-        </div>`)}
-
-      <h2 class="section-title" id="shelf">Reference shelf</h2>
-      <div class="tt-grid ref-grid">${REFS.map((x) => html`
-        <a class="tt-card" href="#/tooling/${x.id}"><span class="tt-icon">${refIcon(x.icon)}</span><span class="tt-text"><b>${x.name}</b><span>${x.blurb}</span></span></a>`)}
-      </div>
+      <header class="phead"><h1>Cutting tools</h1>
+        <p>Every tool you build in Mastercam: what each field means, standard sizes, and the numbers to cut with.</p>
+        <p class="phead-act"><a class="btn" href="#/tooling/build">Build a tool in Mastercam</a></p></header>
+      ${toolGroups.map((g) => html`<section class="lv">
+        <h2>${g.name}</h2><p>${g.blurb}</p>
+        <div class="pp-grid">${toolTypes.filter((t) => t.group === g.id).map((t) => html`<a class="pp" href="#/tooling/${t.id}"><span class="pp-pic"><img src="img/tools/${t.id}.webp" alt="" width="720" height="540" loading="lazy" decoding="async"></span><b>${t.name}</b><span>${blurb(t.what)}</span></a>`)}</div></section>`)}
+      <section class="lv" id="shelf"><h2>Reference shelf</h2><p>The tables you keep taped to the machine.</p>
+        <ul class="rows two">${REFS.map((x) => html`<li><a href="#/tooling/${x.id}"><span><b>${x.name}</b><small>${x.blurb}</small></span>${raw(ui.chev)}</a></li>`)}</ul></section>
       <p class="muted tl-foot">Standard sizes are typical catalogue values and the cutting data are starting numbers for the tool type: the tool maker’s catalogue has the last word. Field names we have not checked on a 2025 screen are marked “name to check”.</p>`,
   };
 }
@@ -105,11 +87,11 @@ function toolPage(t) {
     title: `${t.name} — Cutting tools`,
     html: html`
       <div class="crumbs"><a href="#/tooling">Cutting tools</a> › ${grp.name}</div>
-      <header class="tl-head">
+      <header class="tl-head"><img class="tl-photo" src="img/tools/${t.id}.webp" alt="${t.name}" width="720" height="540"><div>
         <h1 class="page-title">${t.name}</h1>
-        <p class="tl-names"><span class="tag">Mastercam: ${t.mc}</span> <span class="tag soft">FR: ${t.fr}</span></p>
+        <p class="tl-names">In Mastercam: ${t.mc.replace(' (name to check)', '')}${/name to check/.test(t.mc) ? html` <span class="muted">(name to check)</span>` : ''}. In French: ${t.fr}.</p>
         <p class="lede">${t.what}</p>
-        <p class="tl-ops">Used in ${t.ops.map(opChip)}</p>
+        <p class="tl-ops">Used in ${t.ops.map(opChip)}</p></div>
       </header>
 
       <section class="tl-build" aria-label="Build the tool">

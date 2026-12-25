@@ -61,14 +61,14 @@ for (const p of parts) {
 }
 let cadCmds = 0;
 for (const t of cadTabs) {
-  if (t.ribbon && !img(`img/mc2025/cad/${t.ribbon}.png`)) err(`cad ${t.id}: missing ribbon image`);
+  if (t.ribbon && !img(`img/mc2025/cad/${t.ribbon}.webp`)) err(`cad ${t.id}: missing ribbon image`);
   const ids = new Set();
   for (const g of t.groups) for (const c of g.cmds) {
     cadCmds++;
     if (ids.has(c.id)) err(`cad ${t.id}: duplicate ${c.id}`); ids.add(c.id);
     if (!c.name || !c.what) err(`cad ${t.id}/${c.id}: missing name/what`);
     if (c.viz && !hasViz(c.viz)) err(`cad ${t.id}/${c.id}: unknown viz ${c.viz}`);
-    if (c.shot && !img(`img/mc2025/cad/${c.shot}.png`)) err(`cad ${t.id}/${c.id}: missing shot ${c.shot}`);
+    if (c.shot && !img(`img/mc2025/cad/${c.shot}.webp`)) err(`cad ${t.id}/${c.id}: missing shot ${c.shot}`);
   }
 }
 for (const s of drawWalkthrough.steps) if (!cadTabById[s.tab]?.groups.some((g) => g.cmds.some((c) => c.id === s.cmd))) err(`walkthrough: bad link ${s.tab}/${s.cmd}`);

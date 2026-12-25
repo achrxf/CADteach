@@ -43,8 +43,8 @@ export function mountSelect(el, guide, scene, opts = {}) {
     </div>
     <div class="mc-gfx">
       <svg class="ss-svg" viewBox="-36 -22 ${W + 72} ${H + 50}" role="img" aria-label="Graphics window: click the geometry to select it">
-        <defs><linearGradient id="mcbg-${opts.opId}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9aa6b3"/><stop offset="1" stop-color="#f2f4f6"/></linearGradient><radialGradient id="mc-dome" cx=".42" cy=".4" r=".62"><stop offset="0" stop-color="#f1f3f5"/><stop offset=".7" stop-color="#cdd2d7"/><stop offset="1" stop-color="#9ea6ae"/></radialGradient></defs>
-        <rect x="-60" y="-60" width="${W + 120}" height="${H + 120}" fill="url(#mcbg-${opts.opId})"/>
+        <defs><radialGradient id="mc-dome" cx=".42" cy=".4" r=".62"><stop offset="0" stop-color="#f1f3f5"/><stop offset=".7" stop-color="#cdd2d7"/><stop offset="1" stop-color="#9ea6ae"/></radialGradient></defs>
+        <rect x="-60" y="-60" width="${W + 120}" height="${H + 120}" fill="none"/>
         <g class="ss-scene"></g><g class="ss-res"></g><g class="ss-gnomon"></g>
       </svg>
       <div class="mc-3d" hidden></div>

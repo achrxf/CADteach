@@ -4,7 +4,7 @@ import { ui, opIcons } from './icons.js';
 import { groups, opsIn } from './data/lite.js';
 import { openSearch } from './views/palette.js';
 
-export const APP_VERSION = '3.0.0';
+export const APP_VERSION = '3.1.0';
 
 // ---------- theme ----------
 const applyTheme = (th) => {
@@ -339,15 +339,18 @@ render();
 
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || store.get('swTest', false))) {
   // Pages open from this device's copy. A new release downloads in the background (only what changed), then asks.
+  // The page never reloads by itself: only when Update is pressed. If another tab updated, this one catches up the
+  // next time you go to another page.
   const sw = navigator.serviceWorker, had = !!sw.controller;
-  let going = false;
-  sw.addEventListener('controllerchange', () => { if (had && !going) { going = true; location.reload(); } });
+  let asked = false, stale = false;
+  sw.addEventListener('controllerchange', () => { if (asked) location.reload(); else if (had) stale = true; });
+  addEventListener('hashchange', () => { if (stale) location.reload(); });
   const offer = (w) => {
     if (!w || !sw.controller || document.querySelector('.update')) return;
     const b = document.createElement('div');
     b.className = 'update'; b.setAttribute('role', 'status');
     b.innerHTML = '<span>A new version is ready.</span><button type="button">Update</button><button type="button" aria-label="Later">Later</button>';
-    b.addEventListener('click', (e) => { const x = e.target.closest('button'); if (!x) return; if (!x.hasAttribute('aria-label')) w.postMessage({ type: 'go' }); b.remove(); });
+    b.addEventListener('click', (e) => { const x = e.target.closest('button'); if (!x) return; if (!x.hasAttribute('aria-label')) { asked = true; w.postMessage({ type: 'go' }); } b.remove(); });
     document.body.append(b);
   };
   sw.register('./sw.js', { updateViaCache: 'none' }).then((reg) => {

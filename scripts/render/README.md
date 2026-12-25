@@ -6,3 +6,4 @@ Rendered with Blender (`pip install bpy` in a Python 3.13 venv, Cycles on the CP
 - `hero_r.py 60` the 60 scroll frames. `stills.py hero|tools` the two big pictures.
 - `tess.py`, then `parts_r.py ""`: one picture per practice part, in its own metal. It reads `parts.json` (id, STEP file, mat, matId) and skips pictures that exist.
 - `ops.cjs [id,…]` needs the site on port 8765: one transparent frame per toolpath into `img/ops/`.
+- `tools_r.py "" 40`: one picture per tool type (`img/tools`). `asm_r.py "" 16`: each job's part in its metal with its mates in frosted blue (`img/asm`, skips pictures that exist); `parts_kind.py` lists what each assembly holds. `pack31.py` writes both as webp.

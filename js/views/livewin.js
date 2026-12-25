@@ -147,7 +147,7 @@ export function liveWindow(op, params, deep = {}) {
   return {
     html: raw(`<div class="mcw-wrap" data-mcw>
         <div class="mcw-bar">
-          <p class="mcw-hint muted">Tap a field to read it. The drop-downs, boxes and page tree work like in Mastercam.</p>
+          <p class="mcw-hint">${matchMedia('(pointer: coarse)').matches ? 'Tap' : 'Point at'} any setting to read it. Drop-downs, tick boxes and the page tree work.</p>
           <button type="button" class="btn ghost sm mcw-about" data-about>${ui.book || ''} About this page</button>
           <label class="mcw-pick" data-pick-wrap><span class="visually-hidden">Page</span><select class="select" data-pick>${spec.tree.filter((r) => r.k && spec.pages[r.k]).map((r) => `<option value="${esc(r.k)}">${' '.repeat(r.d)}${esc(r.l)}</option>`).join('')}</select></label>
           <div class="seg" role="group" aria-label="View"><button type="button" data-zoom="fit" aria-pressed="true">Window</button><button type="button" data-zoom="page" aria-pressed="false">Page only</button><button type="button" data-zoom="100" aria-pressed="false">100 %</button></div>
@@ -172,11 +172,17 @@ export function liveWindow(op, params, deep = {}) {
       // scale the 1136 × 934 window into the space we have
       let lastZ = '';
       const fit = () => {
-        const avail = view.clientWidth;
+        // on a computer the window and its card share one screen: as wide as the height allows
+        const wide = innerWidth > 1100, all = view.parentElement.clientWidth;
+        const avail = wide ? all - 358 : all;
         const z = zoom || (avail < 620 ? 'page' : 'fit');
         // Page only: just the page area (the tree becomes the drop-down above), as big as it fits
         const [ox, oy, w, h] = z === 'page' ? [450, 80, 686, 808] : [0, 0, W, H];
-        const sc = z === '100' ? 1 : Math.min(z === 'page' ? 1.4 : 1, avail / w);
+        const tall = wide ? Math.max(0.7, (innerHeight - 190) / h) : 9;
+        const sc = z === '100' ? 1 : Math.min(z === 'page' ? 1.4 : 1, avail / w, tall);
+        wrap.querySelector('.mcw-bar').style.maxWidth = wide && z !== '100' ? `${w * sc + 358}px` : '';
+        view.style.width = z === '100' ? '' : `${w * sc}px`;
+        panel.style.maxHeight = wide ? `${Math.max(420, h * Math.min(sc, 1))}px` : '';
         stage.style.transform = `scale(${sc}) translate(${-ox}px, ${-oy}px)`;
         view.style.height = `${h * sc}px`;
         view.classList.toggle('pan', z === '100' && avail < W);
@@ -185,7 +191,7 @@ export function liveWindow(op, params, deep = {}) {
         if (lastZ && lastZ !== z) fade(stage, 0.4);
         lastZ = z;
       };
-      const ro = new ResizeObserver(fit); ro.observe(view);
+      const ro = new ResizeObserver(fit); ro.observe(view.parentElement); addEventListener('resize', fit);
 
       const pageSpec = () => spec.pages[cur];
       const keyFor = () => {
@@ -297,7 +303,8 @@ export function liveWindow(op, params, deep = {}) {
           if (l.length < 3 || seen.has(l)) return; seen.add(l); list.push([u.i, l]);
         });
         const used = new Set(fids.map((f) => paramOf(f)?.id).filter(Boolean)); // hidden variants count: their settings show when picked
-        const extra = gp ? gp.params.filter((p) => !used.has(p.id)) : [];
+        const low = new Set([...seen].map((x) => x.toLowerCase()));
+        const extra = gp ? gp.params.filter((p) => !used.has(p.id) && !low.has(p.name.replace(/ \(names? to check\)/, '').toLowerCase())) : [];
         const ver = gp?.id && store.get('verified', {})[`${op.id}/${gp.id}`];
         const ps = gp?.id ? statusIn({ op: op.id, page: gp.id }, V) : null;
         return `<p class="dlg-where">${esc(d.name)}</p><h2>${esc(label())}</h2>
@@ -757,7 +764,7 @@ export function liveWindow(op, params, deep = {}) {
         if (p) requestAnimationFrame(() => wrap.scrollIntoView({ block: 'start', behavior: reduce() ? 'auto' : 'smooth' }));
       }
       return () => {
-        ro.disconnect(); closeMenu(); clearTimeout(hoverTimer); if (raf) cancelAnimationFrame(raf);
+        ro.disconnect(); removeEventListener('resize', fit); closeMenu(); clearTimeout(hoverTimer); if (raf) cancelAnimationFrame(raf);
         try { vizStop?.(); } catch { /* gone */ }
         wrap.removeEventListener('click', onClick); wrap.removeEventListener('change', onChange);
         stage.removeEventListener('pointermove', onMove); stage.removeEventListener('pointerleave', onLeave);

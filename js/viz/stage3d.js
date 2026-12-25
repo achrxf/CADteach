@@ -34,6 +34,12 @@ export const isDarkTheme = () => {
   return th === 'dark' || (th !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
 };
 
+// one metal per material, the same everywhere: the pictures of the parts and the live 3D look alike
+const METAL = { brass: 0xd9b25c, copper: 0xd98a63, ti: 0xb5aca4, 'ti-sta': 0xb5aca4, inconel: 0xb8b0a4, invar: 0xbdb8b0, 'tool-steel': 0xaeb4bd, 'hard-45': 0x9aa1ab, 'hard-55': 0x8f96a1, 'steel-alloy': 0xa9afb7, 'steel-low': 0xb0b6bd, steel: 0xb0b6bd, stainless: 0xc4c4c4, plastic: 0xe6e6e2 };
+export const metalOf = (id) => METAL[id] || 0xd3d7dc;
+// where the pictures were taken from: long side to the front left. Camera direction for a part of that size
+export const heroDir = (x, y, el = 40) => { const a = ((x >= y * 0.9 ? -58 : -32) * Math.PI) / 180, e = (el * Math.PI) / 180; return [Math.cos(e) * Math.cos(a), Math.cos(e) * Math.sin(a), Math.sin(e)]; };
+
 // critically damped spring, like iOS (damping 1, response ~0.45 s): position at time t (0..1 of the way)
 const springAt = (t, response = 0.45) => { const w = (2 * Math.PI) / response; return 1 - (1 + w * t) * Math.exp(-w * t); };
 
@@ -121,7 +127,9 @@ export async function createStage(el, opts = {}) {
     W = el.clientWidth || 400; H = el.clientHeight || 300;
     renderer.setPixelRatio(budgetPR());
     renderer.setSize(W, H, false);
-    camera.aspect = W / H; camera.updateProjectionMatrix();
+    camera.aspect = W / H;
+    if (opts.viewBar !== false) camera.setViewOffset(W, H, 0, 20, W, H); // the picture sits a little high: the pill is below it
+    camera.updateProjectionMatrix();
     for (const m of lineMats) m.resolution.set(W, H);
     opts.onResize?.(W, H);
     invalidate();
@@ -135,7 +143,7 @@ export async function createStage(el, opts = {}) {
   document.addEventListener('visibilitychange', onVis);
 
   // ---- navigation (Mastercam mouse) with spring-animated view changes
-  const controls = new McControls(T, camera, renderer.domElement, { touchScroll: opts.touchScroll ?? true, fit: opts.fit, onShading: opts.onShading });
+  const controls = new McControls(T, camera, renderer.domElement, { touchScroll: opts.touchScroll ?? true, fit: opts.fit, onShading: opts.onShading, pill: opts.viewBar !== false, margin: opts.margin });
   controls.addEventListener('change', invalidate);
   const fly = (fn) => {
     const p0 = camera.position.clone(), t0 = controls.target.clone();
@@ -185,21 +193,47 @@ export async function createStage(el, opts = {}) {
     if (dashed) l.computeLineDistances();
     return l;
   };
-  // soft contact shadow under a box (no shadow maps: one blurred texture on a plane)
-  let shadowTex = null;
-  const contactShadow = (box, { opacity = 0.32, spread = 1.45 } = {}) => {
-    if (!shadowTex) {
-      const c = document.createElement('canvas'); c.width = c.height = 128;
-      const g = c.getContext('2d'), gr = g.createRadialGradient(64, 64, 4, 64, 64, 64);
-      gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(0.45, 'rgba(0,0,0,.55)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
-      g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
-      shadowTex = new T.CanvasTexture(c);
+  // soft shadow on the floor, in the shape of the thing that stands on it: the objects are drawn once from
+  // above into a small mask, the mask is blurred and laid under them (no shadow maps, nothing per frame)
+  const shadowTex = [];
+  const contactShadow = (box, { opacity = 0.5, spread = 1.5, from = null } = {}) => {
+    const N = 96, s = box.getSize(new T.Vector3()), c = box.getCenter(new T.Vector3());
+    const pad = (Math.max(s.x, s.y) * (spread - 1)) / 2, w = s.x + 2 * pad, h = s.y + 2 * pad;
+    let m = new Float32Array(N * N);
+    if (from) {
+      const cam = new T.OrthographicCamera(-w / 2, w / 2, h / 2, -h / 2, 0.1, s.z * 3 + 20), tmp = new T.Scene();
+      cam.position.set(c.x, c.y, box.max.z + s.z + 10); cam.up.set(0, 1, 0); cam.lookAt(c.x, c.y, box.min.z);
+      const white = new T.MeshBasicMaterial({ color: 0xffffff, side: T.DoubleSide });
+      [].concat(from).forEach((o) => { const k = o.clone(); k.visible = true; tmp.add(k); });
+      tmp.overrideMaterial = white;
+      const rt = new T.WebGLRenderTarget(N, N), px = new Uint8Array(N * N * 4), was = renderer.getRenderTarget(), ca = renderer.getClearAlpha();
+      renderer.setRenderTarget(rt); renderer.setClearAlpha(0); renderer.clear(); renderer.render(tmp, cam);
+      renderer.readRenderTargetPixels(rt, 0, 0, N, N, px);
+      renderer.setRenderTarget(was); renderer.setClearAlpha(ca); rt.dispose(); white.dispose();
+      for (let i = 0; i < N * N; i++) m[i] = px[i * 4 + 3] / 255;
+    } else {
+      const ix = Math.round((N * pad) / w), iy = Math.round((N * pad) / h);
+      for (let y = iy; y < N - iy; y++) for (let x = ix; x < N - ix; x++) m[y * N + x] = 1;
     }
-    const s = box.getSize(new T.Vector3()), cpos = box.getCenter(new T.Vector3());
-    const m = new T.Mesh(new T.PlaneGeometry(s.x * spread, s.y * spread), new T.MeshBasicMaterial({ map: shadowTex, transparent: true, opacity, depthWrite: false, toneMapped: false, color: 0x000000 }));
-    m.position.set(cpos.x, cpos.y, box.min.z - Math.max(0.05, s.z * 0.004));
-    m.renderOrder = -1;
-    return m;
+    const blur = (src, r) => { // box blur along x, then transposed: twice = both directions
+      const out = new Float32Array(N * N);
+      for (let y = 0; y < N; y++) { let sum = 0; for (let x = -r; x < N; x++) { if (x + r < N) sum += src[y * N + x + r]; if (x - r - 1 >= 0) sum -= src[y * N + x - r - 1]; if (x >= 0) out[x * N + y] = sum / (2 * r + 1); } }
+      return out;
+    };
+    // a tight dark core under the part and a wide soft one round it
+    let near = m, wide = m;
+    for (let i = 0; i < 4; i++) near = blur(near, 2);
+    for (let i = 0; i < 6; i++) wide = blur(wide, 7);
+    const data = new Uint8Array(N * N * 4);
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      const i = y * N + x, e = Math.min(1, Math.min(x, y, N - 1 - x, N - 1 - y) / 12);
+      data[i * 4 + 3] = 255 * Math.min(1, 0.45 * near[i] + 0.6 * wide[i]) * e * e * (3 - 2 * e);
+    }
+    const tex = new T.DataTexture(data, N, N, T.RGBAFormat); tex.magFilter = tex.minFilter = T.LinearFilter; tex.needsUpdate = true; shadowTex.push(tex);
+    const mesh = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ map: tex, transparent: true, opacity, depthWrite: false, toneMapped: false }));
+    mesh.position.set(c.x, c.y - s.y * 0.02, box.min.z - Math.max(0.05, s.z * 0.004));
+    mesh.renderOrder = -1;
+    return mesh;
   };
   // machined metal and other materials, theme-aware
   const materials = {
@@ -219,7 +253,7 @@ export async function createStage(el, opts = {}) {
       window.removeEventListener('cadteach:theme', onTheme); mq.removeEventListener?.('change', onTheme);
       controls.dispose(); bar?.dispose();
       scene.traverse((o) => { o.geometry?.dispose?.(); const m = o.material; (Array.isArray(m) ? m : m ? [m] : []).forEach((x) => { x.map?.dispose?.(); x.dispose?.(); }); });
-      envTex.dispose(); shadowTex?.dispose();
+      envTex.dispose(); shadowTex.forEach((x) => x.dispose());
       renderer.dispose(); renderer.domElement.remove();
     },
   };

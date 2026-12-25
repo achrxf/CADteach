@@ -9,6 +9,7 @@ import { backplotVariants } from '../data/backplots.js';
 import { statusIn, opDiff, BASE_VERSION } from '../data/versions.js';
 import { bestScore } from './progress.js';
 import { lnav } from './opnav.js';
+import { poster, armPoster } from './poster.js';
 
 const NEEDS = /^(select|window)$/;
 export async function render(r) {
@@ -44,10 +45,10 @@ function overview(op) {
         <div class="oh-s">
           ${vars ? html`<div class="bp-vars" role="group" aria-label="Backplot to show">${vars.map(([l, k], i) => html`<button type="button" data-bpv="${k}" aria-pressed="${i === 0}">${l}</button>`)}</div>` : ''}
           <div class="op-stage" id="op-stage" aria-label="3D backplot of the ${op.name} toolpath">
-            <img class="stage-still" src="img/ops/${op.id}.webp" alt="">
             <div class="stage-legend"><span><i></i>feed</span><span><i class="rapid"></i>rapid</span></div>
           </div>
           ${droHtml(op.preview)}
+          ${poster(`img/ops/${op.id}.webp`, 'Play the backplot', 'play', `The ${op.name} toolpath on a part`)}
         </div>
       </section>
 
@@ -62,7 +63,7 @@ function overview(op) {
       </section>
 
       <section><h2>What’s in the window</h2>
-        <ul class="plist">${op.pages.map((p) => html`<li><a href="#/op/${op.id}/${p.id}">${p.name}</a></li>`)}</ul></section>
+        <ul class="plist wide">${op.pages.map((p) => html`<li><a href="#/op/${op.id}/${p.id}"><b>${p.name}</b>${p.line ? html`<span>${p.line}</span>` : ''}</a></li>`)}</ul></section>
 
       ${op.parts.length ? html`<section><div class="sec-h"><h2>Practise it</h2>${op.jobs > op.parts.length ? html`<a class="more-l" href="#/practice?op=${op.id}">All ${op.jobs} parts that use it${raw(ui.chev)}</a>` : ''}</div>
         <div class="pp-row">${op.parts.map((p) => html`<a class="pp" href="#/practice/${p.n ? `model-${p.n}` : p.id}"><span class="pp-pic"><img src="img/parts/${p.id}.webp" alt="" width="640" height="480" loading="lazy" decoding="async"></span><b>${p.name}</b><span>${p.level === 'single' ? (p.tier === 2 ? 'Test piece, harder' : 'First test piece') : p.level[0].toUpperCase() + p.level.slice(1) + ' job'}</span></a>`)}</div></section>` : ''}
@@ -75,24 +76,25 @@ function overview(op) {
       </section>`,
     mount(root) {
       const stage = root.querySelector('#op-stage');
-      let dispose = () => {}, cancelled = false, gen = 0;
-      const mount3d = (kind) => {
+      const box = root.querySelector('.oh-s');
+      let dispose = () => {}, cancelled = false, gen = 0, kind = op.preview;
+      const mount3d = async (k) => {
         const my = ++gen;
+        kind = k;
         dispose(); dispose = () => {};
-        import('../viz/preview3d.js').then((m) => (cancelled || my !== gen ? null : m.mountPreview(stage, kind, { onTick: droTicker(root, kind) })))
-          .then((d) => { if (!d) return; if (cancelled || my !== gen) d(); else { dispose = d; stage.classList.add('live'); } })
-          .catch(() => { stage.classList.add('no3d'); }); // the still picture stays
+        const m = await import('../viz/preview3d.js');
+        if (cancelled || my !== gen) return;
+        const d = await m.mountPreview(stage, k, { onTick: droTicker(root, k) });
+        if (cancelled || my !== gen) d(); else dispose = d;
       };
-      // the page paints first; the backplot starts when the browser is idle
-      const idle = (f) => (window.requestIdleCallback ? requestIdleCallback(f, { timeout: 900 }) : setTimeout(f, 200));
-      idle(() => { if (!cancelled && !gen) mount3d(op.preview); });
+      const go = armPoster(box, () => mount3d(kind));
       const onClick = (e) => {
         const b = e.target.closest('[data-bpv]');
         if (b && b.getAttribute('aria-pressed') !== 'true') {
           root.querySelectorAll('[data-bpv]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
           const wrap = document.createElement('div'); wrap.innerHTML = String(droHtml(b.dataset.bpv));
           root.querySelector('[data-dro]').replaceWith(wrap.firstElementChild);
-          mount3d(b.dataset.bpv);
+          if (box.classList.contains('live')) mount3d(b.dataset.bpv).catch(() => {}); else { kind = b.dataset.bpv; go(); }
         }
         const s = e.target.closest('[data-bookmark]');
         if (s) {

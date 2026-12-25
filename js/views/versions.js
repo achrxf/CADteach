@@ -61,15 +61,14 @@ export function render(r) {
   return {
     title: 'Mastercam versions 2018–2026',
     html: html`
-      <h1 class="page-title">Mastercam 2018 to 2026</h1>
-      <p class="lede">Written for Mastercam 2025, but your shop might be on 2019. Pick your version at the top and every toolpath and CAD page marks what is missing, different or newer in it. Here is the whole story, one release at a time.</p>
+      <header class="phead"><h1>Mastercam 2018 to 2026</h1>
+      <p>Written for Mastercam 2025, but your shop might be on 2019. Pick your version at the top and every toolpath and CAD page marks what is missing, different or newer in it. </p></header>
 
       <section class="vt" aria-label="Version timeline">
         <div class="vt-track" role="tablist" aria-label="Versions">
           ${versionList.map((v) => html`<a role="tab" href="#/versions/${v.id}" class="vt-node ${v.id === sel ? 'on' : ''} ${v.id === mine ? 'mine' : ''}" aria-selected="${v.id === sel}" style="--n:${changes.filter((c) => c.v === v.id).length}">
-            <span class="vt-dot" aria-hidden="true"></span><span class="vt-y">${v.id}</span>${v.id === mine ? html`<span class="vt-me">yours</span>` : ''}</a>`)}
+            <span class="vt-y">${v.id}</span>${v.id === mine ? html`<span class="vt-me">yours</span>` : ''}</a>`)}
         </div>
-        <input class="vt-range" type="range" min="0" max="${ids.length - 1}" step="1" value="${ids.indexOf(sel)}" aria-label="Scrub through the versions">
       </section>
 
       <section class="vt-panel">
@@ -123,13 +122,9 @@ export function render(r) {
         </ul>
       </section>`,
     mount(root) {
-      const ids2 = ids;
-      const onInput = (e) => {
-        // light up the node while dragging; load the version when the thumb is let go
-        if (e.target.matches('.vt-range')) root.querySelectorAll('.vt-node').forEach((n, i) => n.classList.toggle('hover', i === +e.target.value));
-      };
+      const tr = root.querySelector('.vt-track'), on = tr.querySelector('.on');
+      tr.scrollLeft = on.offsetLeft - tr.clientWidth / 2 + on.clientWidth / 2; // on a phone the picked year is in view
       const onChange = (e) => {
-        if (e.target.matches('.vt-range')) { location.hash = '#/versions/' + ids2[+e.target.value]; return; }
         const f = e.target.closest('.vu-form');
         if (f) location.hash = `#/versions/${sel}?from=${f.from.value}&to=${f.to.value}`;
       };
@@ -141,10 +136,8 @@ export function render(r) {
         toast(`Mastercam ${b.dataset.setVersion} set as your version`);
         location.hash = `#/versions/${b.dataset.setVersion}?from=${b.dataset.setVersion}&to=${BASE_VERSION}`;
       };
-      root.addEventListener('input', onInput);
       root.addEventListener('change', onChange);
       root.addEventListener('click', onClick);
-      return () => { root.removeEventListener('input', onInput); root.removeEventListener('change', onChange); root.removeEventListener('click', onClick); };
     },
   };
 }

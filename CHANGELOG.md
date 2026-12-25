@@ -2,6 +2,24 @@
 
 Versions follow `MAJOR.MINOR.PATCH`: a new product area or app platform is a major version, new toolpaths or tools are minor, fixes and content corrections are patches.
 
+## 3.1.0 — 2026-12-25
+
+- The page no longer reloads by itself. A new release waits for the Update button (or for the last tab to close); a second open tab catches up when you go to another page.
+- Toolpath pages and jobs open on a picture. The 3D starts when you press Play the backplot, Turn it in 3D or Take it apart in 3D, so nothing swaps under you and the pages open at once.
+- Every shop job shows a rendered picture of the part in its assembly.
+- 20 tool pictures in Cutting tools, on the shelf and on each tool's page. The tool page has a new layout for what to type.
+- Mastercam window: the window and its explanation fit on one screen. On phones the page picker and the view switch take two rows, not four.
+- Speeds & feeds: what you set on the left, the results beside it.
+- Toolpath overview: every page of the window has a line saying what it is for.
+- Mastercam windows is a plain list, Versions has one picker, job tables and tool lists lost their grey boxes.
+- 3D: every viewer has the same look. The stage is the page's own tile, the controls sit in one pill, the shadow has the shape of the part, metals match the pictures, and it all works in dark mode. The backplot readout is calmer.
+- Assemblies in 3D use the colours of their picture: your part in metal, the mating parts in blue, see-through where they cover it.
+- The 3D viewer page (section, edit model) is rebuilt in the site's design, with dark mode, and draws only when something moves.
+- How to select: the panel and the graphics area follow the site's design in both themes.
+- Screenshots: all 247 redone at twice the resolution, cleaned and sharpened. The CAD ribbons are no longer grey. A user name in one title bar was removed.
+- Classic windows (engrave, FBM, wireframe, classic surface): pages on the left, window in the middle, explanation on the right. Fields light up as you point, and "Mark every field" shows them all.
+- 24 drawing jobs got their picture.
+
 ## 3.0.0 — 2026-12-24
 
 A new site around the same guide.

@@ -112,7 +112,7 @@ html { scrollbar-color: color-mix(in srgb, var(--ink-3) 45%, transparent) transp
 .crumbs a:hover { color: var(--feed); }
 
 /* ---------- surfaces ---------- */
-.panel, .tl-card, .tt-card, .wz-step, .rule, .coat, .ins-chips li, .ins-gallery figure, .ins-shape, .tl-steps.big > div, .results, .strip a, .part-card, .card {
+.panel, .tl-card, .wz-step, .rule, .coat, .ins-chips li, .ins-gallery figure, .ins-shape, .tl-steps.big > div, .results, .strip a, .part-card, .card {
   background: var(--surface); border: 1px solid var(--hair); box-shadow: var(--sh-1); border-radius: var(--r-md);
 }
 .panel { box-shadow: var(--sh-2); }
@@ -122,22 +122,22 @@ html { scrollbar-color: color-mix(in srgb, var(--ink-3) 45%, transparent) transp
 .result .v { letter-spacing: -.01em; }
 
 /* interactive cards: lift + cursor spotlight (the --mx/--my vars are set by app.js) */
-.tt-card, .strip a, .x-card, .fix-card, .part-grid > *, .gl-card {
+.strip a, .x-card, .fix-card, .part-grid > *, .gl-card {
   position: relative; isolation: isolate;
   transition: transform .25s var(--ease), box-shadow .25s var(--ease), border-color .2s;
 }
-.tt-card::after, .strip a::after, .x-card::after, .fix-card::after, .part-grid > *::after, .gl-card::after {
+.strip a::after, .x-card::after, .fix-card::after, .part-grid > *::after, .gl-card::after {
   content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: -1;
   background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 0%), var(--spot), transparent 60%);
   opacity: 0; transition: opacity .3s;
 }
 @media (hover: hover) {
-  .tt-card:hover, .strip a:hover, .x-card:hover, .fix-card:hover, .part-grid > *:hover, .gl-card:hover {
+  .strip a:hover, .x-card:hover, .fix-card:hover, .part-grid > *:hover, .gl-card:hover {
     transform: translateY(-2px); box-shadow: var(--sh-3); border-color: color-mix(in srgb, var(--feed) 30%, var(--hair));
   }
-  .tt-card:hover::after, .strip a:hover::after, .x-card:hover::after, .fix-card:hover::after, .part-grid > *:hover::after, .gl-card:hover::after { opacity: 1; }
+  .strip a:hover::after, .x-card:hover::after, .fix-card:hover::after, .part-grid > *:hover::after, .gl-card:hover::after { opacity: 1; }
 }
-.tt-card:active, .strip a:active, .x-card:active, .fix-card:active { transform: translateY(0) scale(.99); }
+.strip a:active, .x-card:active, .fix-card:active { transform: translateY(0) scale(.99); }
 
 /* ---------- buttons ---------- */
 .btn {
@@ -308,13 +308,13 @@ input[type='checkbox'], input[type='radio'] { accent-color: var(--feed); }
   .content.page-in > * { animation: fade-only .25s ease-out both !important; }
   .palette, .palette-backdrop { animation: fade-only .15s ease-out !important; }
   
-  .tt-card, .strip a, .x-card, .fix-card, .btn { transition: none !important; }
+  .strip a, .x-card, .fix-card, .btn { transition: none !important; }
 }
 
 /* =====================================================================
    Shared "go somewhere" card
    ===================================================================== */
-.x-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 12px; }
+
 .x-card {
   display: flex; align-items: center; gap: 14px; padding: 16px 16px 16px 14px; text-decoration: none; color: var(--ink);
   background: var(--surface); border: 1px solid var(--hair); border-radius: var(--r-md); box-shadow: var(--sh-1); min-width: 0;
@@ -440,11 +440,11 @@ input[type='checkbox'], input[type='radio'] { accent-color: var(--feed); }
    v1.17 — Apple-style details, same in light and dark
    ===================================================================== */
 body { transition: background-color .35s ease, color .35s ease; }
-.card, .tt-card, .x-card, .fix-card, .gl-card, .tl-card, .rule, .coat, .panel, .part-card, .wz-step, .fx-detail, .fx-empty { border-radius: var(--r-md); }
+.card, .x-card, .fix-card, .gl-card, .tl-card, .rule, .coat, .panel, .part-card, .wz-step, .fx-detail, .fx-empty { border-radius: var(--r-md); }
 .fx-detail, .fx-empty, .panel.big { border-radius: var(--r-lg); }
 /* every pressable thing answers on pointer-down */
-.x-card:active, .tt-card:active, .fix-card:active, .part-grid > *:active, .gl-show:active { transform: scale(.98) !important; transition: transform .08s ease-out !important; }
-.tt-card, .strip a, .x-card, .fix-card, .part-grid > *, .gl-card {
+.x-card:active, .fix-card:active, .part-grid > *:active, .gl-show:active { transform: scale(.98) !important; transition: transform .08s ease-out !important; }
+.strip a, .x-card, .fix-card, .part-grid > *, .gl-card {
   transition: transform .5s var(--spring), box-shadow .3s ease, border-color .2s, background-color .2s !important;
 }
 /* scroll edge effect under the sticky toolpath tabs instead of a hard line */
@@ -462,7 +462,7 @@ body { transition: background-color .35s ease, color .35s ease; }
 }
 @media (prefers-contrast: more) {
   :root { --hair: var(--ink-3); --line: var(--ink-3); }
-  .card, .x-card, .tt-card, .fix-card, .gl-card, .tl-card, .panel, .part-card { border: 1px solid var(--ink-3) !important; }
+  .card, .x-card, .fix-card, .gl-card, .tl-card, .panel, .part-card { border: 1px solid var(--ink-3) !important; }
 }
 /* theme change cross-fades instead of flashing (View Transitions, where supported) */
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .35s; animation-timing-function: ease; }
@@ -476,11 +476,6 @@ body { transition: background-color .35s ease, color .35s ease; }
 .stage3d-canvas { animation: stage-in .6s ease-out both; }
 @keyframes stage-in { from { opacity: 0; } }
 
-/* the How-to-select window copies Mastercam's own graphics window (grey gradient), so its overlays stay light in both themes */
-.mc-3d { --surface: #ffffff; --ink: #1d1d1f; --ink-2: #424245; --ink-3: #6e6e73; --line: #d2d2d7; --hair: rgb(0 0 0 / .1); --feed: #0071e3; --sunken: #f2f2f5;
-  background: linear-gradient(#8f9cab, #eef1f4 78%); }
-.mc-hint3d { left: 50%; right: auto; bottom: auto; top: 10px; transform: translateX(-50%); max-width: calc(100% - 120px); text-align: center;
-  border-radius: 999px !important; padding: 4px 12px !important; background: rgb(255 255 255 / .92) !important; box-shadow: 0 2px 10px -4px rgb(0 0 0 / .25); }
 .mc-hint3d { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* =====================================================================
@@ -601,8 +596,7 @@ body { transition: background-color .35s ease, color .35s ease; }
 .bp-btn svg[fill="none"] { fill: none; }
 
 /* ───────── Mastercam dialogs (#/dialogs): the real 2025 window, every field clickable */
-.dlg-hero { margin-bottom: 30px; }
-.dlg-hero .counters { margin-top: 18px; }
+
 .dlg-find { position: relative; margin-top: 22px; max-width: 640px; }
 .dlg-find .input { width: 100%; padding: 13px 14px 13px 42px; font-size: var(--t-md, 1rem); border-radius: 12px; box-shadow: var(--sh-1); }
 .dlg-find-ic { position: absolute; left: 14px; top: 13px; color: var(--ink-3); pointer-events: none; }

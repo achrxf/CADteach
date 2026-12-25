@@ -1,11 +1,11 @@
-// "Where it goes": the practice part in its assembly. The part (viewer/models/partN.json) is drawn in the
-// feed blue, the mating parts in steel and the fasteners darker (viewer/models/partN_asm.json, binary
+// "Where it goes": the practice part in its assembly. The part (viewer/models/partN.json) is drawn in its
+// own metal, the mating parts in frosted blue (see-through where they would hide it) and the fasteners black (viewer/models/partN_asm.json, binary
 // STL in base64, all in the part's frame: centre of the part, Z0 on its top).
 //
 //   const v = await mountAsm(el, n, { onReady(bodies) {} });
 //   v.explode(0..1) · v.show(index, on) · v.dispose()
 
-import { createStage, cssVar, isDarkTheme, three } from './stage3d.js';
+import { createStage, isDarkTheme, three, metalOf, heroDir } from './stage3d.js';
 let T = null;
 
 function stlGeometry(b64) {
@@ -30,11 +30,11 @@ export async function mountAsm(el, n, opts = {}) {
     fetch(`viewer/models/part${n}_asm.json`).then((r) => r.json()),
   ]);
   let all = null;
-  const st = await createStage(el, { fit: () => all(), onTheme: () => applyColors() });
+  const st = await createStage(el, { fit: () => all(), onTheme: () => applyColors(), fov: 22 });
   const { scene, camera, controls } = st;
-  // the practice part in feed blue, mating parts in frosted steel, fasteners in dark black-oxide
-  const partMat = st.materials.satin(0x0071e3, { emissive: 0x0071e3, emissiveIntensity: 0.12, roughness: 0.4, metalness: 0.35, side: T.DoubleSide });
-  const mateMat = st.materials.metal(0xc3cbd3, { transparent: true, opacity: 0.5, depthWrite: false, side: T.DoubleSide });
+  const partMat = st.materials.metal(metalOf(opts.mat), { side: T.DoubleSide });
+  const mateMat = st.materials.satin(0x7f9cc0, { roughness: 0.6, metalness: 0.05, side: T.DoubleSide });
+  const thinMat = st.materials.satin(0x7f9cc0, { roughness: 0.4, metalness: 0.05, transparent: true, opacity: 0.26, depthWrite: false, side: T.DoubleSide });
   const fastMat = st.materials.metal(0x2c2f36, { roughness: 0.45 });
   const part = new T.Mesh(stlGeometry(main.b64), partMat);
   scene.add(part);
@@ -51,24 +51,34 @@ export async function mountAsm(el, n, opts = {}) {
   const edgeMat = new T.LineBasicMaterial({ transparent: true, opacity: 0.4 });
   scene.add(new T.LineSegments(new T.EdgesGeometry(part.geometry, 30), edgeMat));
   const box0 = new T.Box3(); [part, ...bodies.map((b) => b.mesh)].forEach((m) => box0.expandByObject(m));
-  scene.add(st.contactShadow(box0, { opacity: 0.25, spread: 1.3 }));
+  scene.add(st.contactShadow(box0, { from: [part, ...bodies.map((b) => b.mesh)], spread: 1.4 }));
   all = () => { const b = new T.Box3(); [part, ...bodies.map((x) => x.mesh)].forEach((m) => { if (m.visible) b.expandByObject(m); }); return b; };
 
   const applyColors = () => {
-    const dark = isDarkTheme(), feed = cssVar('--feed', el);
-    partMat.color.set(feed); partMat.emissive.set(feed);
-    mateMat.color.set(dark ? 0x8e98a3 : 0xc3cbd3); mateMat.opacity = dark ? 0.42 : 0.5;
-    edgeMat.color.set(dark ? 0xffffff : 0x0b1319); edgeMat.opacity = dark ? 0.25 : 0.4;
+    const dark = isDarkTheme();
+    mateMat.color.set(dark ? 0x6c88ad : 0x7f9cc0); thinMat.color.set(dark ? 0x86a6d0 : 0x7f9cc0);
+    edgeMat.color.set(dark ? 0xffffff : 0x0b1319); edgeMat.opacity = dark ? 0.18 : 0.28;
     st.invalidate();
   };
   applyColors();
 
   let moved = false;
   controls.addEventListener('start', () => { moved = true; });
-  const ro = new ResizeObserver(() => { if (!moved) controls.setViewNow('iso'); });
+  const ext = pb.getSize(new T.Vector3()), dir = heroDir(ext.x, ext.y, 34);
   controls.target.copy(all().getCenter(new T.Vector3()));
-  camera.position.copy(controls.target).add(new T.Vector3(1, -1.3, 1).multiplyScalar(400));
-  controls.update();
+  camera.position.copy(controls.target).add(new T.Vector3(...dir).multiplyScalar(400));
+  controls.update(); controls.fitNow();
+  const ro = new ResizeObserver(() => { if (!moved) controls.fitNow(); });
+  // a mating part that stands between you and the part is drawn see-through
+  scene.updateMatrixWorld(true);
+  const ray = new T.Raycaster(), P = part.geometry.attributes.position, p = new T.Vector3(), N = 48, hides = bodies.map(() => 0);
+  for (let i = 0; i < N; i++) {
+    p.fromBufferAttribute(P, Math.floor(((i + 0.5) / N) * P.count)); const d = p.clone().sub(camera.position), L = d.length();
+    ray.set(camera.position, d.normalize()); ray.far = L - 0.5;
+    bodies.forEach((b, k) => { if (b.kind !== 'fastener' && ray.intersectObject(b.mesh).length) hides[k]++; });
+  }
+  // half of the part's surface faces away anyway, so only a body in front of a good share of it counts
+  bodies.forEach((b, k) => { if (b.kind !== 'fastener' && hides[k] > N * 0.3) { const top = new T.Box3().setFromObject(b.mesh).max.z; if (top > pb.max.z + 1) { b.mesh.material = thinMat; b.mesh.renderOrder = 2; } } });
   ro.observe(el);
 
   // explode: a spring towards the goal, drawn only while it moves

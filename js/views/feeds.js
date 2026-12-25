@@ -76,9 +76,9 @@ export function feeds(preset, more = []) {
   return {
     title: t('feeds'),
     html: html`
-      <h1 class="page-title">${t('feeds')}</h1>
-      <p class="lede">Pick the material, the tool and the machine, and say what matters on this job. You get every stage — roughing, semi-finishing, finishing, holes — with the numbers to type into Mastercam and the reason behind each one. Starting values: the tool maker’s catalogue still has the last word.</p>
+      <header class="phead"><h1>${t('feeds')}</h1><p>Set the material, the tool and the machine. Every stage of the job comes out with its numbers and the reason behind each. They’re starting values: the tool maker’s catalogue has the last word.</p><p class="phead-act pl-jump"><button type="button" class="btn ghost" onclick="document.querySelector('.pl-sheet').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})">Straight to the numbers</button></p></header>
 
+      <div class="pl-lay">
       <form class="pl-setup" id="pl-form" onsubmit="return false">
         <fieldset class="panel pl-col">
           <legend>Material</legend>
@@ -114,6 +114,7 @@ export function feeds(preset, more = []) {
         </fieldset>
       </form>
 
+      <div class="pl-main">
       <section class="pl-prio" aria-labelledby="pl-prio-h">
         <h2 class="pl-h2" id="pl-prio-h">What matters on this job?</h2>
         <div class="pl-prio-row" role="group" aria-label="Priority">${prioBtns}</div>
@@ -125,6 +126,8 @@ export function feeds(preset, more = []) {
       </section>
 
       <section class="pl-detail" id="pl-detail" aria-live="polite"></section>
+
+      </div></div>
 
       <section class="pl-guide" aria-labelledby="pl-guide-h">
         <h2 class="pl-h2" id="pl-guide-h">How to choose</h2>

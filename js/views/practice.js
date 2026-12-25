@@ -1,5 +1,6 @@
 // Practice parts: a list, then one page per part with the 3D setup, the drawing,
 // downloads, the job brief and a suggested plan.
+import { poster, armPoster } from './poster.js';
 import { stepParts } from '../data/step-parts.js';
 import { plan as stepPlan } from './stepparts.js';
 import { models3d, opsInText } from '../data/practice3d.js';
@@ -198,6 +199,7 @@ export function render(r) {
             </div>
           </div>
           <div class="screen">
+            ${poster(`img/parts/${part.id}.webp`, 'See it clamped, in 3D')}
             <div class="part-stage" id="part-stage" aria-label="3D view of the part in its workholding"><div class="stage-hint">${matchMedia('(pointer: coarse)').matches ? 'Two fingers to rotate' : 'Drag to rotate'}</div></div>
             <div class="stage-toggles" role="group" aria-label="Show in the 3D view">
               <label><input type="checkbox" data-show="fixture" checked> Workholding</label>
@@ -257,8 +259,7 @@ export function render(r) {
     mount(root) {
       const stage = root.querySelector('#part-stage');
       let viewer = null, cancelled = false;
-      import('../viz/part3d.js').then((m) => m.mountPart(stage, part)).then((v) => { if (cancelled) v.dispose(); else viewer = v; })
-        .catch(() => { stage.innerHTML = '<p class="empty">3D preview needs WebGL.</p>'; });
+      armPoster(stage.closest('.screen'), async () => { const v = await (await import('../viz/part3d.js')).mountPart(stage, part); if (cancelled) v.dispose(); else viewer = v; });
       // link the feature table and the drawing: hover or tap either one to light up the other
       const light = (fid, scroll) => {
         root.querySelectorAll('[data-f].hl').forEach((e) => e.classList.remove('hl'));
@@ -457,6 +458,7 @@ async function modelPage(n) {
             </div>
           </div>
           <div class="screen">
+            ${poster(`img/parts/${p.id}.webp`, 'Turn it in 3D')}
             <div class="part-stage" id="part-stage" aria-label="3D view of the part"><div class="stage-hint">${matchMedia('(pointer: coarse)').matches ? 'Two fingers to rotate' : 'Wheel-drag to rotate'}</div></div>
             <div class="stage-toggles" role="group" aria-label="Show in the 3D view">
               <label><input type="checkbox" data-show="stock"> Stock</label>
@@ -480,7 +482,7 @@ async function modelPage(n) {
               <ul class="asm-legend"></ul>
             </div>` : ''}
           </div>
-          ${ctx.asm ? html`<div class="screen asm-screen"><div class="asm-stage" id="asm-stage" aria-label="The part in its assembly"><p class="asm-wait">Loading the assembly…</p></div></div>` : ''}
+          ${ctx.asm ? html`<div class="screen asm-screen">${poster(`img/asm/${p.id}.webp`, 'Take it apart in 3D', 'cube', `${p.name} in its assembly`)}<div class="asm-stage" id="asm-stage" aria-label="The part in its assembly"></div></div>` : ''}
         </div>
       </section>` : ''}
 
@@ -525,8 +527,7 @@ async function modelPage(n) {
     mount(root) {
       const stage = root.querySelector('#part-stage');
       let viewer = null, cancelled = false;
-      import('../viz/step3d.js').then((mod) => mod.mountStep(stage, p, { mat: matIdOf(p) })).then((v) => { if (cancelled) v.dispose(); else viewer = v; })
-        .catch(() => { stage.innerHTML = '<p class="empty">3D preview needs WebGL.</p>'; });
+      armPoster(stage.closest('.screen'), async () => { const v = await (await import('../viz/step3d.js')).mountStep(stage, p, { mat: matIdOf(p) }); if (cancelled) v.dispose(); else viewer = v; });
       const light = (fid) => { root.querySelectorAll('[data-f].hl').forEach((e) => e.classList.remove('hl')); if (fid) root.querySelectorAll(`[data-f="${CSS.escape(fid)}"]`).forEach((e) => e.classList.add('hl')); };
       const over = (e) => { const f = e.target.closest('[data-f]'); if (f) light(f.dataset.f); };
       root.querySelector('.drawing-wrap')?.addEventListener('pointerover', over);
@@ -540,32 +541,27 @@ async function modelPage(n) {
         if (e.target.matches('[data-show="stock"]')) viewer?.stock(e.target.checked);
         if (e.target.matches('[data-section]')) { const d = +e.target.value; viewer?.section(d > 0 ? d : null); root.querySelector('[data-secout]').textContent = d > 0 ? `Z−${fmt(d)}` : 'off'; }
       };
-      // the assembly: loaded when it scrolls into view
-      let asm = null, io = null;
+      // the assembly: a picture until you ask for the 3D
+      let asm = null;
       const asmStage = root.querySelector('#asm-stage');
-      if (asmStage) {
-        io = new IntersectionObserver((es) => {
-          if (!es.some((e) => e.isIntersecting)) return;
-          io.disconnect(); io = null;
-          import('../viz/asm3d.js').then((mod) => mod.mountAsm(asmStage, p.n, {
-            onReady(bodies) {
-              asmStage.querySelector('.asm-wait')?.remove();
-              const tools = root.querySelector('.asm-tools'); tools.hidden = false;
-              tools.querySelector('.asm-legend').innerHTML = `<li><span class="sw sw-part"></span>${p.name} (this part)</li>` +
-                bodies.map((b, i) => `<li><label><input type="checkbox" checked data-body="${i}"> <span class="sw sw-${b.kind}"></span>${b.name}</label></li>`).join('');
-            },
-          })).then((v) => { if (cancelled) v.dispose(); else asm = v; })
-            .catch(() => { asmStage.innerHTML = '<p class="empty">The 3D assembly needs WebGL.</p>'; });
-        }, { rootMargin: '200px' });
-        io.observe(asmStage);
-      }
+      if (asmStage) armPoster(asmStage.closest('.screen'), async () => {
+        const v = await (await import('../viz/asm3d.js')).mountAsm(asmStage, p.n, {
+          mat: matIdOf(p),
+          onReady(bodies) {
+            const tools = root.querySelector('.asm-tools'); tools.hidden = false;
+            tools.querySelector('.asm-legend').innerHTML = `<li><span class="sw sw-part"></span>${p.name} (this part)</li>` +
+              bodies.map((b, i) => `<li><label><input type="checkbox" checked data-body="${i}"> <span class="sw sw-${b.kind}"></span>${b.name}</label></li>`).join('');
+          },
+        });
+        if (cancelled) v.dispose(); else asm = v;
+      });
       const onAsm = (e) => {
         const b = e.target.closest('[data-explode]');
         if (b) { const on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', String(on)); b.textContent = on ? 'Put it together' : 'Explode'; asm?.explode(on ? 1 : 0); }
       };
       const onBody = (e) => { if (e.target.matches('[data-body]')) asm?.show(+e.target.dataset.body, e.target.checked); };
       root.addEventListener('click', onClick); root.addEventListener('input', onInput); root.addEventListener('click', onAsm); root.addEventListener('change', onBody);
-      return () => { cancelled = true; io?.disconnect(); asm?.dispose(); viewer?.dispose(); root.removeEventListener('click', onClick); root.removeEventListener('input', onInput); root.removeEventListener('click', onAsm); root.removeEventListener('change', onBody); };
+      return () => { cancelled = true; asm?.dispose(); viewer?.dispose(); root.removeEventListener('click', onClick); root.removeEventListener('input', onInput); root.removeEventListener('click', onAsm); root.removeEventListener('change', onBody); };
     },
   };
 }

@@ -5,7 +5,7 @@
 //   const v = await mountStep(el, part, { onPick(featureIndex) {} });
 //   v.highlight(i) · v.hover(i) · v.view('iso'|'top'|'front') · v.section(depth|null) · v.stock(on) · v.dispose()
 
-import { createStage, cssVar, isDarkTheme, three } from './stage3d.js';
+import { createStage, cssVar, isDarkTheme, three, metalOf, heroDir } from './stage3d.js';
 let T = null;
 const css = cssVar;
 const cache = new Map();
@@ -26,7 +26,6 @@ async function loadMesh(part) {
 }
 
 // the part in the colour of its own metal
-const METAL = { brass: 0xd9b25c, copper: 0xd98a63, ti: 0xb5aca4, 'ti-sta': 0xb5aca4, inconel: 0xb8b0a4, invar: 0xbdb8b0, 'tool-steel': 0xaeb4bd, 'hard-45': 0x9aa1ab, 'hard-55': 0x8f96a1, 'steel-alloy': 0xa9afb7, plastic: 0xe6e6e2 };
 export async function mountStep(el, part, opts = {}) {
   T = await three();
   const { pos, idx } = await loadMesh(part);
@@ -34,7 +33,7 @@ export async function mountStep(el, part, opts = {}) {
 
   let shaded = true, mesh = null;
   const st = await createStage(el, {
-    clipping: true, shadingButton: true,
+    clipping: true, shadingButton: true, fov: 22,
     fit: () => new T.Box3().setFromObject(mesh),
     onShading: () => { shaded = !shaded; mats.forEach((m) => { m.wireframe = !shaded; }); st.bar.setShading(shaded); st.invalidate(); },
     onTheme: () => applyColors(),
@@ -44,7 +43,7 @@ export async function mountStep(el, part, opts = {}) {
   const clip = new T.Plane(new T.Vector3(0, 0, -1), 1e6);
   const base = { side: T.DoubleSide, clippingPlanes: [clip], polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 };
   // part: machined metal; selected faces: feed blue; hovered: amber (both glow a little)
-  const mats = [st.materials.metal(METAL[opts.mat] || 0xc9d0d8, base), st.materials.satin(0x0071e3, { ...base, emissive: 0x0071e3, emissiveIntensity: 0.35 }), st.materials.satin(0xff9f0a, { ...base, emissive: 0xff9f0a, emissiveIntensity: 0.3 })];
+  const mats = [st.materials.metal(metalOf(opts.mat), base), st.materials.satin(0x0071e3, { ...base, emissive: 0x0071e3, emissiveIntensity: 0.35 }), st.materials.satin(0xff9f0a, { ...base, emissive: 0xff9f0a, emissiveIntensity: 0.3 })];
 
   const geo = new T.BufferGeometry();
   geo.setAttribute('position', new T.BufferAttribute(pos, 3));
@@ -70,7 +69,7 @@ export async function mountStep(el, part, opts = {}) {
   const edgeMat = new T.LineBasicMaterial({ transparent: true, opacity: 0.32, clippingPlanes: [clip] });
   const edges = new T.LineSegments(new T.EdgesGeometry(geo, 28), edgeMat);
   scene.add(edges);
-  scene.add(st.contactShadow(new T.Box3().setFromObject(mesh), { opacity: 0.28, spread: 1.4 }));
+  scene.add(st.contactShadow(new T.Box3().setFromObject(mesh), { from: mesh }));
 
   // stock: the part's box plus 1 mm on the top and 2 mm round the sides; work zero at the centre of the top face
   const sg = new T.BoxGeometry(X + 4, Y + 4, H + 1); sg.translate(0, 0, -H / 2 + 0.5);
@@ -91,7 +90,7 @@ export async function mountStep(el, part, opts = {}) {
 
   const applyColors = () => {
     const dark = isDarkTheme();
-    mats[0].color.set(dark ? 0xaab4be : 0xc9d0d8);
+    mats[0].color.set(metalOf(opts.mat));
     edgeMat.color.set(dark ? 0xeaf0f6 : 0x1d1d1f); edgeMat.opacity = dark ? 0.2 : 0.3;
     stockMat.color.set(css('--rapid', el));
     st.invalidate();
@@ -104,15 +103,12 @@ export async function mountStep(el, part, opts = {}) {
   const triFace = (t) => { let lo = 0, hi = R.length - 1; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (R[m][0] <= t) lo = m; else hi = m - 1; } return lo; };
 
   controls.target.set(0, 0, -H / 2);
-  const rad = 0.5 * Math.hypot(X, Y, H);
-  const dirs = { iso: [-0.55, -0.75, 0.62], top: [0, -0.0001, 1], front: [0, -1, 0.0001], right: [1, 0, 0.0001] };
+  const dirs = { iso: heroDir(X, Y), top: [0, -0.0001, 1], front: [0, -1, 0.0001], right: [1, 0, 0.0001] };
   const place = (v) => {
-    const vf = (camera.fov * Math.PI) / 360, hf = Math.atan(Math.tan(vf) * camera.aspect);
-    const d = (rad / Math.sin(Math.min(vf, hf))) * 0.92;
-    const [a, b, c] = dirs[v], l = Math.hypot(a, b, c);
+    const [a, b, c] = dirs[v];
     controls.target.set(0, 0, -H / 2);
-    camera.position.set((a / l) * d, (b / l) * d, -H / 2 + (c / l) * d);
-    controls.update();
+    camera.position.set(a * 500, b * 500, -H / 2 + c * 500);
+    controls.update(); controls.fit(true);
   };
   let curView = 'iso', moved = false;
   controls.addEventListener('start', () => { moved = true; });

@@ -183,10 +183,9 @@ function index() {
   return {
     title: 'Mastercam windows',
     html: html`
-      <header class="dlg-hero">
-        <h1 class="page-title">Mastercam windows</h1>
-        <p class="lede">Every 2D and 3D Mill toolpath window from Mastercam 2025, page by page, as you see it on your screen. Each one also lives in its toolpath guide, under the Mastercam window tab. Point at a field (tap it on a phone) and it tells you what it does, when to change it and what people get wrong.</p>
-        <dl class="counters dlg-counters"><div><dt>Toolpath windows</dt><dd>${DIALOGS.length}</dd></div><div><dt>Pages</dt><dd>${allPages}</dd></div><div><dt>Fields you can click</dt><dd>${allFields}</dd></div></dl>
+      <header class="phead">
+        <h1>Mastercam windows</h1>
+        <p>All ${DIALOGS.length} toolpath windows of Mastercam 2025, ${allPages} pages. Point at any of the ${allFields} fields and it tells you what it does, when to change it and what goes wrong.</p>
         <div class="dlg-find">
           <label for="dlg-q" class="visually-hidden">Find a field</label>
           <span class="dlg-find-ic" aria-hidden="true">${raw(ui.search)}</span>
@@ -195,15 +194,12 @@ function index() {
         </div>
       </header>
       ${GROUPS.map((g) => html`
-        <section class="dlg-group" aria-labelledby="dg-${slug(g)}">
+        <section class="dlg-group lv" aria-labelledby="dg-${slug(g)}">
           <h2 id="dg-${slug(g)}">${g}</h2>
-          <p class="muted">${GROUP_BLURB[g]}</p>
-          <div class="x-grid dlg-grid">
-            ${DIALOGS.filter((d) => d.group === g).map((d) => html`<a class="x-card" href="${windowHref(d)}">
-              <span class="x-ic">${raw(ui.dialog)}</span>
-              <span class="x-t"><b>${d.name}</b><span>${pagesOf(d).length} page${pagesOf(d).length === 1 ? "" : "s"}, ${fieldCount(d)} field${fieldCount(d) === 1 ? "" : "s"}</span></span>
-              <span class="x-go" aria-hidden="true">${raw(ui.chev)}</span></a>`)}
-          </div>
+          <p>${GROUP_BLURB[g]}</p>
+          <ul class="rows two">
+            ${DIALOGS.filter((d) => d.group === g).map((d) => html`<li><a href="${windowHref(d)}"><span><b>${d.name}</b><small>${pagesOf(d).length} page${pagesOf(d).length === 1 ? "" : "s"}, ${fieldCount(d)} field${fieldCount(d) === 1 ? "" : "s"}</small></span>${raw(ui.chev)}</a></li>`)}
+          </ul>
         </section>`)}
     `,
     mount(root) {
@@ -245,6 +241,8 @@ function dialogPage(d, r) {
 // The interactive window: page tree (optional), variant switch, the capture with its boxes, the explanation panel.
 // opts: p (page slug), v (variant), f (field), base (hash the URL is kept on), tree (show the page tree),
 // only (page keys to allow, for a guide page showing just its own page), params (op page params, to link "read more below").
+// with a mouse the fields light up as you pass; on a touch screen they start marked, or nobody finds them
+const mark = () => !matchMedia('(hover: hover) and (pointer: fine)').matches;
 export function dialogWidget(d, opts = {}) {
   const rows = d.tree;
   const tree = opts.tree !== false;
@@ -259,16 +257,16 @@ export function dialogWidget(d, opts = {}) {
           </label>
           <ul class="dlg-tree-list" role="list">
             ${rows.map(([l, pk, dep]) => html`<li style="--dep:${dep}">${pk
-              ? html`<button type="button" data-page="${slug(l)}" ${row[0] === l ? raw('aria-current="page"') : ''}><i aria-hidden="true"></i>${l}</button>`
-              : html`<button type="button" class="dlg-node" data-page="${slug((rows.slice(rows.findIndex((r) => r[0] === l)).find((r) => r[1]) || [''])[0])}" title="Group: opens its first page, as in Mastercam"><i aria-hidden="true"></i>${l}</button>`}</li>`)}
+              ? html`<button type="button" data-page="${slug(l)}" ${row[0] === l ? raw('aria-current="page"') : ''}><i aria-hidden="true"></i>${l.replace(/ \((tab|window)\)$/, '')}</button>`
+              : html`<button type="button" class="dlg-node" data-page="${slug((rows.slice(rows.findIndex((r) => r[0] === l)).find((r) => r[1]) || [''])[0])}" title="Group: opens its first page, as in Mastercam"><i aria-hidden="true"></i>${l.replace(/ \((tab|window)\)$/, '')}</button>`}</li>`)}
           </ul>
         </nav>` : ''}
         <div class="dlg-stage">
           <div class="dlg-bar">
             <div class="dlg-vars" data-vars></div>
-            <label class="dlg-show"><input type="checkbox" data-show checked> Show fields</label>
+            <label class="dlg-show"><input type="checkbox" data-show ${mark() ? raw('checked') : ''}> Mark every field</label>
           </div>
-          <div class="dlg-scroll"><div class="dlg-shot show" data-shot></div></div>
+          <div class="dlg-scroll"><div class="dlg-shot${mark() ? ' show' : ''}" data-shot></div></div>
           <details class="dlg-list" ${tree ? raw('open') : ''}><summary>Every field on this page</summary><div class="dlg-chips" data-chips></div></details>
         </div>
         <aside class="dlg-panel" data-panel aria-live="polite"></aside>
@@ -336,7 +334,7 @@ function mountDialog(root, d, row, v0, f0, opts = {}) {
     drawVariants();
     if (!S) { shot.innerHTML = '<p class="empty">This page is not captured yet.</p>'; chips.innerHTML = ''; empty(); return; }
     shot.style.setProperty('--ar', `${S.w} / ${S.h}`);
-    shot.style.maxWidth = `${S.w}px`;
+    shot.style.maxWidth = `min(${Math.round(S.w * 1.35)}px, calc((100vh - 200px) * ${(S.w / S.h).toFixed(3)}))`; // the pictures are 2x, so a little bigger stays sharp
     shot.innerHTML = `<img src="${S.img}" width="${S.w}" height="${S.h}" alt="Mastercam 2025 ${esc(d.name)} dialog, ${esc(label)} page" decoding="async">` +
       S.s.map(([fid, x, y, w, h, li], i) => `<button type="button" class="dlg-spot" data-f="${fid}" data-li="${li ?? 0}" data-i="${i}"
         style="left:${(x / S.w) * 100}%;top:${(y / S.h) * 100}%;width:${(w / S.w) * 100}%;height:${(h / S.h) * 100}%"

@@ -157,12 +157,20 @@ export class McControls {
   }
   fit(keepDir = false) {
     const T = this.T, b = this._box(); if (!b) return;
-    const c = b.getCenter(new T.Vector3()), rad = b.getSize(new T.Vector3()).length() / 2;
-    const vf = (this.camera.fov * Math.PI) / 360, hf = Math.atan(Math.tan(vf) * this.camera.aspect);
-    const dist = (rad / Math.sin(Math.min(vf, hf))) * 1.02;
-    const dir = this.camera.position.clone().sub(this.target);
+    const c = b.getCenter(new T.Vector3()), dir = this.camera.position.clone().sub(this.target);
     if (dir.lengthSq() < 1e-9) dir.set(...DIRS.iso);
     dir.normalize();
+    // the closest distance from which every corner of the box is in the picture, plus a margin
+    const right = new T.Vector3().crossVectors(this.camera.up, dir);
+    if (right.lengthSq() < 1e-6) right.set(1, 0, 0);
+    right.normalize();
+    const up = new T.Vector3().crossVectors(dir, right), tv = Math.tan((this.camera.fov * Math.PI) / 360), th = tv * this.camera.aspect;
+    const mx = this.opts.margin ?? 1.14, my = mx * (this.opts.pill ? 1.12 : 1);
+    let dist = 1;
+    for (let i = 0; i < 8; i++) {
+      const p = new T.Vector3(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z).sub(c), z = p.dot(dir);
+      dist = Math.max(dist, z + (Math.abs(p.dot(right)) / th) * mx, z + (Math.abs(p.dot(up)) / tv) * my);
+    }
     this.target.copy(c); this.camera.position.copy(c).add(dir.multiplyScalar(dist)); this.update();
     if (!keepDir) this._emit('change');
   }
@@ -186,24 +194,19 @@ function css() {
   if (cssDone || typeof document === 'undefined') return; cssDone = true;
   const s = document.createElement('style');
   s.textContent = `
-.mcv-bar{position:absolute;right:8px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:2px;padding:4px;z-index:4;border-radius:12px;
-  background:color-mix(in srgb,var(--surface,#fff) 94%,transparent);
-  border:1px solid var(--hair,rgba(0,0,0,.08));box-shadow:0 6px 20px -8px rgba(0,0,0,.25)}
-.mcv-bar button{width:30px;height:30px;display:grid;place-items:center;border:0;border-radius:8px;background:transparent;color:var(--ink-2,#424245);cursor:pointer;padding:0;transition:background-color .15s,color .15s,transform .3s cubic-bezier(.2,.9,.25,1)}
-.mcv-bar button:hover{background:color-mix(in srgb,var(--feed,#0071e3) 12%,transparent);color:var(--feed,#0071e3)}
-.mcv-bar button:active{transform:scale(.92);transition-duration:.06s}
-.mcv-bar button[aria-pressed=true]{background:color-mix(in srgb,var(--feed,#0071e3) 16%,transparent);color:var(--feed,#0071e3)}
-.mcv-bar hr{border:0;border-top:1px solid var(--line,#d2d2d7);margin:2px 4px}
-.mcv-gn{position:absolute;left:10px;bottom:10px;pointer-events:none;z-index:3;display:flex;align-items:flex-end;gap:6px}
-.mcv-gn svg{overflow:visible}
-.mcv-gn b{font:600 11px/1 var(--f-body,system-ui);color:var(--ink-2,#424245);background:color-mix(in srgb,var(--surface,#fff) 92%,transparent);border:1px solid var(--hair,rgba(0,0,0,.08));border-radius:999px;padding:4px 8px;letter-spacing:.01em}
-.mcv-gn b:empty{display:none}
-.mcv-help{position:absolute;right:50px;top:50%;transform:translateY(-50%);background:var(--surface,#fff);border:1px solid var(--hair,rgba(0,0,0,.08));border-radius:12px;padding:10px 12px;font:12px/1.55 var(--f-body,system-ui);color:var(--ink,#1d1d1f);z-index:5;width:260px;box-shadow:0 18px 40px -16px rgba(0,0,0,.35);animation:mcv-in .35s cubic-bezier(.2,.9,.25,1)}
-@keyframes mcv-in{from{opacity:0;transform:translateY(-50%) scale(.96)}}
-.mcv-help b{display:block;margin-bottom:3px}
-.mcv-help kbd{font:11px ui-monospace,monospace;background:var(--sunken,#f2f2f5);border:1px solid var(--line,#d2d2d7);border-radius:4px;padding:0 4px}
-@media (max-width:600px){.mcv-bar{top:auto;bottom:8px;transform:none;flex-direction:row;padding:3px}.mcv-bar button{width:28px;height:28px}.mcv-bar button svg{width:16px;height:16px}.mcv-bar hr{border-top:0;border-left:1px solid var(--line,#d2d2d7);margin:4px 2px}.mcv-gn{bottom:46px}.mcv-help{right:8px;bottom:46px;top:auto;transform:none;width:min(250px,calc(100% - 16px));animation:none}}
-@media (prefers-reduced-transparency:reduce){.mcv-bar,.mcv-gn b,.mcv-help{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--surface,#fff)}}`;
+.mcv-bar{position:absolute;right:12px;bottom:12px;display:flex;gap:1px;padding:4px;z-index:4;border-radius:99px;background:color-mix(in srgb,var(--well,#f0f0f3) 94%,transparent)}
+.mcv-bar button{width:34px;height:34px;display:grid;place-items:center;border:0;border-radius:99px;background:transparent;color:var(--ink-2,#424245);cursor:pointer;padding:0;transition:background-color .15s,color .15s,transform .1s}
+.mcv-bar button:hover{background:color-mix(in srgb,var(--ink,#1d1d1f) 8%,transparent);color:var(--ink,#1d1d1f)}
+.mcv-bar button:active{transform:scale(.92)}
+.mcv-bar button[aria-pressed=true]{background:var(--tile,#fff);color:var(--feed,#0071e3)}
+.mcv-bar button:focus-visible{outline:2px solid var(--feed,#0071e3);outline-offset:-2px}
+.mcv-bar hr{border:0;border-left:1px solid color-mix(in srgb,var(--ink,#1d1d1f) 12%,transparent);margin:8px 4px}
+.mcv-gn{position:absolute;left:14px;bottom:12px;pointer-events:none;z-index:3}
+.mcv-gn svg{overflow:visible;display:block}.mcv-gn b{display:none}
+.mcv-help{position:absolute;right:12px;bottom:62px;background:var(--tile,#fff);border-radius:18px;padding:14px 16px;font:13px/1.6 var(--f-body,system-ui);color:var(--ink-2,#424245);z-index:5;width:min(280px,calc(100% - 24px));box-shadow:var(--pop,0 18px 40px -16px rgba(0,0,0,.35))}
+.mcv-help b{display:block;margin-bottom:4px;color:var(--ink,#1d1d1f);font-weight:600}
+.mcv-help kbd{font:12px var(--f-body,system-ui);background:var(--well,#f0f0f3);border:0;border-radius:5px;padding:1px 5px}
+@media (max-width:600px){.mcv-bar{right:8px;bottom:8px}.mcv-bar button{width:32px;height:36px}.mcv-gn{left:8px;bottom:60px}}`;
   document.head.append(s);
 }
 
@@ -234,7 +237,7 @@ export function mcViewBar(T, host, nav, opts = {}) {
 
   const gn = document.createElement('div'); gn.className = 'mcv-gn';
   const AX = [[1, 0, 0, '#ff3b30', 'X'], [0, 1, 0, '#34c759', 'Y'], [0, 0, 1, '#0a84ff', 'Z']];
-  gn.innerHTML = `<svg width="52" height="52" viewBox="-26 -26 52 52">${AX.map(([, , , c, l]) => `<line x1="0" y1="0" stroke="${c}" stroke-width="2.2" stroke-linecap="round"/><text font-size="9" font-weight="700" fill="${c}" text-anchor="middle" font-family="ui-monospace,monospace">${l}</text>`).join('')}</svg><b></b>`;
+  gn.innerHTML = `<svg width="52" height="52" viewBox="-26 -26 52 52">${AX.map(([, , , c, l]) => `<line x1="0" y1="0" stroke="${c}" stroke-width="2.2" stroke-linecap="round"/><text font-size="9" font-weight="700" fill="${c}" text-anchor="middle" font-family="Inter,system-ui,sans-serif">${l}</text>`).join('')}</svg><b></b>`;
   host.append(gn);
   const gname = gn.querySelector('b'), lines = gn.querySelectorAll('line'), texts = gn.querySelectorAll('text');
   const q = new T.Quaternion(), v = new T.Vector3();

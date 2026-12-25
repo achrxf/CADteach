@@ -60,11 +60,11 @@ export async function mount3d(el, data) {
   solid = buildSolid(data.solid, T); scene.add(solid);
 
   const box = new T.Box3().setFromObject(solid);
-  scene.add(st.contactShadow(box, { opacity: 0.26, spread: 1.4 }));
+  scene.add(st.contactShadow(box, { from: solid }));
   let INK = 0x19222c;
   const themeCols = () => {
-    const dark = false; // this window copies Mastercam's light graphics window in both themes
-    INK = 0x19222c;
+    const dark = isDarkTheme();
+    INK = dark ? 0xe8ecf1 : 0x19222c;
     solid.userData.mat.color.set(dark ? 0xaab4be : 0xc9d0d8);
     solid.userData.edgeMat.color.set(dark ? 0xffffff : 0x20262d); solid.userData.edgeMat.opacity = dark ? 0.25 : 0.45;
   };

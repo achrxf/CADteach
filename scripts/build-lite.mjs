@@ -39,7 +39,7 @@ const ops = operations.map((o) => {
   const out = ids.filter((v) => { const s = statusIn({ op: o.id }, v); return s.missing || s.gone; });
   return {
     id: o.id, name: o.name, fr: o.fr, group: o.group, summary: o.summary, line: first(o.summary), main: o.pages[defaultPageIndex(o)]?.id,
-    pages: o.pages.map((p) => ({ id: p.id, name: p.name.replace(/ \(names? to check\)/, '') })),
+    pages: o.pages.map((p) => ({ id: p.id, name: p.name.replace(/ \(names? to check\)/, ''), ...(p.intro ? { line: first(p.intro).replace(/<[^>]+>/g, '') } : {}) })),
     path: o.path, preview: o.preview, useFor: o.useFor, avoid: o.avoid, chaining: o.chaining,
     guide: !!selectGuides[o.id], dialog: d?.id || null, live: !!LIVE[o.id], shot: shot || null,
     fixes: symptoms.filter((s) => s.causes.some((c) => c.links.some((l) => l[0] === o.id))).map((s) => ({ id: s.id, name: s.name })).slice(0, 6),

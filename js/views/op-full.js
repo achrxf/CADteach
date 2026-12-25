@@ -62,7 +62,7 @@ export function render(r) {
 
   const shownViz = new Set();
   const shotImg = (name, alt, cls = 'shot') =>
-    html`<button type="button" class="${cls}" data-zoom="img/mc2025/${name}.png" aria-label="Enlarge screenshot: ${alt}"><img src="img/mc2025/${name}.png" alt="${alt}" loading="lazy"></button>`;
+    html`<button type="button" class="${cls}" data-zoom="img/mc2025/${name}.webp" aria-label="Enlarge screenshot: ${alt}"><img src="img/mc2025/${name}.webp" alt="${alt}" loading="lazy"></button>`;
 
   const V = version;
   const param = (p) => {
@@ -160,7 +160,7 @@ export function render(r) {
 
       const onClick = (e) => {
         const z = e.target.closest('[data-zoom]');
-        if (z) { lightbox.querySelector('img').src = z.dataset.zoom; lightbox.querySelector('img').alt = z.getAttribute('aria-label'); lightbox.showModal(); }
+        if (z) { lightbox.querySelector('img').srcset = z.dataset.zoom + ' 2x'; lightbox.querySelector('img').alt = z.getAttribute('aria-label'); lightbox.showModal(); }
         if (e.target === lightbox) lightbox.close();
         const b = e.target.closest('[data-bookmark]');
         if (b) {
@@ -261,7 +261,6 @@ function windowBody(op, d, win, live) {
   const touch = matchMedia('(pointer: coarse)').matches;
   return html`<div class="page-body win-page">
     <h1 class="visually-hidden">The ${d.name} window</h1>
-    <p class="tip-line">${touch ? 'Tap' : 'Point at'} any setting to read it. ${live ? `Drop-downs and tick boxes work${SWITCHER[op.id] ? `, and ${SWITCHER[op.id]} changes the page` : ''}.` : ''}</p>
     ${win.html}
     ${other}
   </div>`;
