@@ -5,6 +5,8 @@
 //   kind: 'tree' (left page tree, like Pocket), 'tabs' (tabbed window, like Engrave) or 'fbm'
 //   variants: a page that changes with a choice on it (Pocket type, Contour type, drill Cycle…)
 
+import { WINDOWS } from './mx/windows.js';
+
 const common = (from = {}) => [
   ['Linking Parameters', from.linking || 'common/linking', 0],
   ['Home / Ref. Points', 'common/home', 1],
@@ -158,4 +160,7 @@ export const VARIANTS = {
   'drill/cut': { label: 'Cycle', options: [['Drill/Counterbore', 'drill-counterbore'], ['Peck Drill', 'peck'], ['Chip Break', 'chip-break'], ['Tap', 'tap'], ['Bore #1 (feed-out)', 'bore1'], ['Bore #2 (stop spindle, rapid out)', 'bore2'], ['Fine Bore (shift)', 'fine-bore'], ['Rigid Tapping Cycle', 'rigid-tap']] },
   'engrave/rough-finish': { label: 'Rough', options: [['Rough off', ''], ['Rough on', 'rough']] },
 };
+// the Multiaxis windows: real captures with live controls (js/views/shotwin.js), no hotspot pictures
+for (const [id, w] of Object.entries(WINDOWS)) DIALOGS.push({ id, name: w.title.replace('Multiaxis Toolpath - ', ''), op: id, group: 'Multiaxis', shots: true, tree: w.tree.map(([l, k, depth]) => [l, k, depth]) });
+
 export const dialogById = Object.fromEntries(DIALOGS.map((d) => [d.id, d]));

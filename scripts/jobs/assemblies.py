@@ -168,6 +168,8 @@ A[139] = lambda: [('Other mould half (closes on it)', open_above(160, 100, 46, 4
 A[140] = lambda: [('Cure table', plate_under(180, 100, 40, 15, 30)), ('Carbon rib flange (cured)', open_above(160, 70, 2, 10))]
 A[141] = lambda: [('Fin root (bonded over it)', blk(-70, 70, -3, 3, 4, 70)), ('Machining fixture', plate_under(170, 90, 32, 25, 20))]
 
+for _n in range(158, 166): A[_n] = lambda: []   # multiaxis jobs: no mating parts drawn
+
 # what it is and where it sits (shown on the job page)
 WHERE = {
  1: ('Fixture locating block', 'Bolted to the fixture plate on the machine table; the workpiece sits on its steps and the angled shoulder.'),
@@ -250,6 +252,14 @@ WHERE = {
  139: ('Propeller spinner mould (one half)', 'Two halves close; the spinner shell is laid up or injected in the ogive.'),
  140: ('Composite rib layup tool', 'On the cure table: the rib flange plies go over the joggle and are cured in place.'),
  141: ('Fin root fairing', 'Bonded and screwed over the fin root, smoothing the airflow into the body.'),
+ 158: ('Pen stand', 'Sits on a desk on four rubber feet. No assembly.'),
+ 159: ('Game die', 'Used on its own, once the grip block is sawn off and the sixth face is milled with its six pips.'),
+ 160: ('Sensor bracket (conveyor)', 'Bolted to the conveyor frame through the two Ø9 holes; the sensor slides in the Ø18 bore and looks down at the belt.'),
+ 161: ('Hydraulic manifold block', 'Bolted to a pump frame; hoses screw onto the ports and the O-rings seal on the round faces.'),
+ 162: ('Camera dome mount', 'Screwed to a ceiling plate by its flange; six small cameras look out of the windows.'),
+ 163: ('Compressor blade', 'Its root slides into a slot of the compressor disc, one of dozens in a ring.'),
+ 164: ('Intake runner', 'Between the throttle body and the cylinder head: round on the throttle side, oval on the head side.'),
+ 165: ('Compressor blisk', 'Bolted to a shaft flange by the six holes. Blades and disc are one piece, so there is no root to wear.'),
 }
 
 # the real material and its calculator group (Speeds & feeds)
@@ -334,4 +344,12 @@ MATERIAL = {
  139: ('P20 (1.2311) pre-hardened ~30 HRC', 'tool-steel', 'Production mould steel.'),
  140: ('Invar 36', 'invar', 'Autoclave tooling: Invar keeps the joggle where the drawing says after the cure.'),
  141: ('Ti-6Al-4V (annealed)', 'ti', 'Fairings near hot or highly loaded zones are titanium.'),
+ 158: ('Al 6061-T6', 'al', 'Easy to cut and looks good anodised.'),
+ 159: ('Al 6061-T6', 'al', 'Soft and quick; brass works too if you want some weight.'),
+ 160: ('Al 6061-T6', 'al', 'Light load, easy to machine.'),
+ 161: ('Al 7075-T6', 'al-7075', 'Strong enough for the pressure and far lighter than steel.'),
+ 162: ('Al 7075-T6', 'al-7075', 'Stiff, so the cameras stay lined up.'),
+ 163: ('Ti-6Al-4V (annealed)', 'ti', 'Front compressor blades are titanium: light, strong, fine with the heat there.'),
+ 164: ('Al 6061-T6', 'al', 'Light and it carries the heat away.'),
+ 165: ('Ti-6Al-4V (annealed)', 'ti', 'The usual metal for a front-stage blisk.'),
 }

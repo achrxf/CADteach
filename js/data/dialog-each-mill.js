@@ -146,7 +146,7 @@ export const EACH_MILL = {
   'follow-boundary': {
     'Follow boundary': 'Ramp down along the outline instead of in open space.',
     'On failure only': 'Only where the helix does not fit.',
-    'if length exceeds': 'Only on outlines longer than this (to check).',
+    'if length exceeds': 'Only on outlines longer than this.',
   },
   'helix-radius-hst': {
     'Helix radius': 'Radius of the entry helix. About the tool radius.',
@@ -321,12 +321,12 @@ EACH_MILL['ramp-entry-slot']['Ramp entry'] = 'Tick to ramp down along the slot i
 EACH_MILL['slot-finish']['Spring passes'] = 'Extra passes at the same size to take off what the tool pushed away. 0 usually.';
 
 EACH_MILL['custom-drill']['Drill parameter #10'] = 'Custom value #10 for this cycle. Only does something if your post reads it.';
-EACH_MILL['m3-stepover-dyn'] = { ...EACH_MILL['m3-stepover-dyn'], 'Maximize engagement': 'Keep the cutter as loaded as the stepover allows, so it spends less time in thin, rubbing cuts (to check on your part).' };
+EACH_MILL['m3-stepover-dyn'] = { ...EACH_MILL['m3-stepover-dyn'], 'Maximize engagement': 'Keep the cutter as loaded as the stepover allows, so it spends less time in thin, rubbing cuts.' };
 EACH_MILL['finish-passes-count'] = { ...EACH_MILL['finish-passes-count'], 'Number of passes': 'How many finish passes along the wall.' };
 EACH_MILL['blend-cut'].Distance = 'With Along: the gap between passes as a distance (greyed with Across).';
-EACH_MILL['drill-stock'] = { ...EACH_MILL['drill-stock'], Depth: 'The stock sets the depth of the holes (to check).' };
+EACH_MILL['drill-stock'] = { ...EACH_MILL['drill-stock'], Depth: 'The stock sets the depth of the holes.' };
 
-EACH_MILL['adv-adjust'] = { ...EACH_MILL['adv-adjust'], Type: 'How this segment is pecked: not at all, or by the peck values below (to check).' };
+EACH_MILL['adv-adjust'] = { ...EACH_MILL['adv-adjust'], Type: 'How this segment is pecked: not at all, Full Segment, Chip Break or Top of Stock with the peck values below.' };
 EACH_MILL['thread-multi'] = { ...EACH_MILL['thread-multi'], Rough: 'The roughing passes: how many, and the stepover between them.', Finish: 'The finish and spring passes after the roughing.' };
 
 // OCR spellings that are real labels of the field: same line as the clean one.

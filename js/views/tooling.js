@@ -7,7 +7,7 @@ import { opById } from '../data/index.js';
 import { materials, materialGroups } from '../data/reference.js';
 import { cutData, TOOL_MATS } from '../data/cutting.js';
 import {
-  FIELDS, FINISH, toolTypes, toolById, toolGroups, metricCoarse, metricFine, unified, screwHoles, fitRanges, fits, reamStock,
+  FIELDS, FINISH, mcField, mcNote, mcValue, toolTypes, toolById, toolGroups, metricCoarse, metricFine, unified, screwHoles, fitRanges, fits, reamStock,
   tapers, holderTypes, collets, insertCode, commonInserts, substrates, coatings, matrixMats, matrixJobs, rules,
 } from '../data/tooling.js';
 import { toolSvg, toolIcon, assemblySvg, insertSvg, threadSvg, screwSvg, fitsSvg, deflectionSvg } from '../viz/tool-draw.js';
@@ -65,7 +65,7 @@ function hub() {
         <div class="pp-grid">${toolTypes.filter((t) => t.group === g.id).map((t) => html`<a class="pp" href="#/tooling/${t.id}"><span class="pp-pic"><img src="img/tools/${t.id}.webp" alt="" width="720" height="540" loading="lazy" decoding="async"></span><b>${t.name}</b><span>${blurb(t.what)}</span></a>`)}</div></section>`)}
       <section class="lv" id="shelf"><h2>Reference shelf</h2><p>The tables you keep taped to the machine.</p>
         <ul class="rows two">${REFS.map((x) => html`<li><a href="#/tooling/${x.id}"><span><b>${x.name}</b><small>${x.blurb}</small></span>${raw(ui.chev)}</a></li>`)}</ul></section>
-      <p class="muted tl-foot">Standard sizes are typical catalogue values and the cutting data are starting numbers for the tool type: the tool maker’s catalogue has the last word. Field names we have not checked on a 2025 screen are marked “name to check”.</p>`,
+      <p class="muted tl-foot">Standard sizes are typical catalogue values and the cutting data are starting numbers for the tool type: the tool maker’s catalogue has the last word. Field names are the ones in the Define Tool window of Mastercam 2025.</p>`,
   };
 }
 
@@ -89,7 +89,7 @@ function toolPage(t) {
       <div class="crumbs"><a href="#/tooling">Cutting tools</a> › ${grp.name}</div>
       <header class="tl-head"><img class="tl-photo" src="img/tools/${t.id}.webp" alt="${t.name}" width="720" height="540"><div>
         <h1 class="page-title">${t.name}</h1>
-        <p class="tl-names">In Mastercam: ${t.mc.replace(' (name to check)', '')}${/name to check/.test(t.mc) ? html` <span class="muted">(name to check)</span>` : ''}. In French: ${t.fr}.</p>
+        <p class="tl-names">In Mastercam: ${t.mc}. In French: ${t.fr}.</p>
         <p class="lede">${t.what}</p>
         <p class="tl-ops">Used in ${t.ops.map(opChip)}</p></div>
       </header>
@@ -104,7 +104,7 @@ function toolPage(t) {
             <select class="select" id="tl-preset"><option value="">Pick a standard size…</option>${t.presets.map(([lab], k) => html`<option value="${k}">${lab}</option>`)}</select></div>
           <div class="tl-fields">
             ${t.fields.map((k) => html`<div class="field" data-field="${k}">
-              <label for="tf-${k}"><span class="sym">${symOf(k)}</span> ${FIELDS[k].mc}</label>
+              <label for="tf-${k}"><span class="sym">${symOf(k)}</span> ${mcField(t, k)}</label>
               <input class="input" id="tf-${k}" name="${k}" type="number" step="any" min="0" inputmode="decimal" value="${v[k] ?? ''}">
             </div>`)}
             ${t.fields.includes('ins') || t.id === 'tap' ? '' : html`<div class="field" data-field="z"><label for="tf-z"><span class="sym">z</span> Number of flutes</label><input class="input" id="tf-z" name="z" type="number" step="1" min="1" inputmode="numeric" value="${v.z}"></div>`}
@@ -126,14 +126,14 @@ function toolPage(t) {
       <div data-cut></div>
 
       <h2 class="section-title">Field by field</h2>
-      <dl class="tl-fielddefs">${[...t.fields, ...(t.fields.includes('ins') ? [] : [])].map((k) => html`<div data-field="${k}"><dt><span class="sym">${symOf(k)}</span> ${FIELDS[k].mc}</dt><dd>${FIELDS[k].what}</dd></div>`)}</dl>
+      <dl class="tl-fielddefs">${[...t.fields, ...(t.fields.includes('ins') ? [] : [])].map((k) => html`<div data-field="${k}"><dt><span class="sym">${symOf(k)}</span> ${mcField(t, k)}</dt><dd>${FIELDS[k].what}${mcNote(t, k) ? ` ${mcNote(t, k)}` : ''}</dd></div>`)}</dl>
 
       <div class="tl-two">
         <section>
           <h2 class="section-title">Standards and sizes</h2>
           <ul class="tl-std">${t.std.map((s) => html`<li>${s}</li>`)}</ul>
           <div class="table-wrap"><table class="feat-table tl-sizes">
-            <thead><tr><th>Size</th>${t.fields.filter((k) => k !== 'Dsh' && k !== 'Ls').map((k) => html`<th title="${FIELDS[k].mc}">${symOf(k)}</th>`)}<th></th></tr></thead>
+            <thead><tr><th>Size</th>${t.fields.filter((k) => k !== 'Dsh' && k !== 'Ls').map((k) => html`<th title="${mcField(t, k)}">${symOf(k)}</th>`)}<th></th></tr></thead>
             <tbody>${t.presets.map(([lab, pv], k) => html`<tr><td>${lab}</td>${t.fields.filter((q) => q !== 'Dsh' && q !== 'Ls').map((q) => html`<td class="pos">${pv[q] ?? ''}</td>`)}<td><button type="button" class="linkish" data-use="${k}">Use</button></td></tr>`)}</tbody>
           </table></div>
           <p class="muted tl-foot">Typical catalogue values. Lengths change from maker to maker: measure the tool or take them from the maker’s 3D model.</p>
@@ -194,7 +194,7 @@ function toolPage(t) {
     },
   };
 }
-const SYM = { D: 'D', Lc: 'Lc', Ls: 'Ls', Dsh: 'Ds', Dk: 'Dk', L: 'L', rc: 'r', pt: 'α', ca: 'α', ta: 'α', d0: 'd', P: 'P', pd: 'dp', pl: 'lp', rr: 'R', w: 'w', bar: 'Db', ins: 'z' };
+const SYM = { D: 'D', Lc: 'Lc', Ls: 'Ls', Dsh: 'Ds', Dk: 'Dk', L: 'L', rc: 'r', pt: 'α', ca: 'α', ta: 'α', d0: 'd', P: 'P', pd: 'dp', pl: 'lp', rr: 'R', pr: 'Rp', w: 'w', bar: 'Db', ins: 'z' };
 const symOf = (k) => SYM[k] || k;
 
 const kindTool = (t, v) => ({ D: t.draw === 'taper' ? +v.d0 || +v.D : +v.D, kind: t.kind, flutes: +(v.ins || v.z) || 0, pitch: +v.P || 0 });
@@ -204,25 +204,25 @@ function wizard(t, v, p) {
   const perRev = main.fr > 0;
   const plunge = perRev ? main.F : main.F * 0.4;
   const retract = perRev ? main.F : Math.min(main.F * 2, 10000);
-  const geo = t.fields.map((k) => [FIELDS[k].mc, k === 'pt' || k === 'ca' || k === 'ta' ? `${f2(v[k])}°` : f2(v[k] ?? 0)]);
-  if (t.id === 'bull' || t.id === 'flat') geo.push(['Corner type (name to check)', t.id === 'bull' ? 'Corner radius' : 'None (sharp)']);
-  if (t.id === 'ball') geo.push(['Corner radius', `${f2((+v.D || 0) / 2)} (D/2, filled in for you)`]);
+  const geo = t.fields.map((k) => [mcField(t, k), k === 'pt' || k === 'ca' || k === 'ta' ? `${f2(mcValue(t, k, v[k]))}°` : f2(v[k] ?? 0)]);
+  if (t.id === 'bull' || t.id === 'flat') geo.push(['Tip / corner treatment', t.id === 'bull' ? 'Third button: radius' : 'First button: sharp']);
+  if (t.id === 'ball') geo.push(['Tip / corner treatment', 'Fourth button: full radius']);
   const tn = p.tnum;
   const name = `T${tn} ${t.name.split(' (')[0]} Ø${f2(+v.D || +v.d0)}${v.rc ? ' R' + f2(v.rc) : ''}${v.P ? ' P' + f2(v.P) : ''} L${f2(v.L)}`;
   const fin = [
     ['Tool number', tn], ['Length offset', tn], ['Diameter offset', tn], ['Name', name],
-    ['Number of flutes', main.z], ['Material (name to check)', TOOL_MATS[p.toolMat].name],
-    ['Spindle direction (name to check)', t.id === 'tap' ? 'CW for Tap RH (G84), CCW for Tap LH (G74)' : 'CW'],
+    ['Number of flutes', main.z], ['Material', TOOL_MATS[p.toolMat].name],
+    ['Spindle direction', t.id === 'tap' ? 'Clockwise. Left hand taps: tick Left hand, and the cycle is G74' : 'Clockwise'],
     ['Spindle speed', `${n0(main.n)} rpm${main.capped ? ' (machine max)' : ''}`],
     ['Feed rate', `${n0(main.F)} mm/min`], ['Plunge rate', `${n0(plunge)} mm/min`], ['Retract rate', `${n0(retract)} mm/min`],
-    ['Coolant (name to check)', /^(ti|inconel|stainless|ss-|waspaloy|monel|cocr)/.test(p.mat) ? 'Flood or through-tool' : /^(al|mg|plastic|pc|ptfe|nylon|peek)/.test(p.mat) ? 'Flood, or air for HSM' : 'Flood'],
+    ['Coolant', /^(ti|inconel|stainless|ss-|waspaloy|monel|cocr)/.test(p.mat) ? 'Flood or through-tool' : /^(al|mg|plastic|pc|ptfe|nylon|peek)/.test(p.mat) ? 'Flood, or air for HSM' : 'Flood'],
   ];
   const step = (n, title, rows, note = '') => html`<section class="wz-step"><header><b>${n}</b><h3>${title}</h3></header>
     <dl>${rows.map(([k, val]) => html`<div><dt>${k}</dt><dd>${val}</dd></div>`)}</dl>${note ? html`<p class="muted">${note}</p>` : ''}</section>`;
   return html`
-    ${step(1, 'Select tool type', [['Tool type', t.mc]], 'In the Tool Manager: right-click the list → Create new tool (name to check).')}
-    ${step(2, 'Define tool geometry', geo, 'Lengths from the presetter or the maker’s data. Then pick or build the holder so reach and collisions are real.')}
-    ${step(3, 'Finish properties', fin, `Speed and feed for ${main.mat.name}, ${main.job.toLowerCase()}. Mastercam 2026 replaces this wizard with the Mill Tool Designer panels; the fields are the same.`)}`;
+    ${step(1, 'Select Tool Type', [['Tool type', t.mc]], 'In the Tool Manager: right-click the list → Create tool…')}
+    ${step(2, 'Define Tool Geometry', geo, 'Lengths from the presetter or the maker’s data. Then pick or build the holder so reach and collisions are real.')}
+    ${step(3, 'Finalize Properties', fin, `Speed and feed for ${main.mat.name}, ${main.job.toLowerCase()}. Mastercam 2026 replaces this wizard with the Mill Tool Designer panels; the fields are the same.`)}`;
 }
 
 function cutting(t, v, p) {

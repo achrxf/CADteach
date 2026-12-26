@@ -3,7 +3,7 @@
 // (label = the control's words, lower case, letters and digits only).
 // opts: [text as in Mastercam, value, one line, more]. viz: [drawing, its control key, value map] as in choices.js.
 // A drop-down captured with one value gets this list; a group of option buttons is matched by its texts.
-// Our own words; anything not confirmed in Mastercam is marked "(to check)".
+// Our own words.
 import { CHOICES } from './choices.js';
 
 // reuse the Contour texts where it is the same control
@@ -16,7 +16,7 @@ const ABS_INC = {
   opts: [
     ['Absolute', 'abs', 'Measured from Z0 of the work plane.', 'A fixed Z whatever the hole or chain does. The safe habit for Clearance and Retract.'],
     ['Incremental', 'inc', 'Measured from the geometry (the chain, or the top of the hole).', 'Follows the part: holes at different heights each get the right Z. Handy for Top of stock and Depth; risky for Clearance.'],
-    ['Associative', 'assoc', 'Locked to a point or entity you pick (to check).', 'The height follows the geometry if the model changes.'],
+    ['Associative', 'assoc', 'Locked to a point or entity you pick.', 'The height follows the geometry if the model changes.'],
   ],
 };
 const CLIMB = {
@@ -28,7 +28,7 @@ const CLIMB = {
 const SUB = {
   viz: CHOICES['dc-subm'].viz && [CHOICES['dc-subm'].viz[0], CHOICES['dc-subm'].viz[1], { abs: 'abs', inc: 'inc' }],
   opts: [
-    ['Absolute', 'abs', 'The subprogram is written in absolute Z.', 'Each call needs the main program to shift Z itself (to check with your post). Rare.'],
+    ['Absolute', 'abs', 'The subprogram is written in absolute Z.', 'Each call needs the main program to shift Z itself: read what your post writes. Rare.'],
     ['Incremental', 'inc', 'The subprogram is written in G91.', 'The same block steps down each time it is called. The usual one; check the post and verify in Vericut.'],
   ],
 };
@@ -63,7 +63,7 @@ export const FIELD_CHOICES = {
   'comp-dir': COMP_DIR,
   'comp-dir:compdirection': {
     opts: [
-      ['Off', 'off', 'No side: the tool centre runs on the chains.', 'Blend Mill: the passes morph between the chains, the tool centre on them (to check).'],
+      ['Off', 'off', 'No side: the tool centre runs on the chains.', 'Blend Mill: the passes morph between the chains, the tool centre on them.'],
       ...COMP_DIR.opts,
     ],
   },
@@ -129,31 +129,31 @@ export const FIELD_CHOICES = {
     ],
   },
   'general-start': {
-    opts: ['Bottom left', 'Bottom right', 'Top left', 'Top right'].map((t) => [t, t.toLowerCase().replace(' ', '-'), `Start from the ${t.toLowerCase()} corner of the stock (to check).`, 'Put it where the tool can come in from outside the part.']),
+    opts: ['Bottom left', 'Bottom right', 'Top left', 'Top right'].map((t) => [t, t.toLowerCase().replace(' ', '-'), `Start from the ${t.toLowerCase()} corner of the stock.`, 'Put it where the tool can come in from outside the part.']),
   },
   'cut-order': {
     opts: [
       ['Material', 'material', 'Ordered so the material is cut away steadily, no thin bits left to break off.', 'The safe default.'],
-      ['Distance', 'distance', 'Ordered by the shortest moves between areas (to check).', 'Less air time; check that no thin wall is left standing.'],
+      ['Distance', 'distance', 'Ordered by the shortest moves between areas.', 'Less air time; check that no thin wall is left standing.'],
     ],
   },
   'micro-retract': {
     opts: [
       ['Never', 'never', 'The back moves stay at the micro lift height.', 'Keeps everything small and fast.'],
-      ['Always', 'always', 'Every back move goes up to the retract height (to check).', 'Only if chips pack in.'],
-      ['Minimize', 'minimize', 'Goes up only where it has to (to check).', ''],
+      ['Always', 'always', 'Every back move goes up to the retract height.', 'Only if chips pack in.'],
+      ['Minimize', 'minimize', 'Goes up only where it has to.', ''],
     ],
   },
   'open-extension': {
     opts: [
       ['None (ignore stock)', 'none', 'Open chains are not extended.', 'The tool stops at the end of the chain.'],
-      ['Extend to stock', 'extend', 'Open chains are run out to the stock (to check).', 'The tool clears all the way to the stock edge.'],
+      ['Extend to stock', 'extend', 'Open chains are run out to the stock.', 'The tool clears all the way to the stock edge.'],
     ],
   },
   'peel-style': {
     opts: [
       ['Dynamic peel', 'dynamic', 'Trochoidal peel: small loops along the slot.', 'Steady engagement, full flute length.'],
-      ['Zigzag', 'zigzag', 'Plain back and forth along the slot (to check).', ''],
+      ['Zigzag', 'zigzag', 'Plain back and forth along the slot.', ''],
     ],
   },
   'entry-method-hst': {
@@ -258,7 +258,7 @@ export const FIELD_CHOICES = {
       ['Stock model', 'model', 'Use a stock model operation.', 'Uneven castings: the stock model knows the real shape.'],
       ['Stock Setup', 'setup', 'Use the stock box from Stock Setup.', 'A plain block.'],
       ['Feed position', 'feed', 'The stock sets where feeding starts.', 'No air drilling over a low spot.'],
-      ['Depth', 'depth', 'The stock sets the depth (to check).', ''],
+      ['Depth', 'depth', 'The stock sets the depth.', ''],
       ['Both', 'both', 'The stock sets both.', ''],
     ],
   },
@@ -292,7 +292,7 @@ export const FIELD_CHOICES = {
   'thread-lead': {
     opts: [
       ['Standard', 'standard', 'An arc onto the thread.', 'The usual one.'],
-      ['Gradual', 'gradual', 'The cutter comes in gradually by an engagement percentage.', 'Hard materials and big threads: no full engagement at once (to check).'],
+      ['Gradual', 'gradual', 'The cutter comes in gradually by an engagement percentage.', 'Hard materials and big threads: no full engagement at once.'],
     ],
   },
   'troch-area': {
@@ -322,12 +322,12 @@ export const FIELD_CHOICES = {
     ],
   },
   'rest-material:restmaterial': {
-    opts: [['All groups', 'all', 'Leftover worked out from the ops of every toolpath group in the file (to check).', 'Pick a group in the list on the right to look at that one only (to check).']],
+    opts: [['All groups', 'all', 'Leftover worked out from the ops of every toolpath group in the file.', 'Pick a group in the list on the right to look at that one only.']],
   },
   'rest-material:adjustmentstoremainingstock': {
     opts: [
       ['Use as computed', 'computed', 'Use the leftover exactly as Mastercam works it out.', 'The default.'],
-      ['Adjust remaining stock', 'adjust', 'Grow or shrink the leftover by the Distance below (to check).', 'A bit extra to be safe when the roughing was uneven.'],
+      ['Adjust remaining stock', 'adjust', 'Grow or shrink the leftover by the Distance below.', 'A bit extra to be safe when the roughing was uneven.'],
     ],
   },
   'tool-axis:outputformat': {
@@ -340,39 +340,39 @@ export const FIELD_CHOICES = {
   'tool-axis:toolaxiscontrol': {
     opts: [
       ['Plane', 'plane', 'Every hole is drilled along the tool plane of the op.', 'The normal case on a 3-axis job.'],
-      ['Line', 'line', 'Each hole follows a line you pick (to check).', 'Holes at different angles in one op, on a 5-axis.'],
+      ['Line', 'line', 'Each hole follows a line you pick.', 'Holes at different angles in one op, on a 5-axis.'],
     ],
   },
   'tool-axis:backplotrotaryaxis': {
     opts: [
-      ['X axis', 'x', 'The backplot turns the part around X (to check).', 'Match it to the 4th axis of your machine.'],
-      ['Y axis', 'y', 'The backplot turns the part around Y (to check).', ''],
+      ['X axis', 'x', 'The backplot turns the part around X.', 'Match it to the 4th axis of your machine.'],
+      ['Y axis', 'y', 'The backplot turns the part around Y.', ''],
     ],
   },
   'safety-zone:axisofrotation': {
-    opts: [['5 axis', '5', 'Moves through the safety zone may turn on any axis (to check).', 'Only matters with a safety zone shape set.']],
+    opts: [['5 axis', '5', 'Moves through the safety zone may turn on any axis.', 'Only matters with a safety zone shape set.']],
   },
   'comp-values:type': {
     opts: [
       ['None', 'none', 'No segment peck: the cycle pecks the same all the way.', ''],
-      ['Depth', 'depth', 'Segments set by depth (to check).', ''],
+      ['Depth', 'depth', 'Segments set by depth.', ''],
     ],
   },
   'adv-adjust:type': {
     opts: [
       ['None', 'none', 'No pecking in this segment: the drill goes straight through it.', ''],
-      ['Peck', 'peck', 'Peck through this segment with the First / Nominal / Minimum peck values (to check).', 'Deep or stringy segments.'],
+      ['Peck', 'peck', 'Peck through this segment with the First / Nominal / Minimum peck values.', 'Deep or stringy segments.'],
     ],
   },
   'helix-finish:finishmethod': {
     opts: [
       ['Helix upwardly', 'up', 'The finish pass spirals up from the bottom.', 'It ends at the top, clear of the floor. Check which way gives climb with your spindle direction.'],
-      ['Helix downwardly', 'down', 'The finish pass spirals down from the top (to check).', ''],
-      ['Circle', 'circle', 'A flat full circle at the bottom (to check).', ''],
+      ['Helix downwardly', 'down', 'The finish pass spirals down from the top.', ''],
+      ['Circle', 'circle', 'A flat full circle at the bottom.', ''],
     ],
   },
   'hole-segments:holetype': {
-    opts: [['', 'none', 'Greyed until a solid hole is picked: then it shows the hole type Mastercam read from the model (to check).', '']],
+    opts: [['', 'none', 'Greyed until a solid hole is picked: then it shows the hole type Mastercam read from the model.', '']],
   },
   'single-chain': {
     opts: [
@@ -393,7 +393,7 @@ export const FIELD_CHOICES = {
   },
 };
 
-// ---- 3D High Speed windows (2025). Our words; what a capture did not show is marked "(to check)". ----
+// ---- 3D High Speed windows (2025). Our words. ----
 const M3_CLIMB = [
   ['Climb', 'climb', 'Climb: the tooth enters thick and leaves thin.', 'Best finish and tool life on a rigid CNC. The default on closed loops.'],
   ['Conventional', 'conventional', 'Conventional: the tooth enters thin and rubs before it bites.', 'Old machines with backlash, or a hard skin on a casting.'],
@@ -411,8 +411,8 @@ const M3 = {
   },
   cutting: {
     opts: [...M3_CLIMB, ...M3_OPEN,
-      ['Down mill', 'down-mill', 'Every pass cuts downhill; the Down / up mill box below sets the overlap (to check).', 'A ball nose cutting downhill does not rub at its centre.'],
-      ['Up mill', 'up-mill', 'Every pass cuts uphill (to check).', 'Steep faces in hard material: the tool climbs into the cut.'],
+      ['Down mill', 'down-mill', 'Every pass cuts downhill; the Down / up mill box below sets the overlap.', 'A ball nose cutting downhill does not rub at its centre.'],
+      ['Up mill', 'up-mill', 'Every pass cuts uphill.', 'Steep faces in hard material: the tool climbs into the cut.'],
     ],
   },
   optimize: {
@@ -424,7 +424,7 @@ const M3 = {
   boundary: {
     opts: [
       ['None', 'none', 'No automatic boundary: only the chains you pick limit the toolpath.', 'The usual setting: draw the boundary you want.'],
-      ['Silhouette', 'silhouette', 'The outline of the machining geometry seen from the top (to check).', 'Quick when the whole model is to be cut.'],
+      ['Silhouette', 'silhouette', 'The outline of the machining geometry seen from the top.', 'Quick when the whole model is to be cut.'],
     ],
   },
   strategy: {
@@ -461,13 +461,13 @@ const M3 = {
   project: {
     opts: [
       ['2D', '2d', 'The chains are dropped straight down onto the model along the tool axis.', 'Chains drawn flat on the top view: the usual case.'],
-      ['3D', '3d', 'The chains are used as drawn in space (to check).', 'Chains drawn on the surface itself.'],
+      ['3D', '3d', 'The chains are used as drawn in space.', 'Chains drawn on the surface itself.'],
     ],
   },
   critical: {
     opts: [
       ['Include flats', 'flats', 'A level is added exactly on every flat found.', 'No step left on flat shoulders.'],
-      ['Manual', 'manual', 'Levels only at the depths you pick with the arrow below (to check).', 'One shoulder that matters.'],
+      ['Manual', 'manual', 'Levels only at the depths you pick with the arrow below.', 'One shoulder that matters.'],
     ],
   },
   depthorder: {
@@ -476,15 +476,15 @@ const M3 = {
       ['Optimize', 'optimize', 'One area top to bottom before the next.', 'Less travel between separate areas.'],
     ],
   },
-  regions: { opts: [['Regions', 'regions', 'Finish one area before moving to the next (other orders in the list — to check).', 'Less travel between islands.']] },
-  offsets: { opts: [['Closed offsets', 'closed', 'The shallow areas are cut with loops round each area (other methods in the list — to check).', 'Even finish with no lifts.']] },
+  regions: { opts: [['Regions', 'regions', 'Finish one area before moving to the next (the other order is Lanes).', 'Less travel between islands.']] },
+  offsets: { opts: [['Closed offsets', 'closed', 'The shallow areas are cut with loops round each area (or Profile ramp, Helix followed by full medial burial, Helix followed by trochoid medial, Medial).', 'Even finish with no lifts.']] },
   flats: {
     opts: [
       ['Include flats', 'include', 'The flats are cut, with the Flat stepover.', 'Everything in one op.'],
-      ['Exclude flats', 'exclude', 'The flats are left out (to check).', 'Do them with Horizontal Area and a bull nose.'],
+      ['Exclude flats', 'exclude', 'The flats are left out.', 'Do them with Horizontal Area and a bull nose.'],
     ],
   },
-  contact: { opts: [['Flute contact', 'flute', 'The slope limit is judged where the flute touches the surface (other rules in the list — to check).', 'The usual setting.']] },
+  contact: { opts: [['Flute contact', 'flute', 'The slope limit is judged where the flute touches the surface (Tool assembly contact looks at the shank and the holder too).', 'The usual setting.']] },
   rest: {
     opts: [
       ['Previous operations', 'prev', 'The stock left by the ops ticked in the tree.', 'Roughing in the same file: the usual pick.'],
@@ -492,7 +492,7 @@ const M3 = {
       ['CAD file', 'cad', 'A stock model from a file (STL / solid).', 'A scanned casting or a stock saved from Verify.'],
     ],
   },
-  groups: { opts: [['All groups', 'all', 'The ops of every toolpath group in the file count (to check).', 'Pick a group in the tree to use that one only.']] },
+  groups: { opts: [['All groups', 'all', 'The ops of every toolpath group in the file count.', 'Pick a group in the tree to use that one only.']] },
   leads: {
     opts: [
       ['Horizontal', 'horizontal', 'The lead arc lies in the plane of the pass.', 'Waterline and other passes that run round at one Z.'],
@@ -502,11 +502,11 @@ const M3 = {
   firstlast: {
     opts: [
       ['None', 'none', 'No special lead on the first / last pass.', 'The usual setting.'],
-      ['Horizontal', 'horizontal', 'An arc in the plane of the pass (to check).', ''],
-      ['Vertical', 'vertical', 'An arc coming down from above (to check).', ''],
+      ['Horizontal', 'horizontal', 'An arc in the plane of the pass.', ''],
+      ['Vertical', 'vertical', 'An arc coming down from above.', ''],
     ],
   },
-  entry: { opts: [['Helix', 'helix', 'Spiral down into the area with the Helix radius.', 'The gentlest entry. Other methods in the list use the loop and slot boxes (to check).']] },
+  entry: { opts: [['Helix', 'helix', 'Spiral down into the area with the Helix radius.', 'The gentlest entry. The medial ones use the loop and slot boxes.']] },
   linearc: {
     opts: [
       ['Use maximal tolerance value for both', 'max', 'Lines and arcs both get the full Line/Arc tolerance.', 'The default.'],

@@ -13,7 +13,6 @@
 //   cad     CAD command id (instead of op/page/param)
 //   text    what changed, in our own words
 //   before  how it was before v (for 'changed')
-//   check   true when the detail comes from a short release summary and should be checked in that version
 //
 // Sources: Mastercam "What's New" documents and release articles for each version (see the Versions page).
 
@@ -23,7 +22,7 @@ export const versionList = [
   { id: '2020', year: 2019, note: 'Hole Definition takes solid features. Override geometry diameter on milled holes. Trim Break Extend split up.' },
   { id: '2021', year: 2020, note: 'Advanced Drill and Chamfer Drill. Skip pockets on Dynamic Mill. Roll in on Face. Point Small Arcs.' },
   { id: '2022', year: 2021, note: 'Automatic regions from solids for Dynamic Mill and Area Mill. OptiRough in every Mill level.' },
-  { id: '2023', year: 2022, note: 'Machine Group Setup panel for stock, material, workholding and tools.' },
+  { id: '2023', year: 2022, note: 'Multiaxis Unified absorbs Morph, Parallel, Along Curve and Project Curve. Machine Group Setup panel for stock, material, workholding and tools.' },
   { id: '2024', year: 2023, note: 'Break Through and Tip Comp on the main Linking page. Area Mill direction fields. Maximum engagement. Process Hole.' },
   { id: '2025', year: 2024, note: 'Finish passes inside Dynamic Mill and Area Mill. Thread Mill tool edge feed and gradual lead. Simpler solid hole selection.' },
   { id: '2026', year: 2025, note: 'Tapered helix entry. Include voids for holes. Planes and Levels managers as trees. New tool designer panels.' },
@@ -46,12 +45,12 @@ export const changes = [
   { v: '2018', type: 'info', cad: 'analyze-entity', text: 'Analyze Distance Along Curve added; Analyze Entity can push one arc radius to all selected arcs.' },
 
   // ---------------------------------------------------------------- 2019
-  { v: '2019', type: 'added', op: 'drill', page: 'hole-definition', text: 'Toolpath Hole Definition panel: pick holes, filter by type and sort them in a list (also used to pick holes for the milled-hole toolpaths).', before: 'You picked drill points with Drill Point Selection (the Drill Point Manager), with its own sort and "Sort by name" options.', check: true },
+  { v: '2019', type: 'added', op: 'drill', page: 'hole-definition', text: 'Toolpath Hole Definition panel: pick holes, filter by type and sort them in a list (also used to pick holes for the milled-hole toolpaths).', before: 'You picked drill points with Drill Point Selection (the Drill Point Manager), with its own sort and "Sort by name" options.' },
   { v: '2019', type: 'added', cad: 'hole', text: 'Solid Hole function: holes with presets (counterbore, tapped…) without sketching and extruding.' },
   { v: '2019', type: 'added', cad: 'align', text: 'Align to plane / face / Z tools for imported solids.' },
   { v: '2019', type: 'added', cad: 'section-view', text: 'One-click section view of the part and toolpaths.' },
   { v: '2019', type: 'info', cad: 'bounding-box', text: 'Bounding Box can be oriented to the plane, a face, automatically or by hand.' },
-  { v: '2019', type: 'added', op: 'model-chamfer', text: 'New 2D toolpath Model Chamfer: pick solid edges, Mastercam builds the chamfer path and keeps clear of fixtures. In 2018, chamfer solid edges with Contour (2D chamfer) on chains taken from the edges, or a 3D toolpath.', check: true },
+  { v: '2019', type: 'added', op: 'model-chamfer', text: 'New 2D toolpath Model Chamfer: pick solid edges, Mastercam builds the chamfer path and keeps clear of fixtures. In 2018, chamfer solid edges with Contour (2D chamfer) on chains taken from the edges, or a 3D toolpath.' },
   { v: '2019', type: 'info', text: 'Toolpath display: entry/exit, rapids and micro lifts can be shown or hidden separately.' },
 
   // ---------------------------------------------------------------- 2020
@@ -72,7 +71,7 @@ export const changes = [
   { v: '2021', type: 'added', op: 'chamfer-drill', text: 'New 2D toolpath Chamfer Drill: chamfers holes with a pointed tool; the depth comes from the chamfer width or depth you want, so one tool does several hole sizes in one operation.' },
   { v: '2021', type: 'added', op: 'advanced-drill', text: 'New 2D toolpath Advanced Drill: a drill cycle built from segments, each with its own conditions (deep holes, spot drilling, back spot facing).' },
   { v: '2021', type: 'added', op: 'dynamic-mill', page: 'entry-motion', param: 'skip-pockets', text: 'Skip pockets smaller than (tool % or a minimum size) and Skip all on the Entry Motion page.', before: 'No skip option: small closed areas were entered whatever their size.' },
-  { v: '2021', type: 'added', op: 'area-mill', page: 'entry-motion', param: 'skip-pockets', text: 'Skip pockets smaller than / Skip all (listed for Dynamic Mill; check on Area Mill).', check: true },
+  { v: '2021', type: 'added', op: 'area-mill', page: 'entry-motion', param: 'skip-pockets', text: 'Skip pockets smaller than / Skip all.' },
   { v: '2021', type: 'added', op: 'dynamic-mill', page: 'corner-pretreatment', text: 'Corner Pretreatment page: clears corners before the main cut.' },
   { v: '2021', type: 'info', op: 'facing', page: 'cut', param: 'approach', text: 'Roll in: an arc lead-in at the start of the face pass (not for One pass or Dynamic).' },
   { v: '2021', type: 'info', op: '*', page: 'lead-in-out', param: 'line-type', text: 'New line option Profile ramp, a button to copy Entry to Exit, and negative Sweep values.' },
@@ -95,6 +94,10 @@ export const changes = [
   { v: '2023', type: 'changed', cad: 'job-setup', text: 'Machine Group Setup function panel: stock, material, workholding, tools and simulation in one place.', before: 'Stock and tool settings were tabs in the Machine Group Properties dialog (Files, Tool Settings, Stock Setup).' },
   { v: '2023', type: 'info', text: 'Area Roughing and Dynamic OptiRough see undercut stock and cut less air.' },
 
+  { v: '2023', type: 'changed', op: 'mx-unified', page: 'cut', text: 'Unified takes over four toolpaths: Morph, Parallel, Along Curve and Project Curve are now styles of its cut pattern.', before: 'Morph, Parallel, Along Curve and Project Curve were toolpaths of their own, next to Unified.' },
+  { v: '2023', type: 'added', op: ['mx-unified', 'mx-swarf-milling', 'mx-deburr', 'mx-blade', 'mx-convert', 'mx-rotary-advanced'], page: 'feed', text: 'Feed Rate Control gets a page of its own.', before: 'The feed options were spread over the other pages.' },
+  { v: '2023', type: 'added', op: ['mx-mesh', 'mx-auto32', 'mx-pocketing'], page: 'rough-feed', text: 'Feed Rate Control gets a page of its own.', before: 'The feed options were spread over the other pages.' },
+
   // ---------------------------------------------------------------- 2024
   { v: '2024', type: 'added', op: 'process-hole', text: 'New toolpath Process Hole: applies a hole process saved in an Operations Library (tools, feeds, order) to solid holes; can be exploded into its operations.' },
   { v: '2024', type: 'changed', op: '*', page: 'linking', param: 'break-through', text: 'Break Through sits on the main Linking Parameters page.', before: 'Break Through was its own child page under Cut Parameters (tick the page, then set the amount).' },
@@ -103,7 +106,7 @@ export const changes = [
   { v: '2024', type: 'changed', op: 'area-mill', page: 'cut', param: 'direction', text: 'Closed contour direction and Open contour direction replace the old Cutting method list.', before: 'One drop-down, Cutting method (Climb / Conventional / Zigzag…), for every area.' },
   { v: '2024', type: 'info', op: 'area-mill', text: 'HST Leads page gets Horizontal arc entry / exit, Sweep angle and a Ramp angle (small helix) besides the vertical arcs.' },
   { v: '2024', type: 'added', op: ['dynamic-mill', 'facing'], page: 'cut', param: 'max-engagement', text: 'Maximum engagement: reaches the full stepover as fast as it can, for more full-size chips.' },
-  { v: '2024', type: 'added', op: ['facing', 'pocket', 'dynamic-mill', 'dynamic-contour', 'area-mill', 'peel-mill', 'circle-mill', 'helix-bore', 'thread-mill'], page: 'arc-filter', param: 'arc-feed', text: 'Override arc feed rate available on more toolpaths (2018–2023: Contour and Slot Mill only).', check: true },
+  { v: '2024', type: 'added', op: ['facing', 'dynamic-mill', 'dynamic-contour', 'area-mill', 'peel-mill', 'circle-mill', 'helix-bore', 'thread-mill'], page: 'arc-filter', param: 'arc-feed', text: 'Override arc feed rate available on more toolpaths (2018–2023: Contour and Slot Mill only).' },
   { v: '2024', type: 'info', op: HOLES, text: 'New Process Hole toolpath: applies a saved process (spot, drill, tap…) to solid holes. A button shows or hides the hole graphics in the dialog.' },
   { v: '2024', type: 'info', cad: 'hole', text: 'Solid Hole: matching top and bottom edge treatments, flip a through hole, split one hole into new operations.' },
   { v: '2024', type: 'info', cad: 'disassemble', text: 'Disassembled bodies are laid on their largest face by default, and you can change it.' },
@@ -117,6 +120,7 @@ export const changes = [
   { v: '2025', type: 'added', op: 'thread-mill', page: 'lead-in-out', param: 'gradual', text: 'Gradual lead in/out: the tool reaches thread depth over a 180° helical arc.' },
   { v: '2025', type: 'info', op: 'thread-mill', page: 'lead-in-out', param: 'standard', text: 'Speed / feed override for the lead in and out.' },
   { v: '2025', type: 'changed', op: 'drill', page: 'hole-definition', param: 'select', text: 'Solid hole selection is simpler: several hole types in one toolpath, all segments of a hole merged, same behaviour for Mastercam holes and imported STEP holes. New Hole Segments page.', before: 'Each segment of a stepped hole was its own feature and imported holes behaved differently from Mastercam holes.' },
+  { v: '2025', type: 'added', op: 'pocket', page: 'arc-filter', param: 'arc-feed', text: 'Override arc feed rate comes to Pocket too.' },
   { v: '2025', type: 'info', cad: 'analyze-toolpath', text: 'Analyze Deviation: colour map of the gap between curves, surfaces and bodies.' },
   { v: '2025', type: 'info', cad: 'planes', text: 'Planes can be drawn in the graphics window with their own colour.' },
 

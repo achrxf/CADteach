@@ -116,6 +116,18 @@ export function profile(draw, v) {
       zc = zt;
       break;
     }
+    case 'oval': { // a tip ball, then the side as an arc of the profile radius, square to the shank at the top
+      const pr = Math.max(+v.pr || 80, R + 1), rc = Math.min(+v.rc || 2, R - 0.2), up = Math.sqrt(Math.max(1, (pr - rc) ** 2 - (pr - R) ** 2)), z1 = rc + up, k = 1 / (pr - rc);
+      const a1 = (Math.atan2(-up * k, (pr - R) * k) * 180) / Math.PI;
+      pts = arc(0, rc, rc, -90, a1, 12);
+      for (let i = 1; i <= 24; i++) { const a = rad(a1 * (1 - i / 24)); pts.push([R - pr + pr * Math.cos(a), z1 + pr * Math.sin(a)]); }
+      zc = z1; body(pts, R, z1, { ...v, Dsh: null, Ls: z1 }); break;
+    }
+    case 'lens': { // the end is an arc of the profile radius, blended into the side by the corner radius
+      const rc = Math.min(+v.rc || 1, R - 0.5), pr = Math.max(+v.pr || 25, R), zk = pr - Math.sqrt(Math.max(0, (pr - rc) ** 2 - (R - rc) ** 2)), a1 = (Math.atan2(zk - pr, R - rc) * 180) / Math.PI;
+      pts = [...arc(0, pr, pr, -90, a1, 16), ...arc(R - rc, zk, rc, a1, 0, 8).slice(1), [R, Math.max(Lc, zk + 1)]];
+      zc = Math.max(Lc, zk + 1); body(pts, R, zc, { ...v, Dsh: null, Ls: zc }); break;
+    }
     case 'taper': {
       const a = rad(+v.ta || 3), rc = +v.rc || 0, r0 = Math.max((+v.d0 || 4) / 2, rc);
       const rT = r0 + Lc * Math.tan(a);

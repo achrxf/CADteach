@@ -7,13 +7,17 @@ import { opById } from '../data/index.js';
 import { DIALOGS, VARIANTS, dialogById } from '../data/dialogs.js';
 import { SPOTS } from '../data/dialog-spots.js';
 import { FIELDS } from '../data/dialog-fields.js';
+import { PAGE_FIELDS } from '../data/mx/page-fields.js';
+import { MX_FIELDS } from '../data/mx/fields-c.js';
 import { EACH } from '../data/dialog-each.js';
 import { mountViz, hasViz } from '../viz/param-viz.js';
 
-const GROUPS = ['Milling', 'Hole making', '3D Mill', 'Manual'];
+const GROUPS = ['Milling', 'Hole making', '3D Mill', 'Multiaxis', 'Manual'];
 const GROUP_BLURB = {
   Milling: 'Contour, pocket, dynamic, face, slot, engrave, FBM and the wireframe toolpaths.',
   'Hole making': 'Drill, circle mill, helix bore, thread mill, FBM drill, auto drill and start holes.',
+  '3D Mill': 'The High Speed toolpaths and the classic surface ones.',
+  Multiaxis: 'Sixteen toolpaths, from Curve to Blade Expert. Real captures with live controls.',
   Manual: 'Manual entry and point: the toolpaths you write by hand.',
 };
 const slug = (s) => s.toLowerCase().replace(/›/g, ' ').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -26,7 +30,7 @@ const firstVariant = (pk) => (VARIANTS[pk] ? VARIANTS[pk].options.find(([, v]) =
 // Some labels in dialog-fields.js are OCR spellings kept so the matcher finds the box: never show those.
 const OCR_SPELLING = /^Stock t CO$|dearance|^Ostop$|^Bld o|rough ster$|^Gouae|^Oclimb|^OConv|^Cyde$|^Clockw$|^Counte$|^First-peck|^Retrack|^Rigid$|^flumber|^Plungerate$|smailer|dockwise|^Propertes|Maxirnum|^Distributi$|^Seament|^Roughparameters|^Direc$|^distanc$|^Selecte$|arcs int$|^Ooff$/i;
 const clean = (l) => /^[A-Z0-9*#]/.test(l) && l.length >= 3 && !/[@]/.test(l) && !OCR_SPELLING.test(l);
-const labelOf = (fid, li) => {
+export const labelOf = (fid, li) => {
   const f = FIELDS[fid];
   const l = (f.l[li ?? 0] ?? f.l[0]).replace(/:$/, '');
   if (clean(l)) return l;
@@ -72,7 +76,7 @@ export function paramFor(fid, li, params) {
 }
 function paramLink(fid, li, params) {
   const p = paramFor(fid, li, params);
-  return p ? { href: p.href, text: `More on ${p.name.replace(/ \(names? to check\)/, '')}${p.here ? ' below' : ' in the guide'}`, viz: p.viz } : null;
+  return p ? { href: p.href, text: `More on ${p.name}${p.here ? ' below' : ' in the guide'}`, viz: p.viz } : null;
 }
 
 // app guide page for a dialog page (best match, else the op's first page)
@@ -83,7 +87,19 @@ const GUIDE_PAGE = {
   'misc-values': 'misc-values', 'rotary-axis': 'axis-control', 'axis-combination': 'axis-control', 'chain-options': 'chain-options',
   stock: 'stock-page', corner: 'corner-pretreatment', 'finish-passes': 'finish-passes', 'hole-def': 'hole-definition',
   // 3D Mill pages whose capture key differs from the guide page id
+  break: 'linking', 'tip-comp': 'linking', transitions: 'entry-motion',
   'finish-control': 'control', zdepth: 'steep', 'finish-linking': 'linking', rough: 'cut', finish: 'cut', 'surface-finish': 'surface',
+};
+/** The guide page (its id) that a window page belongs to, or null. */
+export function guidePageOf(op, pk) {
+  const suffix = pk.split('/')[1]?.replace(/@.*/, '');
+  const want = GUIDE_PAGE[suffix] || (pk.endsWith('/cut') && op.pages.some((p) => p.id === 'cycle') ? 'cycle' : null);
+  return ((want && op.pages.find((p) => p.id === want)) || op.pages.find((p) => p.id === suffix))?.id || null;
+}
+/** The 2025 captures of a page: [[view name, spot]], one per choice for the pages that change with a choice. */
+export const spotViews = (pk) => {
+  if (!VARIANTS[pk]) return SPOTS[pk] ? [['', SPOTS[pk]]] : [];
+  return VARIANTS[pk].options.map(([n, v]) => [n, SPOTS[spotKey(pk, v)]]).filter((x) => x[1]);
 };
 function guideLink(d, pk) {
   const op = d.op && opById[d.op];
@@ -91,7 +107,7 @@ function guideLink(d, pk) {
   const want = GUIDE_PAGE[pk.split('/')[1]?.replace(/@.*/, '')] || (pk.endsWith('/cut') && op.pages.some((p) => p.id === 'cycle') ? 'cycle' : null);
   const suffix = pk.split('/')[1]?.replace(/@.*/, '');
   const page = (want && op.pages.find((p) => p.id === want)) || op.pages.find((p) => p.id === suffix);
-  return { href: `#/op/${op.id}${page ? '/' + page.id : ''}`, text: page ? `${op.name} guide › ${page.name.replace(/ \(names? to check\)/, '')}` : `${op.name} guide` };
+  return { href: `#/op/${op.id}${page ? '/' + page.id : ''}`, text: page ? `${op.name} guide › ${page.name}` : `${op.name} guide` };
 }
 
 
@@ -146,7 +162,7 @@ export function liveCard({ d, page, variant = '', fid, li, p, keep, vn = '', his
       ${vn}
       ${f ? (one ? `<p class="dlg-what">${esc(one)}</p>${row('grp', 'The whole group', f.w)}` : `<p class="dlg-what">${esc(f.w)}</p>`) : `<p class="dlg-what">${esc(p.what)}</p>`}
       ${choices}
-      ${f && p?.what && !same(p.what, f.w) ? row('grp', `In the guide${p.name && !same(p.name, label) ? ': ' + esc(p.name.replace(/ \(names? to check\)/, '')) : ''}`, p.what) : ''}
+      ${f && p?.what && !same(p.what, f.w) ? row('grp', `In the guide${p.name && !same(p.name, label) ? ': ' + esc(p.name) : ''}`, p.what) : ''}
       ${row('when', 'When to change it', p?.when)}
       ${p?.values ? `<div class="dlg-row typ"><b>Starting values</b><dl class="values mcw-vals">${MAT.map(([k, n]) => `<div><dt>${n}</dt><dd>${esc(p.values[k])}</dd></div>`).join('')}</dl></div>` : row('typ', 'Typical', typical)}
       ${row('tip', 'At the machine', f?.t)}
@@ -175,11 +191,11 @@ export function render(r) {
 }
 
 const pagesOf = (d) => d.tree.filter(([, pk]) => pk);
-const fieldCount = (d) => new Set(pagesOf(d).flatMap(([, pk]) => (VARIANTS[pk] ? VARIANTS[pk].options.map(([, v]) => spotKey(pk, v)) : [pk])).flatMap((k) => (SPOTS[k]?.s || []).map((s) => s[0]))).size;
+const fieldCount = (d) => d.shots ? new Set(pagesOf(d).flatMap(([, pk]) => PAGE_FIELDS[pk] || (SPOTS[pk]?.s || []).map((s) => s[0]))).size : new Set(pagesOf(d).flatMap(([, pk]) => (VARIANTS[pk] ? VARIANTS[pk].options.map(([, v]) => spotKey(pk, v)) : [pk])).flatMap((k) => (SPOTS[k]?.s || []).map((s) => s[0]))).size;
 
 function index() {
-  const allPages = new Set(Object.keys(SPOTS)).size;
-  const allFields = new Set(Object.values(SPOTS).flatMap((p) => p.s.map((s) => s[0]))).size;
+  const allPages = new Set([...Object.keys(SPOTS), ...Object.keys(PAGE_FIELDS)]).size;
+  const allFields = new Set([...Object.values(SPOTS).flatMap((p) => p.s.map((s) => s[0])), ...Object.values(PAGE_FIELDS).flat().map((f) => `mx-${f}`)]).size;
   return {
     title: 'Mastercam windows',
     html: html`
@@ -417,6 +433,13 @@ export function dialogIndex() {
   const items = [], seen = new Set();
   for (const d of DIALOGS) for (const [l, pk] of d.tree) {
     if (!pk) continue;
+    if (d.shots) { // Multiaxis: the fields found on each captured page
+      for (const f0 of PAGE_FIELDS[pk] || []) {
+        const f = MX_FIELDS['mx-' + f0], shared = used[pk].length > 1, key = pk + '|' + f0; if (!f || seen.has(key)) continue; seen.add(key);
+        items.push({ title: f.l[0].replace(/[:=]\s*$/, ''), fid: 'mx-' + f0, text: `${f.l.join(' ')} ${f.fr} ${f.w} ${f.t || ''}`, snip: f.w, where: `${shared ? 'Multiaxis' : d.name} › ${l}`, kind: `${shared ? 'Multiaxis' : d.name} window › ${l}`, href: `#/op/${d.op}/${pk.split('/').pop()}/${f0}` });
+      }
+      if (pk.startsWith('mx/')) continue;
+    }
     const keys = VARIANTS[pk] ? VARIANTS[pk].options.map(([n, v]) => [spotKey(pk, v), v, n]) : [[pk, '', '']];
     for (const [k, v, vn] of keys) {
       const S = SPOTS[k];

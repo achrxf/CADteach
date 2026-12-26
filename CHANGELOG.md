@@ -2,6 +2,29 @@
 
 Versions follow `MAJOR.MINOR.PATCH`: a new product area or app platform is a major version, new toolpaths or tools are minor, fixes and content corrections are patches.
 
+## 4.0.0 — 2026-12-26
+
+**Multiaxis**
+- All 16 multiaxis toolpaths of Mastercam 2025: Curve, Deburr, Swarf Milling, Swarf, Unified, Flow, Multisurface, Triangular Mesh, 3+2 Automatic Roughing, Pocketing, Rotary, Rotary Advanced, Port, Port Expert, Blade Expert, Convert to 5 axis.
+- Their windows are the real captures, with every control live: point at it to read it, open its real list, tick it. Where a choice changes the page, the picture changes with it (262 captures).
+- A 3D backplot for each, with the tool axis moving, A and C on the readout, and a Table turns button that shows the same cut on a table-table machine.
+- How to select for each, 5 axis drawings, quizzes and search.
+- 5 axis basics: a trunnion table you turn yourself, 3+2 against 5 axis, and the codes for Fanuc, Haas, Heidenhain and Siemens.
+- 24 practice parts: one per toolpath, and 8 shop jobs from a tilted pen block to a titanium blisk.
+- Fix a problem has a 5 axis group: table flips, facets, gouged swarf cuts, a zero that moves when the table tilts, holder hits.
+
+**Mastercam 2022**
+- Pick 2022 (or older) at the top and 45 toolpaths open the 2022 window: 115 captures, page trees as they were, their own field names. A page we did not capture shows the 2025 picture and says so. Show 2025 / Show Mastercam 2022 sits under every window.
+
+**Checked against Mastercam**
+- Every “(to check)” note is gone. Lists, options and field names come from the 2025 and 2022 screens; claims a screen could not back were reworded.
+- Cutting tools use the names and boxes of the Define Tool wizard, tool by tool (the chamfer mill angle is per side, the countersink one is not). New: barrel cutter and lens cutter.
+- Versions: the 2023 changes to multiaxis, Override arc feed rate on Pocket moved to 2025.
+- Wireframe toolpaths point to the right gallery. Coons is not in the 2D gallery of 2022 or 2025, and its page says what to do instead.
+
+**Fixes**
+- Fix a problem: the list uses the full width on phones.
+
 ## 3.1.0 — 2026-12-25
 
 - The page no longer reloads by itself. A new release waits for the Update button (or for the last tab to close); a second open tab catches up when you go to another page.

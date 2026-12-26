@@ -38,8 +38,8 @@ export const EACH_3D = {
     'Flatten chains': 'Flatten the two chains onto a plane before the passes are morphed between them.',
     'Flip stepover': 'Start the passes from the other chain.',
     'Number of passes': 'Tick and type a count: the passes are spread evenly instead of using the stepover.',
-    Distance: 'Spacing along the passes in mm; 2.0 here matches 100 % of the 2.0 stepover (to check).',
-    '% of stepover': 'Same spacing as a % of the stepover (to check).',
+    Distance: 'Spacing along the passes in mm; 2.0 here is 100 % of the 2.0 stepover.',
+    '% of stepover': 'Same spacing as a % of the stepover.',
   },
   'm3-boundary': {
     'Containment boundary': 'Where the tool may go on the top view.',
@@ -89,7 +89,7 @@ export const EACH_3D = {
     Project: 'How the curves are put on the model: 2D straight down, or 3D as drawn.',
   },
   'm3-cutorder': {
-    'Cut order': 'Order of the passes: all of one level first, or area by area (to check the list on your version).',
+    'Cut order': 'Order of the passes: all of one level first, or area by area.',
     'By depth': 'Finish a whole level all round before the next one down.',
     Optimize: 'Finish one area top to bottom before moving to the next: fewer long moves.',
     'Bottom to top': 'Start at the deepest level and climb: the tool never sits on a thin rib it already cut.',
@@ -146,15 +146,15 @@ export const EACH_3D = {
   },
   'm3-hybrid-3d': {
     '3D passes': 'How the shallow areas between the Z levels are cut.',
-    'Offset method': 'Closed offsets: loops round each shallow area (other methods in the list — to check).',
+    'Offset method': 'Closed offsets: loops round each shallow area. The others run Upper to lower, Lower to upper, or Automatic.',
     'Preserve Z passes': 'Keep the Z levels running through the shallow areas too.',
   },
   'm3-hybrid-smooth': {
     Smoothing: 'Soften the change from Z levels to 3D passes.',
-    Angle: 'Slope range over which the change is spread (to check).',
+    Angle: 'Slope range over which the change is spread.',
     'Blend distance': 'Length over which one style turns into the other.',
     'Flat detection': 'Treat flat areas on their own.',
-    'Flat area': 'Include flats: cut them with the Flat stepover. Other choices leave them out (to check).',
+    'Flat area': 'Include flats: cut them with the Flat stepover. Ignore flats leaves them out, Flats only cuts nothing else.',
     'Flat stepover': 'Stepover used on the flats.',
   },
   'm3-hybrid-step': {
@@ -195,7 +195,7 @@ export const EACH_3D = {
   'm3-max-engage': {
     'Maximum Stock Engagement': 'Limit how deep the tool goes into a stock model in one cut.',
     'Stock model': 'The stock model to measure against (pick it).',
-    'Maximum depth': 'Deepest cut allowed; deeper spots get extra levels (to check).',
+    'Maximum depth': 'Deepest cut allowed; deeper spots get extra levels.',
   },
   'm3-microlift': {
     Transition: 'What the tool does between passes and between levels.',
@@ -242,16 +242,16 @@ export const EACH_3D = {
     'Clearance plane': 'The safe height; the arrow picks it on the model.',
   },
   'm3-retract-type': {
-    Type: 'How the tool leaves the cut between passes: Full Vertical Retract goes all the way up to the clearance plane (other types in the list — to check).',
+    Type: 'How the tool leaves the cut between passes: Full Vertical Retract goes all the way up to the clearance plane. Minimum Vertical Retract lifts just enough, Minimum Distance takes the shortest way.',
     'Part clearance': 'How far above the part the shorter retract types stay.',
   },
   'm3-rough-tool': {
     Diameter: 'Diameter of the tool used before.',
     'Corner radius': 'Corner radius of the tool used before.',
     'Overlap distance': 'Run the passes this far into the areas already cut, so no step is left at the join.',
-    'Step In': 'Extra passes stepping into the rest zone (to check).',
-    Distance: 'Step of those extra passes (to check).',
-    'Maximum step ins': 'Tick to cap how many of them there are (to check).',
+    'Step In': 'Extra passes that step into the rest zone.',
+    Distance: 'The step of those extra passes.',
+    'Maximum step ins': 'Tick to cap how many of them there are.',
   },
   'm3-skip': {
     'Skip pockets': 'Leave out closed areas the tool would have to plunge into.',
@@ -279,7 +279,7 @@ export const EACH_3D = {
   },
   'm3-transition': {
     Transition: 'How the tool goes to the next pass while staying down.',
-    Type: 'Tangential Ramp: slides over to the next pass (other types in the list — to check).',
+    Type: 'Tangential Ramp: slides over to the next pass. Ramp and Straight are the other two.',
     Angle: 'Slope of that ramp.',
     'Feed rate': 'Tick to do the move at its own feed.',
     'Maximum lift': 'Tick to cap how high the move may rise.',

@@ -31,7 +31,7 @@ function overview(op) {
     html: html`${lnav(op.id, 'overview')}
       <section class="oh">
         <div class="oh-t">
-          <p class="oh-where">${productOf(op) === 'mill-3d' ? '3D Mill' : '2D Mill'}, ${nm(group)}</p>
+          <p class="oh-where">${{ 'mill-3d': '3D Mill', multiaxis: 'Multiaxis' }[productOf(op)] || '2D Mill'}, ${nm(group)}</p>
           <h1>${nm(op)}</h1>
           <p class="oh-sum">${op.summary}</p>
           ${missing ? html`<p class="vnote vnote-missing op-missing"><b>Not in Mastercam ${V}.</b> ${missing.missing ? html`${op.name} arrived in ${missing.missing.v}. ${missing.missing.before || ''}` : html`Removed in ${missing.gone.v}.`} The page stays here so you know what it is.</p>` : ''}
@@ -82,9 +82,10 @@ function overview(op) {
         const my = ++gen;
         kind = k;
         dispose(); dispose = () => {};
-        const m = await import('../viz/preview3d.js');
+        const mx = k.startsWith('mx-');
+        const m = await import(mx ? '../viz/mx3d.js' : '../viz/preview3d.js');
         if (cancelled || my !== gen) return;
-        const d = await m.mountPreview(stage, k, { onTick: droTicker(root, k) });
+        const d = await (mx ? m.mountMx : m.mountPreview)(stage, k, { onTick: droTicker(root, k) });
         if (cancelled || my !== gen) d(); else dispose = d;
       };
       const go = armPoster(box, () => mount3d(kind));

@@ -399,7 +399,7 @@ const planes = [
   o(['rb', 704, 455, 'Automatic', true], { g: 'wo', id: 'wo-auto', f: 'work-offset', li: 1 }),
 ];
 
-// ── Coolant (the second drop-down: before / with / after the move — names to check)
+// ── Coolant (the second drop-down: before / with / after the move)
 const COOL = [['Off', 'off'], ['On', 'on'], ['Ignore', 'ign']];
 const coolant = [
   ...['Flood', 'Mist', 'Thru-tool', ...[1, 2, 3, 4, 5, 6, 7].map((n) => `Custom option ${n}`)].flatMap((l, i) => {
@@ -483,7 +483,7 @@ export const contour = {
     'tab-motion:6': 'tab-feed-plane', 'tab-motion:7': 'tab-feed-plane', 'tab-motion:8': 'tab-feed-plane', 'tab-cutoff:4': 'cut-tabs-first-finish',
     'chain-geometry': 'chaining', origin: 'wcs-tool-comp', planes: 'wcs-tool-comp', 'canned-text': 'canned', 'canned-lists': 'canned', 'misc-values': 'misc', 'rotation-type': 'rotary', 'rotary-axis': 'rotary',
   },
-  tool: { d: 20, z: 4 }, // flutes: the Mill Default flat end mill (to check) — used to keep feed / FPT / CS linked
+  tool: { d: 20, z: 4 }, // flutes: the Mill Default flat end mill — used to keep feed / FPT / CS linked
   open: ['contour/cut', 'common/linking', 'axis'],
   // d: depth in the tree, kids: has children, parent: key of the row it hangs under, dis: state key that turns the red mark off
   tree: [

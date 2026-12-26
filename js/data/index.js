@@ -7,6 +7,7 @@ import { wireframeOps } from './ops/wireframe.js';
 import { chamferDrill, advancedDrill, processHole, fbmDrill, fbmMill, engrave, blendMill } from './ops/more.js';
 import { addFields, sharedPages } from './fields.js';
 import { mill3dOps, LEGACY_3D } from './ops/mill3d.js';
+import { multiaxisOps, mxGroups } from './ops/multiaxis.js';
 
 // Content is written against Mastercam 2025. Differences in 2018–2026 live in versions.js
 // and are shown on each page when another version is picked.
@@ -16,7 +17,7 @@ export const versions = versionList.map((v) => ({ id: v.id, name: 'Mastercam ' +
 export const products = [
   { id: 'mill-2d', name: '2D Mill', status: 'content' },
   { id: 'mill-3d', name: '3D Mill', status: 'content' },
-  { id: 'multiaxis', name: 'Multiaxis', status: 'planned' },
+  { id: 'multiaxis', name: 'Multiaxis', status: 'content' },
   { id: 'lathe', name: 'Lathe', status: 'planned' },
 ];
 
@@ -28,10 +29,11 @@ export const groups = [
   { id: '3d-rough', product: 'mill-3d', name: '3D roughing', fr: 'Ébauche 3D', blurb: 'Take the block down to a 3D shape, leaving an even skin for the finishers.' },
   { id: '3d-finish', product: 'mill-3d', name: '3D finishing', fr: 'Finition 3D', blurb: 'The 3D High Speed finishers: walls, flats, corners and round shapes, each with its own pass pattern.' },
   { id: '3d-classic', product: 'mill-3d', name: 'Classic surface toolpaths', fr: 'Parcours surfaces classiques', blurb: 'The older Surface Rough / Finish windows that still sit in the 3D gallery. You will meet them in old programs.' },
+  ...mxGroups,
 ];
 export const productOf = (o) => groups.find((g) => g.id === o?.group)?.product || 'mill-2d';
 
-export const operations = [facing, contour, pocket, slot, engrave, blendMill, fbmMill, dynamicMill, dynamicContour, areaMill, peelMill, drill, chamferDrill, advancedDrill, processHole, fbmDrill, circleMill, helixBore, threadMill, ...wireframeOps, ...mill3dOps];
+export const operations = [facing, contour, pocket, slot, engrave, blendMill, fbmMill, dynamicMill, dynamicContour, areaMill, peelMill, drill, chamferDrill, advancedDrill, processHole, fbmDrill, circleMill, helixBore, threadMill, ...wireframeOps, ...mill3dOps, ...multiaxisOps];
 
 // Merge the dialog-audit fields (fields.js): extra params onto their page (a shared page is extended
 // once, so every op using it gets the field), and the pages every toolpath has into each op with a Tool page.
@@ -71,7 +73,7 @@ export const opsIn = (V) => operations.filter((o) => opInVersion(o.id, V));
 
 export const opById = Object.fromEntries(operations.map((o) => [o.id, o]));
 // The page an operation opens on: its main parameters page, not the Tool page.
-export const defaultPageIndex = (o) => Math.max(0, o.pages.findIndex((p) => p.id === 'cut' || p.id === 'cycle'));
+export const defaultPageIndex = (o) => Math.max(0, o.pages.findIndex((p) => p.id === 'cut' || p.id === 'cycle' || p.id === 'input'));
 
 // What changed in 2025 for the 2D mill product (source: Mastercam's own 2025 milling enhancements blog).
 export const whatsNew = {
@@ -89,6 +91,6 @@ export const whatsNew = {
 
 export const roadmap = [
   'Live windows for Engrave, the wireframe toolpaths and FBM',
-  'Multiaxis and Lathe toolpaths',
+  'Lathe toolpaths',
   'Explanations in French, then Arabic',
 ];

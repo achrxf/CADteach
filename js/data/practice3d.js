@@ -170,4 +170,8 @@ export const opRules = [
   [/lofted/i, "lofted", "Lofted"], [/ruled/i, "ruled", "Ruled"], [/\bpocket\b/i, "pocket", "Pocket"], [/\bcontour\b/i, "contour", "Contour"],
   [/\bface\b|facing/i, "facing", "Facing"], [/drill|peck|tap\b|ream|g8[2-6]|chip-break|hole making/i, "drill", "Drill"],
 ];
-export const opsInText = (text) => { const seen = []; for (const [re, id] of opRules) if (re.test(text) && !seen.includes(id)) seen.push(id); return seen; };
+// 5 axis toolpaths are written "Multiaxis <name>": their names (Curve, Flow, Port…) are too plain to look for on their own
+const MXN = { 'Curve': 'mx-curve', 'Deburr': 'mx-deburr', 'Swarf Milling': 'mx-swarf-milling', 'Swarf': 'mx-swarf', 'Unified': 'mx-unified', 'Flow': 'mx-flow', 'Multisurface': 'mx-multisurface', 'Triangular Mesh': 'mx-mesh', '3+2 Automatic Roughing': 'mx-auto32', 'Pocketing': 'mx-pocketing',
+  'Rotary Advanced': 'mx-rotary-advanced', 'Rotary': 'mx-rotary', 'Port Expert': 'mx-port-expert', 'Port': 'mx-port', 'Blade Expert': 'mx-blade', 'Convert to 5 axis': 'mx-convert' };
+const mxRe = new RegExp(`Multiaxis (${Object.keys(MXN).map((k) => k.replace('+', '\\+')).join('|')})`, 'g');
+export const opsInText = (text) => { const seen = []; text = String(text).replace(mxRe, (m, n) => { if (!seen.includes(MXN[n])) seen.push(MXN[n]); return ''; }); for (const [re, id] of opRules) if (re.test(text) && !seen.includes(id)) seen.push(id); return seen; };

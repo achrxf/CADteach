@@ -81,7 +81,7 @@ for p in parts:
     xs = [q[0] for q in P]; ys = [q[1] for q in P]
     out[p['id']] = {'vb': [round(min(xs), 1), round(-max(ys), 1), round(max(xs)-min(xs), 1), round(max(ys)-min(ys), 1)], 'd': ''.join(d)}
     # 3D parts: height contours (like a map), so a drafted or curved shape shows in the top view
-    if p.get('product') == 'mill-3d':
+    if p.get('product') in ('mill-3d', 'multiaxis'):
         zs = [q[2] for q in P]; z0, z1 = min(zs), max(zs); n = 9
         cs = []
         for k in range(1, n + 1):

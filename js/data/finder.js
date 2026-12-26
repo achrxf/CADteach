@@ -45,4 +45,23 @@ export const wants = [
     ['radial', 'Spokes from a centre: good on shallow round faces.']] },
   { id: 'corner', name: '3D: material left in corners', p: '3d', picks: [
     ['pencil', 'Runs a small ball along the inside corners the big tool could not reach.']] },
+  { id: 'lean', name: '5 axis: a leaning wall', p: 'mx', picks: [
+    ['mx-swarf-milling', 'The side of the tool takes the whole wall in one pass, and looks after the floor.'],
+    ['mx-unified', 'When the wall curves both ways and a straight tool cannot follow it.']] },
+  { id: 'shape', name: '5 axis: a shaped face', p: 'mx', picks: [
+    ['mx-unified', 'You choose how the passes run and how the tool leans. It does most jobs.'],
+    ['mx-flow', 'One clean surface, passes along its own flow lines.'],
+    ['mx-convert', 'You have a good 3 axis toolpath already and only want the holder off the wall.']] },
+  { id: 'edge5', name: '5 axis: an edge or a groove', p: 'mx', picks: [
+    ['mx-deburr', 'Breaks all the sharp edges of a solid in one go.'],
+    ['mx-curve', 'Follows a line in space: O-ring grooves, trimming, weld preps.']] },
+  { id: 'sides', name: '5 axis: rough a part from many sides', p: 'mx', picks: [
+    ['mx-auto32', 'Finds the tilts by itself and roughs from each one with the table locked.'],
+    ['mx-pocketing', 'A pocket with a curved floor: the levels follow it.']] },
+  { id: 'round4', name: '4th axis: a shaft or a screw', p: 'mx', picks: [
+    ['mx-rotary-advanced', 'Roughs from round bar in layers, then finishes.'],
+    ['mx-rotary', 'Finishes cams and shaped shafts, round or along.']] },
+  { id: 'duct', name: 'A duct or an impeller', p: 'mx', picks: [
+    ['mx-port-expert', 'Cuts a tube from both ends with a lollipop tool.'],
+    ['mx-blade', 'The whole wheel: between the blades, the blades, the hub, the fillets.']] },
 ];

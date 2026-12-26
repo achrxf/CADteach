@@ -4,7 +4,7 @@ import { ui, opIcons } from './icons.js';
 import { groups, opsIn } from './data/lite.js';
 import { openSearch } from './views/palette.js';
 
-export const APP_VERSION = '3.1.0';
+export const APP_VERSION = '4.0.0';
 
 // ---------- theme ----------
 const applyTheme = (th) => {
@@ -30,11 +30,11 @@ const V = {
   home: lazy(() => import('./views/home.js')), library: lazy(() => import('./views/library.js')), op: lazy(() => import('./views/op.js')), fix: lazy(() => import('./views/fix.js')),
   tools: lazy(() => import('./views/tools.js')), tooling: lazy(() => import('./views/tooling.js')), misc: lazy(() => import('./views/misc.js')),
   quiz: lazy(() => import('./views/quiz.js')), practice: lazy(() => import('./views/practice.js')), cad: lazy(() => import('./views/cad.js')),
-  versions: lazy(() => import('./views/versions.js')), myparts: lazy(() => import('./views/stepparts.js')), dialogs: lazy(() => import('./views/dialogs.js')),
+  versions: lazy(() => import('./views/versions.js')), myparts: lazy(() => import('./views/stepparts.js')), dialogs: lazy(() => import('./views/dialogs.js')), fiveaxis: lazy(() => import('./views/fiveaxis.js')),
 };
 const routes = {
   '': V.home, learn: V.library, toolpaths: V.library, op: V.op, fix: V.fix, tools: V.tools, tooling: V.tooling, glossary: V.misc, saved: V.misc, about: V.misc, more: V.misc,
-  quiz: V.quiz, practice: V.practice, cad: V.cad, versions: V.versions, myparts: V.myparts, dialogs: V.dialogs,
+  quiz: V.quiz, practice: V.practice, cad: V.cad, versions: V.versions, myparts: V.myparts, dialogs: V.dialogs, '5axis': V.fiveaxis,
 };
 let renderSeq = 0;
 
@@ -207,10 +207,12 @@ const menuBody = {
       <div class="gm-lead">
         <a class="gm-big" href="#/toolpaths">All toolpaths</a>
         <a class="gm-big" href="#/toolpaths?find=1">Help me choose</a>
+        <a class="gm-big" href="#/5axis">5 axis basics</a>
         ${recent.length ? html`<h3>Recent</h3><ul>${recent.map((o) => html`<li><a href="#/op/${o.id}">${nm(o)}</a></li>`)}</ul>` : ''}
       </div>
       <div class="gm-prod"><h2>2D Mill</h2><div class="gm-cols">${side('mill-2d')}</div></div>
       <div class="gm-prod"><h2>3D Mill</h2><div class="gm-cols">${side('mill-3d')}</div></div>
+      <div class="gm-prod"><h2>Multiaxis</h2><div class="gm-cols">${side('multiaxis')}</div></div>
     </div>`;
   },
   more() {
@@ -218,6 +220,7 @@ const menuBody = {
     return html`<div class="gm-in gm-more">
       <section><h3>Learn</h3><ul>
         ${li('#/cad', 'Design (CAD)', 'Every ribbon tab, and your first part drawn from nothing')}
+        ${li('#/5axis', '5 axis basics', 'Tilt, turn, point control, and the codes on your control')}
         ${li('#/quiz', 'Test yourself', 'Eight questions per toolpath')}
         ${li('#/glossary', 'Glossary', 'Shop words in English and French')}</ul></section>
       <section><h3>Look it up</h3><ul>

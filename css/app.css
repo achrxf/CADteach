@@ -878,7 +878,6 @@ html.big-text .v-label, html.big-text .v-label-strong { font-size: 14px; }
 .vnote-older { background: var(--rapid-soft); border-color: var(--rapid); color: var(--ink); }
 .vnote-later { background: var(--feed-soft); border-color: var(--feed); color: var(--ink-2); }
 .vnote-before { display: block; color: var(--ink-2); margin-top: 2px; }
-.vnote-check { color: var(--ink-3); }
 .param.v-missing > .param-text > :not(.param-top):not(.vnote), .param.v-missing > .param-viz { opacity: .55; }
 .cad-minor li.v-missing > strong { text-decoration: line-through; text-decoration-color: var(--mistake); }
 .page-tabs a.v-missing { color: var(--ink-3); }

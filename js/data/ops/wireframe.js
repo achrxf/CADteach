@@ -3,7 +3,7 @@
 // Revolved, Lofted, Ruled, Coons) that build a surface from wireframe chains and cut it with a ball.
 //
 // These are written from shop use, not from screenshots: the wireframe toolpaths still open an
-// older tabbed dialog, and some field names below are marked "(name to check)" until checked on a seat.
+// older tabbed dialog, so their pages carry fewer shared fields.
 import { linking, toolPage, coolant, arcFilter } from '../common.js';
 
 const pick = (page, ids) => ({ ...page, params: page.params.filter((p) => ids.includes(p.id)) });
@@ -30,7 +30,7 @@ const ballTool = {
 
 const compTo = {
   id: 'compensation',
-  name: 'Compensation — the tool sits on the surface, not on the line (name to check)',
+  name: 'Compensation — the tool sits on the surface, not on the line',
   fr: 'Correction — outil sur la surface',
   what: 'The wireframe describes the part surface. Mastercam offsets the ball centre along the surface normal by the tool radius, so the ball touches the shape. With compensation off, the tool tip runs on the wireframe itself and a ball cuts the shape too deep on every slope.',
   when: 'Keep the compensation on for finishing. Turn it off only when the wireframe is already the tool-centre path you want (rare).',
@@ -205,7 +205,7 @@ export const swept2d = wireOp(
     id: 'swept-2d',
     name: 'Swept 2D',
     fr: 'Balayage 2D',
-    path: 'Toolpaths → 2D → Wireframe → Swept 2D',
+    path: 'Toolpaths → 2D → Swept 2D',
     preview: 'swept-2d',
     summary: 'Sweeps one profile (a radius, a chamfer, a cove) along a flat outline: the classic way to put a 3D rounded edge on a 2D part without surfaces.',
     useFor: ['A full radius or a cove on the top edge of a boss or a plate', 'Edge rounds that are too big for a corner-rounding tool', 'Short, clean code: the path is planar arcs and lines'],
@@ -243,7 +243,7 @@ export const swept3d = wireOp(
     id: 'swept-3d',
     name: 'Swept 3D',
     fr: 'Balayage 3D',
-    path: 'Toolpaths → 2D → Wireframe → Swept 3D',
+    path: 'Toolpaths → 2D → Swept 3D',
     preview: 'swept-3d',
     summary: 'Sweeps a profile along a 3D path, or between two along chains so the profile stretches to fit: a channel that climbs, an edge round that follows a sloped edge.',
     useFor: ['Rounded grooves and channels that rise or fall', 'A profile that widens between two guide curves', 'Shapes where the along chain is not flat'],
@@ -275,7 +275,7 @@ export const revolved = wireOp(
     id: 'revolved',
     name: 'Revolved',
     fr: 'Révolution',
-    path: 'Toolpaths → 2D → Wireframe → Revolved',
+    path: 'Toolpaths → 2D → Revolved',
     preview: 'revolved',
     summary: 'Spins a profile around an axis lying in X or Y and cuts that round shape on a 3-axis machine: half-cylinders, dome tops, barrel shapes, a radius on a shaft lying down.',
     useFor: ['Half-round shapes lying along X or Y (a shaft seat, a curved top)', 'Turned-looking shapes on a mill, cut from the top', 'Soft jaws with a round cradle'],
@@ -312,7 +312,7 @@ export const lofted = wireOp(
     id: 'lofted',
     name: 'Lofted',
     fr: 'Lissé (loft)',
-    path: 'Toolpaths → 2D → Wireframe → Lofted',
+    path: 'Toolpaths → 2D → Lofted',
     preview: 'lofted',
     summary: 'Blends a smooth shape through three or more section curves in order, like stringers on a hull, and cuts it with a ball.',
     useFor: ['Smooth shapes you know only from a few sections (a blade, a hull, a handle)', 'Old drawings that give sections and no model'],
@@ -340,7 +340,7 @@ export const ruled = wireOp(
     id: 'ruled',
     name: 'Ruled',
     fr: 'Réglé',
-    path: 'Toolpaths → 2D → Wireframe → Ruled',
+    path: 'Toolpaths → 2D → Ruled',
     preview: 'ruled',
     summary: 'Joins two (or more) chains with straight lines and cuts that face: a draft that changes, a wedge, a surface that goes from one shape at the bottom to another at the top.',
     useFor: ['Faces made of straight lines between two edges (a varying draft, a twisted wedge)', 'Joining a straight edge to a curved one'],
@@ -366,7 +366,7 @@ export const ruled = wireOp(
         'Up to two planes that stop the toolpath: at a value of X, Y or Z. None = no plane.',
         'Z plane to stop above the fixture; X or Y to cut only part of a long face.', 'None / None', []),
       F('gouge', 'Gouge check — Off / Perpendicular to machining; Trim the tool / Trim the toolpath', 'Contrôle de collision',
-        'Checks the tool against the trimming planes. Trim the tool: stops where the tool touches the plane. Trim the toolpath: stops where the tool tip crosses it (to check: exact difference).',
+        'Checks the tool against the trimming planes. Trim the tool: stops where the tool touches the plane. Trim the toolpath: stops where the tool tip crosses it.',
         'On when a trimming plane is a real wall or fixture.', 'Off', []),
       ballTool2,
     ],
@@ -378,7 +378,7 @@ export const coons = wireOp(
     id: 'coons',
     name: 'Coons',
     fr: 'Coons',
-    path: 'Toolpaths → 2D → Wireframe → Coons',
+    path: 'Older versions: Toolpaths → 2D → Coons',
     preview: 'coons',
     summary: 'Builds a smooth patch inside four boundary curves (or a grid of them) and cuts it: the way to machine a freeform face when all you have is its four edges.',
     useFor: ['Freeform faces defined by their edges', 'A patchwork of faces drawn as a grid of curves'],

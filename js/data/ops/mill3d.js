@@ -1,6 +1,6 @@
 // 3D Mill toolpaths of Mastercam 2025 (Toolpaths tab → 3D gallery). Pages and field names come
 // from the 2025 windows (3D High Speed Toolpaths dialog and the classic Surface Rough / Finish
-// tabbed dialogs, captured on Mill Default MM). Behaviour we could not see is marked "(to check)".
+// tabbed dialogs, captured on Mill Default MM).
 // The 3D High Speed toolpaths share one window: switching the type on the Toolpath Type page
 // turns the op into another one and keeps what the pages have in common.
 import { toolPage, coolant } from '../common.js';
@@ -33,7 +33,7 @@ const modelGeometry = {
 
 const controlParams = (extra = []) => [
   P('boundary', 'Containment boundary — Boundary chains / Automatic boundary / Include stock', 'Limite de confinement',
-    'Closed chains, drawn on the top view, that limit where the tool goes. Automatic boundary builds one from the model outline (None / Silhouette… — options to check); Include stock adds the stock outline.',
+    'Closed chains, drawn on the top view, that limit where the tool goes. Automatic boundary builds one from the model outline (None, Silhouette, Bounding rectangle or Bounding circle); Include stock adds the stock outline.',
     'Finishing a zone: chain it and keep the rest of the part out. Roughing a whole part: an automatic boundary or a chain round the stock.', 'A chain round the area',
     ['No boundary on finishing: the toolpath runs over the whole model, including faces another op already finished.'], 'contain-3d'),
   P('contain', 'Contain — Tool tip / Tool contact point', 'Confinement — pointe / point de contact',
@@ -75,14 +75,14 @@ const stock3d = {
       'Rest rough after a big OptiRough with a small tool: Previous operations. Quick rest with no history: Roughing Tool with the diameter of the previous tool.',
       'Previous operations, all groups', ['Previous operations ticked, then the earlier op changed: the rest op must be regenerated too.'], 'rest'),
     P('break-through', 'Detect stock break through', 'Détecter le débouchage du brut',
-      'Finds places where the remaining stock is cut right through, so the tool does not plunge into a hole it thinks is full. (to check)', '', 'On with previous operations', []),
+      'Finds places where the remaining stock is cut right through, so the tool does not plunge into a hole it thinks is full.', '', 'On with previous operations', []),
     P('overlap', 'Overlap distance / Step In (Distance, Maximum step ins)', 'Distance de recouvrement / Pas vers l’intérieur',
-      'Overlap distance runs the rest passes a little further into already-cut areas so no thin edge is left. Step In makes a few extra passes stepping into the rest zone. (exact behaviour to check)', 'Rest finishing a corner after a bigger ball.', 'Overlap 0.5–1 mm', []),
+      'Overlap distance runs the rest passes a little further into already-cut areas so no thin edge is left. Step In makes a few extra passes stepping into the rest zone.', 'Rest finishing a corner after a bigger ball.', 'Overlap 0.5–1 mm', []),
     P('resolution', 'Stock resolution / Adjustments to remaining stock', 'Résolution du brut / Ajustement',
       'Stock resolution is the size of the grid the remaining stock is computed on: smaller = more precise and slower. Adjustments: use the stock as computed, ignore stock thinner than a distance, or add a distance (Use as computed by default).',
       'Ignore thin stock (0.05–0.1) so the rest op does not chase scraps.', 'Use as computed', []),
     P('max-engagement', 'Maximum Stock Engagement — Stock model, Maximum depth', 'Engagement maximum dans le brut',
-      'Checks a stock model and limits how deep the tool may bury itself (2025). Above that the toolpath is cut up into extra levels. (to check)', 'Rest roughing a deep corner with a long small tool.', 'Off', []),
+      'Checks a stock model and limits how deep the tool may bury itself (2025). Above that the toolpath is cut up into extra levels.', 'Rest roughing a deep corner with a long small tool.', 'Off', []),
   ],
 };
 
@@ -101,7 +101,7 @@ const zDepths = (angles) => ({
       'Rough the top half with one tool and the bottom with a longer one. Keep a long tool out of the area it cannot reach.', 'Off (whole model)',
       ['Absolute limits typed on a part whose WCS later moves: the band is cut in the wrong place.']),
     ...(angles ? [P('contact', 'Contact — Flute contact / …, Follow containment', 'Contact',
-      'How the steep / shallow limit is judged: by where the flute touches the surface (Flute contact) or by other contact rules in the list (to check). Follow containment trims the result to the containment boundary.', '', 'Flute contact', [])] : []),
+      'How the steep / shallow limit is judged: by where the flute touches the surface (Flute contact) or by the whole tool assembly. Follow containment trims the result to the containment boundary.', '', 'Flute contact', [])] : []),
   ],
 });
 
@@ -116,14 +116,14 @@ const linkingRough = {
       'The safe plane the tool goes up to between areas and at the start and end. The arrow picks it on the model.', 'Above every clamp. Absolute from Z0 is clearest.', '50 absolute',
       ['Incremental clearance on a tall part: the tool crosses clamps at a height that changes with every pass.'], 'linking'),
     P('retract-type', 'Type — Full Vertical Retract / … , Part clearance', 'Type de retrait / Distance de sécurité',
-      'How the tool leaves the cut: Full Vertical Retract goes straight up to the clearance plane. The other types (minimum vertical retract, shortest path — names to check) stay lower and only clear the part by Part clearance.',
+      'How the tool leaves the cut: Full Vertical Retract goes straight up to the clearance plane. The other types (Minimum Vertical Retract, Minimum Distance) stay lower and only clear the part by Part clearance.',
       'Minimum or shortest path for speed when there is nothing tall in the way; full vertical when clamps are close.', 'Full Vertical Retract, part clearance 4', ['Shortest path with a tall clamp not picked as Workholding: the tool takes the clamp with it.']),
     P('arc-fit', 'Arc fit radius / Feed rate / Linear entry/exit', 'Rayon de raccord / Entrée-sortie linéaire',
       'Arc fit radius rounds the corners of the retract moves so the machine does not stop. Feed rate gives those moves a feed instead of rapid. Linear entry/exit is the short straight move before and after each pass.', '', 'Arc fit off, linear 0.5', []),
     P('keep-down', 'Keep tool down within — Percentage of tool diameter / Distance', 'Rester en bas si…',
       'If the next pass starts closer than this, the tool moves over in the cut instead of retracting.', 'High values (500 %) keep HSM roughing smooth; lower it if the tool drags across finished faces.', '500 % of Ø', [], 'keep-down'),
     P('micro-lift', 'Transition — Micro lift retract, Micro lift distance, Back feed rate, Keep tool down between Z depths, Apply leads', 'Micro-relevage',
-      'When the tool moves back over cut material it lifts by Micro lift distance and moves at Back feed rate, so it does not rub. Micro lift retract chooses when (Never / … — options to check). Keep tool down between Z depths goes to the next level without a full retract.',
+      'When the tool moves back over cut material it lifts by Micro lift distance and moves at Back feed rate, so it does not rub. Micro lift retract chooses when (never, near a boundary, past a distance, or both). Keep tool down between Z depths goes to the next level without a full retract.',
       'Lift 0.2–0.3 mm on dynamic roughing; back feed fast.', 'Never, 0.25, back feed = rapid-ish', [], 'move-between'),
     P('leads', 'Leads — Same lead in and out, Lead In / Lead Out Type (Horizontal / Vertical…), Distance, Sweep angle, Radius, Ramp angle', 'Entrées / sorties',
       'The arc or line the tool uses to start and end each pass, so it never touches down on the part. Horizontal arcs lie in the plane of the pass; Vertical arcs come down from above.', '', 'Horizontal, radius 2, sweep 90°', [], 'lead'),
@@ -137,7 +137,7 @@ const linkingFinish = {
   ...linkingRough,
   intro: 'Same page as for roughing, with a Transition section for finishing: how the tool goes from one pass to the next while staying down.',
   params: linkingRough.params.map((p) => (p.id !== 'micro-lift' ? p : P('transition', 'Transition — Type (Tangential Ramp / …), Angle, Feed rate, Maximum lift, Apply leads (Open passes / Open and closed passes)', 'Transition entre passes',
-    'The move between two passes that are close enough to stay down. Tangential Ramp slides down to the next pass at Angle; other types (smooth, straight… — to check) join differently. Maximum lift limits how high the move may rise. Apply leads uses the lead arcs on open passes only, or on all of them.',
+    'The move between two passes that are close enough to stay down. Tangential Ramp slides down to the next pass at Angle; Ramp and Straight join differently. Maximum lift limits how high the move may rise. Apply leads uses the lead arcs on open passes only, or on all of them.',
     'Tangential ramp on waterline walls: no witness marks where the levels change.', 'Tangential Ramp, 30°', ['Transition straight down on a finished wall: a mark at every level.'], 'move-between'))),
 };
 
@@ -147,7 +147,7 @@ const entry3d = {
   viz: 'entry-type',
   params: [
     P('method', 'Method (Helix / …), Helix radius, Trochoidal loop radius, Additional slot width', 'Méthode d’entrée',
-      'How the tool goes down: a helix of Helix radius, or other entries in the list (profile ramp, trochoidal slot… — options to check). The trochoidal fields are for the slot-type entries.',
+      'How the tool goes down: a helix of Helix radius, a Profile ramp, or a helix followed by a medial cut. The trochoidal fields are for the slot-type entries.',
       'Helix radius about 45 % of the tool diameter.', 'Helix, radius 0.9 × R', ['Helix bigger than the pocket: no entry is possible, the area is skipped.'], 'entry-type'),
     P('z-motion', 'Z clearance / Z motion — Plunge angle / Entry pitch', 'Dégagement Z / Angle de plongée',
       'Z clearance: how far above the material the entry starts. Then the helix goes down at Plunge angle, or by Entry pitch per turn.', 'Plunge angle 1–3° with carbide in steel, up to 5° in aluminium.', '3 mm, 2°', [], 'helix'),
@@ -254,14 +254,14 @@ export const optirough = {
       'Climb, conventional or both. When it has to cut conventional, the feed can be reduced (Conventional feed rate, % and value).', '', 'Climb', [], 'climb-conv'),
     tipComp,
     P('optimize', 'Optimize stepups (By depth / …) / Optimize stepdowns (Material / …)', 'Optimiser montées / descentes',
-      'Order of the cuts: By depth finishes a level everywhere; Material finishes an area all the way down before moving on, so the tool goes back and forth less. (options to check)', 'Material on parts with separate cavities.', 'By depth / Material', []),
+      'Order of the cuts: By depth finishes a level everywhere; Material finishes an area all the way down before moving on, so the tool goes back and forth less.', 'Material on parts with separate cavities.', 'By depth / Material', []),
     P('stepover', 'Stepover — Distance (% and mm), Angle, Maximize engagement', 'Pas latéral',
-      'The engagement of the dynamic motion, as % of the tool diameter and mm (linked). Angle is the corner angle used to keep the load constant (to check). Maximize engagement lets Mastercam raise the stepover where it can.',
+      'The engagement of the dynamic motion, as % of the tool diameter and mm (linked). Angle is the corner angle used to keep the load constant. Maximize engagement lets Mastercam raise the stepover where it can.',
       '10–25 % with HEM tools at full flute.', '25 %', ['Stepover 50 % with a full-depth dynamic cut: the dynamic tool breaks.'], 'engagement'),
     P('stepdown', 'Stepdown (% and mm) / Uniform stepdowns', 'Passe en Z',
       'Depth of each roughing level, as % of the tool and mm. Uniform stepdowns spreads the depth into equal levels.', 'Up to 2× the diameter with HEM tools, if the flute is that long.', '100 % of Ø', [], 'stepups'),
     P('stepup', 'Stepup (% and mm) / Mill vertical walls', 'Remontée (stepup)',
-      'After the deep stepdowns, extra levels come back up between them and remove the steps left on curved and drafted walls. Mill vertical walls cleans vertical walls too (to check).',
+      'After the deep stepdowns, extra levels come back up between them and remove the steps left on curved and drafted walls. Mill vertical walls cleans vertical walls too.',
       'Always on for 3D shapes: half the stepdown or smaller.', '10 %', ['Stepups off on a domed part: the finisher meets 10 mm stairs.'], 'stepups'),
     P('min-radius', 'Minimum toolpath radius', 'Rayon de parcours minimum',
       'Smallest radius the path may turn on, as % of the tool and mm, so the machine never makes a sharp turn.', '', '10 %', []),
@@ -300,7 +300,7 @@ export const waterline = {
   pages: hstPages(cutPage('Constant-Z passes. The stepdown decides the finish on the walls.', [
     closedOpen, tipComp,
     P('cut-order', 'Cut order — By depth / Optimize, Bottom to top', 'Ordre de coupe',
-      'By depth: each level all round the part before going down. Optimize: one area all the way down before the next. Bottom to top: starts at the bottom (good on thin walls only if the wall is stiff enough — to check).', '', 'By depth', []),
+      'By depth: each level all round the part before going down. Optimize: one area all the way down before the next. Bottom to top: starts at the bottom (good on thin walls only if the wall is stiff enough).', '', 'By depth', []),
     P('stepdown', 'Stepdown / Add cuts (Allow partial cuts, Minimum stepdown, Maximum profile stepover)', 'Passe en Z',
       'Z distance between passes. Add cuts puts extra levels where the wall is not steep, so the 3D gap between passes stays under Maximum profile stepover.', '0.1–0.3 with a ball; add cuts on.', '0.2', ['Big stepdown on a 50° slope: the passes are far apart on the surface.'], 'steep-angle'),
     cornerRound, criticalDepths,
@@ -343,7 +343,7 @@ export const raster = {
   chaining: 'Machining Geometry: the faces; a containment chain for the area.',
   pages: hstPages(cutPage('The angle of the passes and the stepover decide everything.', [
     cutMethod, tipComp,
-    P('cut-order', 'Cut order (Regions / …) / Optimize cut order', 'Ordre de coupe', 'Regions finishes one area before the next instead of crossing the whole part on every pass (to check the other choices).', '', 'Regions', []),
+    P('cut-order', 'Cut order (Regions / …) / Optimize cut order', 'Ordre de coupe', 'Regions finishes one area before the next instead of crossing the whole part on every pass.', '', 'Regions', []),
     passes(),
     P('angle', 'Machining angle — Custom (angle, Perpendicular fill) / Automatic', 'Angle d’usinage',
       'Direction of the passes on the top view. Perpendicular fill adds a second set at 90° where the first set runs up a slope. Automatic lets Mastercam pick the angle.', 'Run the passes along the long direction of the shape, and across the steepest slope.', '0°', [], 'pass-angle'),
@@ -407,7 +407,7 @@ export const hybrid = {
     P('step', 'Step — Z stepdown / Limiting angle / 3D stepover', 'Pas en Z / Angle limite / Pas 3D',
       'Z stepdown on faces steeper than the Limiting angle, 3D stepover on the others.', 'Limiting angle 30–45°; same scallop on both (3D stepover ≈ Z stepdown).', '2 / 0° / 2 default — set them', ['Limiting angle 0: everything is done as Z levels.'], 'steep-angle'),
     P('3d-passes', '3D passes — Preserve Z passes / Offset method (Closed offsets / …)', 'Passes 3D',
-      'How the shallow passes are made: closed offset loops or other methods (to check). Preserve Z passes keeps the Z levels running across the shallow zones too.', '', 'Closed offsets', []),
+      'How the shallow passes are made: Closed offsets, Upper to lower, Lower to upper or Automatic. Preserve Z passes keeps the Z levels running across the shallow zones too.', '', 'Closed offsets', []),
     P('smoothing-flat', 'Smoothing (Angle, Blend distance) / Flat detection (Flat area, Flat stepover)', 'Lissage / Détection des plats',
       'Smoothing rounds the change between the two kinds of passes. Flat detection gives the flats their own stepover or leaves them out.', 'Exclude flats and do them with Horizontal Area and a bull nose.', 'Off', []),
   ], 'scallop-3d'), { angles: true }),
@@ -596,7 +596,7 @@ export const multisurfacePocket = {
   avoid: ['Modern roughing — OptiRough'],
   chaining: 'Surfaces, then the containment boundary.',
   pages: legacyPages(false, legacyRough('Rough parameters', [
-    P('direction', 'Climb / Conventional, Detect undercuts', 'Avalant / opposition', 'Cutting direction.', '', 'Conventional by default (to check)', [], 'climb-conv'),
+    P('direction', 'Climb / Conventional, Detect undercuts', 'Avalant / opposition', 'Cutting direction.', '', 'Conventional by default', [], 'climb-conv'),
     P('entry', 'Entry options — Entry – Helix, Use entry point, Plunge outside containment boundary, Align plunge entries for start holes', 'Options d’entrée', 'How each level is entered.', '', '', [], 'entry-type'),
   ]), {
     id: 'pocket', name: 'Pocket parameters', fr: 'Paramètres de poche', intro: 'Only Zigzag and One Way here.', viz: 'stepover',

@@ -14,6 +14,7 @@ export const AREAS = {
   Setup: { icon: s('<rect x="3" y="12" width="18" height="6" rx="1"/><path d="M6 12V8h4v4M14 12V8h4v4"/><path d="M12 18v3" opacity=".5"/>'), col: '#c4880c', blurb: 'Parts moving, zero, clamping' },
   Holes: { icon: s('<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3" opacity=".5"/>'), col: '#0f8a86', blurb: 'Drilling, tapping, reaming' },
   Motion: { icon: s('<path d="M4 18c3 0 4-12 8-12s5 8 8 8"/><circle cx="4" cy="18" r="1.6"/><path d="M18 12l2 2-2 2" /> '), col: '#2c8a4e', blurb: 'Rapids, links, air cutting' },
+  '5 axis': { icon: s('<ellipse cx="12" cy="15" rx="8" ry="3.5"/><path d="M4 15v2.5c0 2 3.6 3.5 8 3.5s8-1.5 8-3.5V15" opacity=".5"/><path d="M12 13l5-10"/><path d="M7 6a7 7 0 0 1 5-2M7 6l.3-2.4M7 6l2.4.2" opacity=".7"/>'), col: '#b0467f', blurb: 'Flips, facets, tilted zero' },
 };
 const areaOf = (a) => AREAS[a] || { icon: s('<circle cx="12" cy="12" r="8"/>'), col: '#64748b', blurb: '' };
 
@@ -32,7 +33,7 @@ function detail(sym) {
     <ol class="fx-causes">${sym.causes.map((c, i) => html`<li>
       <span class="fx-n">${i + 1}</span>
       <div><p>${c.text}</p>
-        ${c.links.length || c.tool ? html`<div class="fx-links">${c.links.map((l) => { const [a, b] = linkLabel(l); return html`<a href="#/op/${l.filter(Boolean).join('/')}" data-group="${opById[l[0]]?.group}"><small>${a}</small>${b || 'Open'}</a>`; })}${c.tool === 'feeds' ? html`<a href="#/tools/feeds"><small>Tool</small>${t('feeds')}</a>` : ''}</div>` : ''}
+        ${c.links.length || c.tool || c.five ? html`<div class="fx-links">${c.links.map((l) => { const [a, b] = linkLabel(l); return html`<a href="#/op/${l.filter(Boolean).join('/')}" data-group="${opById[l[0]]?.group}"><small>${a}</small>${b || 'Open'}</a>`; })}${c.five ? html`<a href="#/5axis"><small>Learn</small>5 axis basics</a>` : ''}${c.tool === 'feeds' ? html`<a href="#/tools/feeds"><small>Tool</small>${t('feeds')}</a>` : ''}</div>` : ''}
       </div></li>`)}</ol>
   </article>`;
 }

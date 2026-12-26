@@ -304,7 +304,7 @@ export function liveWindow(op, params, deep = {}) {
         });
         const used = new Set(fids.map((f) => paramOf(f)?.id).filter(Boolean)); // hidden variants count: their settings show when picked
         const low = new Set([...seen].map((x) => x.toLowerCase()));
-        const extra = gp ? gp.params.filter((p) => !used.has(p.id) && !low.has(p.name.replace(/ \(names? to check\)/, '').toLowerCase())) : [];
+        const extra = gp ? gp.params.filter((p) => !used.has(p.id) && !low.has(p.name.toLowerCase())) : [];
         const ver = gp?.id && store.get('verified', {})[`${op.id}/${gp.id}`];
         const ps = gp?.id ? statusIn({ op: op.id, page: gp.id }, V) : null;
         return `<p class="dlg-where">${esc(d.name)}</p><h2>${esc(label())}</h2>
@@ -313,7 +313,7 @@ export function liveWindow(op, params, deep = {}) {
           ${gp?.intro ? `<p class="dlg-what">${esc(gp.intro)}</p>` : ''}
           <p class="muted mcw-how">${fine.matches ? 'Point at a field to read it here; click it to keep it and see its drawing.' : 'Tap a field to read it.'} Or pick one below.</p>
           ${list.length ? `<h3 class="mcw-h">On this page</h3><div class="mcw-chips">${list.map(([i, l]) => `<button type="button" data-ov-f="${i}">${esc(l)}</button>`).join('')}</div>` : ''}
-          ${extra.length ? `<h3 class="mcw-h">Also in the guide for this page</h3><div class="mcw-chips">${extra.map((p) => `<button type="button" data-ov-p="${esc(p.id)}">${esc(p.name.replace(/ \(names? to check\)/, ''))}</button>`).join('')}</div>` : ''}
+          ${extra.length ? `<h3 class="mcw-h">Also in the guide for this page</h3><div class="mcw-chips">${extra.map((p) => `<button type="button" data-ov-p="${esc(p.id)}">${esc(p.name)}</button>`).join('')}</div>` : ''}
           ${gp?.id ? `<p class="mcw-ver"><button class="btn ghost sm" type="button" data-verify="${op.id}/${gp.id}" aria-pressed="${!!ver}">${ui.check} ${ver ? 'Checked in my Mastercam' : 'Mark as checked in my Mastercam'}</button></p>` : ''}`;
       };
       const showCard = (html, keep, key, open = !!key) => {

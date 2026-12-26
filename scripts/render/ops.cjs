@@ -14,12 +14,12 @@ const { chromium } = require('playwright'); const fs = require('fs');
     const t0 = Date.now();
     const url = await p.evaluate(async ([kind]) => {
       document.body.innerHTML = '<div id="s" style="width:720px;height:480px;position:relative"></div>';
-      const m = await import('./js/viz/preview3d.js'); const el = document.getElementById('s');
+      const mx = kind.startsWith('mx-'), m = await import(mx ? './js/viz/mx3d.js' : './js/viz/preview3d.js'); const el = document.getElementById('s');
       const orig = HTMLCanvasElement.prototype.getContext;
       HTMLCanvasElement.prototype.getContext = function (t, a) { return orig.call(this, t, t.startsWith('webgl') ? { ...a, preserveDrawingBuffer: true, alpha: true } : a); };
-      const d = await m.mountPreview(el, kind, { autoRotate: false, clean: true });
+      const d = await (mx ? m.mountMx : m.mountPreview)(el, kind, { autoRotate: false, clean: true });
       HTMLCanvasElement.prototype.getContext = orig;
-      d.still?.(0.62);
+      d.still?.({ 'mx-port-expert': 0.42, 'mx-swarf': 0.8, 'mx-swarf-milling': 0.72, 'mx-auto32': 0.42, 'mx-curve': 0.7 }[kind] ?? 0.62);
       await new Promise((r) => setTimeout(r, 900));
       const cv = el.querySelector('canvas'); const u = cv.toDataURL('image/png'); d(); return u;
     }, [o.preview]);

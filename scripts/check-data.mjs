@@ -93,6 +93,26 @@ for (const c of changes) {
   }
   if (!hit) err(`${tag}: matches nothing`);
 }
+// the Mastercam 2022 windows: every page has a picture and every control a text
+{
+  const { WIN22 } = await import('../js/data/win22.js'); const { FIELDS22 } = await import('../js/data/fields22.js');
+  const { FIELDS: DF } = await import('../js/data/dialog-fields.js'); const { MX_FIELDS: MF } = await import('../js/data/mx/fields-c.js');
+  const has = (f) => DF[f] || MF[f] || FIELDS22[f]; const seen = new Set(); let units = 0;
+  const common = (await import('../js/data/shots22/common.js')).default;
+  for (const [id, w] of Object.entries(WIN22)) {
+    if (!opById[id]) err(`win22: unknown toolpath ${id}`);
+    if (!img(`img/mc2022/bar-${w.bar}.webp`)) err(`win22 ${id}: no toolbar ${w.bar}`);
+    const data = { ...common, ...(await import(`../js/data/shots22/${id}.js`)).default };
+    for (const [l, k, , views] of w.tree) if (views.length && (data[k]?.length || 0) < views.length) err(`win22 ${id}/${l}: run build_shots.py 22`);
+    for (const [k, vs] of Object.entries(data)) for (const v of vs) {
+      if (seen.has(v.img)) continue; seen.add(v.img); units += v.s.length;
+      if (!img(v.img)) err(`win22 ${k}: missing ${v.img}`);
+      if (!v.s.some((e) => e.f)) err(`win22 ${k}: no controls`);
+      for (const e of v.s) if (e.f && !has(e.f)) err(`win22 ${k}: unknown field ${e.f}`);
+    }
+  }
+  console.log(`${seen.size} Mastercam 2022 pages, ${units} controls`);
+}
 console.log(`${changes.length} version changes 2018–2026`);
 console.log(`${parts.length} practice parts, ${cadCmds} CAD functions`);
 console.log(`${operations.length} operations, ${params} parameters, ${symptoms.length} symptoms`);
@@ -100,7 +120,7 @@ console.log(`${operations.length} operations, ${params} parameters, ${symptoms.l
 // All things tools
 {
   const { toolTypes, FIELDS } = await import('../js/data/tooling.js');
-  const DRAWS = ['flat', 'bull', 'ball', 'chamfer', 'csink', 'engrave', 'spot', 'drill', 'center', 'tap', 'reamer', 'cbore', 'face', 'disc', 'dovetail', 'lollipop', 'taper', 'thread', 'radius', 'bore'];
+  const DRAWS = ['flat', 'bull', 'ball', 'oval', 'lens', 'chamfer', 'csink', 'engrave', 'spot', 'drill', 'center', 'tap', 'reamer', 'cbore', 'face', 'disc', 'dovetail', 'lollipop', 'taper', 'thread', 'radius', 'bore'];
   const tids = new Set();
   for (const t of toolTypes) {
     if (tids.has(t.id)) err(`tooling: duplicate ${t.id}`); tids.add(t.id);
@@ -122,6 +142,7 @@ console.log(`${operations.length} operations, ${params} parameters, ${symptoms.l
   for (const d of DIALOGS) {
     if (ids.has(d.id)) err(`dialogs: duplicate ${d.id}`); ids.add(d.id);
     if (d.op && !opById[d.op]) err(`dialog ${d.id}: unknown op ${d.op}`);
+    if (d.shots) continue; // checked with the captures below
     const labs = new Set();
     for (const [l, pk] of d.tree) {
       const sl = l.toLowerCase().replace(/[^a-z0-9]+/g, '-');

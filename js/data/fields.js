@@ -4,7 +4,7 @@
 // index.js merges these into the operations: addFields['op/page'] is appended to that page's params
 // (a shared page such as Linking is extended once and every op that uses it gets the field),
 // sharedPages are inserted into every op that has a Tool page.
-// Names follow the 2025 dialogs; anything not seen in a screenshot is marked "(name to check)".
+// Names follow the 2025 dialogs; read off the captures.
 
 const P = (id, name, fr, what, when, typical, mistakes = [], extra = {}) => ({ id, name, fr, what, when, typical, mistakes, ...extra });
 
@@ -20,7 +20,7 @@ export const addFields = {
       'Sharp rolls only round corners under 135°, which is right almost always. All rolls every corner, None never does.', 'Sharp',
       ['None on an island with sharp corners and computer comp: the tool runs out to a point and back, slow and marks the corner.'], { viz: 'roll-corners' }),
     P('pocket-linearize', 'Linearization tolerance', 'Tolérance de linéarisation',
-      'The chord tolerance Mastercam uses when it has to turn arcs into short straight lines in this pocket. Greyed out in most setups (it only wakes up when arcs are being broken into lines — when exactly: to check in your version).',
+      'The chord tolerance Mastercam uses when it has to turn arcs into short straight lines in this pocket. Greyed out in most setups (it only wakes up when arcs are broken into lines).',
       'Leave the default unless your control chokes on arcs and you are linearizing on purpose.', '0.025 mm (template)'),
     P('maintain-sharp', 'Maintain sharp corners', 'Conserver les angles vifs',
       'With stock to leave on the walls, the offset path would round the outside corners. This keeps them sharp, so the stock left is even all the way round, corners included.',
@@ -45,7 +45,7 @@ export const addFields = {
       'After a big roughing tool, to clear the corners with a smaller one. Display stock is a free check before you trust it.', 'The previous operation, clearance 50 % of Ø',
       ['Roughing tool diameter typed smaller than the tool really used: Mastercam thinks less is left, the small tool gets a heavy hit in the corners.'], { viz: 'rest' }),
     P('open-pocket', 'Open — Overlap / Use open pocket cutting method / Use standard pocket for open contours', 'Ouverte — Recouvrement / Méthode poche ouverte / Poche standard pour contours ouverts',
-      'For a pocket chained as an open chain (one side runs off the part). Overlap is how far the tool runs past the open side. Use open pocket cutting method lets Mastercam start outside the open side and work in, so the tool never plunges. Use standard pocket for open contours closes the chain with a straight line and uses the normal Cutting method instead (names to check against your version).',
+      'For a pocket chained as an open chain (one side runs off the part). Overlap is how far the tool runs past the open side. Use open pocket cutting method lets Mastercam start outside the open side and work in, so the tool never plunges. Use standard pocket for open contours closes the chain with a straight line and uses the normal Cutting method instead.',
       'Open-side pockets and steps. The open pocket method is usually the better choice: it enters from air.', 'Open pocket method on, Overlap 50 %',
       ['Open chain left on Standard type: Mastercam closes it with a straight line and leaves a wall where the part should be open.'], { viz: 'pocket-type' }),
   ],
@@ -62,14 +62,14 @@ export const addFields = {
       'If you picked an entry point while chaining, the helix is centred on that point. Off, the point is where the helix starts.',
       'Pre-drilled start hole: pick its centre while chaining and tick this, so the helix comes down the hole.', 'Off'),
     P('follow-boundary', 'Follow boundary / On failure only / if length exceeds', 'Suivre le contour / Seulement en cas d’échec / si la longueur dépasse',
-      'Instead of ramping in open space, the tool ramps down along the pocket outline. On failure only uses that only where the helix and ramp do not fit. The length field limits it to boundaries longer than that (to check).',
+      'Instead of ramping in open space, the tool ramps down along the pocket outline. On failure only uses that only where the helix and ramp do not fit. The length field limits it to boundaries longer than that.',
       'Narrow pockets where a helix will not fit and you do not want a plunge.', 'Off'),
     P('save-skipped', 'Save skipped boundary', 'Enregistrer le contour ignoré',
       'With If all entry attempts fail = Skip, saves the outline of each skipped area as geometry, so you can machine it with another tool or a drill-and-mill.',
       'Always tick it when you use Skip: otherwise the skipped bits are easy to forget.', 'On with Skip',
       ['Skip without saving the boundary: a small pocket stays full of material and nobody notices until inspection.']),
     P('ramp-fields', 'Ramp — Minimum length / Maximum length / Zig angle / Auto angle / Additional slot width / Align ramp with entry point / Ramp from entry point', 'Rampe — Longueur mini / maxi / Angle zig / Angle auto / Largeur de rainure / Aligner / Rampe depuis le point',
-      'The Ramp page (pick Ramp instead of Helix): the tool zig-zags down along a line. Mastercam tries the maximum length and shortens down to the minimum to fit. Zig angle is the descent angle, Auto angle lets it pick the direction, Additional slot width widens the ramp so the chip gets out (names to check against your version).',
+      'The Ramp page (pick Ramp instead of Helix): the tool zig-zags down along a line. Mastercam tries the maximum length and shortens down to the minimum to fit. Zig angle is the descent angle, Auto angle lets it pick the direction, Additional slot width widens the ramp so the chip gets out.',
       'Long narrow pockets where a helix does not fit. Keep the angle low (2–3° in steel, up to 5° in aluminium).', 'Zig angle 3°', [], { viz: 'entry-type' }),
   ],
   'pocket/finishing': [
@@ -97,7 +97,7 @@ export const addFields = {
       'Leave it on. Turn off only to speed up the calculation on a huge chain you know is clean.', 'On',
       ['Turned off to save time on a chain with a narrow neck: the tool gouges through the neck.']),
     P('max-depth-variance', 'Maximum depth variance', 'Variation de profondeur maxi',
-      'Used with 3D chains: how much the chain may wander in Z and still be handled (greyed out on a flat 2D chain). Exact behaviour: to check in your version.',
+      'Used with 3D chains: how much the chain may wander in Z and still be handled (greyed out on a flat 2D chain). Zero means it has to be flat.',
       'Leave the default unless Mastercam warns about the chain depth.', '0.05 mm'),
     P('contour-2d-3d', 'Contour type 2D — 2D / 3D', 'Type de contour 2D — 2D / 3D',
       '2D flattens the chain and cuts at the Depth on Linking. 3D follows the chain’s own Z, up and down, so you can trace a 3D edge.',
@@ -121,7 +121,7 @@ export const addFields = {
       'Each height can be typed, picked from the graphics (crosshair button), Absolute (from Z0 of the plane) or Incremental (from the chain or the Top of Stock). The arrow button makes it Associative: it follows the geometry you pick, and (n) shows how many entities it is linked to. The no-entry button clears that link.',
       'Associative depth when the part model may change: the depth updates with the model.', 'Absolute for Clearance, Incremental for the rest'),
     P('arc-fit', 'Settings — Arc fit maximum radius', 'Réglages — Rayon maxi d’ajustement d’arc',
-      'Upper limit on the radius of the arcs Mastercam creates for linking moves. Bigger arcs go out as lines (to check in your version).',
+      'Upper limit on the radius of the arcs Mastercam creates for linking moves. Bigger arcs go out as lines.',
       'Leave it off unless the control rejects very large arcs.', 'Off (12 mm)'),
     P('output-feed-move', 'Settings — Output feed move', 'Réglages — Sortir les déplacements en avance',
       'Outputs the rapid moves of this op as G1 at the feed you type instead of G0.',
@@ -151,7 +151,7 @@ export const addFields = {
       'Override Feed Speed gives the finish passes their own feed and RPM. Apply to all finish passes uses them on every finish pass; off, only on the last one.',
       'Finish passes that should run slower or faster than roughing.', 'On'),
     P('finish-add-between', 'Finish passes — Add between / Per number of', 'Passes de finition — Ajouter entre / Toutes les n',
-      'When finish passes are tied to depth cuts: add finish passes between a number of rough depth cuts, or after every n depth cuts (names to check against your version).',
+      'When finish passes are tied to depth cuts: add finish passes between a number of rough depth cuts, or after every n depth cuts.',
       'Long walls that need finishing as you go down, not just at the bottom.', 'All depths'),
     P('mp-keep-down', 'Keep tool down', 'Rester en bas',
       'Stays down between passes instead of retracting.',
@@ -343,7 +343,7 @@ export const addFields = {
     P('insert-point', 'Selected Sort — Insert point: Top of list / Bottom of list / Above selected', 'Tri sélectionné — Insérer : haut / bas / au-dessus',
       'Where newly picked holes go in the list.', 'Bottom of list: order follows your picks.', 'Bottom of list'),
     P('advanced-tab', 'Advanced tab', 'Onglet Avancé',
-      'More selection tools: filter by diameter, select similar, and options for arc and point selection (contents: to check in your version).',
+      'More selection tools: filter by diameter, select similar, and options for arc and point selection.',
       'Lots of holes of mixed sizes: filter by diameter instead of clicking each one.', ''),
   ],
   'drill/linking': [

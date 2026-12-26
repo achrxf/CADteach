@@ -1,6 +1,6 @@
 // How you select the geometry for each toolpath. Every guide has a drawing (scene) you click on in
 // the right order, the dialog it happens in, the real clicks in Mastercam 2025, and the traps.
-// Dialog and button names come from shop use; the uncertain ones say "(name to check)".
+// Dialog and button names come from shop use and the 2025 captures.
 
 // ---------------------------------------------------------------- geometry helpers (screen units, y down)
 export const rr = (x0, y0, x1, y1, r, n = 6) => {
@@ -206,7 +206,7 @@ export const selectGuides = {
       { say: 'Arrow clockwise: tool on the outside, climb milling. Press OK.', short: 'OK', btn: 'OK' },
     ],
     finish: 'Done: outside wall, clockwise, Compensation Left = climb. An inside wall would go counter-clockwise.',
-    real: real('Toolpaths → 2D → Contour.', 'In Chaining, click the outline near where you want the tool to enter.', 'Check the arrow. Reverse flips it; Start/End lets you drag the start point (names to check).', 'OK.'),
+    real: real('Toolpaths → 2D → Contour.', 'In Chaining, click the outline near where you want the tool to enter.', 'Check the arrow. Reverse flips it; Start/End lets you drag the start point.', 'OK.'),
     tips: ['Outside wall: clockwise. Inside wall: counter-clockwise. Both with Compensation Left give climb milling.', 'Open chain (a wall that does not close)? Click near the end you want to start from: the arrow points away from it.', 'Partial mode picks only part of a closed loop: click the first entity, then the last.'],
   },
   pocket: {
@@ -233,7 +233,7 @@ export const selectGuides = {
     tips: ['Slot Mill only takes closed slots made of two parallel lines and two arcs. A curved slot: Contour or Dynamic Mill.'],
   },
   'dynamic-mill': {
-    scene: 'plate', dialog: 'Chain Options (name to check)', where: 'Opens when you pick Dynamic Mill; each region type has its own select arrow',
+    scene: 'plate', dialog: 'Chain Options', where: 'Opens when you pick Dynamic Mill; each region type has its own select arrow',
     roles: { a: 'Machining region', b: 'Avoidance region' },
     steps: [
       { say: 'Under Machining regions, press the select arrow, then click the pocket wall: where the tool may cut.', short: 'Machining region: the pocket wall', pick: ['pocket'] },
@@ -245,7 +245,7 @@ export const selectGuides = {
     tips: ['Air regions are areas already cut: the tool can rapid through them.', 'Containment region limits how far outside the machining region the tool may go (useful near clamps).', 'Since 2022 the regions can also come from the solid automatically.'],
   },
   'dynamic-contour': {
-    scene: 'plate', dialog: 'Chain Options (name to check)', where: 'Opens when you pick Dynamic Contour',
+    scene: 'plate', dialog: 'Chain Options', where: 'Opens when you pick Dynamic Contour',
     roles: { a: 'Wall to cut' },
     steps: [
       { say: 'Under Machining regions, click the outside outline: the wall to finish.', short: 'Machining region: the wall', pick: ['outer'] },
@@ -256,7 +256,7 @@ export const selectGuides = {
     tips: ['An open chain works: the wall from one end to the other.'],
   },
   'area-mill': {
-    scene: 'plate', dialog: 'Chain Options (name to check)', where: 'Opens when you pick Area Mill',
+    scene: 'plate', dialog: 'Chain Options', where: 'Opens when you pick Area Mill',
     roles: { a: 'Machining region', b: 'Avoidance region' },
     steps: [
       { say: 'Machining regions: click the pocket wall.', short: 'Machining region: the pocket', pick: ['pocket'] },
@@ -347,7 +347,7 @@ export const selectGuides = {
     tips: ['Picking a solid hole gives the depth for the segments.'],
   },
   'process-hole': {
-    scene: 'plate', dialog: 'Process Hole — solid hole selection (name to check)', where: 'Inside the Process Hole panel',
+    scene: 'plate', dialog: 'Process Hole — solid hole selection', where: 'Inside the Process Hole panel',
     roles: { a: 'Solid hole' }, numbers: true,
     steps: [
       { say: 'Click the four small holes on the solid: they all get the same process.', short: 'Pick the 4 holes', pick: holes, all: true, btn: 'Window' },
@@ -358,7 +358,7 @@ export const selectGuides = {
     tips: ['Solid holes only: arcs and points do not work here.', 'Right-click the operation → explode to edit one tool on its own.'],
   },
   'fbm-drill': {
-    scene: 'plate', dialog: 'FBM Drill — Setup page (name to check)', where: 'FBM Drill dialog, Setup page',
+    scene: 'plate', dialog: 'FBM Drill — Setup page', where: 'FBM Drill dialog, Setup page',
     roles: { a: 'Detected hole' }, numbers: true,
     steps: [
       { say: 'No chaining: press Detect. FBM looks at the solid and lists the holes it finds.', short: 'Press Detect', btn: 'Detect', auto: holes },
@@ -369,7 +369,7 @@ export const selectGuides = {
     tips: ['Always look at the operations it made before posting.', 'Press Detect again after any model change.'],
   },
   'fbm-mill': {
-    scene: 'plate', dialog: 'FBM Mill — Setup page (name to check)', where: 'FBM Mill dialog, Setup page',
+    scene: 'plate', dialog: 'FBM Mill — Setup page', where: 'FBM Mill dialog, Setup page',
     roles: { a: 'Detected feature' },
     steps: [
       { say: 'Press Detect: FBM finds the pocket (with its island) and the slot on the solid.', short: 'Press Detect', btn: 'Detect', auto: ['pocket', 'island', 'slot'] },
@@ -403,7 +403,7 @@ export const selectGuides = {
     tips: ['Chains pointing opposite ways twist the passes: Reverse one.'],
   },
   'model-chamfer': {
-    scene: 'chamfer', dialog: 'Solid selection (name to check)', where: 'Pick edges on the solid when you start Model Chamfer',
+    scene: 'chamfer', dialog: 'Solid selection', where: 'Pick edges on the solid when you start Model Chamfer',
     roles: { a: 'Edge to chamfer' },
     steps: [
       { say: 'Click the top edge of the pocket.', short: 'Pick the pocket top edge', pick: ['pocketEdge'] },
@@ -424,7 +424,7 @@ export const selectGuides = {
       { say: 'Press OK.', short: 'OK', btn: 'OK' },
     ],
     finish: 'Done: the profile is swept round the outline.',
-    real: real('Toolpaths → 2D → Wireframe → Swept 2D.', 'Chain the across contour (profile), then the along contour (outline).', 'OK.'),
+    real: real('Toolpaths → 2D gallery → Milling → Swept 2D.', 'Chain the across contour (profile), then the along contour (outline).', 'OK.'),
     tips: ['The order matters: across, then along.', 'No splines in either chain.'],
   },
   'swept-3d': {
@@ -436,7 +436,7 @@ export const selectGuides = {
       { say: 'Press OK.', short: 'OK', btn: 'OK' },
     ],
     finish: 'Done.',
-    real: real('Toolpaths → 2D → Wireframe → Swept 3D.', 'Chain the along contour(s), then the across contour.', 'OK.'),
+    real: real('Toolpaths → 2D gallery → Milling → Swept 3D.', 'Chain the along contour(s), then the across contour.', 'OK.'),
     tips: ['Two along chains: pick both, same direction, before the across one.'],
   },
   revolved: {
@@ -448,7 +448,7 @@ export const selectGuides = {
       { say: 'Press OK.', short: 'OK', btn: 'OK' },
     ],
     finish: 'Done: the profile spun round the axis, cut from above.',
-    real: real('Toolpaths → 2D → Wireframe → Revolved.', 'Chain the profile, then pick the axis (names to check).', 'OK.'),
+    real: real('Toolpaths → 2D gallery → Milling → Revolved.', 'Chain the profile, then pick the axis.', 'OK.'),
     tips: ['Draw the axis at the real Z of the centre.'],
   },
   lofted: {
@@ -461,7 +461,7 @@ export const selectGuides = {
       { say: 'All arrows the same way? Press OK.', short: 'OK', btn: 'OK' },
     ],
     finish: 'Done: three sections in order, same direction.',
-    real: real('Toolpaths → 2D → Wireframe → Lofted.', 'Chain each section in order, all from the same side.', 'OK.'),
+    real: real('Toolpaths → 2D gallery → Milling → Lofted.', 'Chain each section in order, all from the same side.', 'OK.'),
     tips: ['Click each section at the same end, so the arrows agree.'],
   },
   ruled: {
@@ -473,7 +473,7 @@ export const selectGuides = {
       { say: 'Press OK.', short: 'OK', btn: 'OK' },
     ],
     finish: 'Done: straight lines join matching points of both chains.',
-    real: real('Toolpaths → 2D → Wireframe → Ruled.', 'Chain the first, then the second, same direction and matching start points.', 'OK.'),
+    real: real('Toolpaths → 2D gallery → Milling → Ruled.', 'Chain the first, then the second, same direction and matching start points.', 'OK.'),
     tips: ['Closed chains: break them at the same corner first.'],
   },
   coons: {
@@ -487,7 +487,7 @@ export const selectGuides = {
       { say: 'Press OK.', short: 'OK', btn: 'OK' },
     ],
     finish: 'Done: one patch inside four curves.',
-    real: real('Toolpaths → 2D → Wireframe → Coons.', 'Enter patches along / across (names to check).', 'Chain the along curves, then the across curves, in order.', 'OK.'),
+    real: real('Coons is not in the 2D gallery of Mastercam 2022 or 2025: you meet it in older files. For a new job, build a Net surface from the same curves (Surfaces tab → Net) and cut it with a 3D toolpath.', 'Enter patches along / across.', 'Chain the along curves, then the across curves, in order.', 'OK.'),
     tips: ['Every corner must be a shared endpoint.'],
   },
 };
@@ -501,7 +501,7 @@ const hstWhere = 'Opens when you pick the toolpath in the 3D gallery; Model Geom
 const SURF = 'Toolpath/surface selection';
 const surfWhere = 'Shows after you pick the drive surfaces';
 const endSel = { say: 'Press End Selection (the green tick at the top of the graphics window, or Enter) to go back to the dialog.', short: 'End Selection', btn: 'OK' };
-const hstReal = (...more) => real('Toolpaths tab → 3D gallery → the toolpath.', 'Model Geometry page: in Machining Geometry, click the select arrow (name to check).', ...more);
+const hstReal = (...more) => real('Toolpaths tab → 3D gallery → the toolpath.', 'Model Geometry page: in Machining Geometry, click the select arrow.', ...more);
 const hstTips = ['Picking the whole solid instead of faces is fine: Steep / Shallow angles and the containment then decide where it cuts.', 'Wall Stock / Floor Stock are per group in the Model Geometry table: a second group lets one face keep more stock.'];
 const facesOk = { say: 'All picked faces show in the Machining Geometry group. Press OK on the dialog to calculate.', short: 'OK', btn: 'OK' };
 const boundStep = (say) => ({ say: say || 'Toolpath Control page: under Containment boundary press the select arrow of Boundary chains, then click the boundary chain round the core.', short: 'Boundary: the chain round the core', pick: ['bound'], role: 'c', wrong: { stockEdge: 'That is the stock outline. Pick the chain drawn round the core.' } });
@@ -519,7 +519,7 @@ Object.assign(selectGuides, {
     ],
     finish: 'Done: all the faces, contained by the stock outline, From outside. OptiRough steps down in big depths and climbs back to clean the steps.',
     real: hstReal('Drag a window over the part (or click the solid body), then End Selection.', 'Toolpath Control: Boundary chains select arrow → chain the stock outline → OK; Strategy: From outside.', 'OK on the dialog.'),
-    tips: [...hstTips, 'No stock outline drawn? Tick Include stock under Automatic boundary (to check) or draw a rectangle on its own level.'],
+    tips: [...hstTips, 'No stock outline drawn? Tick Include stock under Automatic boundary or draw a rectangle on its own level.'],
   },
   'area-roughing': {
     scene: 'core', dialog: HST, where: hstWhere,
@@ -688,7 +688,7 @@ Object.assign(selectGuides, {
       { say: 'Press OK on the Toolpath/surface selection window. The parameters open.', short: 'OK', btn: 'OK' },
     ],
     finish: 'Done: pocket-style roughing at each Z inside the stock outline.',
-    real: real('Toolpaths → 3D → Roughing → Pocket (classic, may need unhiding in the gallery — to check).', 'Select drive surfaces → End Selection.', 'Toolpath/surface selection: Containment select arrow → chain → OK.', 'OK.'),
+    real: real('Toolpaths → 3D → Roughing → Pocket (the classic one).', 'Select drive surfaces → End Selection.', 'Toolpath/surface selection: Containment select arrow → chain → OK.', 'OK.'),
     tips: ['Check surfaces: faces it must not gouge, e.g. a finished pad.'],
   },
   'surf-rough-parallel': {
@@ -701,7 +701,7 @@ Object.assign(selectGuides, {
       { say: 'OK.', short: 'OK', btn: 'OK' },
     ],
     finish: 'Done: parallel roughing passes plunging level by level.',
-    real: real('Toolpaths → 3D → Roughing → Parallel (classic).', 'Answer Boss / Cavity (names to check).', 'Select drive surfaces → End Selection → Containment → OK.'),
+    real: real('Toolpaths → 3D → Roughing → Parallel (classic).', 'Answer Boss / Cavity.', 'Select drive surfaces → End Selection → Containment → OK.'),
     tips: ['Cavity answers the opposite way: it plunges into a hollow.'],
   },
   'surf-rough-project': {
@@ -724,7 +724,7 @@ Object.assign(selectGuides, {
       { say: 'Boss / Cavity: Boss. Then window the part as drive surfaces.', short: 'Window the part', pick: CORE_FACES, all: true, btn: 'Window' },
       { say: 'End Selection.', short: 'End Selection', btn: 'OK' },
       { say: 'Containment: chain the stock outline.', short: 'Containment: the stock outline', pick: ['stockEdge'], role: 'c' },
-      { say: 'OK. Mastercam then asks for the grid corners of the plunge area (to check).', short: 'OK', btn: 'OK' },
+      { say: 'OK. Mastercam then asks for the grid corners of the plunge area.', short: 'OK', btn: 'OK' },
     ],
     finish: 'Done: straight plunges on a grid, down to the surface.',
     real: real('Toolpaths → 3D → Roughing → Plunge (classic).', 'Drive surfaces → End Selection → Containment / grid corners → OK.'),
@@ -740,7 +740,7 @@ Object.assign(selectGuides, {
       { say: 'OK.', short: 'OK', btn: 'OK' },
     ],
     finish: 'Done: pocket roughing over several surfaces at once.',
-    real: real('Toolpaths → 3D → Roughing → Multisurface pocket (classic, to check).', 'Drive surfaces → End Selection → Containment → OK.'),
+    real: real('Toolpaths → 3D → Roughing → Multisurface pocket (the classic one).', 'Drive surfaces → End Selection → Containment → OK.'),
     tips: [],
   },
   'surf-finish-contour': {
@@ -765,7 +765,11 @@ Object.assign(selectGuides, {
       { say: 'OK on Toolpath/surface selection.', short: 'OK', btn: 'OK' },
     ],
     finish: 'Done: passes that follow the flow lines of the wall, across its width.',
-    real: real('Toolpaths → 3D → Finishing → Flowline (classic).', 'Pick the surface → End Selection.', 'Flowline data: Cut direction, Step direction, Start (names to check) → OK.', 'OK.'),
+    real: real('Toolpaths → 3D → Finishing → Flowline (classic).', 'Pick the surface → End Selection.', 'Flowline data: Cut direction, Step direction, Start → OK.', 'OK.'),
     tips: ['Flowline works best on one smooth face or a set of joined faces with the same flow.'],
   },
 });
+
+// the Multiaxis toolpaths: picked in 3D on their own parts (js/viz/mxselect.js)
+import { mxSelect } from './mx/select.js';
+Object.assign(selectGuides, mxSelect);

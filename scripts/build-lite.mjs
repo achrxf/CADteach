@@ -8,6 +8,7 @@ import { parts } from '../js/data/practice.js';
 import { models3d, opsInText } from '../js/data/practice3d.js';
 import { selectGuides } from '../js/data/select.js';
 import { DIALOGS } from '../js/data/dialogs.js';
+import { WINDOWS } from '../js/data/mx/windows.js';
 import { LIVE } from '../js/data/live/index.js';
 import { statusIn, versionList } from '../js/data/versions.js';
 
@@ -35,13 +36,14 @@ const ops = operations.map((o) => {
   const shots = d ? d.tree.map((t) => t[1]).filter((k) => k && !k.startsWith('common/')) : [];
   const files = shots.map((k) => k.replace(/[/@]/g, '_')).flatMap((k) => dlg.filter((f) => f === `${k}.webp` || f.startsWith(k + '_')));
   const main = files.find((k) => /cut|params|rough|cycle/.test(k)) || files[0];
-  const shot = main && `img/mc2025/dlg/${main}`;
+  const mxCap = d?.shots && WINDOWS[o.id].tree.find(([, k]) => k && /\/(cut|input)$/.test(k))?.[3]; // the page as it opens, or its fullest view
+  const shot = mxCap ? `img/mc2025/mx/${mxCap[mxCap.length > 1 && /unified/.test(o.id) ? mxCap.length - 1 : 0][1]}.webp` : main && `img/mc2025/dlg/${main}`;
   const out = ids.filter((v) => { const s = statusIn({ op: o.id }, v); return s.missing || s.gone; });
   return {
     id: o.id, name: o.name, fr: o.fr, group: o.group, summary: o.summary, line: first(o.summary), main: o.pages[defaultPageIndex(o)]?.id,
     pages: o.pages.map((p) => ({ id: p.id, name: p.name.replace(/ \(names? to check\)/, ''), ...(p.intro ? { line: first(p.intro).replace(/<[^>]+>/g, '') } : {}) })),
     path: o.path, preview: o.preview, useFor: o.useFor, avoid: o.avoid, chaining: o.chaining,
-    guide: !!selectGuides[o.id], dialog: d?.id || null, live: !!LIVE[o.id], shot: shot || null,
+    guide: !!selectGuides[o.id], dialog: d?.id || null, live: !!LIVE[o.id] || !!d?.shots, shot: shot || null,
     fixes: symptoms.filter((s) => s.causes.some((c) => c.links.some((l) => l[0] === o.id))).map((s) => ({ id: s.id, name: s.name })).slice(0, 6),
     parts: pick(job[o.id]), jobs: (job[o.id] || []).length, ...(out.length ? { notIn: out } : {}),
   };

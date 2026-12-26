@@ -2,8 +2,8 @@
 // standard sizes, shop notes, and the reference tables you reach for when you make a tool
 // (threads, screw holes, fits, standards, holders, inserts, tool materials and coatings).
 //
-// Field names follow the Mastercam 2025 Define Tool wizard (Select tool type → Define tool geometry
-// → Finish properties). Names we have not confirmed on screen are marked "(name to check)".
+// Field names follow the Mastercam 2025 Define Tool wizard (Select Tool Type → Define Tool Geometry
+// → Finalize Properties), read off the 2025 screens. A type whose window uses another word has it in `NAMES`.
 // Standard sizes are typical catalogue values: the tool maker's catalogue has the last word.
 
 // ---------------------------------------------------------------------------
@@ -16,18 +16,42 @@ export const FIELDS = {
   Dk: { mc: 'Shank diameter', sym: 'Dk', what: 'The part that goes into the holder (h6 on carbide). Mastercam draws it and checks it against the part; the holder grips it.' },
   L: { mc: 'Overall length', sym: 'L', what: 'Total length tip to end. With the holder it sets the stick-out the simulation and Vericut use: measure it on the presetter if you can.' },
   rc: { mc: 'Corner radius', sym: 'r', what: 'Radius on the cutting corner. 3D toolpaths and the stock model use it; 2D toolpaths still put the tip at the depth you program, so the radius is left as a fillet at the bottom of the wall.' },
-  pt: { mc: 'Tip angle (name to check)', sym: 'α', what: 'Included point angle. Mastercam uses it for the tip length, so Depth and Tip comp on the drill cycle break through properly.' },
-  ca: { mc: 'Angle (name to check)', sym: 'α', what: 'Included angle of the cone: 90° for a standard chamfer, 60° or 82° for countersinks to match screw heads.' },
-  ta: { mc: 'Taper angle (name to check)', sym: 'α', what: 'Angle per side of the cone, measured from the tool axis.' },
-  d0: { mc: 'Tip diameter (name to check)', sym: 'd', what: 'Diameter of the flat at the very tip. Mastercam needs it to know where on the cone the chamfer lands.' },
-  P: { mc: 'Thread pitch (name to check)', sym: 'P', what: 'Distance between threads (mm). For a tap it sets the feed: feed = rpm × pitch. For a thread mill it is the pitch of the teeth.' },
-  pd: { mc: 'Pilot diameter (name to check)', sym: 'dp', what: 'Diameter of the pilot that runs in the hole. Pick it to suit the drilled clearance hole.' },
-  pl: { mc: 'Pilot length (name to check)', sym: 'lp', what: 'How long the pilot is. The hole under the counterbore must be at least this deep.' },
-  rr: { mc: 'Radius (name to check)', sym: 'R', what: 'The form radius the tool leaves on the edge (corner-rounding tools).' },
+  pt: { mc: 'Tip angle', sym: 'α', what: 'Included point angle. Mastercam uses it for the tip length, so Depth and Tip comp on the drill cycle break through properly.' },
+  ca: { mc: 'Angle', sym: 'α', what: 'Included angle of the cone: 90° for a standard chamfer, 60° or 82° for countersinks to match screw heads.' },
+  ta: { mc: 'Taper angle', sym: 'α', what: 'Angle per side of the cone, measured from the tool axis.' },
+  d0: { mc: 'Tip diameter', sym: 'd', what: 'Diameter of the flat at the very tip. Mastercam needs it to know where on the cone the chamfer lands.' },
+  P: { mc: 'Pitch', sym: 'P', what: 'Distance between threads (mm). For a tap it sets the feed: feed = rpm × pitch. For a thread mill it is the pitch of the teeth.' },
+  pd: { mc: 'Pilot diameter', sym: 'dp', what: 'Diameter of the pilot that runs in the hole. Pick it to suit the drilled clearance hole.' },
+  pl: { mc: 'Pilot length', sym: 'lp', what: 'How long the pilot is. The hole under the counterbore must be at least this deep.' },
+  pr: { mc: 'Profile radius', sym: 'Rp', what: 'The big radius of the side (or of the end, on a lens). The stepover comes from this one: R80 leaves the same ridge as a ball of Ø160.' },
+  rr: { mc: 'Radius', sym: 'R', what: 'The form radius the tool leaves on the edge (corner-rounding tools).' },
   w: { mc: 'Cutting length', sym: 'w', what: 'On a disc tool this is the width (thickness) of the disc, the width of the slot it cuts in one pass.' },
   bar: { mc: 'Shoulder diameter', sym: 'Db', what: 'The bar diameter. It must fit inside the bore with room for chips.' },
   ins: { mc: 'Number of flutes', sym: 'z', what: 'Number of inserts that actually cut. Feed per tooth × this × rpm is the feed.' },
 };
+
+// Where one tool type calls a field something else in its window: [name, note]
+export const NAMES = {
+  bull: { rc: ['Radius', 'Tip / corner treatment: press the third button first, then type it.'] },
+  chamfer: { D: ['Outer diameter'], ca: ['Chamfer angle', 'Mastercam wants it per side: type 45 for a 90° cutter.', 2] },
+  spot: { D: ['Drill diameter'] }, drill: { D: ['Drill diameter'] },
+  center: { D: ['Shank diameter'], pd: ['Drill diameter'], pl: ['Drill length'], pt: ['Shoulder angle', 'The 60° cone. The tip of the pilot has its own box, Drill angle.'] },
+  tap: { D: ['Nominal diameter'] },
+  cbore: { pd: ['Pilot diameter', 'The Counterbore window has no pilot. Keep the size on your tool sheet.'], pl: ['Pilot length', 'Not in the Counterbore window either.'] },
+  csink: { D: ['Outer diameter'], ca: ['Tip angle (included)', 'The full angle here, not per side.'], d0: ['Tip flat', 'Not in the Countersink window: it draws a sharp point.'] },
+  face: { Dk: ['Upper diameter'] },
+  disc: { w: ['Thickness'] },
+  taper: { ta: ['Angle'], rc: ['Radius', 'Greyed until Corner type is something else than None.'] },
+  engrave: { D: ['Outer diameter'], ca: ['Angle', 'Per side: type 15 for a 30° bit.', 2] },
+  thread: { D: ['Outside diameter'] },
+  radius: { D: ['Outer diameter', 'Not asked: it is the tip diameter plus twice the radius.'], rr: ['Radius'] },
+  oval: { rc: ['Corner radius'], Lc: ['Cutting length', 'Follows from the diameter and the two radii.'] },
+};
+/** The name of a field in the window of one tool type. */
+export const mcField = (t, k) => NAMES[t?.id]?.[k]?.[0] || FIELDS[k].mc;
+export const mcNote = (t, k) => NAMES[t?.id]?.[k]?.[1] || '';
+/** The number to type in Mastercam (some windows want the angle per side). */
+export const mcValue = (t, k, v) => (NAMES[t?.id]?.[k]?.[2] ? v / NAMES[t.id][k][2] : v);
 
 // Finish properties: the same for every tool (Mastercam 2025 wizard, last page).
 export const FINISH = [
@@ -36,11 +60,11 @@ export const FINISH = [
   ['Diameter offset', 'D number for G41/G42 when you use Control or Wear compensation.'],
   ['Name', 'What shows on the setup sheet and in the operation list. Put the maker reference here, the operator will thank you.'],
   ['Number of flutes', 'Used for feed per tooth ↔ feed. Wrong flutes = wrong feed on every operation.'],
-  ['Material (name to check)', 'Carbide, HSS… Mastercam uses it when it calculates speeds and feeds from the material library.'],
-  ['Spindle direction (name to check)', 'CW (M03) for almost everything; CCW (M04) for left-hand taps and left-hand tools.'],
+  ['Material', 'Carbide, HSS… Mastercam uses it when it calculates speeds and feeds from the material library.'],
+  ['Spindle direction', 'CW (M03) for almost everything; CCW (M04) for left-hand taps and left-hand tools.'],
   ['Feed rate / Plunge rate / Retract rate', 'Defaults every new operation takes from this tool. Set real ones here and you change less in each toolpath.'],
   ['Spindle speed', 'Default rpm for new operations.'],
-  ['Coolant (name to check)', 'Default coolant for the tool: flood, through-tool, air.'],
+  ['Coolant', 'Under the arrow at the bottom of the Operation box. Default coolant for the tool: flood, through-tool, air.'],
 ];
 
 // ---------------------------------------------------------------------------
@@ -53,10 +77,10 @@ const em = (rows, tag, extra = {}) => rows.map(([D, Lc, L, Dk]) => [`Ø${D} ${ta
 
 export const toolTypes = [
   {
-    id: 'flat', name: 'Flat end mill', mc: 'Flat End Mill (name to check)', fr: 'Fraise 2 tailles', group: 'mills', kind: 'endmill', st: 'pocket', draw: 'flat',
+    id: 'flat', name: 'Flat end mill', mc: 'Flat endmill', fr: 'Fraise 2 tailles', group: 'mills', kind: 'endmill', st: 'pocket', draw: 'flat',
     jobs: [['dynamic', 'Dynamic roughing'], ['pocket', 'Pocket roughing'], ['slot', 'Slotting'], ['finish', 'Wall finish'], ['helix', 'Helical interpolation']],
     what: 'The workhorse. Square corner, cuts on the side and the end. Roughs, finishes walls and floors, slots, helixes into holes.',
-    ops: ['facing', 'contour', 'pocket', 'slot-mill', 'dynamic-mill', 'dynamic-contour', 'area-mill', 'peel-mill', 'circle-mill', 'helix-bore'],
+    ops: ['facing', 'contour', 'pocket', 'slot-mill', 'dynamic-mill', 'dynamic-contour', 'area-mill', 'peel-mill', 'circle-mill', 'helix-bore', 'mx-swarf-milling', 'mx-curve'],
     fields: ['D', 'Lc', 'Ls', 'Dsh', 'Dk', 'L'], z: 3,
     def: { D: 10, Lc: 22, Ls: 22, Dsh: 10, Dk: 10, L: 72 },
     presets: [...em(L6527, 'DIN 6527 L (long)'), ...em(K6527, 'DIN 6527 K (short)')],
@@ -66,15 +90,15 @@ export const toolTypes = [
       'Helix 30° is general purpose; 40–45° for aluminium and finishing; variable helix/pitch kills chatter on long tools.',
       'Center-cutting (edges to the middle on the end) is what lets it ramp and plunge. Check it before you program a plunge.',
       'Stick-out: shortest that clears the part and the holder. Twice the stick-out = about 8× the deflection.',
-      'Corner protection: a tiny R0.2–R0.5 chamfer or radius makes a "flat" last twice as long. Model it as a Bull End Mill with that radius.',
+      'Corner protection: a tiny R0.2–R0.5 chamfer or radius makes a "flat" last twice as long. Model it as a Bull endmill with that radius.',
     ],
     mistakes: ['Cutting length typed longer than the real flutes: the simulation is happy, the shank rubs the wall on the machine.', 'Defining a necked tool without the neck: Mastercam thinks the full shank diameter is right behind the flutes and reports false collisions (or misses real ones the other way round).'],
   },
   {
-    id: 'bull', name: 'Bull nose end mill', mc: 'Bull End Mill (name to check)', fr: 'Fraise torique', group: 'mills', kind: 'endmill', st: 'dynamic', draw: 'bull',
+    id: 'bull', name: 'Bull nose end mill', mc: 'Bull endmill', fr: 'Fraise torique', group: 'mills', kind: 'endmill', st: 'dynamic', draw: 'bull',
     jobs: [['dynamic', 'Dynamic roughing'], ['finish', 'Wall finish'], ['pocket', 'Pocket roughing']],
     what: 'An end mill with a radius on the corner. Stronger edge than a flat, leaves a fillet at the bottom of walls. The go-to roughing tool for steel, titanium and 3D work.',
-    ops: ['dynamic-mill', 'area-mill', 'dynamic-contour', 'pocket', 'contour', 'facing'],
+    ops: ['dynamic-mill', 'area-mill', 'dynamic-contour', 'pocket', 'contour', 'facing', 'mx-pocketing', 'mx-auto32'],
     fields: ['D', 'rc', 'Lc', 'Ls', 'Dsh', 'Dk', 'L'], z: 4,
     def: { D: 12, rc: 1, Lc: 26, Ls: 26, Dsh: 12, Dk: 12, L: 83 },
     presets: [...em(L6527.slice(3), 'R0.5 DIN 6527 L', { rc: 0.5 }), ...em(L6527.slice(4), 'R1 DIN 6527 L', { rc: 1 }), ...em([[16, 32, 92, 16], [20, 38, 104, 20]], 'R3 long', { rc: 3 })],
@@ -87,10 +111,10 @@ export const toolTypes = [
     mistakes: ['Programming a bull as a flat end mill: the floor-to-wall fillet comes out right on the machine but the stock model and Vericut show a sharp corner, and finishing tools then air-cut or crash into leftover material.'],
   },
   {
-    id: 'ball', name: 'Ball end mill', mc: 'Ball End Mill (name to check)', fr: 'Fraise hémisphérique (boule)', group: 'mills', kind: 'ball', st: 'ball', draw: 'ball',
+    id: 'ball', name: 'Ball end mill', mc: 'Ball endmill', fr: 'Fraise hémisphérique (boule)', group: 'mills', kind: 'ball', st: 'ball', draw: 'ball',
     jobs: [['ball', '3D finishing']],
     what: 'Full radius at the end (r = D/2). Finishes 3D surfaces, fillets and rounded grooves. The swept and surface toolpaths live on it.',
-    ops: ['swept-2d', 'swept-3d', 'revolved', 'lofted', 'ruled', 'coons', 'contour'],
+    ops: ['swept-2d', 'swept-3d', 'revolved', 'lofted', 'ruled', 'coons', 'contour', 'mx-unified', 'mx-flow', 'mx-multisurface', 'mx-rotary-advanced'],
     fields: ['D', 'Lc', 'Ls', 'Dsh', 'Dk', 'L'], z: 2,
     def: { D: 6, Lc: 13, Ls: 13, Dsh: 6, Dk: 6, L: 57 },
     presets: em([[2, 4, 50, 4], [3, 8, 57, 6], [4, 11, 57, 6], [6, 13, 57, 6], [8, 19, 63, 8], [10, 22, 72, 10], [12, 26, 83, 12]], 'ball, long'),
@@ -103,7 +127,7 @@ export const toolTypes = [
     mistakes: ['Calling a ball a flat tool in Mastercam: every 3D toolpath gouges or leaves material by up to the full radius.'],
   },
   {
-    id: 'chamfer', name: 'Chamfer mill', mc: 'Chamfer Mill (name to check)', fr: 'Fraise à chanfreiner', group: 'edge', kind: 'chamfer', st: 'chamfer', draw: 'chamfer',
+    id: 'chamfer', name: 'Chamfer mill', mc: 'Chamfer mill', fr: 'Fraise à chanfreiner', group: 'edge', kind: 'chamfer', st: 'chamfer', draw: 'chamfer',
     jobs: [['chamfer', 'Chamfering']],
     what: 'A cone with a small flat tip. Breaks edges, chamfers holes, spot-faces a centre, and (upside down in your head) deburrs.',
     ops: ['contour', 'model-chamfer', 'chamfer-drill', 'drill'],
@@ -119,7 +143,7 @@ export const toolTypes = [
     mistakes: ['Tip diameter left at 0: Mastercam thinks the tool is sharp, the real 0.5 mm flat lands lower, and every chamfer comes out 0.25 mm small.'],
   },
   {
-    id: 'spot', name: 'Spot drill', mc: 'Spot Drill (name to check)', fr: 'Foret à pointer', group: 'holes', kind: 'spot', st: 'spot', draw: 'spot',
+    id: 'spot', name: 'Spot drill', mc: 'Spot drill', fr: 'Foret à pointer', group: 'holes', kind: 'spot', st: 'spot', draw: 'spot',
     jobs: [['spot', 'Spot / centre']],
     what: 'Short, stiff, pointed. Starts the hole exactly where it should be so the drill does not walk, and can leave the hole chamfer in the same move.',
     ops: ['drill', 'chamfer-drill', 'advanced-drill', 'process-hole'],
@@ -135,7 +159,7 @@ export const toolTypes = [
     mistakes: ['90° spot under a 140° drill without chamfer depth: the drill lands on its outer corners, chips them, the hole goes oversize.'],
   },
   {
-    id: 'center', name: 'Centre drill', mc: 'Center Drill (name to check)', fr: 'Foret à centrer', group: 'holes', kind: 'center', st: 'center', draw: 'center',
+    id: 'center', name: 'Centre drill', mc: 'Center drill', fr: 'Foret à centrer', group: 'holes', kind: 'center', st: 'center', draw: 'center',
     jobs: [['center', 'Centre drilling']],
     what: 'Pilot + 60° cone (DIN 333 form A). Made to make lathe centre holes, often used as a spot drill on old mills. A spot drill is better for that.',
     ops: ['drill'],
@@ -143,7 +167,7 @@ export const toolTypes = [
     def: { D: 6.3, pd: 2.5, pl: 3.1, pt: 60, Dk: 6.3, L: 45 },
     presets: [['A1.6 × 4', { D: 4, pd: 1.6, pl: 2.2, pt: 60, Dk: 4, L: 35.5 }], ['A2 × 5', { D: 5, pd: 2, pl: 2.5, pt: 60, Dk: 5, L: 40 }], ['A2.5 × 6.3', { D: 6.3, pd: 2.5, pl: 3.1, pt: 60, Dk: 6.3, L: 45 }], ['A3.15 × 8', { D: 8, pd: 3.15, pl: 3.9, pt: 60, Dk: 8, L: 50 }], ['A4 × 10', { D: 10, pd: 4, pl: 5, pt: 60, Dk: 10, L: 56 }]],
     std: ['DIN 333: form A (60°), form B (60° + 120° protective chamfer), form R (radius)', 'Named pilot × body, e.g. A2.5 × 6.3'],
-    tips: ['Only the cone should cut: the thin pilot snaps if you feed it like a drill.', 'Mastercam 2027 adds form B and R profiles; earlier versions draw form A (name to check in your version).'],
+    tips: ['Only the cone should cut: the thin pilot snaps if you feed it like a drill.', 'The wizard draws form A: Drill diameter, Drill length, Drill angle and Shoulder angle.'],
     mistakes: ['Using a centre drill to spot under a 118° or 140° drill: the 60° cone gives the drill nothing to sit in, it skates.'],
   },
   {
@@ -167,7 +191,7 @@ export const toolTypes = [
     mistakes: ['Tip angle wrong (118 vs 140): Tip comp adds the wrong length and through holes do not break through, or you drill into the fixture.'],
   },
   {
-    id: 'tap', name: 'Tap', mc: 'Tap RH / Tap LH (name to check)', fr: 'Taraud', group: 'holes', kind: 'tap', st: 'tap', draw: 'tap',
+    id: 'tap', name: 'Tap', mc: 'Tap', fr: 'Taraud', group: 'holes', kind: 'tap', st: 'tap', draw: 'tap',
     jobs: [['tap', 'Rigid tapping']],
     what: 'Cuts (or forms) the internal thread. The tap type in Mastercam picks the cycle and the spindle direction: Tap RH posts G84 with M03, Tap LH posts G74 with M04.',
     ops: ['drill', 'advanced-drill', 'process-hole'],
@@ -199,7 +223,7 @@ export const toolTypes = [
     mistakes: ['Leaving 0.05 or less: the reamer burnishes instead of cutting and the hole comes out under size and shiny.', 'Leaving 0.6 on a Ø6: the reamer chatters, the hole goes bell-mouthed.'],
   },
   {
-    id: 'bore', name: 'Boring bar', mc: 'Bore Bar', fr: 'Barre / tête d’alésage', group: 'holes', kind: 'bore', st: 'bore', draw: 'bore',
+    id: 'bore', name: 'Boring bar', mc: 'Bore', fr: 'Barre / tête d’alésage', group: 'holes', kind: 'bore', st: 'bore', draw: 'bore',
     jobs: [['bore', 'Boring']],
     what: 'One insert on a bar (or in an adjustable head). Makes holes round, straight and to tolerance in exactly the right place, any size the head can dial.',
     ops: ['drill', 'circle-mill', 'helix-bore'],
@@ -215,7 +239,7 @@ export const toolTypes = [
     mistakes: ['G76 with the shift towards the wall: the insert scrapes a spiral on the way out.'],
   },
   {
-    id: 'cbore', name: 'Counterbore', mc: 'Counterbore (name to check)', fr: 'Fraise à lamer', group: 'holes', kind: 'counterbore', st: 'counterbore', draw: 'cbore',
+    id: 'cbore', name: 'Counterbore', mc: 'Counterbore', fr: 'Fraise à lamer', group: 'holes', kind: 'counterbore', st: 'counterbore', draw: 'cbore',
     jobs: [['counterbore', 'Counterboring']],
     what: 'A flat-bottomed cutter with a pilot that runs in the clearance hole: sinks the head of a cap screw. On CNC an end mill with Circle Mill usually does it better.',
     ops: ['drill', 'circle-mill'],
@@ -227,7 +251,7 @@ export const toolTypes = [
     mistakes: ['Pilot bigger than the drilled hole: it jams on the way in. Drill the clearance hole first.'],
   },
   {
-    id: 'csink', name: 'Countersink', mc: 'Countersink (name to check)', fr: 'Fraise à fraiser (conique)', group: 'holes', kind: 'chamfer', st: 'chamfer', draw: 'csink',
+    id: 'csink', name: 'Countersink', mc: 'Countersink', fr: 'Fraise à fraiser (conique)', group: 'holes', kind: 'chamfer', st: 'chamfer', draw: 'csink',
     jobs: [['chamfer', 'Chamfering']],
     what: 'A cone for flat-head screws (90° metric, 82° inch) and hole chamfers. Plunges straight down, unlike a chamfer mill that also cuts sideways.',
     ops: ['drill', 'chamfer-drill'],
@@ -239,7 +263,7 @@ export const toolTypes = [
     mistakes: ['Using the tool diameter for the countersink diameter: the head sits proud. The head diameter of the screw sets the countersink, not the tool.'],
   },
   {
-    id: 'face', name: 'Face mill', mc: 'Face Mill (name to check)', fr: 'Fraise à surfacer', group: 'big', kind: 'face', st: 'face', draw: 'face',
+    id: 'face', name: 'Face mill', mc: 'Face mill', fr: 'Fraise à surfacer', group: 'big', kind: 'face', st: 'face', draw: 'face',
     jobs: [['face', 'Facing']],
     what: 'A body with inserts that cleans up the top fast. 45° lead for general work, 90° to also cut a shoulder, round inserts for strong edges and high feed.',
     ops: ['facing'],
@@ -256,7 +280,7 @@ export const toolTypes = [
     mistakes: ['Number of flutes left at 1 for a 6-insert cutter: the feed comes out six times too slow, the inserts rub and glaze.'],
   },
   {
-    id: 'disc', name: 'Slot mill (disc / T-slot / key cutter)', mc: 'Slot Mill (name to check)', fr: 'Fraise disque / 3 tailles', group: 'edge', kind: 'disc', st: 'disc', draw: 'disc',
+    id: 'disc', name: 'Slot mill (disc / T-slot / key cutter)', mc: 'Slot mill', fr: 'Fraise disque / 3 tailles', group: 'edge', kind: 'disc', st: 'disc', draw: 'disc',
     jobs: [['disc', 'Side slotting']],
     what: 'A thin disc on a neck: cuts slots and grooves in the side of a wall, O-ring grooves and T-slots below an overhang.',
     ops: ['contour', 'slot-mill'],
@@ -272,7 +296,7 @@ export const toolTypes = [
     mistakes: ['Wrong reference point (top vs bottom of the disc) between CAM and the presetter: the groove is out by the disc width.'],
   },
   {
-    id: 'dovetail', name: 'Dovetail mill', mc: 'Dove Mill (name to check)', fr: 'Fraise queue d’aronde', group: 'edge', kind: 'dovetail', st: 'dovetail', draw: 'dovetail',
+    id: 'dovetail', name: 'Dovetail mill', mc: 'Dove mill', fr: 'Fraise queue d’aronde', group: 'edge', kind: 'dovetail', st: 'dovetail', draw: 'dovetail',
     jobs: [['dovetail', 'Dovetail / undercut']],
     what: 'An upside-down cone: cuts dovetail slides and back-chamfers (deburrs the bottom edge of a part without flipping it).',
     ops: ['contour'],
@@ -284,10 +308,10 @@ export const toolTypes = [
     mistakes: ['Retracting straight up out of an undercut: it rips the top edge. Exit sideways to the open side first.'],
   },
   {
-    id: 'lollipop', name: 'Lollipop (undercut ball)', mc: 'Lollipop Mill (name to check)', fr: 'Fraise sphérique à dégagement', group: 'edge', kind: 'lollipop', st: 'lollipop', draw: 'lollipop',
+    id: 'lollipop', name: 'Lollipop (undercut ball)', mc: 'Lollipop mill', fr: 'Fraise sphérique à dégagement', group: 'edge', kind: 'lollipop', st: 'lollipop', draw: 'lollipop',
     jobs: [['lollipop', 'Undercut finishing']],
     what: 'A ball (more than a half sphere) on a thin neck. Reaches under overhangs and deburrs the back of holes and edges.',
-    ops: ['contour', 'swept-2d'],
+    ops: ['contour', 'swept-2d', 'mx-port-expert', 'mx-deburr'],
     fields: ['D', 'Dsh', 'Ls', 'Dk', 'L'], z: 2,
     def: { D: 6, Dsh: 3, Ls: 20, Dk: 6, L: 60 },
     presets: [['Ø3 (neck 1.6)', { D: 3, Dsh: 1.6, Ls: 12, Dk: 6, L: 57 }], ['Ø6 (neck 3)', { D: 6, Dsh: 3, Ls: 20, Dk: 6, L: 60 }], ['Ø10 (neck 5.5)', { D: 10, Dsh: 5.5, Ls: 30, Dk: 10, L: 75 }]],
@@ -296,10 +320,39 @@ export const toolTypes = [
     mistakes: ['Neck diameter left at the ball diameter: collision checks pass where the real neck has room, or the other way round.'],
   },
   {
-    id: 'taper', name: 'Tapered end mill', mc: 'Tapered Mill (name to check)', fr: 'Fraise conique', group: 'edge', kind: 'taper', st: 'taper', draw: 'taper',
+    id: 'oval', name: 'Barrel cutter (oval form)', mc: 'Oval form', fr: 'Fraise tonneau (ovale)', group: 'edge', kind: 'ball', st: 'ball', draw: 'oval',
+    jobs: [['ball', '5 axis finishing']],
+    what: 'A small ball at the tip and a side with a very big radius. You lean it on a wall and take a stepover of 3 to 6 mm where a ball takes 0.3.',
+    ops: ['mx-unified', 'mx-swarf-milling', 'mx-flow'],
+    fields: ['D', 'pr', 'rc', 'Lc', 'Dk', 'L'], z: 4,
+    def: { D: 12, pr: 80, rc: 2, Lc: 26.66, Dk: 12, L: 83 },
+    presets: [['Ø12 R80 r2', { D: 12, pr: 80, rc: 2, Lc: 26.66, Dk: 12, L: 83 }], ['Ø10 R85 r2', { D: 10, pr: 85, rc: 2, Lc: 24.11, Dk: 10, L: 75 }], ['Ø16 R100 r4', { D: 16, pr: 100, rc: 4, Lc: 31.42, Dk: 16, L: 100 }]],
+    std: ['No common standard. The maker gives the profile radius, the tip radius and the angle to lean it to'],
+    tips: [
+      'It only works on the side it was made for. Get the lean from the catalogue and type it as the side tilt angle.',
+      'On the wall the ridge is R − √(R² − (stepover ÷ 2)²) with the profile radius: 4 mm with R80 leaves 0.025 mm.',
+      'In Mastercam it sits under Accelerated Finishing, with Barrel form, Taper form, Lens form and Lens barrel form.',
+      'Your CAM has to know the exact shape. A few hundredths wrong on the diameter shows as steps.',
+    ],
+    mistakes: ['Used like a ball mill with the tip: the tip is only R2, so a 1 mm stepover leaves deep lines.', 'A hollow wall with a radius smaller than the profile radius: both ends of the edge dig in.'],
+  },
+  {
+    id: 'lens', name: 'Lens cutter', mc: 'Lens form', fr: 'Fraise lentille', group: 'edge', kind: 'ball', st: 'ball', draw: 'lens',
+    jobs: [['ball', '5 axis finishing']],
+    what: 'An end mill whose bottom is a slice of a big ball. It finishes nearly flat floors with big steps, standing up straight.',
+    ops: ['mx-unified', 'mx-pocketing', 'mx-flow'],
+    fields: ['D', 'pr', 'rc', 'Lc', 'Dk', 'L'], z: 4,
+    def: { D: 12, pr: 25, rc: 1.25, Lc: 12, Dk: 12, L: 93 },
+    presets: [['Ø12 R25 r1.25', { D: 12, pr: 25, rc: 1.25, Lc: 12, Dk: 12, L: 93 }], ['Ø10 R20 r1', { D: 10, pr: 20, rc: 1, Lc: 10, Dk: 10, L: 80 }], ['Ø16 R40 r1.5', { D: 16, pr: 40, rc: 1.5, Lc: 16, Dk: 16, L: 110 }]],
+    std: ['No common standard. The maker gives the bottom radius and the corner radius'],
+    tips: ['Lean it 3 to 5° along the feed so the middle does not rub.', 'Good for pocket floors in curved skins: the tool stays square to the floor and still steps 2 to 3 mm.'],
+    mistakes: ['Near a wall the small corner radius does the cutting. Finish the fillet with a ball.'],
+  },
+  {
+    id: 'taper', name: 'Tapered end mill', mc: 'Taper mill', fr: 'Fraise conique', group: 'edge', kind: 'taper', st: 'taper', draw: 'taper',
     jobs: [['taper', 'Taper wall finish']],
     what: 'A cone with a flat or ball tip. Cuts draft walls (moulds, castings) in one pass, and its thick body reaches deep without bending.',
-    ops: ['contour', 'swept-2d', 'ruled'],
+    ops: ['contour', 'swept-2d', 'ruled', 'mx-blade', 'mx-swarf'],
     fields: ['d0', 'ta', 'rc', 'Lc', 'Dk', 'L'], z: 4,
     def: { d0: 4, ta: 3, rc: 0, Lc: 25, Dk: 10, L: 75, D: 4 },
     presets: [['Ø2 tip, 1° per side, ball', { d0: 2, ta: 1, rc: 1, Lc: 20, Dk: 6, L: 60, D: 2 }], ['Ø4 tip, 3°', { d0: 4, ta: 3, rc: 0, Lc: 25, Dk: 10, L: 75, D: 4 }], ['Ø6 tip, 5°', { d0: 6, ta: 5, rc: 0, Lc: 30, Dk: 12, L: 80, D: 6 }]],
@@ -308,7 +361,7 @@ export const toolTypes = [
     mistakes: ['Taper angle typed as included (6°) where Mastercam wants per side (3°): the wall comes out at double the draft.'],
   },
   {
-    id: 'engrave', name: 'Engraving tool (V-bit)', mc: 'Engrave Tool (name to check)', fr: 'Outil à graver', group: 'edge', kind: 'engrave', st: 'engrave', draw: 'engrave',
+    id: 'engrave', name: 'Engraving tool (V-bit)', mc: 'Engrave mill', fr: 'Outil à graver', group: 'edge', kind: 'engrave', st: 'engrave', draw: 'engrave',
     jobs: [['engrave', 'Engraving']],
     what: 'A small V with a tiny flat or point. Cuts text, serial numbers and lines. The width of the line comes from the angle and the depth.',
     ops: ['engrave', 'contour'],
@@ -320,7 +373,7 @@ export const toolTypes = [
     mistakes: ['Tip diameter 0 in Mastercam with a real 0.2 flat: the letters come out deeper and wider than the drawing.'],
   },
   {
-    id: 'thread', name: 'Thread mill', mc: 'Thread Mill (name to check)', fr: 'Fraise à fileter', group: 'holes', kind: 'thread', st: 'thread', draw: 'thread',
+    id: 'thread', name: 'Thread mill', mc: 'Thread mill', fr: 'Fraise à fileter', group: 'holes', kind: 'thread', st: 'thread', draw: 'thread',
     jobs: [['thread', 'Thread milling']],
     what: 'Teeth with the thread form. Interpolates around the hole (G02/G03 with Z moving one pitch per turn). One tool does any diameter of the same pitch, inside or outside, left or right hand.',
     ops: ['thread-mill'],
@@ -336,7 +389,7 @@ export const toolTypes = [
     mistakes: ['Feed programmed at the edge and posted at the centre on an internal thread: the teeth are overloaded by D/(D − d) and break.'],
   },
   {
-    id: 'radius', name: 'Corner-rounding mill', mc: 'Radius Mill (name to check)', fr: 'Fraise à rayonner (quart de rond)', group: 'edge', kind: 'chamfer', st: 'round', draw: 'radius',
+    id: 'radius', name: 'Corner-rounding mill', mc: 'Radius mill', fr: 'Fraise à rayonner (quart de rond)', group: 'edge', kind: 'chamfer', st: 'round', draw: 'radius',
     jobs: [['round', 'Edge rounding']],
     what: 'A concave quarter radius on a pilot tip: rolls an R onto an outside edge in one pass along the contour.',
     ops: ['contour', 'swept-2d'],

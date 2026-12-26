@@ -1,6 +1,5 @@
 // Toolpaths that sit in the 2D gallery in some or all versions 2018–2026 and were missing from the app.
-// Lean pages: the fields a programmer actually touches. Names we could not check in the dialog
-// say "(name to check)". When each one arrived is in versions.js (type 'added').
+// Lean pages: the fields a programmer actually touches. When each one arrived is in versions.js (type 'added').
 import { linking, depthCuts, toolPage, coolant } from '../common.js';
 import { drill, drillLinking } from './holes.js';
 
@@ -487,7 +486,7 @@ export const engrave = {
           id: 'flat-offset',
           name: 'Angle for flat cutter offset',
           fr: 'Angle pour décalage outil plat',
-          what: 'Only with a flat-bottom tool: the side angle Mastercam pretends the tool has when it offsets the wall (to check). Greyed out with a V tool.',
+          what: 'Only with a flat-bottom tool: the side angle Mastercam pretends the tool has when it offsets the wall. Greyed out with a V tool.',
           when: 'Rarely; engrave with a V tool.',
           typical: 'Greyed out',
           mistakes: [],
@@ -532,7 +531,7 @@ export const engrave = {
           id: 'smooth',
           name: 'Smooth contours',
           fr: 'Lisser les contours',
-          what: 'Smooths the path of the outline so the tool does not stop on every tiny segment of the font (to check: exact behaviour).',
+          what: 'Smooths the path of the outline so the tool does not stop on every tiny segment of the font.',
           when: 'On for fonts made of many small lines.',
           typical: 'On',
           mistakes: [],
@@ -623,7 +622,7 @@ export const blendMill = {
           id: 'along',
           name: 'Across / Along — Distance, % of stepover',
           fr: 'En travers / Le long',
-          what: 'Across: the passes run from one chain to the other, stepping along the channel. Along: the passes follow the chains, stepping from one to the other. Distance and % of stepover set the step for the Across choice (greyed out with Along, which uses Max. stepover). Which way each choice runs: check on the backplot (to check).',
+          what: 'Across: the passes run from one chain to the other, stepping along the channel. Along: the passes follow the chains, stepping from one to the other. Distance and % of stepover set the step for the Across choice (greyed out with Along, which uses Max. stepover). Which way each choice runs: check on the backplot.',
           when: 'Along for a long channel (few long passes); Across for a short wide band.',
           typical: 'Across',
           mistakes: [],

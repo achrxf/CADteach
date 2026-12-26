@@ -1,12 +1,12 @@
 // What each choice of a drop-down or option-button group does, in the live windows.
 // Key = the drop-down's state id or the radio group (g). o: value → [one line, more].
 // viz: [drawing, its control key, value map] — picking a choice turns the drawing to it.
-// Our own words; anything not confirmed in Mastercam is marked "(to check)".
+// Our own words.
 
 const HT = {
   abs: ['Measured from Z0 of the WCS.', 'The height is a fixed Z: 50 means Z50 above your work zero, whatever the chain is doing. The safe choice for Clearance and Retract, and for Top of stock / Depth when you know the real Z.'],
   inc: ['Measured from the chain, so it follows the geometry.', 'The height is added to the Z of the chained geometry (Depth: to the top of stock). Chain a floor at Z-20 with Retract 25 Incremental and the tool comes up only to Z5. Handy for Depth and Feed plane; dangerous for Clearance.'],
-  assoc: ['Locked to a point or entity you pick.', 'Click the button next to the box and pick geometry: the height follows it if the model changes. Shows the picked entity\'s Z in the box (to check against your version).'],
+  assoc: ['Locked to a point or entity you pick.', 'Click the button next to the box and pick geometry: the height follows it if the model changes. Shows the picked entity\'s Z in the box.'],
 };
 
 export const CHOICES = {
@@ -48,7 +48,7 @@ export const CHOICES = {
     o: {
       '2d': ['A plain wall: the tool follows the chain at each depth.', 'The everyday contour. Depths come from Linking and Depth Cuts; the right side shows the 2D / 3D choice.'],
       '2d-chamfer': ['Chamfer the edge with a chamfer mill.', 'Chain the top edge. You give the chamfer Width and a Bottom offset that pushes the tip below the chamfer, so the weak point of the tool does not cut. The tool angle must be right on the Tool page.'],
-      ramp: ['The tool corkscrews down round the chain instead of stepping.', 'No step marks and no plunge: by angle, depth per lap or plunge (to check). Tick "Make pass at final depth" so the last lap is flat.'],
+      ramp: ['The tool corkscrews down round the chain instead of stepping.', 'No step marks and no plunge: by angle, depth per lap or plunge. Tick "Make pass at final depth" so the last lap is flat.'],
       remachining: ['Only cuts what a bigger tool left behind.', 'Mastercam works out the leftover stock — from all previous ops, the previous op, or a roughing tool you type in — and cuts just there, usually inside corners.'],
       oscillate: ['The tool goes up and down while it travels.', 'Spreads the wear over the flute instead of one band. Linear goes in straight zig-zags, High speed in a smooth wave.'],
     },
@@ -61,7 +61,7 @@ export const CHOICES = {
   },
   'ch-off': {
     o: {
-      'ch-top': ['Offset given from the top of the chamfer (to check).', 'You set how far the tool sits relative to the top edge instead of the bottom. Rarely used.', 'Top offset'],
+      'ch-top': ['Top offset: how far the full diameter of the tool sits above the top edge.', 'Use it when the top of the cutter must clear something. The tip ends where it ends, so look at it in the backplot.', 'Top offset'],
       'ch-bottom': ['Bottom offset: how far the tip goes below the chamfer.', 'The usual way: 0.5–1 mm keeps the sharp tip out of the cut so it lasts and the finish stays clean.', 'Bottom offset'],
     },
   },
@@ -70,7 +70,7 @@ export const CHOICES = {
     o: {
       'ramp-angle': ['Ramp at a set angle.', 'The tool goes down a set angle (default 3°) all the way round. The easy choice: steady load whatever the chain length.'],
       'ramp-depth': ['Go down a set depth per lap.', 'Each lap of the chain drops the same Z. On short chains that makes a steep ramp — check it against the tool.'],
-      'ramp-plunge': ['Plunge straight to each step, then cut (to check).', 'Only for tools that can plunge. Leaves a mark where it goes down.'],
+      'ramp-plunge': ['Plunge straight to each step, then cut.', 'Only for tools that can plunge. Leaves a mark where it goes down.'],
     },
   },
   remach: {
@@ -98,7 +98,7 @@ export const CHOICES = {
   'dc-subm': {
     viz: ['subprogram', 'm', { 'dc-abs': 'abs', 'dc-inc': 'inc' }],
     o: {
-      'dc-abs': ['The subprogram uses absolute Z.', 'Each call needs the main program to shift Z itself (to check with your post). Rare.'],
+      'dc-abs': ['The subprogram uses absolute Z.', 'Each call needs the main program to shift Z itself: read what your post writes. Rare.'],
       'dc-inc': ['The subprogram is written in G91.', 'The same block steps down each time it is called. The usual one — check the post and verify in Vericut.'],
     },
   },
@@ -119,8 +119,8 @@ export const CHOICES = {
   },
   'mp-add': {
     o: {
-      'mp-between': ['Add finish passes between a number of rough depth cuts (to check).', 'Finish as you go down long walls instead of only at the bottom.'],
-      'mp-per': ['A finish pass after every n depth cuts (to check).', 'Same idea, counted the other way.'],
+      'mp-between': ['Add finish passes between a number of rough depth cuts.', 'Finish as you go down long walls instead of only at the bottom.'],
+      'mp-per': ['A finish pass after every n depth cuts.', 'Same idea, counted the other way.'],
     },
   },
   'mp-order': {
@@ -185,8 +185,8 @@ export const CHOICES = {
     },
   },
   // ── Home / Ref points
-  'ref-appr-m': { o: { 'ref-appr-abs': ['X Y Z are coordinates in the WCS.', 'The point is a fixed place: the tool goes there before the op.'], 'ref-appr-inc': ['X Y Z are added to where the tool is.', 'Moves relative to the start of the op (to check).'] } },
-  'ref-retr-m': { o: { 'ref-retr-abs': ['X Y Z are coordinates in the WCS.', 'The point is a fixed place: the tool goes there after the op.'], 'ref-retr-inc': ['X Y Z are added to where the tool is.', 'Moves relative to the end of the op (to check).'] } },
+  'ref-appr-m': { o: { 'ref-appr-abs': ['X Y Z are coordinates in the WCS.', 'The point is a fixed place: the tool goes there before the op.'], 'ref-appr-inc': ['X Y Z are added to where the tool is.', 'Moves relative to the start of the op.'] } },
+  'ref-retr-m': { o: { 'ref-retr-abs': ['X Y Z are coordinates in the WCS.', 'The point is a fixed place: the tool goes there after the op.'], 'ref-retr-inc': ['X Y Z are added to where the tool is.', 'Moves relative to the end of the op.'] } },
   // ── Arc filter
   'laf-t': {
     o: {
@@ -210,7 +210,7 @@ export const CHOICES = {
     o: {
       'rot-none': ['3-axis: no rotary output.', 'Nothing to do on a 3-axis machine.'],
       'rot-pos': ['Index the rotary axis to the tool plane, then cut 3-axis.', 'For machining faces of a part on a 4th axis.'],
-      'rot-3': ['3 axis (to check).', 'Keeps the op 3-axis while the rotary stays where it is.'],
+      'rot-3': ['3 axis.', 'Keeps the op 3-axis while the rotary stays where it is.'],
       'rot-sub': ['Wrap the flat path round a cylinder.', 'One linear axis is replaced by the rotary: engraving or slots on a round part.'],
     },
   },
@@ -243,9 +243,9 @@ const COOL = (k) => ({
 });
 const COOLW = {
   o: {
-    before: ['Coolant code on its own line before the first move (to check).', 'Gives the pump time before the cut.'],
-    with: ['Coolant code on the same line as the first move (to check).', 'The default.'],
-    after: ['Coolant code after the first move (to check).', ''],
+    before: ['Coolant code on its own line before the first move.', 'Gives the pump time before the cut.'],
+    with: ['Coolant code on the same line as the first move.', 'The default.'],
+    after: ['Coolant code after the first move.', ''],
   },
 };
 

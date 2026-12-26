@@ -19,6 +19,8 @@ def build(id):
     if id=='flat': add(fluted(lambda z:6,0,30,4),dark); sh(6,30,72)
     elif id=='bull': add(fluted(lambda z:6-(2-math.sqrt(max(0,4-(2-z)**2)) if z<2 else 0),0,30,4),dark); sh(6,30,72)
     elif id=='ball': add(fluted(lambda z:math.sqrt(max(0,36-(6-z)**2)) if z<6 else 6,0,28,2,floor=.62),dark); sh(6,28,72)
+    elif id=='oval': add(fluted(lambda z:math.sqrt(max(0,4-(2-z)**2)) if z<1.9 else 6-80+math.sqrt(6400-(26.66-z)**2),0,26.6,4,helix=30,floor=.7,land=.55),dark); sh(6,26.6,83)
+    elif id=='lens': add(fluted(lambda z:min(6,math.sqrt(max(0,50*z-z*z))) if z<.74 else 6-.35*max(0,1.6-z),0,16,4,helix=30,floor=.62),dark); sh(6,16,80)
     elif id=='taper': add(fluted(lambda z:(math.sqrt(max(0,2.4**2-(2.4-z)**2)) if z<2.4 else 2.4+(z-2.4)*.09),0,34,3,ref=4,floor=.62),dark); neck(5.2,34,6,40,dark); sh(6,40,74)
     elif id=='chamfer': add(fluted(lerp([(0,.5),(6,6.5),(18,6.5)]),0,18,4,helix=0,floor=.66,land=.6),dark); sh(6.5,18,66)
     elif id=='spot': add(fluted(lerp([(0,.05),(6,6),(26,6)]),0,26,2,helix=24,floor=.5,land=.55),gold); sh(6,26,68)

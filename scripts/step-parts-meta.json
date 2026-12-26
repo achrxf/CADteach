@@ -1310,5 +1310,245 @@
   "tier": null,
   "op": null,
   "product": "mill-3d"
+ },
+ "part142": {
+  "name": "Groove square to a crown",
+  "level": "single",
+  "mat": "Al 6061-T6",
+  "blurb": "A ball groove on a crowned top. In 3 axis its walls lean on the slopes; in 5 axis the tool stays square to the surface and the groove is the same everywhere.",
+  "test": false,
+  "tier": 1,
+  "op": "mx-curve",
+  "product": "multiaxis"
+ },
+ "part143": {
+  "name": "Fanned wall",
+  "level": "single",
+  "mat": "Al 7075-T6",
+  "blurb": "The bottom outline is bigger than the top one, and not by the same amount all round: the draft goes from 3\u00b0 to 14\u00b0. The flank of the end mill follows it in one pass.",
+  "test": false,
+  "tier": 1,
+  "op": "mx-swarf-milling",
+  "product": "multiaxis"
+ },
+ "part144": {
+  "name": "Steep saddle",
+  "level": "single",
+  "mat": "Al 6061-T6",
+  "blurb": "A saddle too steep for a straight tool: at the ends a 3 axis ball cuts with its dead tip or its shank. Lead and tilt keep the contact on the good part of the ball.",
+  "test": false,
+  "tier": 1,
+  "op": "mx-unified",
+  "product": "multiaxis"
+ },
+ "part145": {
+  "name": "Crossing bores",
+  "level": "single",
+  "mat": "Al 6061-T6",
+  "blurb": "Two bores that meet inside a block. The edge where they cross is a 3D curve you cannot reach with a chamfer mill: a lollipop does it, following the solid edges.",
+  "test": false,
+  "tier": 1,
+  "op": "mx-deburr",
+  "product": "multiaxis"
+ },
+ "part146": {
+  "name": "Pocket in a curved skin",
+  "level": "single",
+  "mat": "Al 7075-T6",
+  "blurb": "A pocket whose floor runs parallel to the curved skin. The tool turns with the curve, so floor and walls come out square to the skin.",
+  "test": false,
+  "tier": 1,
+  "op": "mx-pocketing",
+  "product": "multiaxis"
+ },
+ "part147": {
+  "name": "Shaft with a helical flute",
+  "level": "single",
+  "mat": "Al 7075-T6",
+  "blurb": "A turned bar with a wide flute winding round it. The table turns while the tool walks along: that is 4 axis work, A and X together.",
+  "test": false,
+  "tier": 1,
+  "op": "mx-rotary-advanced",
+  "product": "multiaxis"
+ },
+ "part148": {
+  "name": "Three-lobe shaft",
+  "level": "single",
+  "mat": "Al 6061-T6",
+  "blurb": "A three-lobe section between two round journals. Rotary goes round it like a lathe that can follow a shape.",
+  "test": false,
+  "tier": 1,
+  "op": "mx-rotary",
+  "product": "multiaxis"
+ },
+ "part149": {
+  "name": "Twisted ramp",
+  "level": "single",
+  "mat": "Al 6061-T6",
+  "blurb": "One smooth face that twists along its length. Flow lays the passes along the surface\u2019s own lines, so they fan out with it.",
+  "test": false,
+  "tier": 1,
+  "op": "mx-flow",
+  "product": "multiaxis"
+ },
+ "part150": {
+  "name": "Hill across three faces",
+  "level": "single",
+  "mat": "Al 6061-T6",
+  "blurb": "A ridge made of several faces side by side. Multisurface runs one set of passes over all of them.",
+  "test": false,
+  "tier": 1,
+  "op": "mx-multisurface",
+  "product": "multiaxis"
+ },
+ "part151": {
+  "name": "Sculpted knob",
+  "level": "single",
+  "mat": "Al 6061-T6",
+  "blurb": "A knob with a waist you cannot reach from the top. Save it as a mesh and machine it like a scan: roughing, then finishing round it.",
+  "test": false,
+  "tier": 1,
+  "op": "mx-mesh",
+  "product": "multiaxis"
+ },
+ "part152": {
+  "name": "Five-sided block",
+  "level": "single",
+  "mat": "Al 7075-T6",
+  "blurb": "A block with sloped sides and a pocket in each. Roughing it by hand takes five planes; 3+2 Automatic Roughing picks the tilts for you.",
+  "test": false,
+  "tier": 1,
+  "op": "mx-auto32",
+  "product": "multiaxis"
+ },
+ "part153": {
+  "name": "Leaning rib",
+  "level": "single",
+  "mat": "Al 7075-T6",
+  "blurb": "A thin rib that leans 12\u00b0 to one side. The classic Swarf runs the flank along both faces, picked as walls.",
+  "test": false,
+  "tier": 1,
+  "op": "mx-swarf",
+  "product": "multiaxis"
+ },
+ "part154": {
+  "name": "Deep steep cavity",
+  "level": "single",
+  "mat": "Steel 42CrMo4 (Q+T)",
+  "blurb": "A 45 deep cavity with 5\u00b0 walls. Finish it in 3 axis with a long ball, then convert that toolpath: the tool leans away from the wall and can be half as long.",
+  "test": false,
+  "tier": 1,
+  "op": "mx-convert",
+  "product": "multiaxis"
+ },
+ "part155": {
+  "name": "Five-blade impeller",
+  "level": "single",
+  "mat": "Al 7075-T6",
+  "blurb": "A small open impeller with five leaning blades. Blade Expert roughs between them, then finishes the blades and the hub.",
+  "test": false,
+  "tier": 1,
+  "op": "mx-blade",
+  "product": "multiaxis"
+ },
+ "part156": {
+  "name": "S-shaped port",
+  "level": "single",
+  "mat": "Al 6061-T6",
+  "blurb": "A round tunnel that leaves straight and comes out offset. Port Expert goes in from both ends with a lollipop and meets in the middle.",
+  "test": false,
+  "tier": 1,
+  "op": "mx-port-expert",
+  "product": "multiaxis"
+ },
+ "part157": {
+  "name": "Bent inlet",
+  "level": "single",
+  "mat": "Al 6061-T6",
+  "blurb": "A bore that enters from the top and bends towards the side. The classic Port follows its surfaces with a lollipop.",
+  "test": false,
+  "tier": 1,
+  "op": "mx-port",
+  "product": "multiaxis"
+ },
+ "part158": {
+  "name": "Tilted pen block",
+  "level": "beginner",
+  "mat": "Al 6061-T6",
+  "blurb": "Holds five pens on your desk, each leaning 20\u00b0. Your first tilted planes: one plane, five holes, done.",
+  "test": false,
+  "tier": null,
+  "op": null,
+  "product": "multiaxis"
+ },
+ "part159": {
+  "name": "Game die, five sides up",
+  "level": "beginner",
+  "mat": "Al 6061-T6",
+  "blurb": "A 30 mm die with a grip block left under it, sawn off at the end. Pips on five faces in one clamping: a plane for each side, the same drill cycle every time.",
+  "test": false,
+  "tier": null,
+  "op": null,
+  "product": "multiaxis"
+ },
+ "part160": {
+  "name": "Angled sensor bracket",
+  "level": "intermediate",
+  "mat": "Al 6061-T6",
+  "blurb": "Points a sensor 30\u00b0 down at a conveyor. The sensor face and its M4 holes are on a tilted plane; the base is plain 2D work.",
+  "test": false,
+  "tier": null,
+  "op": null,
+  "product": "multiaxis"
+ },
+ "part161": {
+  "name": "Hydraulic manifold",
+  "level": "intermediate",
+  "mat": "Al 7075-T6",
+  "blurb": "Oil in on one side, out on three others, one port at 45\u00b0. All the ports in one clamping, so their channels really meet.",
+  "test": false,
+  "tier": null,
+  "op": null,
+  "product": "multiaxis"
+ },
+ "part162": {
+  "name": "Camera dome mount",
+  "level": "advanced",
+  "mat": "Al 7075-T6",
+  "blurb": "A dome with six windows, each square to the surface. The dome is one 5 axis finish, the windows are six 3+2 planes.",
+  "test": false,
+  "tier": null,
+  "op": null,
+  "product": "multiaxis"
+ },
+ "part163": {
+  "name": "Compressor blade",
+  "level": "advanced",
+  "mat": "Ti-6Al-4V",
+  "blurb": "A twisted blade standing on its root, in titanium. Rough it in tilted planes, then one pass that spirals round the airfoil from tip to root.",
+  "test": false,
+  "tier": null,
+  "op": null,
+  "product": "multiaxis"
+ },
+ "part164": {
+  "name": "Intake port runner",
+  "level": "expert",
+  "mat": "Al 6061-T6",
+  "blurb": "The tunnel between a throttle and a cylinder head: round at one end, oval at the other, with a bend. Lollipop work from both sides.",
+  "test": false,
+  "tier": null,
+  "op": null,
+  "product": "multiaxis"
+ },
+ "part165": {
+  "name": "Close-spaced blisk",
+  "level": "expert",
+  "mat": "Ti-6Al-4V",
+  "blurb": "Eleven blades cut out of one titanium disc, with 9 mm between them at the hub. Reach, stiffness and tilt all fight each other. Plan the roughing before you touch the finish.",
+  "test": false,
+  "tier": null,
+  "op": null,
+  "product": "multiaxis"
  }
 }

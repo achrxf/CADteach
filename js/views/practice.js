@@ -135,14 +135,14 @@ function list(r) {
       return ps.length ? html`<section class="lv"><h2>${nm(g)}</h2><div class="pp-grid">${ps.map(singleCard)}</div></section>` : ''; });
     return LV.map((lv) => { const ps = jobs(prod, lv); return ps.length ? html`<section class="lv" id="lv-${lv}"><h2>${levels[lv]}</h2><p>${say[lv]}</p><div class="pp-grid">${ps.map(modelCard)}</div></section>` : ''; });
   };
-  let prod = store.get('practiceProduct', 'mill-2d') === 'mill-3d' ? 'mill-3d' : 'mill-2d', kind = store.get('practiceKind', 'jobs');
+  let prod = ['mill-3d', 'multiaxis'].includes(store.get('practiceProduct', '')) ? store.get('practiceProduct') : 'mill-2d', kind = store.get('practiceKind', 'jobs');
   const seg = (k, cur, opts) => html`<div class="seg" role="group">${opts.map(([v, l]) => html`<button type="button" data-${raw(k)}="${v}" aria-pressed="${v === cur}">${l}</button>`)}</div>`;
   return {
     title: 'Practice parts',
     html: html`
       <header class="phead"><h1>${forOp ? `Parts that use ${nm(opById[forOp])}` : 'Practice parts'}</h1>
         <p>${forOp ? html`<a href="#/practice">All practice parts</a>` : 'Real parts from real things. Take the STEP, program it in your own Mastercam, then look at how we’d do it.'}</p></header>
-      ${forOp ? '' : html`<div class="bar">${seg('kind', kind, [['jobs', 'Shop jobs'], ['singles', 'One toolpath at a time']])}${seg('prod', prod, [['mill-2d', '2D Mill'], ['mill-3d', '3D Mill']])}</div>`}
+      ${forOp ? '' : html`<div class="bar">${seg('kind', kind, [['jobs', 'Shop jobs'], ['singles', 'One toolpath at a time']])}${seg('prod', prod, [['mill-2d', '2D Mill'], ['mill-3d', '3D Mill'], ['multiaxis', 'Multiaxis']])}</div>`}
       <div data-body>${body(prod, kind)}</div>`,
     mount(root) {
       const onClick = (e) => {
@@ -356,7 +356,7 @@ const EXTRA_OPS = [[/advanced drill/i, 'advanced-drill'], [/process hole/i, 'pro
 function curatedPlan(p, m) {
   if (p.test || !m.feats.length || m.feats.some((f) => /^Test\b/.test(f[5]))) return null;
   const [X, Y] = p.size, top = m.stock[3];
-  const steps = [{ op: 'facing', tool: `Ø${Math.max(X, Y) > 130 ? 63 : 50} face mill`, what: `Face the top flat: ${top} mm of stock to take off`, rank: 0 }];
+  const steps = !top ? [] : [{ op: 'facing', tool: `Ø${Math.max(X, Y) > 130 ? 63 : 50} face mill`, what: `Face the top flat: ${top} mm of stock to take off`, rank: 0 }];
   m.feats.forEach(([L, , , , name, how], fi) => {
     const big = Math.max(0, ...[...name.matchAll(/Ø\s*([\d.]+)/g)].map((x) => +x[1]));
     const M = name.match(/\bM(\d+(?:\.\d+)?)/), cb = !/\btap|thread/i.test(how);
@@ -376,7 +376,7 @@ function curatedPlan(p, m) {
       else if (/counterbore|c.bore/i.test(head) && /g82|drill/i.test(head + how) && op === 'drill') tool = `Ø${fmtD(big)} counterbore`;
       else if (/fine bore|bore bar|boring bar|g76/i.test(head)) tool = `Ø${fmtD(first || big)} boring bar`;
       else if (/\bspot\b/i.test(head) && !/spot face/i.test(head)) tool = 'Ø10 90° spot drill';
-      else if (/\bface\b|facing/i.test(part) && op === 'facing') tool = d && d < 25 ? `Ø${d} end mill` : d ? `Ø${d} face mill` : steps[0].tool;
+      else if (/\bface\b|facing/i.test(part) && op === 'facing') tool = d && d < 25 ? `Ø${d} end mill` : d ? `Ø${d} face mill` : steps[0]?.tool || 'Ø50 face mill';
       else if (/\btap\b/i.test(head) && M) tool = `M${M[1]} tap`;
       else if (op === 'drill' && /ream/i.test(head) && first) tool = `Ø${fmtD(first)} reamer`;
       else if (op === 'thread-mill') tool = M ? `M${M[1]} thread mill` : 'thread mill';

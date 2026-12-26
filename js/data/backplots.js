@@ -62,6 +62,23 @@ export const backplots = {
   spiral: { t: 23, tool: 'Ø8 ball mill, 2 fl', dia: 8, s: 16000, f: 2600, note: 'One spiral out from the top of a Ø56 dome, 2.4 mm a turn' },
   radial: { t: 23, tool: 'Ø8 ball mill, 2 fl', dia: 8, s: 16000, f: 2600, note: 'Spokes every 10° from the centre of the dome, in and out' },
   flowline: { t: 23, tool: 'Ø8 ball mill, 2 fl', dia: 8, s: 16000, f: 2600, note: 'Classic Flowline: passes follow the dome surface, 2.6 apart' },
+  // Multiaxis (js/viz/mx3d.js): the part stands on the table, the DRO reads the tip and the A and C of a table-table machine
+  'mx-curve': { t: 31, tool: 'Ø6 ball mill, 2 fl', dia: 6, s: 16000, f: 1400, note: 'An O-ring groove round a domed cover, the tool square to the face all the way' },
+  'mx-deburr': { t: 32, tool: 'Ø8 lollipop, 4 fl', dia: 8, s: 14000, f: 2000, note: 'Outside edge, slot and hole broken in one go, the tool leaning away from the edge' },
+  'mx-swarf-milling': { t: 33, tool: 'Ø10 flat end mill, 4 fl', dia: 10, s: 11000, f: 2200, note: 'A boss with 16° draft: one rough lap, one finish lap, full height' },
+  'mx-swarf': { t: 33, tool: 'Ø10 flat end mill, 4 fl', dia: 10, s: 11000, f: 1800, note: 'A twisted wall between two rails: the lean changes all the way along' },
+  'mx-unified': { t: 34, tool: 'Ø8 ball mill, 4 fl', dia: 8, s: 14000, f: 2600, note: 'A blade finished from tip to root, passes spread evenly between the two edges' },
+  'mx-flow': { t: 35, tool: 'Ø10 ball mill, 4 fl', dia: 10, s: 12000, f: 2600, note: 'Flow lines along the ramp, tool square to the face with 8° of lead' },
+  'mx-multisurface': { t: 34, tool: 'Ø8 ball mill, 4 fl', dia: 8, s: 14000, f: 2600, note: 'One spiral drawn on a simple dome, dropped on the real faces' },
+  'mx-mesh': { t: 35, tool: 'Ø10 ball mill, 4 fl', dia: 10, s: 12000, f: 2600, note: 'Parallel cuts on an STL, the tool leaned 20° to clear the tall side' },
+  'mx-auto32': { t: 36, tool: 'Ø14 flat end mill, 5 fl', dia: 14, s: 9000, f: 3600, note: 'Five locked tilts: the top, then each side square to its slope' },
+  'mx-pocketing': { t: 37, tool: 'Ø10 flat end mill, 4 fl', dia: 10, s: 11000, f: 2400, note: 'A pocket in a curved skin, two levels that both follow the floor' },
+  'mx-rotary': { t: 38, tool: 'Ø8 ball mill, 4 fl', dia: 8, s: 14000, f: 2200, note: 'A camshaft: rings round the axis, the tool points at the centre line' },
+  'mx-rotary-advanced': { t: 39, tool: 'Ø10 flat end mill, 4 fl', dia: 10, s: 9000, f: 1800, note: 'A screw roughed from bar in three layers while the part turns' },
+  'mx-port-expert': { t: 40, tool: 'Ø14 lollipop, 4 fl', dia: 14, s: 8000, f: 1600, note: 'A curved duct from both ends, meeting in the middle (cut open to look inside)' },
+  'mx-port': { t: 40, tool: 'Ø14 lollipop, 4 fl', dia: 14, s: 8000, f: 1600, note: 'A short port from one mouth, the shank always through the opening' },
+  'mx-blade': { t: 41, tool: 'Ø5 ball mill, 4 fl', dia: 5, s: 18000, f: 1800, note: 'One blade of a seven-blade wheel, finished from the tip down to the hub' },
+  'mx-convert': { t: 34, tool: 'Ø8 ball mill, 4 fl', dia: 8, s: 14000, f: 2400, note: 'A Waterline finish leaned 18° off the wall, so a short tool reaches the bottom' },
 };
 
 export const backplot = (kind) => backplots[kind] || backplots.contour;

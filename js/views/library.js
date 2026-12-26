@@ -23,7 +23,7 @@ const answer = (w) => html`<div class="find-out">${w.picks.map(([id, why], i) =>
 export function render(r) {
   const V = store.get('version', '2025');
   const here = opsIn(V), gone = all.filter((o) => !here.includes(o));
-  let prod = store.get('libProduct', 'all'), want = r.query.get('find') && r.query.get('find') !== '1' ? r.query.get('find') : '';
+  let prod = r.query.get('p') || store.get('libProduct', 'all'), want = r.query.get('find') && r.query.get('find') !== '1' ? r.query.get('find') : '';
   const w0 = wants.find((w) => w.id === want);
   return {
     title: 'Toolpaths',
@@ -35,11 +35,11 @@ export function render(r) {
         <div data-answer aria-live="polite">${w0 ? answer(w0) : ''}</div>
       </section>
       <div class="bar">
-        <div class="seg" role="group" aria-label="Product">${[['all', 'All'], ['mill-2d', '2D Mill'], ['mill-3d', '3D Mill']].map(([v, l]) => html`<button type="button" data-prod="${v}" aria-pressed="${v === prod}">${l}</button>`)}</div>
+        <div class="seg" role="group" aria-label="Product">${[['all', 'All'], ['mill-2d', '2D Mill'], ['mill-3d', '3D Mill'], ['multiaxis', 'Multiaxis']].map(([v, l]) => html`<button type="button" data-prod="${v}" aria-pressed="${v === prod}">${l}</button>`)}</div>
         <input class="input" type="search" placeholder="Filter by name" aria-label="Filter toolpaths by name" data-q>
       </div>
       ${groups.filter((g) => here.some((o) => o.group === g.id)).map((g) => html`<section class="tp-group" data-p="${g.product}">
-        <h2>${nm(g)}</h2><p>${g.blurb}</p>
+        <h2>${nm(g)}</h2><p>${g.blurb}${g.id === 'mx-edges' ? html` New to it? Start with <a href="#/5axis">5 axis basics</a>.` : ''}</p>
         <div class="tp-grid">${here.filter((o) => o.group === g.id).map(opTile)}</div></section>`)}
       <p class="muted" data-none hidden>No toolpath with that name.</p>
       ${gone.length ? html`<p class="muted">Not in Mastercam ${V}: ${gone.map((o) => o.name).join(', ')}. Pick another version at the top to see them.</p>` : ''}`,

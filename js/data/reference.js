@@ -188,6 +188,66 @@ export const symptoms = [
       { text: 'High-speed / look-ahead mode not turned on in the post (G05.1 Q1, G187 on Haas…).', links: [] },
     ],
   },
+  {
+    id: 'five-rotary-flip',
+    name: 'The table suddenly spins 180° in the cut',
+    fr: 'Le plateau tourne de 180° en pleine passe',
+    area: '5 axis',
+    causes: [
+      { text: 'The tool axis passes too close to straight up. There the C axis can point anywhere, so it flips to catch up. Keep a few degrees of lead or side tilt.', links: [['mx-unified', 'tac', 'lead-angle'], ['mx-curve', 'tac', 'c-lead']] },
+      { text: 'C ran into its travel limit and has to unwind. Let the tool go to clearance first, or start the pass from the other side.', links: [['mx-curve', 'limits', 'lim-min']] },
+      { text: 'Nothing limits the axis. Turn the limits on and give them your machine’s real range.', links: [['mx-curve', 'limits', 'lim-axis']] },
+      { text: 'Look at the A and C numbers in the simulation before you load it. A big jump between two lines is the flip.', links: [] },
+    ],
+  },
+  {
+    id: 'five-facets',
+    name: 'Facets or fan marks on a 5 axis wall',
+    fr: 'Facettes sur une paroi en 5 axes',
+    area: '5 axis',
+    causes: [
+      { text: 'Tool axis changes too much between two points. Lower the maximum angle step.', links: [['mx-swarf-milling', 'tac', 'angle-step'], ['mx-unified', 'tac', 'angle-step']] },
+      { text: 'The tolerance is too loose, so the curve comes out as short straight lines.', links: [['mx-swarf-milling', 'cut', 'c-tol']] },
+      { text: 'The upper and lower rails do not match up, so the tool fans. Change the strategy or add tilt lines at the corners.', links: [['mx-swarf-milling', 'cut', 'sm-strategy']] },
+      { text: 'The feed drops where the rotary axis is the slow one. Smooth the feed at the fans.', links: [['mx-swarf-milling', 'feed', 'fd-fanning']] },
+    ],
+  },
+  {
+    id: 'five-swarf-gouge',
+    name: 'Swarf cut digs into the top or bottom of the wall',
+    fr: 'Le flanc de la fraise talonne la paroi',
+    area: '5 axis',
+    causes: [
+      { text: 'The wall is twisted. A straight cutter can only touch it on one line, so it digs in at one end. Leave stock, or finish it with passes instead.', links: [['mx-unified', 'cut']] },
+      { text: 'Gouge check is off, or it does not look at the wall itself.', links: [['mx-swarf-milling', 'gouge', 'sg-against']] },
+      { text: 'The tool is too big for the tightest inside radius.', links: [['mx-swarf-milling', 'tool']] },
+      { text: 'The tip cuts the floor: raise it or give Mastercam the floor surface.', links: [['mx-swarf-milling', 'cut', 'sm-floor']] },
+    ],
+  },
+  {
+    id: 'five-position-off',
+    name: 'Right at A0, off as soon as the table tilts',
+    fr: 'Juste à A0, décalé dès que le plateau bascule',
+    area: '5 axis',
+    causes: [
+      { text: 'Tool centre point control is not on (G43.4, G234, TRAORI, M128). Without it the control does not follow the tip while the axes turn.', links: [], five: true },
+      { text: 'The rotary centre in the control is a few hundredths out. Measure it with a probe and a calibration ball, on a warm machine.', links: [] },
+      { text: 'Tool length is wrong: it hides at A0 and shows as an XY error once tilted. Measure the tool again.', links: [] },
+      { text: 'The post wrote the points from the table centre and you set the zero on the part, or the other way round. Check which one yours expects.', links: [], five: true },
+    ],
+  },
+  {
+    id: 'five-holder-hits',
+    name: 'Holder touches the part or the table when it tilts',
+    fr: 'Le porte-outil touche la pièce ou le plateau en bascule',
+    area: '5 axis',
+    causes: [
+      { text: 'Holder and shank are not in the collision check.', links: [['mx-unified', 'collision', 'col-holder'], ['mx-unified', 'collision', 'col-shank']] },
+      { text: 'Check what the toolpath does when it finds a hit: tilt away, lift, or leave it out.', links: [['mx-unified', 'collision', 'col-strategy']] },
+      { text: 'Clearance is a plane but the part is tilted. Use a cylinder or a sphere round the part.', links: [['mx-unified', 'linking', 'ca-type']] },
+      { text: 'Mastercam does not know your vice, risers and table. Run the G-code in a full machine simulation before the first part.', links: [] },
+    ],
+  },
 ];
 
 export const glossary = [

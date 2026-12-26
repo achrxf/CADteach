@@ -638,5 +638,69 @@
   "matId": "ti",
   "why": "Fairings near hot or highly loaded zones are titanium.",
   "asm": true
+ },
+ "158": {
+  "what": "Pen stand",
+  "where": "Sits on a desk on four rubber feet. No assembly.",
+  "mat": "Al 6061-T6",
+  "matId": "al",
+  "why": "Easy to cut and looks good anodised.",
+  "asm": false
+ },
+ "159": {
+  "what": "Game die",
+  "where": "Used on its own, once the grip block is sawn off and the sixth face is milled with its six pips.",
+  "mat": "Al 6061-T6",
+  "matId": "al",
+  "why": "Soft and quick; brass works too if you want some weight.",
+  "asm": false
+ },
+ "160": {
+  "what": "Sensor bracket (conveyor)",
+  "where": "Bolted to the conveyor frame through the two \u00d89 holes; the sensor slides in the \u00d818 bore and looks down at the belt.",
+  "mat": "Al 6061-T6",
+  "matId": "al",
+  "why": "Light load, easy to machine.",
+  "asm": false
+ },
+ "161": {
+  "what": "Hydraulic manifold block",
+  "where": "Bolted to a pump frame; hoses screw onto the ports and the O-rings seal on the round faces.",
+  "mat": "Al 7075-T6",
+  "matId": "al-7075",
+  "why": "Strong enough for the pressure and far lighter than steel.",
+  "asm": false
+ },
+ "162": {
+  "what": "Camera dome mount",
+  "where": "Screwed to a ceiling plate by its flange; six small cameras look out of the windows.",
+  "mat": "Al 7075-T6",
+  "matId": "al-7075",
+  "why": "Stiff, so the cameras stay lined up.",
+  "asm": false
+ },
+ "163": {
+  "what": "Compressor blade",
+  "where": "Its root slides into a slot of the compressor disc, one of dozens in a ring.",
+  "mat": "Ti-6Al-4V (annealed)",
+  "matId": "ti",
+  "why": "Front compressor blades are titanium: light, strong, fine with the heat there.",
+  "asm": false
+ },
+ "164": {
+  "what": "Intake runner",
+  "where": "Between the throttle body and the cylinder head: round on the throttle side, oval on the head side.",
+  "mat": "Al 6061-T6",
+  "matId": "al",
+  "why": "Light and it carries the heat away.",
+  "asm": false
+ },
+ "165": {
+  "what": "Compressor blisk",
+  "where": "Bolted to a shaft flange by the six holes. Blades and disc are one piece, so there is no root to wear.",
+  "mat": "Ti-6Al-4V (annealed)",
+  "matId": "ti",
+  "why": "The usual metal for a front-stage blisk.",
+  "asm": false
  }
 }

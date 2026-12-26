@@ -9,7 +9,9 @@ import { statusIn } from '../data/versions.js';
 import { vnotes, vhistory } from './vnotes.js';
 import { selectGuides } from '../data/select.js';
 import { dialogFor, dialogQuery, dialogRow, dialogWidget, pageSlug } from './dialogs.js';
-import { liveWindow, hasLive } from './livewin.js';
+import { liveWindow, hasLive as hasRebuilt } from './livewin.js';
+import { shotWindow, hasShots, has22 } from './shotwin.js';
+const hasLive = (id) => hasRebuilt(id) || hasShots(id);
 
 // the drop-down (or option buttons) whose choice changes a whole page of the live window
 const SWITCHER = { contour: 'the Contour type', pocket: 'the Pocket type or the entry', facing: 'the cutting method', drill: 'the cycle' };
@@ -38,7 +40,8 @@ export function render(r) {
     ...op.pages.filter((p) => p !== page).flatMap((p) => p.params.map((q) => ({ name: q.name, viz: q.viz, href: `#/op/${op.id}/${p.id}/${q.id}` })))];
   // the live (rebuilt) window when this op has one, unless the pictures are asked for (?shot)
   const live = isWin && liveOp;
-  const win = live ? liveWindow(op, allParams, deep) : isWin ? dialogWidget(dlg, { p: r.query.get('p'), v: r.query.get('v'), f: r.query.get('f'), base: `#/op/${op.id}/window`, params: allParams })
+  const y22 = isWin && !r.query.has('shot') && has22(op.id) && (r.query.get('win') || (+store.get('version', '2025') <= 2022 ? '2022' : '2025')) === '2022';
+  const win = y22 ? shotWindow(op, allParams, deep, { year: '2022', q: r.query.has('win') ? '?win=2022' : '' }) : live ? (hasShots(op.id) ? shotWindow : liveWindow)(op, allParams, deep) : isWin ? dialogWidget(dlg, { p: r.query.get('p'), v: r.query.get('v'), f: r.query.get('f'), base: `#/op/${op.id}/window`, params: allParams })
     : !isSel && dlg && dialogRow(op.id, page.id) ? dialogWidget(dlg, {
       p: pageSlug(dialogRow(op.id, page.id)[0]), v: r.query.get('v'), f: r.query.get('f'), tree: false, base: `#/op/${op.id}/${page.id}`,
       params: allParams,
@@ -119,7 +122,7 @@ export function render(r) {
     html: html`
       ${lnav(op.id, isSel ? 'select' : isWin ? 'window' : 'pages')}
       ${isSel || isWin ? '' : html`<nav class="page-tabs" aria-label="Pages of the ${op.name} window">${op.pages.map((p) => { const ps = statusIn({ op: op.id, page: p.id }, V); return html`<a href="#/op/${op.id}/${p.id}${r.query.has('guide') ? '?guide=1' : ''}" class="${ps.missing ? 'v-missing' : ''}" ${p.id === page.id ? raw('aria-current="page"') : ''}>${String(nm(p)).replace(/ \(names? to check\)/, '')}${ps.missing ? html`<span class="v-tag">${ps.missing.v}+</span>` : ''}</a>`; })}</nav>`}
-      ${isSel ? selectBody(op, guide) : isWin ? windowBody(op, dlg, win, live) : html`<div class="page-body">
+      ${isSel ? selectBody(op, guide) : isWin ? windowBody(op, dlg, win, live, y22, version) : html`<div class="page-body">
         <div class="page-intro ${page.shot && !win ? 'with-shot' : ''}">
           <div>
             <h2>${nm(page)} ${page.isNew ? html`<span class="pill new">${t('newIn')} ${page.isNew}</span>` : ''}</h2>
@@ -153,7 +156,8 @@ export function render(r) {
       }, { rootMargin: '300px' });
       root.querySelectorAll('.param-viz').forEach((el) => io.observe(el));
       const simEl = root.querySelector('[data-select-sim]');
-      if (simEl) import('../viz/select-sim.js').then(async (m) => { const { scenes } = await import('../data/select.js'); if (root.contains(simEl)) cleanups.push(m.mountSelect(simEl, guide, scenes[guide.scene], { opId: op.id, sceneId: guide.scene })); });
+      if (simEl && guide.ents) import('../viz/mxselect.js').then((m) => { if (root.contains(simEl)) cleanups.push(m.mountMxSelect(simEl, guide, { opId: op.id })); });
+      else if (simEl) import('../viz/select-sim.js').then(async (m) => { const { scenes } = await import('../data/select.js'); if (root.contains(simEl)) cleanups.push(m.mountSelect(simEl, guide, scenes[guide.scene], { opId: op.id, sceneId: guide.scene })); });
       cleanups.push(() => { io.disconnect(); vizStops.forEach((f) => f()); });
       if (win) cleanups.push(win.mount(root));
       const lightbox = root.querySelector('.lightbox');
@@ -254,10 +258,12 @@ function selectBody(op, g) {
   </div>`;
 }
 
-function windowBody(op, d, win, live) {
-  const other = hasLive(op.id) ? html`<p class="win-switch">${live
-    ? html`Rebuilt from Mastercam 2025, control by control. Prefer the originals? <a href="#/op/${op.id}/window?shot=1">Screenshots</a> or <a href="#/op/${op.id}/${op.pages[0].id}?guide=1">one page per tab</a>.`
-    : html`<a href="#/op/${op.id}/window">Open the live window</a>, where the drop-downs work.`}</p>` : '';
+function windowBody(op, d, win, live, y22, V) {
+  const to = (y) => `#/op/${op.id}/window?win=${y}`;
+  const other = y22 ? html`<p class="win-switch">This is Mastercam 2022${V !== '2022' && +V < 2022 ? html`, the closest we have to ${V}` : ''}. <a href="${to(2025)}">Show 2025</a></p>`
+    : html`<p class="win-switch">${hasShots(op.id) ? 'The real Mastercam 2025 window, page by page.' : !hasLive(op.id) ? (+V <= 2022 ? 'This is the 2025 window. We have no 2022 capture of it.' : '') : live
+      ? html`Rebuilt from Mastercam 2025, control by control. Prefer the originals? <a href="#/op/${op.id}/window?shot=1">Screenshots</a> or <a href="#/op/${op.id}/${op.pages[0].id}?guide=1">one page per tab</a>.`
+      : html`<a href="#/op/${op.id}/window">Open the live window</a>, where the drop-downs work.`}${has22(op.id) ? html` <a href="${to(2022)}">Show Mastercam 2022</a>` : ''}</p>`;
   const touch = matchMedia('(pointer: coarse)').matches;
   return html`<div class="page-body win-page">
     <h1 class="visually-hidden">The ${d.name} window</h1>

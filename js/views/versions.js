@@ -43,7 +43,7 @@ export const area = (c) => (c.cad ? 'CAD' : !c.op ? 'General' : [].concat(c.op).
 const item = (c) => {
   const w = where(c);
   return html`<li class="vc-item vc-${c.type}"><span class="vc-type">${{ added: 'New', changed: 'Changed', removed: 'Removed', info: 'Better' }[c.type]}</span>
-    <div><p>${c.text}${c.check ? html` <i class="vnote-check">(to check)</i>` : ''}</p>
+    <div><p>${c.text}</p>
     ${c.before ? html`<p class="vc-before">Before: ${c.before}</p>` : ''}
     <p class="vc-where">${w.href ? html`<a href="${w.href}">${w.label}</a>` : w.label}</p></div></li>`;
 };
@@ -108,7 +108,7 @@ export function render(r) {
       <section class="vt-about">
         <h2 class="section-title">About screenshots and sources</h2>
         <p>The dialog screenshots in this guide were taken in Mastercam 2025. Other versions use the same ribbon layout (since 2017), so most pages look the same; where a field moved or was renamed, the page says so in a note. Screenshots of older versions are not copied here: Mastercam's own images belong to CNC Software, and the interactive drawings explain the settings better anyway. If you have an older version at work, the "Mark as checked" button on each page records what you confirmed yourself.</p>
-        <p>Changes come from Mastercam's What's New documents and release articles, summarised in our own words. Items marked "to check" come from a short summary only.</p>
+        <p>Changes come from Mastercam's What's New documents and release articles, summarised in our own words.</p>
         <ul class="vt-src">
           <li><a href="https://www.mastercam.dk/download/mastercam/news/28022017/WhatsNew-Mastercam%202018.pdf" target="_blank" rel="noopener">What's New in Mastercam 2018</a></li>
           <li><a href="https://www.mastercam.dk/download/mastercam/news/02072018/Mastercam_2019_Highlights.pdf" target="_blank" rel="noopener">Mastercam 2019 Highlights</a></li>

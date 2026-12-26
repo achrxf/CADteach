@@ -2,7 +2,7 @@
 
 Mastercam explained parameter by parameter — for programmers and machinists.
 
-**v1.2 covers Mastercam 2025, 2D mill toolpaths.** For every toolpath you get the dialog pages as Mastercam shows them, and for every parameter: what it does, when to change it, typical starting values in aluminium, steel and titanium, the mistakes that scrap parts, and an interactive visual where one helps.
+**Version 4 covers Mastercam 2025 and 2022: 2D Mill, 3D Mill and Multiaxis, 62 toolpaths.** Every toolpath has its Mastercam window with live fields, a 3D backplot, a click-along selection guide, practice parts and a quiz. Every field says what it does, when to change it and what goes wrong. See `CHANGELOG.md` for what each release added.
 
 ## What's in v1.4
 

@@ -222,7 +222,7 @@ export const EACH = {
     'Select lines': 'Pick lines to set the trim.',
   },
   'ruled-extra': {
-    'Circular': 'Cuts in circles round the shape (to check).',
+    'Circular': 'Cuts in circles round the shape.',
     '5 axis swarf': 'Cuts with the side of the tool, tilted along the rule lines (5-axis).',
     'Constant Z cutting': 'Cuts at fixed Z levels between Initial and Final.',
     'Initial': 'First Z level.',
@@ -234,7 +234,7 @@ export const EACH = {
     'None': 'No trimming plane.',
     'Trim the tool': 'Trims where the tool touches the plane.',
     'Trim the toolpath': 'Trims where the toolpath (tool tip) crosses the plane.',
-    'Perpendicular to machining': 'Gouge check square to the cut (to check).',
+    'Perpendicular to machining': 'Gouge check square to the cut.',
   },
   'swept2d-extra': {
     'Across: roll cutter around corners': 'Roll round the corners of the across (profile) chain.',
@@ -269,7 +269,7 @@ export const EACH = {
     'Ramp depth': 'How much Z the tool loses on each lap of the chain. Mastercam works out the angle from the chain length.',
     'Angle': 'Pick the ramp by its angle (the box below).',
     'Depth': 'Pick the ramp by the depth per lap.',
-    'Plunge': 'Go down by plunging instead of ramping (to check).',
+    'Plunge': 'Goes straight down between the laps instead of ramping.',
   },
   'remach-from': {
     'Roughing tool diameter': 'Diameter of the bigger tool that roughed before. Mastercam assumes it reached everywhere it fits and cuts only what is left.',

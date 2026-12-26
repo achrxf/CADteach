@@ -1075,3 +1075,55 @@ body { transition: background-color .35s ease, color .35s ease; }
 @media (prefers-reduced-motion: reduce) { .pl-bar b::after, .pl-prio-b, .pl-type { transition: none; } }
 @media (max-width: 520px) { .pl-res > .result:last-child:nth-child(odd) { grid-column: 1 / -1; } }
 
+
+/* ── real-capture windows (js/views/shotwin.js): the picture of the page with live controls on it */
+.sw-stage { width: 1138px; }
+.sw-stage .mcw-title { width: 1138px; height: 31px; }
+.sw-tree { overflow: hidden auto; scrollbar-width: thin; scrollbar-color: #c1c1c1 transparent; }
+.sw-tin { position: relative; overflow: hidden; }
+.sw-tin > * { position: absolute; }
+.sw-pic { display: block; max-width: none; user-select: none; }
+.sw-ghosts { left: 0; top: 0; pointer-events: none; }
+.sw-ghosts > * { position: absolute; }
+.sw-u { margin: 0; padding: 0; border: 0; background: none; border-radius: 4px; cursor: pointer; outline: 2px solid transparent; outline-offset: 0; transition: outline-color .14s ease, background-color .14s ease; }
+@media (hover: hover) and (pointer: fine) { .sw-u:hover { outline-color: rgba(10, 132, 255, .9); } }
+.sw-u:focus-visible { outline-color: #0a84ff; }
+.sw-u.pin { outline-color: rgba(10, 132, 255, .9); background: rgba(10, 132, 255, .08); }
+.sw-type.on { background: rgba(10, 132, 255, .12); }
+.sw-in { z-index: 3; }
+.sw-g.mcw-ed { display: block; white-space: nowrap; overflow: hidden; line-height: 14px; }
+.sw-views { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.sw-note { margin: 10px 0 0; padding: 10px 12px; border-radius: 10px; background: var(--tile, var(--surface-2)); color: var(--ink-2); font-size: var(--t-sm); }
+.sw-views[hidden] { display: none; }
+.sw-views .select { width: auto; max-width: 240px; min-height: 38px; }
+.shotw.has-views .mcw-hint { display: none; }
+.sw-views .seg { flex-wrap: wrap; }
+.sw-vl { font-size: var(--t-sm); color: var(--ink-3); }
+@media (prefers-reduced-motion: reduce) { .sw-u { transition: none; } }
+@media (max-width: 833px) {
+  .shotw .sw-views { order: 3; width: 100%; }
+  .shotw .sw-views .select, .shotw .sw-views .seg { flex: 1; max-width: none; }
+}
+.mx-gfx { min-height: 480px; }
+@media (max-width: 760px) { .mx-gfx { min-height: 330px; order: -1; } }
+
+/* ── 5 axis basics (js/views/fiveaxis.js) */
+.ax-demo { margin-top: 44px; } .ax-demo h2 { font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2rem); margin: 0 0 18px; }
+.ax-grid { display: grid; grid-template-columns: minmax(0, 1fr) 360px; background: var(--tile); border-radius: var(--r-lg, 28px); overflow: hidden; }
+.ax-view { position: relative; min-height: 480px; }
+.ax-load { position: absolute; inset: 0; display: grid; place-items: center; color: var(--ink-3); margin: 0; }
+.ax-side { padding: 24px; display: grid; gap: 18px; align-content: start; border-left: 1px solid var(--hair); }
+.ax-side .seg { display: grid; grid-template-columns: 1fr 1fr; }
+.ax-r { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; font-size: var(--t-sm); color: var(--ink-2); }
+.ax-r b { color: var(--ink); } .ax-r output { font-variant-numeric: tabular-nums; color: var(--ink); font-weight: 600; } .ax-r input { grid-column: 1 / -1; width: 100%; accent-color: var(--feed); min-height: 28px; }
+.ax-t { display: flex; gap: 12px; align-items: flex-start; cursor: pointer; } .ax-t input { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--feed); flex: none; } .ax-t b { display: block; font-size: var(--t-sm); } .ax-t small { color: var(--ink-3); font-size: .85rem; line-height: 1.35; display: block; }
+.ax-side .ax-t { display: grid; grid-template-columns: 20px 1fr; }
+.ax-say { display: grid; gap: 8px; min-height: 96px; align-content: start; } .ax-say p { margin: 0; font-size: .9rem; line-height: 1.4; color: var(--ink-2); padding-left: 16px; position: relative; } .ax-say p::before { content: ''; position: absolute; left: 0; top: .48em; width: 7px; height: 7px; border-radius: 50%; background: var(--ink-3); }
+.ax-say .ok::before { background: var(--good); } .ax-say .warn::before { background: var(--rapid); } .ax-say .bad { color: var(--ink); } .ax-say .bad::before { background: var(--bad, #ff3b30); }
+.ax-two { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 18px; } .ax-two .panel, .ax-cards .panel { padding: 26px 28px; margin: 0; min-width: 0; } .ax-two h3, .ax-cards h3 { margin: 0 0 10px; font-size: 1.15rem; } .ax-two ul { margin: 0; padding-left: 20px; display: grid; gap: 7px; } .ax-two p, .ax-cards p { margin: 0; color: var(--ink-2); line-height: 1.5; }
+.ax-code { margin: 0 0 14px; padding: 14px 16px; background: var(--sunken); border-radius: 14px; overflow-x: auto; font-size: .84rem; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; }
+.ax-more { margin-top: 14px; } .ax-more p { max-width: 62ch; color: var(--ink-2); }
+.ax-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 18px; }
+.ax-list { list-style: none; counter-reset: f; padding: 4px 26px; margin: 18px 0 0; background: var(--tile); border-radius: var(--r-md); } .ax-list li { counter-increment: f; display: grid; grid-template-columns: 34px 1fr; padding: 16px 0; max-width: none; } .ax-list li + li { border-top: 1px solid var(--hair); } .ax-list li::before { content: counter(f); grid-row: span 2; font-weight: 600; color: var(--feed); font-variant-numeric: tabular-nums; } .ax-list span { color: var(--ink-2); }
+@media (max-width: 1040px) { .ax-cards { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 833px) { .ax-grid, .ax-two, .ax-cards { grid-template-columns: 1fr; gap: 14px; } .ax-grid { gap: 0; } .ax-side { border-left: 0; border-top: 1px solid var(--hair); padding: 20px; } .ax-view { min-height: 320px; } .ax-two .panel, .ax-cards .panel { padding: 20px; } }

@@ -7004,5 +7004,1248 @@
    "op": null,
    "product": "mill-3d"
   }
+ },
+ "142": {
+  "id": 142,
+  "file": "models/part142.json",
+  "name": "Part 142 \u2014 Groove square to a crown",
+  "mat": "Al 6061-T6",
+  "size": "110 \u00d7 80 \u00d7 26",
+  "stock": [
+   115,
+   85,
+   29,
+   3
+  ],
+  "ops": 3,
+  "test": false,
+  "holes": [],
+  "feats": [
+   [
+    "A",
+    0.0,
+    -22.0,
+    -3.0,
+    "Crowned top, 10 high",
+    "Multiaxis Unified (\u00d810 ball)"
+   ],
+   [
+    "B",
+    0.0,
+    0.0,
+    0.0,
+    "R2.5 groove, 2 deep, following the crown",
+    "Multiaxis Curve (\u00d85 ball)"
+   ]
+  ],
+  "meta": {
+   "name": "Groove square to a crown",
+   "level": "single",
+   "mat": "Al 6061-T6",
+   "blurb": "A ball groove on a crowned top. In 3 axis its walls lean on the slopes; in 5 axis the tool stays square to the surface and the groove is the same everywhere.",
+   "test": false,
+   "tier": 1,
+   "op": "mx-curve",
+   "product": "multiaxis"
+  }
+ },
+ "143": {
+  "id": 143,
+  "file": "models/part143.json",
+  "name": "Part 143 \u2014 Fanned wall",
+  "mat": "Al 7075-T6",
+  "size": "110 \u00d7 90 \u00d7 32",
+  "stock": [
+   115,
+   95,
+   35,
+   3
+  ],
+  "ops": 3,
+  "test": false,
+  "holes": [],
+  "feats": [
+   [
+    "A",
+    0,
+    -38,
+    -12,
+    "Fanned wall round the boss, 24 high",
+    "Dynamic Mill (\u00d816 end mill) + Multiaxis Swarf Milling (\u00d812 end mill)"
+   ]
+  ],
+  "meta": {
+   "name": "Fanned wall",
+   "level": "single",
+   "mat": "Al 7075-T6",
+   "blurb": "The bottom outline is bigger than the top one, and not by the same amount all round: the draft goes from 3\u00b0 to 14\u00b0. The flank of the end mill follows it in one pass.",
+   "test": false,
+   "tier": 1,
+   "op": "mx-swarf-milling",
+   "product": "multiaxis"
+  }
+ },
+ "144": {
+  "id": 144,
+  "file": "models/part144.json",
+  "name": "Part 144 \u2014 Steep saddle",
+  "mat": "Al 6061-T6",
+  "size": "100 \u00d7 80 \u00d7 46",
+  "stock": [
+   105,
+   85,
+   49,
+   3
+  ],
+  "ops": 3,
+  "test": false,
+  "holes": [],
+  "feats": [
+   [
+    "A",
+    0,
+    0,
+    -17,
+    "Saddle top, Z0 to Z-34",
+    "Area Roughing (\u00d812 bull nose R1) + Multiaxis Unified (\u00d810 ball)"
+   ]
+  ],
+  "meta": {
+   "name": "Steep saddle",
+   "level": "single",
+   "mat": "Al 6061-T6",
+   "blurb": "A saddle too steep for a straight tool: at the ends a 3 axis ball cuts with its dead tip or its shank. Lead and tilt keep the contact on the good part of the ball.",
+   "test": false,
+   "tier": 1,
+   "op": "mx-unified",
+   "product": "multiaxis"
+  }
+ },
+ "145": {
+  "id": 145,
+  "file": "models/part145.json",
+  "name": "Part 145 \u2014 Crossing bores",
+  "mat": "Al 6061-T6",
+  "size": "70 \u00d7 60 \u00d7 50",
+  "stock": [
+   75,
+   65,
+   53,
+   3
+  ],
+  "ops": 4,
+  "test": false,
+  "holes": [
+   [
+    0.011,
+    0.0,
+    12.011
+   ]
+  ],
+  "feats": [
+   [
+    "A",
+    0,
+    0,
+    0,
+    "\u00d824 bore through, from the top",
+    "Circle Mill (\u00d816 end mill)"
+   ],
+   [
+    "B",
+    0,
+    -30,
+    -25,
+    "\u00d816 cross bore, from the front",
+    "Drill (\u00d816 drill) in a side plane"
+   ],
+   [
+    "C",
+    0,
+    -12,
+    -17,
+    "0.8 edge break where the bores meet",
+    "Multiaxis Deburr (\u00d86 ball)"
+   ]
+  ],
+  "meta": {
+   "name": "Crossing bores",
+   "level": "single",
+   "mat": "Al 6061-T6",
+   "blurb": "Two bores that meet inside a block. The edge where they cross is a 3D curve you cannot reach with a chamfer mill: a lollipop does it, following the solid edges.",
+   "test": false,
+   "tier": 1,
+   "op": "mx-deburr",
+   "product": "multiaxis"
+  }
+ },
+ "146": {
+  "id": 146,
+  "file": "models/part146.json",
+  "name": "Part 146 \u2014 Pocket in a curved skin",
+  "mat": "Al 7075-T6",
+  "size": "120 \u00d7 100 \u00d7 40",
+  "stock": [
+   125,
+   105,
+   43,
+   3
+  ],
+  "ops": 3,
+  "test": false,
+  "holes": [],
+  "feats": [
+   [
+    "A",
+    0,
+    40,
+    -10,
+    "Curved skin R90",
+    "Multiaxis Unified (\u00d812 ball)"
+   ],
+   [
+    "B",
+    0,
+    0,
+    -8,
+    "Pocket 80 \u00d7 63, 8 deep, floor parallel to the skin",
+    "Multiaxis Pocketing (\u00d810 end mill)"
+   ]
+  ],
+  "meta": {
+   "name": "Pocket in a curved skin",
+   "level": "single",
+   "mat": "Al 7075-T6",
+   "blurb": "A pocket whose floor runs parallel to the curved skin. The tool turns with the curve, so floor and walls come out square to the skin.",
+   "test": false,
+   "tier": 1,
+   "op": "mx-pocketing",
+   "product": "multiaxis"
+  }
+ },
+ "147": {
+  "id": 147,
+  "file": "models/part147.json",
+  "name": "Part 147 \u2014 Shaft with a helical flute",
+  "mat": "Al 7075-T6",
+  "size": "140 \u00d7 50 \u00d7 50",
+  "stock": [
+   145,
+   55,
+   50,
+   0
+  ],
+  "ops": 2,
+  "test": false,
+  "holes": [],
+  "feats": [
+   [
+    "A",
+    0,
+    0,
+    0,
+    "Helical flute 14 wide, 8 deep, 200\u00b0 round",
+    "Multiaxis Rotary Advanced (\u00d810 end mill)"
+   ]
+  ],
+  "meta": {
+   "name": "Shaft with a helical flute",
+   "level": "single",
+   "mat": "Al 7075-T6",
+   "blurb": "A turned bar with a wide flute winding round it. The table turns while the tool walks along: that is 4 axis work, A and X together.",
+   "test": false,
+   "tier": 1,
+   "op": "mx-rotary-advanced",
+   "product": "multiaxis"
+  }
+ },
+ "148": {
+  "id": 148,
+  "file": "models/part148.json",
+  "name": "Part 148 \u2014 Three-lobe shaft",
+  "mat": "Al 6061-T6",
+  "size": "130 \u00d7 48.9 \u00d7 45",
+  "stock": [
+   135,
+   54,
+   45,
+   0
+  ],
+  "ops": 4,
+  "test": false,
+  "holes": [],
+  "feats": [
+   [
+    "A",
+    0.0,
+    0.0,
+    -5.0,
+    "Three-lobe section, 70 long",
+    "Multiaxis Rotary (\u00d812 ball)"
+   ],
+   [
+    "B",
+    -50.0,
+    0.0,
+    -9.0,
+    "Journal \u00d836, left",
+    "Multiaxis Rotary (\u00d812 end mill)"
+   ],
+   [
+    "C",
+    50.0,
+    0.0,
+    -9.0,
+    "Journal \u00d836, right",
+    "Multiaxis Rotary (\u00d812 end mill)"
+   ]
+  ],
+  "meta": {
+   "name": "Three-lobe shaft",
+   "level": "single",
+   "mat": "Al 6061-T6",
+   "blurb": "A three-lobe section between two round journals. Rotary goes round it like a lathe that can follow a shape.",
+   "test": false,
+   "tier": 1,
+   "op": "mx-rotary",
+   "product": "multiaxis"
+  }
+ },
+ "149": {
+  "id": 149,
+  "file": "models/part149.json",
+  "name": "Part 149 \u2014 Twisted ramp",
+  "mat": "Al 6061-T6",
+  "size": "120 \u00d7 60 \u00d7 41.5",
+  "stock": [
+   125,
+   65,
+   45,
+   3
+  ],
+  "ops": 3,
+  "test": false,
+  "holes": [],
+  "feats": [
+   [
+    "A",
+    0.0,
+    0.0,
+    -15.5,
+    "Twisted face, Z-2 to Z-34",
+    "Area Roughing (\u00d812 bull nose R1) + Multiaxis Flow (\u00d810 ball)"
+   ]
+  ],
+  "meta": {
+   "name": "Twisted ramp",
+   "level": "single",
+   "mat": "Al 6061-T6",
+   "blurb": "One smooth face that twists along its length. Flow lays the passes along the surface\u2019s own lines, so they fan out with it.",
+   "test": false,
+   "tier": 1,
+   "op": "mx-flow",
+   "product": "multiaxis"
+  }
+ },
+ "150": {
+  "id": 150,
+  "file": "models/part150.json",
+  "name": "Part 150 \u2014 Hill across three faces",
+  "mat": "Al 6061-T6",
+  "size": "120 \u00d7 80 \u00d7 40",
+  "stock": [
+   125,
+   85,
+   43,
+   3
+  ],
+  "ops": 3,
+  "test": false,
+  "holes": [],
+  "feats": [
+   [
+    "A",
+    0,
+    0,
+    0,
+    "Ridge with a dip, 28 high",
+    "Area Roughing (\u00d812 bull nose R1) + Multiaxis Multisurface (\u00d810 ball)"
+   ]
+  ],
+  "meta": {
+   "name": "Hill across three faces",
+   "level": "single",
+   "mat": "Al 6061-T6",
+   "blurb": "A ridge made of several faces side by side. Multisurface runs one set of passes over all of them.",
+   "test": false,
+   "tier": 1,
+   "op": "mx-multisurface",
+   "product": "multiaxis"
+  }
+ },
+ "151": {
+  "id": 151,
+  "file": "models/part151.json",
+  "name": "Part 151 \u2014 Sculpted knob",
+  "mat": "Al 6061-T6",
+  "size": "70 \u00d7 70 \u00d7 54",
+  "stock": [
+   75,
+   75,
+   56,
+   2
+  ],
+  "ops": 3,
+  "test": false,
+  "holes": [],
+  "feats": [
+   [
+    "A",
+    0,
+    -20,
+    -14,
+    "Knob \u00d850 with a \u00d828 waist, 42 high",
+    "Multiaxis Triangular Mesh (\u00d812 bull nose R1) + Multiaxis Triangular Mesh (\u00d88 ball)"
+   ]
+  ],
+  "meta": {
+   "name": "Sculpted knob",
+   "level": "single",
+   "mat": "Al 6061-T6",
+   "blurb": "A knob with a waist you cannot reach from the top. Save it as a mesh and machine it like a scan: roughing, then finishing round it.",
+   "test": false,
+   "tier": 1,
+   "op": "mx-mesh",
+   "product": "multiaxis"
+  }
+ },
+ "152": {
+  "id": 152,
+  "file": "models/part152.json",
+  "name": "Part 152 \u2014 Five-sided block",
+  "mat": "Al 7075-T6",
+  "size": "100 \u00d7 100 \u00d7 50",
+  "stock": [
+   105,
+   105,
+   53,
+   3
+  ],
+  "ops": 4,
+  "test": false,
+  "holes": [],
+  "feats": [
+   [
+    "A",
+    0,
+    -42,
+    -20,
+    "Four sides sloped 25\u00b0",
+    "Multiaxis 3+2 Automatic Roughing (\u00d816 bull nose R1)"
+   ],
+   [
+    "B",
+    39.7,
+    0,
+    -28,
+    "Pocket 38 \u00d7 22 R5, 9 deep, one per side",
+    "Multiaxis 3+2 Automatic Roughing (\u00d88 end mill)"
+   ],
+   [
+    "C",
+    0,
+    0,
+    -12,
+    "Top pocket \u00d836, 12 deep",
+    "Multiaxis 3+2 Automatic Roughing (\u00d812 end mill)"
+   ]
+  ],
+  "meta": {
+   "name": "Five-sided block",
+   "level": "single",
+   "mat": "Al 7075-T6",
+   "blurb": "A block with sloped sides and a pocket in each. Roughing it by hand takes five planes; 3+2 Automatic Roughing picks the tilts for you.",
+   "test": false,
+   "tier": 1,
+   "op": "mx-auto32",
+   "product": "multiaxis"
+  }
+ },
+ "153": {
+  "id": 153,
+  "file": "models/part153.json",
+  "name": "Part 153 \u2014 Leaning rib",
+  "mat": "Al 7075-T6",
+  "size": "110 \u00d7 60 \u00d7 40",
+  "stock": [
+   115,
+   65,
+   43,
+   3
+  ],
+  "ops": 3,
+  "test": false,
+  "holes": [],
+  "feats": [
+   [
+    "A",
+    0,
+    12,
+    -16,
+    "Rib 32 high, leaning 12\u00b0, 4 at the top",
+    "Dynamic Mill (\u00d812 end mill) + Multiaxis Swarf (\u00d812 end mill)"
+   ]
+  ],
+  "meta": {
+   "name": "Leaning rib",
+   "level": "single",
+   "mat": "Al 7075-T6",
+   "blurb": "A thin rib that leans 12\u00b0 to one side. The classic Swarf runs the flank along both faces, picked as walls.",
+   "test": false,
+   "tier": 1,
+   "op": "mx-swarf",
+   "product": "multiaxis"
+  }
+ },
+ "154": {
+  "id": 154,
+  "file": "models/part154.json",
+  "name": "Part 154 \u2014 Deep steep cavity",
+  "mat": "Steel 42CrMo4 (Q+T)",
+  "size": "90 \u00d7 80 \u00d7 60",
+  "stock": [
+   95,
+   85,
+   63,
+   3
+  ],
+  "ops": 4,
+  "test": false,
+  "holes": [],
+  "feats": [
+   [
+    "A",
+    0,
+    0,
+    -45,
+    "Cavity 54 \u00d7 44 R8, 45 deep, 5\u00b0 draft",
+    "OptiRough (\u00d812 bull nose R1) + Waterline (\u00d88 ball) + Multiaxis Convert to 5 axis (\u00d88 ball)"
+   ]
+  ],
+  "meta": {
+   "name": "Deep steep cavity",
+   "level": "single",
+   "mat": "Steel 42CrMo4 (Q+T)",
+   "blurb": "A 45 deep cavity with 5\u00b0 walls. Finish it in 3 axis with a long ball, then convert that toolpath: the tool leans away from the wall and can be half as long.",
+   "test": false,
+   "tier": 1,
+   "op": "mx-convert",
+   "product": "multiaxis"
+  }
+ },
+ "155": {
+  "id": 155,
+  "file": "models/part155.json",
+  "name": "Part 155 \u2014 Five-blade impeller",
+  "mat": "Al 7075-T6",
+  "size": "90 \u00d7 90 \u00d7 32",
+  "stock": [
+   95,
+   95,
+   33,
+   1
+  ],
+  "ops": 5,
+  "test": false,
+  "holes": [
+   [
+    0.005,
+    0.0,
+    5.005
+   ]
+  ],
+  "feats": [
+   [
+    "A",
+    26,
+    0,
+    -14,
+    "Five blades, 3 thick, on a curved hub",
+    "Multiaxis Blade Expert (\u00d86 ball) + Multiaxis Blade Expert (\u00d86 ball)"
+   ],
+   [
+    "B",
+    0,
+    0,
+    0,
+    "Shaft bore \u00d810",
+    "Drill (\u00d89.8 drill) + Drill, ream"
+   ]
+  ],
+  "meta": {
+   "name": "Five-blade impeller",
+   "level": "single",
+   "mat": "Al 7075-T6",
+   "blurb": "A small open impeller with five leaning blades. Blade Expert roughs between them, then finishes the blades and the hub.",
+   "test": false,
+   "tier": 1,
+   "op": "mx-blade",
+   "product": "multiaxis"
+  }
+ },
+ "156": {
+  "id": 156,
+  "file": "models/part156.json",
+  "name": "Part 156 \u2014 S-shaped port",
+  "mat": "Al 6061-T6",
+  "size": "90 \u00d7 60 \u00d7 70",
+  "stock": [
+   95,
+   65,
+   73,
+   3
+  ],
+  "ops": 3,
+  "test": false,
+  "holes": [],
+  "feats": [
+   [
+    "A",
+    -11.0,
+    0.0,
+    -0.1,
+    "\u00d824 port, 22 offset, 70 long",
+    "Multiaxis Port Expert (\u00d816 ball) + Multiaxis Port Expert (\u00d812 ball)"
+   ]
+  ],
+  "meta": {
+   "name": "S-shaped port",
+   "level": "single",
+   "mat": "Al 6061-T6",
+   "blurb": "A round tunnel that leaves straight and comes out offset. Port Expert goes in from both ends with a lollipop and meets in the middle.",
+   "test": false,
+   "tier": 1,
+   "op": "mx-port-expert",
+   "product": "multiaxis"
+  }
+ },
+ "157": {
+  "id": 157,
+  "file": "models/part157.json",
+  "name": "Part 157 \u2014 Bent inlet",
+  "mat": "Al 6061-T6",
+  "size": "80 \u00d7 60 \u00d7 60",
+  "stock": [
+   85,
+   65,
+   63,
+   3
+  ],
+  "ops": 3,
+  "test": false,
+  "holes": [],
+  "feats": [
+   [
+    "A",
+    -12,
+    0,
+    0,
+    "\u00d826 inlet, bending 35\u00b0",
+    "Multiaxis Port (\u00d816 ball)"
+   ],
+   [
+    "B",
+    40,
+    0,
+    -40,
+    "\u00d826 outlet, cut from the side",
+    "Multiaxis Port (\u00d816 ball)"
+   ]
+  ],
+  "meta": {
+   "name": "Bent inlet",
+   "level": "single",
+   "mat": "Al 6061-T6",
+   "blurb": "A bore that enters from the top and bends towards the side. The classic Port follows its surfaces with a lollipop.",
+   "test": false,
+   "tier": 1,
+   "op": "mx-port",
+   "product": "multiaxis"
+  }
+ },
+ "158": {
+  "id": 158,
+  "file": "models/part158.json",
+  "name": "Part 158 \u2014 Tilted pen block",
+  "mat": "Al 6061-T6",
+  "size": "140 \u00d7 50 \u00d7 44.7",
+  "stock": [
+   145,
+   55,
+   48,
+   3
+  ],
+  "ops": 4,
+  "test": false,
+  "holes": [],
+  "feats": [
+   [
+    "A",
+    0.0,
+    -14.0,
+    -13.7,
+    "Front face sloped 20\u00b0",
+    "Facing (\u00d850 face mill) in a plane tilted 20\u00b0"
+   ],
+   [
+    "B",
+    0.0,
+    -8.0,
+    -11.7,
+    "5 \u00d7 \u00d812 pen holes, 28 deep, square to the slope",
+    "Drill (\u00d812 drill) in the same plane"
+   ],
+   [
+    "C",
+    0.0,
+    24.0,
+    0.3,
+    "Rim chamfer 1 \u00d7 45\u00b0 on the back edge",
+    "2D chamfer"
+   ]
+  ],
+  "meta": {
+   "name": "Tilted pen block",
+   "level": "beginner",
+   "mat": "Al 6061-T6",
+   "blurb": "Holds five pens on your desk, each leaning 20\u00b0. Your first tilted planes: one plane, five holes, done.",
+   "test": false,
+   "tier": null,
+   "op": null,
+   "product": "multiaxis"
+  }
+ },
+ "159": {
+  "id": 159,
+  "file": "models/part159.json",
+  "name": "Part 159 \u2014 Game die, five sides up",
+  "mat": "Al 6061-T6",
+  "size": "40 \u00d7 40 \u00d7 42",
+  "stock": [
+   45,
+   45,
+   45,
+   3
+  ],
+  "ops": 7,
+  "test": false,
+  "holes": [],
+  "feats": [
+   [
+    "A",
+    0,
+    -15,
+    -10,
+    "Cube 30 with R3 corners",
+    "Dynamic Mill (\u00d812 end mill)"
+   ],
+   [
+    "B",
+    0,
+    0,
+    0,
+    "1 pip on top",
+    "Drill (\u00d85 ball) in the plane of that face"
+   ],
+   [
+    "C",
+    15,
+    0,
+    -15,
+    "2 pips on the right",
+    "Drill (\u00d85 ball) in the plane of that face"
+   ],
+   [
+    "D",
+    0,
+    15,
+    -15,
+    "3 pips at the back",
+    "Drill (\u00d85 ball) in the plane of that face"
+   ],
+   [
+    "E",
+    -15,
+    0,
+    -15,
+    "4 pips on the left",
+    "Drill (\u00d85 ball) in the plane of that face"
+   ],
+   [
+    "F",
+    0,
+    -15,
+    -15,
+    "5 pips on the front",
+    "Drill (\u00d85 ball) in the plane of that face"
+   ]
+  ],
+  "meta": {
+   "name": "Game die, five sides up",
+   "level": "beginner",
+   "mat": "Al 6061-T6",
+   "blurb": "A 30 mm die with a grip block left under it, sawn off at the end. Pips on five faces in one clamping: a plane for each side, the same drill cycle every time.",
+   "test": false,
+   "tier": null,
+   "op": null,
+   "product": "multiaxis"
+  }
+ },
+ "160": {
+  "id": 160,
+  "file": "models/part160.json",
+  "name": "Part 160 \u2014 Angled sensor bracket",
+  "mat": "Al 6061-T6",
+  "size": "90 \u00d7 60 \u00d7 50",
+  "stock": [
+   95,
+   65,
+   53,
+   3
+  ],
+  "ops": 7,
+  "test": false,
+  "holes": [
+   [
+    30.004,
+    -18.0,
+    4.504
+   ],
+   [
+    30.004,
+    18.0,
+    4.504
+   ]
+  ],
+  "feats": [
+   [
+    "A",
+    24,
+    0,
+    -38,
+    "Base step, 12 thick",
+    "Dynamic Mill (\u00d812 end mill)"
+   ],
+   [
+    "B",
+    -22,
+    0,
+    -12,
+    "Sensor face, 30\u00b0 slope",
+    "Facing (\u00d850 face mill) in a plane tilted 30\u00b0"
+   ],
+   [
+    "C",
+    -22,
+    0,
+    -11.7,
+    "\u00d818 sensor bore, 24 deep, square to the slope",
+    "Helix Bore (\u00d812 end mill) in the same plane"
+   ],
+   [
+    "D",
+    -22,
+    17,
+    -11.7,
+    "4 \u00d7 M4 on the slope, 12 deep",
+    "Drill (\u00d83.3 drill) + Drill, tap"
+   ],
+   [
+    "E",
+    30,
+    18,
+    -38,
+    "2 \u00d7 \u00d89 fixing holes through the base",
+    "Drill (\u00d89 drill)"
+   ]
+  ],
+  "meta": {
+   "name": "Angled sensor bracket",
+   "level": "intermediate",
+   "mat": "Al 6061-T6",
+   "blurb": "Points a sensor 30\u00b0 down at a conveyor. The sensor face and its M4 holes are on a tilted plane; the base is plain 2D work.",
+   "test": false,
+   "tier": null,
+   "op": null,
+   "product": "multiaxis"
+  }
+ },
+ "161": {
+  "id": 161,
+  "file": "models/part161.json",
+  "name": "Part 161 \u2014 Hydraulic manifold",
+  "mat": "Al 7075-T6",
+  "size": "90 \u00d7 70 \u00d7 60",
+  "stock": [
+   95,
+   75,
+   63,
+   3
+  ],
+  "ops": 7,
+  "test": false,
+  "holes": [
+   [
+    -14.995,
+    0.0,
+    5.005
+   ]
+  ],
+  "feats": [
+   [
+    "A",
+    -45,
+    0,
+    -30,
+    "Main gallery \u00d814, from the left",
+    "Drill (\u00d814 drill) in the left plane"
+   ],
+   [
+    "B",
+    -15,
+    0,
+    0,
+    "Top port \u00d810",
+    "Drill (\u00d810 drill)"
+   ],
+   [
+    "C",
+    10,
+    -35,
+    -30,
+    "Front port \u00d810",
+    "Drill (\u00d810 drill) in the front plane"
+   ],
+   [
+    "D",
+    33,
+    0,
+    -12,
+    "Corner flat at 45\u00b0",
+    "Facing (\u00d850 face mill) in a plane tilted 45\u00b0"
+   ],
+   [
+    "E",
+    32.5,
+    0,
+    -12.5,
+    "45\u00b0 port \u00d810, meets the gallery",
+    "Drill (\u00d810 drill) in the 45\u00b0 plane"
+   ],
+   [
+    "F",
+    -15,
+    8,
+    -1.5,
+    "Seal face \u00d822 \u00d7 1.5 on four ports",
+    "Circle Mill (\u00d810 end mill), one plane each"
+   ]
+  ],
+  "meta": {
+   "name": "Hydraulic manifold",
+   "level": "intermediate",
+   "mat": "Al 7075-T6",
+   "blurb": "Oil in on one side, out on three others, one port at 45\u00b0. All the ports in one clamping, so their channels really meet.",
+   "test": false,
+   "tier": null,
+   "op": null,
+   "product": "multiaxis"
+  }
+ },
+ "162": {
+  "id": 162,
+  "file": "models/part162.json",
+  "name": "Part 162 \u2014 Camera dome mount",
+  "mat": "Al 7075-T6",
+  "size": "100 \u00d7 100 \u00d7 46",
+  "stock": [
+   105,
+   105,
+   47,
+   1
+  ],
+  "ops": 6,
+  "test": false,
+  "holes": [
+   [
+    33.236,
+    33.234,
+    2.252
+   ],
+   [
+    -33.232,
+    33.234,
+    2.252
+   ],
+   [
+    -33.232,
+    -33.234,
+    2.252
+   ],
+   [
+    33.236,
+    -33.234,
+    2.252
+   ]
+  ],
+  "feats": [
+   [
+    "A",
+    0.0,
+    -30.0,
+    -10.0,
+    "Dome R44 on a flange",
+    "OptiRough (\u00d816 bull nose R1) + Multiaxis Unified (\u00d810 ball)"
+   ],
+   [
+    "B",
+    36.0,
+    0.0,
+    -17.0,
+    "6 \u00d7 \u00d814 windows, 10 deep, 55\u00b0 off the axis",
+    "Circle Mill (\u00d88 end mill), six planes"
+   ],
+   [
+    "C",
+    0.0,
+    0.0,
+    -6.0,
+    "Top seat \u00d826 \u00d7 8",
+    "Circle Mill (\u00d812 end mill)"
+   ],
+   [
+    "D",
+    33.0,
+    33.0,
+    -42.0,
+    "4 \u00d7 \u00d84.5 in the flange",
+    "Drill (\u00d84.5 drill)"
+   ]
+  ],
+  "meta": {
+   "name": "Camera dome mount",
+   "level": "advanced",
+   "mat": "Al 7075-T6",
+   "blurb": "A dome with six windows, each square to the surface. The dome is one 5 axis finish, the windows are six 3+2 planes.",
+   "test": false,
+   "tier": null,
+   "op": null,
+   "product": "multiaxis"
+  }
+ },
+ "163": {
+  "id": 163,
+  "file": "models/part163.json",
+  "name": "Part 163 \u2014 Compressor blade",
+  "mat": "Ti-6Al-4V",
+  "size": "60 \u00d7 34 \u00d7 80",
+  "stock": [
+   65,
+   39,
+   83,
+   3
+  ],
+  "ops": 4,
+  "test": false,
+  "holes": [],
+  "feats": [
+   [
+    "A",
+    0,
+    -8,
+    -30,
+    "Airfoil 60 high, 30\u00b0 of twist",
+    "Multiaxis 3+2 Automatic Roughing (\u00d812 bull nose R1) + Multiaxis Unified (\u00d88 ball)"
+   ],
+   [
+    "B",
+    0,
+    -14,
+    -73,
+    "Root flanks, 30\u00b0 each side",
+    "Multiaxis Swarf Milling (\u00d810 end mill)"
+   ]
+  ],
+  "meta": {
+   "name": "Compressor blade",
+   "level": "advanced",
+   "mat": "Ti-6Al-4V",
+   "blurb": "A twisted blade standing on its root, in titanium. Rough it in tilted planes, then one pass that spirals round the airfoil from tip to root.",
+   "test": false,
+   "tier": null,
+   "op": null,
+   "product": "multiaxis"
+  }
+ },
+ "164": {
+  "id": 164,
+  "file": "models/part164.json",
+  "name": "Part 164 \u2014 Intake port runner",
+  "mat": "Al 6061-T6",
+  "size": "110 \u00d7 70 \u00d7 80",
+  "stock": [
+   115,
+   75,
+   83,
+   3
+  ],
+  "ops": 6,
+  "test": false,
+  "holes": [
+   [
+    -42.997,
+    -25.0,
+    3.403
+   ],
+   [
+    -42.997,
+    25.0,
+    3.403
+   ],
+   [
+    7.003,
+    -25.0,
+    3.403
+   ],
+   [
+    7.003,
+    25.0,
+    3.403
+   ]
+  ],
+  "feats": [
+   [
+    "A",
+    -18,
+    0,
+    0,
+    "Runner, \u00d834 to 42 \u00d7 24, 80 long, 36 offset",
+    "Multiaxis Port Expert (\u00d820 ball) + Multiaxis Port Expert (\u00d816 ball)"
+   ],
+   [
+    "B",
+    7,
+    25,
+    0,
+    "4 \u00d7 M8 round the inlet, 18 deep",
+    "Drill (\u00d86.8 drill) + Drill, tap"
+   ],
+   [
+    "C",
+    -18,
+    17,
+    0,
+    "0.5 edge break round the inlet",
+    "Multiaxis Deburr (\u00d810 ball)"
+   ]
+  ],
+  "meta": {
+   "name": "Intake port runner",
+   "level": "expert",
+   "mat": "Al 6061-T6",
+   "blurb": "The tunnel between a throttle and a cylinder head: round at one end, oval at the other, with a bend. Lollipop work from both sides.",
+   "test": false,
+   "tier": null,
+   "op": null,
+   "product": "multiaxis"
+  }
+ },
+ "165": {
+  "id": 165,
+  "file": "models/part165.json",
+  "name": "Part 165 \u2014 Close-spaced blisk",
+  "mat": "Ti-6Al-4V",
+  "size": "119.6 \u00d7 120 \u00d7 34",
+  "stock": [
+   125,
+   125,
+   35,
+   1
+  ],
+  "ops": 6,
+  "test": false,
+  "holes": [
+   [
+    -0.105,
+    0.0,
+    15.014
+   ],
+   [
+    23.884,
+    0.0,
+    2.753
+   ],
+   [
+    11.884,
+    20.785,
+    2.753
+   ],
+   [
+    -12.116,
+    20.785,
+    2.753
+   ],
+   [
+    -24.116,
+    0.0,
+    2.753
+   ],
+   [
+    -12.116,
+    -20.785,
+    2.753
+   ],
+   [
+    11.884,
+    -20.785,
+    2.753
+   ]
+  ],
+  "feats": [
+   [
+    "A",
+    47.9,
+    0.0,
+    -14.0,
+    "Eleven blades, 3 thick, leaning 22\u00b0",
+    "Multiaxis Blade Expert (\u00d88 ball) + Multiaxis Blade Expert (\u00d86 ball)"
+   ],
+   [
+    "B",
+    -0.1,
+    0.0,
+    -0.0,
+    "Bore \u00d830 through",
+    "Helix Bore (\u00d816 end mill) + Circle Mill (\u00d816 end mill)"
+   ],
+   [
+    "C",
+    23.9,
+    0.0,
+    -0.0,
+    "6 \u00d7 \u00d85.5 on \u00d848",
+    "Drill (\u00d85.5 drill)"
+   ]
+  ],
+  "meta": {
+   "name": "Close-spaced blisk",
+   "level": "expert",
+   "mat": "Ti-6Al-4V",
+   "blurb": "Eleven blades cut out of one titanium disc, with 9 mm between them at the hub. Reach, stiffness and tilt all fight each other. Plan the roughing before you touch the finish.",
+   "test": false,
+   "tier": null,
+   "op": null,
+   "product": "multiaxis"
+  }
  }
 }
